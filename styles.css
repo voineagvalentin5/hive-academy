@@ -83,19 +83,20 @@ picture.astra__emblem img,picture.card__badge img,picture.hero__badge img{width:
 @media (max-width:480px){.card__badge{width:96px}}
 
 .pilot{background:linear-gradient(180deg,#14151a,#101115);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.pilot__inner{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;padding-top:88px;padding-bottom:88px}
+.pilot__inner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:40px;align-items:center;padding-top:88px;padding-bottom:88px}
 .pilot__copy p{color:#d0cbc2}
 .ticks{list-style:none;padding:0;margin:24px 0}
 .ticks li{position:relative;padding-left:30px;margin:0 0 14px;color:#d0cbc2}
 .ticks li::before{content:"";position:absolute;left:0;top:.45em;width:12px;height:14px;background:var(--gold);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
 .ticks strong,.pilot__copy strong{color:var(--text)}
 .note{font-size:14px;color:var(--muted)!important;border-left:2px solid var(--gold);padding-left:12px}
-.pilot__visual{position:relative;min-width:0}
-.stage{position:relative;margin:0;aspect-ratio:2/1;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#111216}
-.stage picture{display:block;width:100%;height:100%}
-.stage img{width:100%;height:100%;max-width:none;object-fit:cover;object-position:center}
+.pilot__visual{position:relative;min-width:0;width:100%}
+.stage{position:relative;margin:0;width:100%}
+.stage__frame{position:relative;width:100%;aspect-ratio:2/1;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#111216}
+.stage__frame picture,.stage picture{display:block;width:100%;height:100%}
+.stage__frame img,.stage img{width:100%;height:100%;max-width:none;object-fit:cover;object-position:center;display:block}
 .stage__capture{
-  position:absolute;right:12px;bottom:10px;margin:0;z-index:1;
+  position:absolute;right:12px;bottom:10px;margin:0;z-index:2;
   font-family:Inter,var(--head),system-ui,-apple-system,sans-serif;
   font-size:11px;font-weight:400;font-style:italic;letter-spacing:.01em;line-height:1.2;
   text-transform:none;color:rgba(255,255,255,.82);
@@ -103,9 +104,8 @@ picture.astra__emblem img,picture.card__badge img,picture.hero__badge img{width:
   text-shadow:0 1px 2px rgba(17,18,22,.85),0 0 10px rgba(17,18,22,.55);
   pointer-events:none;white-space:nowrap
 }
-.stage__devices{position:absolute;left:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:8px;z-index:1;margin:0}
+.stage__devices{position:absolute;left:12px;bottom:12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;z-index:2;margin:0}
 .stage__devices span,.device{font:600 11px/1 var(--head);letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);border:1px solid rgba(201,154,75,.45);border-radius:999px;padding:7px 12px;background:rgba(17,18,22,.82)}
-.stage__devices{align-items:center}
 .stage__tour{flex-basis:100%;margin:0 0 2px 2px;font:600 12px/1 var(--head);letter-spacing:.14em;text-transform:uppercase;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.85)}
 .device{display:inline-flex;align-items:center;min-height:32px;padding:9px 14px;text-decoration:none;transition:background .2s,color .2s,border-color .2s,transform .2s}
 .device--on{color:#16130d;background:linear-gradient(180deg,#F2A900,#C87600);border-color:transparent;cursor:pointer;box-shadow:0 4px 16px rgba(242,169,0,.28)}
@@ -169,7 +169,8 @@ picture.astra__emblem img,picture.card__badge img,picture.hero__badge img{width:
   .foot__inner{flex-direction:column;align-items:flex-start}
 }
 @media (max-width:480px){
-  .stage__devices{position:static;margin-top:12px;left:auto;bottom:auto}
+  .stage__devices{left:8px;bottom:8px;gap:6px}
+  .stage__devices span,.device{padding:6px 9px;letter-spacing:.1em;font-size:10px}
   .stage__capture{right:10px;bottom:8px;font-size:10px}
   .preview-banner p{font-size:14px}
   .wrap{padding-left:18px;padding-right:18px}
