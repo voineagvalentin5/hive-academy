@@ -11,7 +11,8 @@
 <meta name="theme-color" content="#0e0e0f">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="preload" href="vendor/fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="app.css?v=20261128b">
+<link rel="stylesheet" href="app.css?v=20261204hud">
+<link rel="stylesheet" href="hud.css?v=20261204hud">
 </head>
 <body>
 <!-- chl-bc -->
@@ -22,6 +23,7 @@
       <li class="bc__item bc__item--academy"><a href="/" aria-label="Hive Academy"><span class="bc__t">Hive Academy</span></a></li>
       <li class="bc__item bc__item--module"><span class="cur" aria-current="page">Walk the hall</span></li>
     </ol>
+    <button id="hud-toggle" class="hudtoggle" type="button" aria-pressed="true" aria-label="Show or hide the HUD"><span>HUD</span><kbd>H</kbd></button>
     <span class="bc__badge">Preview</span>
   </div>
 </nav>
@@ -40,7 +42,7 @@
   </div>
 
   <div class="hud">
-    <p class="hint hint--desk">Click to look around · <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to walk · <kbd>Shift</kbd> to hurry · <kbd>Esc</kbd> to let go</p>
+    <p class="hint hint--desk">Click to look around · <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to walk · <kbd>Shift</kbd> to hurry · <kbd>Esc</kbd> to let go · <kbd>H</kbd> HUD · <kbd>Q</kbd><kbd>E</kbd> subjects</p>
     <p class="hint hint--touch">Drag to look · use the stick to walk</p>
     <button id="vr" class="vr" type="button" hidden>Enter VR</button>
   </div>
@@ -48,8 +50,8 @@
   <p class="disclaimer"><em>In-engine preview</em></p>
 </main>
 
-<script>window.HA_VERSION='20261128b';window.HA_SIZES={"hall.glb": 8665380, "trees.glb": 1328648, "sky.hdr": 3413118, "interior.hdr": 1658588};</script>
-<script type="module" src="app.js?v=20261128b"></script>
+<script>window.HA_VERSION='20261204hud';window.HA_SIZES={"hall.glb": 8665380, "trees.glb": 1328648, "sky.hdr": 3413118, "interior.hdr": 1658588, "hud.glb": 531036};</script>
+<script type="module" src="app.js?v=20261204hud"></script>
 <script src="/feedback.js" defer data-hfb="float"></script>
 </body>
 </html>
