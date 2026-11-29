@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { createMenu } from './menu.js?v=20261129b';
 
 const EYE = 1.62, STEP_LIMIT = 0.35, SPEED = 1.8;
 const status = document.getElementById('status');
@@ -263,16 +264,23 @@ function update(dt) {
     camera.position.set(0, EYE, 0);
     camera.rotation.set(pitch, yaw, 0, 'YXZ');
   }
+  updateMenu();
 }
 
 addEventListener('keydown', e => { keys.add(e.code); if (e.code.startsWith('Arrow')) e.preventDefault(); if (ready && $('intro').hidden === false && /^(Key[WASD]|Arrow)/.test(e.code)) showCard(null); });
 addEventListener('keyup', e => keys.delete(e.code));
 addEventListener('blur', () => keys.clear());
-let drag = null;
-renderer.domElement.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; renderer.domElement.setPointerCapture(e.pointerId); });
-renderer.domElement.addEventListener('pointerup', () => drag = null);
+let drag = null, press = null;
+renderer.domElement.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; press = [e.clientX, e.clientY]; renderer.domElement.setPointerCapture(e.pointerId); });
+renderer.domElement.addEventListener('pointerup', e => {
+  drag = null;
+  // a click or tap (not a drag) on a panel opens it
+  if (e.button === 0 && press && Math.hypot(e.clientX - press[0], e.clientY - press[1]) < 8) { const hit = pickOnScreen(e); if (hit) openSubject(hit); }
+  press = null;
+});
+renderer.domElement.addEventListener('pointercancel', () => drag = press = null);
 renderer.domElement.addEventListener('pointermove', e => {
-  if (!drag) return;
+  if (!drag) { hovered = pickOnScreen(e); renderer.domElement.style.cursor = hovered ? 'pointer' : ''; return; }
   yaw += (e.clientX - drag[0]) * 0.004;
   pitch = THREE.MathUtils.clamp(pitch + (e.clientY - drag[1]) * 0.003, -1.2, 1.2);
   drag = [e.clientX, e.clientY];
@@ -305,6 +313,84 @@ const joy = { active: false, x: 0, y: 0, id: null };
   pad.addEventListener('pointerup', end); pad.addEventListener('pointercancel', end);
 }
 
+/* study menu: panels on the teaching floor, chosen by click, tap, controller trigger or hand pinch */
+let menu = null;
+const MENU_SPOT = [0.6, 1.4], MENU_FACING = [-0.6, -9.4];      // where the guided walk ends, and where it looks
+async function loadMenu() {
+  try {
+    const res = await fetch('/subjects.json?v=' + window.TOUR_VERSION);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const { subjects } = await res.json();
+    await Promise.all([400, 600].map(w => document.fonts.load(`${w} 40px Inter`))).catch(() => {});
+    menu = createMenu(subjects, MENU_SPOT, MENU_FACING);
+    scene.add(menu.group);
+  } catch (err) { console.warn('Study menu unavailable:', err); }      // the tour still works without it
+}
+
+const pointers = [0, 1].map(i => {
+  const c = renderer.xr.getController(i);
+  const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 0, -2.5)]),
+    new THREE.LineBasicMaterial({ color: 0xf2b632 }));
+  line.visible = false;
+  c.add(line);
+  c.addEventListener('connected', () => c.userData.on = true);
+  c.addEventListener('disconnected', () => c.userData.on = false);
+  rig.add(c);
+  return c;
+});
+const rayFrom = new THREE.Vector3(), rayDir = new THREE.Vector3(), turn = new THREE.Quaternion();
+function pickWithPose(position, orientation) {                  // a target-ray pose inside the rig
+  rig.updateMatrixWorld(true);
+  rayFrom.copy(position).applyMatrix4(rig.matrixWorld);
+  turn.copy(orientation);
+  rayDir.set(0, 0, -1).applyQuaternion(turn).applyQuaternion(rig.quaternion);
+  return menu?.pick(rayFrom, rayDir) ?? null;
+}
+
+const mouse = new THREE.Vector2(), screenRay = new THREE.Raycaster();
+function pickOnScreen(e) {
+  const r = renderer.domElement.getBoundingClientRect();
+  mouse.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  camera.updateMatrixWorld(true);
+  screenRay.setFromCamera(mouse, camera);
+  return menu?.pick(screenRay.ray.origin, screenRay.ray.direction) ?? null;
+}
+
+let hovered = null;
+function updateMenu() {
+  if (!menu) return;
+  const head = headPosition();
+  menu.group.visible = !tour && ground < 0.3 && Math.hypot(head.x - MENU_SPOT[0], head.z - MENU_SPOT[1]) < 3.5;
+  const hot = new Set();
+  for (const c of pointers) {
+    const on = renderer.xr.isPresenting && menu.group.visible && !!c.userData.on;
+    c.children[0].visible = on;
+    const hit = on && pickWithPose(c.position, c.quaternion);
+    if (hit) hot.add(hit);
+  }
+  if (!renderer.xr.isPresenting && hovered) hot.add(hovered);
+  menu.highlight(hot);
+}
+
+let leaving = false;
+async function openSubject(panel) {
+  if (leaving) return;
+  leaving = true;
+  const { href } = panel.userData.subject;
+  try { await renderer.xr.getSession()?.end(); } catch (err) { console.warn(err); }   // lessons are flat pages
+  location.assign(href);
+}
+addEventListener('pageshow', () => leaving = false);
+
+function onSelect(e) {
+  if (!ready) return;
+  const pose = e.frame.getPose(e.inputSource.targetRaySpace, renderer.xr.getReferenceSpace());
+  const hit = pose && pickWithPose(pose.transform.position, pose.transform.orientation);
+  if (hit) openSubject(hit);
+  else if (tour) tour = null;
+  else startTour();
+}
+
 /* VR: the button only appears when the browser says immersive VR is supported */
 let vrSupported = false;
 async function checkVR() {
@@ -320,7 +406,7 @@ async function enterVR() {
   if (!vrSupported || renderer.xr.isPresenting) return;
   try {
     const session = await navigator.xr.requestSession('immersive-vr', { optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking'] });
-    session.addEventListener('select', () => { if (!ready) return; if (tour) tour = null; else startTour(); });
+    session.addEventListener('select', onSelect);
     await renderer.xr.setSession(session);
     showCard(null);
   } catch (err) {
@@ -389,6 +475,7 @@ async function load() {
     if (!node) throw new Error('missing door ' + d.name);
     doors.push({ node, angle: d.angle, leaf: d.leaf });
   }
+  await loadMenu();
   reset();
   ready = true;
   renderer.compile(scene, camera);
@@ -514,8 +601,13 @@ window.hive = {
     for (const d of doors) d.node.rotation.y = d.angle * open;
     camera.position.set(0, EYE, 0);
     camera.rotation.set(pitch, yaw, 0, 'YXZ');
+    updateMenu();
     renderer.render(scene, camera);
   },
+  /** Menu test hooks. */
+  get menu() { return menu; },
+  select: onSelect,
+  camera, rig,
 };
 
 // Scene provider shape (id, load, update, getDestinations, dispose) so this hall can move onto the shared HiveXR

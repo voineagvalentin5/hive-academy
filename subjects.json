@@ -1,0 +1,9 @@
+{
+  "subjects": [
+    { "id": "math", "title": "Math", "blurb": "Times tables practice", "href": "/math/" },
+    { "id": "science", "title": "Science", "blurb": "Layers of the atmosphere", "href": "/science/" },
+    { "id": "phonics", "title": "Phonics", "blurb": "Letter sounds, ages 3 to 6", "href": "/modules/phonics/" },
+    { "id": "kids-bible", "title": "Kids Bible", "blurb": "Stories and memory verses", "href": "/modules/scripture-memory/" },
+    { "id": "rosetta-logos", "title": "Rosetta Logos", "blurb": "Languages research (preliminary)", "href": "/modules/rosetta-logos/" }
+  ]
+}
