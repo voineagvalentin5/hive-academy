@@ -143,7 +143,11 @@
           </picture>
           <figcaption class="stage__capture">In-engine capture</figcaption>
         </figure>
-        <div class="stage__devices"><span>Browser</span><span>VR headset</span></div>
+        <div class="stage__devices" role="group" aria-labelledby="tour-label">
+          <p id="tour-label" class="stage__tour">Take the tour</p>
+          <a class="device device--on" href="/tour/?mode=desktop" title="Take a tour of our place in your browser">Browser</a>
+          <a class="device device--vr" id="tour-vr" role="link" aria-disabled="true" title="Open on a VR headset to use this">VR headset</a>
+        </div>
       </div>
     </div>
   </section>
@@ -168,5 +172,10 @@
     <p>© 2026 Codex Hive Labs LLC · <a href="https://codex-hive.com">codex-hive.com</a></p>
   </div>
 </footer>
+<script>
+/* Take the tour: the VR headset button lights up only when this browser can open immersive VR. */
+(function(){var b=document.getElementById('tour-vr');if(!b||!navigator.xr||!navigator.xr.isSessionSupported)return;
+navigator.xr.isSessionSupported('immersive-vr').then(function(ok){if(!ok)return;b.href='/tour/?mode=vr';b.removeAttribute('aria-disabled');b.removeAttribute('role');b.classList.add('device--on');b.title='Take a tour of our place in your VR headset';}).catch(function(){});})();
+</script>
 </body>
 </html>

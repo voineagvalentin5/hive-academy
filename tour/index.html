@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Take the tour · Hive Academy</title>
+<meta name="description" content="Take a tour of our place: walk into the Hive Academy, from the entrance doors to the teaching floor, in your browser or a VR headset. Preview.">
+<meta name="theme-color" content="#0e0e0f">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preload" href="vendor/fonts/inter-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="app.css?v=20261129a">
+<script type="importmap">{"imports":{"three":"./vendor/build/three.module.js","three/addons/":"./vendor/jsm/"}}</script>
+</head>
+<body>
+<!-- chl-bc -->
+<nav class="bc" aria-label="Breadcrumb">
+  <div class="bc__in">
+    <ol class="bc__list">
+      <li class="bc__item bc__item--home"><a href="https://codex-hive.com" aria-label="Codex Hive Labs, codex-hive.com"><picture><source type="image/webp" srcset="/chl-assets/codex-hive-mark-1x.webp 1x, /chl-assets/codex-hive-mark-2x.webp 2x, /chl-assets/codex-hive-mark-3x.webp 3x"><img src="/chl-assets/codex-hive-mark-1x.png" srcset="/chl-assets/codex-hive-mark-1x.png 1x, /chl-assets/codex-hive-mark-2x.png 2x, /chl-assets/codex-hive-mark-3x.png 3x" width="26" height="32" alt="" decoding="async"></picture><span class="bc__t">Codex Hive <span class="bc__labs">Labs</span></span></a></li>
+      <li class="bc__item bc__item--academy"><a href="/" aria-label="Hive Academy"><span class="bc__t">Hive Academy</span></a></li>
+      <li class="bc__item bc__item--module"><span class="cur" aria-current="page">Tour</span></li>
+    </ol>
+    <span class="bc__badge">Preview</span>
+  </div>
+</nav>
+<!-- /chl-bc -->
+
+<main class="stage">
+  <canvas id="scene" aria-label="Hive Academy, interactive 3D tour from the entrance to the teaching floor"></canvas>
+
+  <div id="loading" class="loading" role="progressbar" aria-label="Loading the tour" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <div class="loading__card">
+      <p class="loading__eyebrow">Hive Academy</p>
+      <h1 class="loading__title">Opening the doors</h1>
+      <div class="loading__track"><div id="load-bar" class="loading__bar"></div></div>
+      <p class="loading__meta"><span id="load-pct">0%</span> <span id="load-msg">· about 5 MB</span></p>
+    </div>
+  </div>
+
+  <section id="intro" class="intro" aria-labelledby="intro-title" hidden>
+    <div class="intro__card">
+      <p class="intro__eyebrow">Take the tour</p>
+      <h2 id="intro-title" class="intro__title">Take a tour of our place.</h2>
+      <p class="intro__text">Walk in from the entrance steps, through the doors and down the aisle to the teaching floor.</p>
+      <div class="intro__actions">
+        <button id="start" class="btn btn--gold" type="button">Start tour</button>
+        <button id="vr" class="btn btn--gold btn--vr" type="button" hidden>Enter VR</button>
+        <button id="free" class="btn btn--ghost" type="button">Explore on my own</button>
+      </div>
+      <p id="vr-note" class="intro__note" hidden>Put on your headset and press Enter VR. Left stick walks, right stick turns, trigger starts or stops the guided walk.</p>
+      <a class="intro__back" href="/">← Back to Academy</a>
+    </div>
+  </section>
+
+  <section id="done" class="intro intro--done" aria-labelledby="done-title" hidden>
+    <div class="intro__card">
+      <p class="intro__eyebrow">Teaching floor</p>
+      <h2 id="done-title" class="intro__title">You made it in.</h2>
+      <p class="intro__text">This is where classes will happen. Look around, or walk it again.</p>
+      <div class="intro__actions">
+        <button id="again" class="btn btn--gold" type="button">Walk it again</button>
+        <button id="stay" class="btn btn--ghost" type="button">Look around</button>
+      </div>
+      <a class="intro__back" href="/">← Back to Academy</a>
+    </div>
+  </section>
+
+  <div class="hud" id="hud">
+    <p class="hint hint--desk">Drag to look · <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> to walk · <kbd>Shift</kbd> to hurry</p>
+    <p class="hint hint--touch">Drag to look · use the stick to walk</p>
+    <div class="hud__row">
+      <button id="tour" class="pill" type="button">Guided walk</button>
+      <button id="reset" class="pill" type="button">Back to the doors</button>
+      <button id="vr2" class="pill pill--gold" type="button" hidden>Enter VR</button>
+      <a class="pill" href="/">Back to Academy</a>
+    </div>
+    <p id="status" class="status" hidden></p>
+  </div>
+  <div id="joy" class="joy" aria-hidden="true"><div id="joy-knob" class="joy__knob"></div></div>
+  <p class="disclaimer"><em>In-engine preview · walk-in route only</em></p>
+</main>
+
+<script>window.TOUR_VERSION='20261129a';window.TOUR_SIZE=5250820;</script>
+<script type="module" src="app.js?v=20261129a"></script>
+</body>
+</html>
