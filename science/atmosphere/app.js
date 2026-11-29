@@ -16,12 +16,13 @@ const AZ0 = GAP / 2;
 const AZ1 = Math.PI * 2 - GAP / 2;
 
 const LAYERS = [
-  { id: 'troposphere', km0: 0, km1: 12, color: 0xc99a4b, opacity: 0.42, emissive: 0.28 },
-  { id: 'stratosphere', km0: 12, km1: 50, color: 0x6e9ec4, opacity: 0.34, emissive: 0.22 },
-  { id: 'mesosphere', km0: 50, km1: 85, color: 0x8d78b8, opacity: 0.3, emissive: 0.22 },
-  { id: 'thermosphere', km0: 85, km1: THERMO_TOP, color: 0x4e86a8, opacity: 0.2, emissive: 0.2 },
-  { id: 'exosphere', km0: THERMO_TOP, km1: 10000, color: 0xd2c6b4, opacity: 0.12, emissive: 0.16 },
+  { id: 'troposphere', km0: 0, km1: 12, color: 0x8fb4d4, opacity: 0.22 },
+  { id: 'stratosphere', km0: 12, km1: 50, color: 0x6aa4d8, opacity: 0.16 },
+  { id: 'mesosphere', km0: 50, km1: 85, color: 0x4a62b0, opacity: 0.14 },
+  { id: 'thermosphere', km0: 85, km1: THERMO_TOP, color: 0x3a4a86, opacity: 0.10 },
+  { id: 'exosphere', km0: THERMO_TOP, km1: 10000, color: 0x6a625c, opacity: 0.07 },
 ];
+const SUN = new THREE.Vector3(0.72, 0.2, -0.66).normalize();
 
 const ORDER = [...document.querySelectorAll('.lesson[data-layer]')].map((n) => n.dataset.layer);
 
@@ -136,13 +137,16 @@ function setPressed(id) {
 }
 
 function frameFor(id) {
-  if (!id) return { radius: 14.4, theta: 0.52, phi: 1.16 };
+  // 34° vertical FOV. Distance is chosen so the selected shell, the Earth, and the cut all sit in frame.
+  if (!id) return { radius: 8.5, theta: 0.78, phi: 1.18 };
   const layer = LAYERS.find((l) => l.id === id);
+  const inner = layer.km0 === 0 ? EARTH_R : radiusAt(layer.km0);
   const outer = radiusAt(layer.km1);
+  const dist = (Math.max(outer, EARTH_R) * 1.42) / Math.tan(THREE.MathUtils.degToRad(17));
   return {
-    radius: Math.max(3.15, Math.min(13.5, outer * 2.25)),
-    theta: 0.42,
-    phi: 1.1,
+    radius: THREE.MathUtils.clamp(dist, inner + 1.35, 15.5),
+    theta: 0.82,
+    phi: 1.2,
   };
 }
 
@@ -160,7 +164,9 @@ function select(id, opts = {}) {
   }
   labelsEl.querySelectorAll('.tag').forEach((el) => {
     const owners = (el.dataset.for || '').split(' ');
-    el.classList.toggle('is-on', !!id && owners.includes(id));
+    const on = !!id && owners.includes(id);
+    el.classList.toggle('is-on', on);
+    el.classList.toggle('is-dim', !!id && !on);
   });
 }
 
@@ -287,69 +293,31 @@ function highlightGraph(id) {
 
 /* ---------- 3D ---------- */
 
-function paintEarth() {
-  const W = 512, H = 256;
-  const c = document.createElement('canvas');
-  c.width = W; c.height = H;
-  const g = c.getContext('2d');
-  const ocean = g.createLinearGradient(0, 0, 0, H);
-  ocean.addColorStop(0, '#1a3d5c');
-  ocean.addColorStop(0.5, '#14344e');
-  ocean.addColorStop(1, '#1a3d5c');
-  g.fillStyle = ocean;
-  g.fillRect(0, 0, W, H);
-  g.fillStyle = '#e4dfd4';
-  g.fillRect(0, 0, W, 14);
-  g.fillRect(0, H - 14, W, 14);
-  g.fillStyle = '#c4a15a';
-  const blob = (lon, lat, rx, ry, rot) => {
-    const x = ((lon + 180) / 360) * W;
-    const y = ((90 - lat) / 180) * H;
-    g.save();
-    g.translate(x, y);
-    g.rotate(rot);
-    g.beginPath();
-    g.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
-    g.fill();
-    g.restore();
-  };
-  // Stylized land, centered so Africa and Europe face the opening. Not a chart.
-  blob(10, 48, 22, 14, -0.2);
-  blob(20, 8, 26, 32, 0.15);
-  blob(48, 26, 16, 10, 0);
-  blob(80, 50, 36, 16, 0.05);
-  blob(100, 28, 24, 14, 0.2);
-  blob(130, -22, 18, 12, -0.2);
-  blob(-70, -12, 18, 30, 0.45);
-  blob(-100, 46, 40, 22, -0.25);
-  blob(-150, 64, 18, 10, 0.4);
-  blob(-40, 72, 16, 10, 0);
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
-  tex.wrapS = THREE.RepeatWrapping;
-  return tex;
-}
-
-function cloudAlpha() {
-  const c = document.createElement('canvas');
-  c.width = 256; c.height = 128;
-  const g = c.getContext('2d');
-  g.clearRect(0, 0, 256, 128);
-  for (const [x, y, rx, ry, a] of [[36, 40, 30, 14, 0.75], [100, 36, 26, 12, 0.6], [168, 48, 34, 16, 0.7], [220, 32, 20, 10, 0.55], [70, 78, 28, 12, 0.5], [150, 80, 36, 14, 0.65], [40, 20, 16, 8, 0.4]]) {
-    g.fillStyle = `rgba(255,255,255,${a})`;
-    g.beginPath();
-    g.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
-    g.fill();
+const EARTH_VS = `
+  varying vec3 vNormal;
+  varying vec3 vWorld;
+  varying vec2 vUv;
+  void main() {
+    vec4 world = modelMatrix * vec4(position, 1.0);
+    vWorld = world.xyz;
+    vNormal = normalize(mat3(modelMatrix) * normal);
+    vUv = uv;
+    gl_Position = projectionMatrix * viewMatrix * world;
   }
-  const tex = new THREE.CanvasTexture(c);
-  if ('NoColorSpace' in THREE) tex.colorSpace = THREE.NoColorSpace;
+`;
+
+let requestDraw = () => {};
+function loadMap(url, anisotropy) {
+  const tex = new THREE.TextureLoader().load(url, () => requestDraw());
+  tex.colorSpace = THREE.NoColorSpace || THREE.LinearSRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
+  tex.anisotropy = anisotropy;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
   return tex;
 }
 
-function buildShell(r0, r1, bias) {
-  const nAz = 36, nPhi = 24;
+function buildShell(r0, r1, bias, nAz = 32, nPhi = 22) {
   const pos = [], nrm = [], idx = [];
   const push = (x, y, z, nx, ny, nz) => {
     pos.push(x, y, z);
@@ -403,8 +371,7 @@ function buildShell(r0, r1, bias) {
   return g;
 }
 
-function buildSheet(r) {
-  const nAz = 32, nPhi = 20;
+function buildSheet(r, nAz = 40, nPhi = 28) {
   const pos = [], nrm = [], uv = [], idx = [];
   const push = (x, y, z, nx, ny, nz, u, v) => {
     pos.push(x, y, z); nrm.push(nx, ny, nz); uv.push(u, v);
@@ -436,17 +403,47 @@ function buildSheet(r) {
   return g;
 }
 
-function glassMaterial(color, opacity, emissive) {
-  return new THREE.MeshStandardMaterial({
-    color,
-    emissive: color,
-    emissiveIntensity: emissive,
-    roughness: 0.48,
-    metalness: 0.02,
+function layerMaterial(color, opacity, additive) {
+  return new THREE.ShaderMaterial({
     transparent: true,
-    opacity,
-    side: THREE.DoubleSide,
     depthWrite: false,
+    side: THREE.DoubleSide,
+    toneMapped: false,
+    blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending,
+    uniforms: {
+      uColor: { value: new THREE.Color(color) },
+      uOpacity: { value: opacity },
+      uSun: { value: SUN.clone() },
+    },
+    vertexShader: `
+      varying vec3 vNormal;
+      varying vec3 vWorld;
+      void main() {
+        vec4 world = modelMatrix * vec4(position, 1.0);
+        vWorld = world.xyz;
+        vNormal = normalize(mat3(modelMatrix) * normal);
+        gl_Position = projectionMatrix * viewMatrix * world;
+      }
+    `,
+    fragmentShader: `
+      varying vec3 vNormal;
+      varying vec3 vWorld;
+      uniform vec3 uColor;
+      uniform float uOpacity;
+      uniform vec3 uSun;
+      void main() {
+        vec3 N = normalize(vNormal);
+        vec3 V = normalize(cameraPosition - vWorld);
+        float fres = pow(1.0 - abs(dot(N, V)), 1.55);
+        float ndl = dot(N, normalize(uSun));
+        float light = 0.42 + 0.58 * smoothstep(-0.35, 0.55, ndl);
+        float shell = 0.28 + 0.72 * fres;
+        vec3 col = uColor * (0.65 + 0.7 * fres) * light;
+        float alpha = uOpacity * shell * (0.75 + 0.25 * light);
+        if (alpha < 0.012) discard;
+        gl_FragColor = vec4(col, alpha);
+      }
+    `,
   });
 }
 
@@ -471,64 +468,157 @@ function orbitXYZ(t, r) {
   return new THREE.Vector3(-cy * s, cy * c, Math.sin(t) * r);
 }
 
-function makeAurora() {
-  const pos = [], col = [], idx = [];
-  const pushRibbon = (r0, r1, phi, az, azLen) => {
-    const segs = 8;
+function curtainGeometry(ribbons) {
+  const pos = [], col = [], uv = [], idx = [];
+  for (const ribbon of ribbons) {
+    const { r0, r1, phi, az, azLen, c0, c1, segs } = ribbon;
     const base = pos.length / 3;
     for (let i = 0; i <= segs; i++) {
       const a = az + (azLen * i) / segs;
-      const wave = Math.sin(i * 1.4) * 0.045;
-      for (const [r, top] of [[r0, 0], [r1, 1]]) {
-        const p = phi + wave;
+      const wave = Math.sin(i * 1.7) * 0.04;
+      const u = i / segs;
+      for (const [r, v, c] of [[r0, 0, c0], [r1, 1, c1]]) {
+        const p = phi + wave * (v ? 1.4 : 0.6);
         const sp = Math.sin(p), cp = Math.cos(p);
         pos.push(r * sp * Math.cos(a), r * cp, r * sp * Math.sin(a));
-        if (top) col.push(0.95, 0.78, 0.42);
-        else col.push(0.35, 0.95, 0.58);
+        col.push(c[0], c[1], c[2]);
+        uv.push(u, v);
       }
     }
     for (let i = 0; i < segs; i++) {
       const a = base + i * 2;
       idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
     }
-  };
-  for (let i = 0; i < 4; i++) pushRibbon(radiusAt(125), radiusAt(230), 0.32 + i * 0.035, -0.2 + i * 0.24, 0.2);
+  }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.setIndex(idx);
   g.computeBoundingSphere();
-  const mat = new THREE.MeshBasicMaterial({
-    vertexColors: true,
+  return g;
+}
+
+function curtainMaterial() {
+  return new THREE.ShaderMaterial({
     transparent: true,
-    opacity: 0.8,
-    blending: THREE.AdditiveBlending,
     depthWrite: false,
-    toneMapped: false,
     side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending,
+    toneMapped: false,
+    uniforms: { uTime: { value: 0 }, uOpacity: { value: 0.85 } },
+    vertexShader: `
+      attribute vec3 color;
+      varying vec3 vColor;
+      varying vec2 vUv;
+      void main() {
+        vColor = color;
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      varying vec3 vColor;
+      varying vec2 vUv;
+      uniform float uTime;
+      uniform float uOpacity;
+      void main() {
+        float columns = 0.55 + 0.45 * sin(vUv.x * 28.0 + uTime * 1.6);
+        float body = smoothstep(0.0, 0.12, vUv.y) * smoothstep(1.0, 0.2, vUv.y);
+        float alpha = body * columns * uOpacity;
+        if (alpha < 0.02) discard;
+        gl_FragColor = vec4(vColor, alpha);
+      }
+    `,
   });
-  const mesh = new THREE.Mesh(g, mat);
+}
+
+function makeAurora(segs) {
+  const green = [0.25, 1.0, 0.55];
+  const red = [1.0, 0.28, 0.32];
+  const gold = [0.85, 0.95, 0.55];
+  const ribbons = [];
+  for (let i = 0; i < 4; i++) {
+    ribbons.push({
+      r0: radiusAt(120), r1: radiusAt(155), phi: 0.58 + i * 0.035,
+      az: 0.35 + i * 0.14, azLen: 0.16, c0: green, c1: gold, segs,
+    });
+    ribbons.push({
+      r0: radiusAt(155), r1: radiusAt(195), phi: 0.52 + i * 0.03,
+      az: 0.4 + i * 0.14, azLen: 0.14, c0: gold, c1: red, segs,
+    });
+  }
+  const mesh = new THREE.Mesh(curtainGeometry(ribbons), curtainMaterial());
   mesh.userData.layer = 'thermosphere';
   mesh.userData.dimmable = true;
-  mesh.userData.baseOpacity = 0.8;
-  mesh.userData.gain = 1;
+  mesh.userData.baseOpacity = 0.9;
   mesh.userData.aurora = true;
-  mesh.renderOrder = 8;
+  mesh.renderOrder = 12;
   return mesh;
 }
 
+function appendGeometry(target, geometry, matrix, color) {
+  const g = geometry.clone();
+  g.applyMatrix4(matrix);
+  const pos = g.getAttribute('position');
+  const nrm = g.getAttribute('normal');
+  const base = target.pos.length / 3;
+  for (let i = 0; i < pos.count; i++) {
+    target.pos.push(pos.getX(i), pos.getY(i), pos.getZ(i));
+    target.nrm.push(nrm.getX(i), nrm.getY(i), nrm.getZ(i));
+    target.col.push(color[0], color[1], color[2]);
+  }
+  const index = g.getIndex();
+  for (let i = 0; i < index.count; i++) target.idx.push(base + index.getX(i));
+  g.dispose();
+}
+
+function appendBox(target, size, center, color) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(size[0], size[1], size[2]));
+  mesh.position.set(center[0], center[1], center[2]);
+  mesh.updateMatrix();
+  appendGeometry(target, mesh.geometry, mesh.matrix, color);
+  mesh.geometry.dispose();
+}
+
+function coloredMesh(parts) {
+  const bag = { pos: [], nrm: [], col: [], idx: [] };
+  for (const part of parts) appendBox(bag, part.size, part.at, part.color);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(bag.pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(bag.nrm, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(bag.col, 3));
+  g.setIndex(bag.idx);
+  g.computeBoundingSphere();
+  return g;
+}
+
 function makeISS() {
-  const bodyMat = new THREE.MeshStandardMaterial({ color: 0xf3efe6, roughness: 0.4, metalness: 0.25, emissive: 0x8a7048, emissiveIntensity: 0.35 });
-  const panelMat = new THREE.MeshStandardMaterial({ color: 0xe0b56a, roughness: 0.35, metalness: 0.2, emissive: 0xc99a4b, emissiveIntensity: 0.45 });
-  const body = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.028, 0.028), bodyMat);
-  const p1 = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.004, 0.05), panelMat);
-  p1.position.x = 0.12;
-  const p2 = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.004, 0.05), panelMat);
-  p2.position.x = -0.12;
-  const group = new THREE.Group();
-  group.add(body, p1, p2);
-  for (const m of [body, p1, p2]) m.userData.layer = 'thermosphere';
-  return group;
+  const white = [0.86, 0.88, 0.9];
+  const module = [0.78, 0.8, 0.84];
+  const panel = [0.18, 0.32, 0.55];
+  const gold = [0.72, 0.58, 0.28];
+  const parts = [
+    { size: [0.22, 0.012, 0.012], at: [0, 0, 0], color: white },
+    { size: [0.05, 0.02, 0.02], at: [0.02, 0, 0], color: module },
+    { size: [0.04, 0.018, 0.018], at: [-0.04, 0, 0], color: module },
+    { size: [0.028, 0.016, 0.016], at: [0.07, 0, 0], color: white },
+    { size: [0.09, 0.0022, 0.028], at: [0.16, 0, 0.02], color: panel },
+    { size: [0.09, 0.0022, 0.028], at: [0.16, 0, -0.02], color: panel },
+    { size: [0.09, 0.0022, 0.028], at: [-0.12, 0, 0.02], color: panel },
+    { size: [0.09, 0.0022, 0.028], at: [-0.12, 0, -0.02], color: panel },
+    { size: [0.02, 0.0016, 0.045], at: [0.04, 0.01, 0], color: gold },
+  ];
+  const mat = new THREE.MeshStandardMaterial({
+    vertexColors: true, roughness: 0.45, metalness: 0.35,
+    emissive: 0x223044, emissiveIntensity: 0.35,
+    transparent: true, opacity: 1,
+  });
+  const mesh = new THREE.Mesh(coloredMesh(parts), mat);
+  mesh.userData.layer = 'thermosphere';
+  mesh.userData.dimmable = true;
+  mesh.userData.baseOpacity = 1;
+  return mesh;
 }
 
 function init3D() {
@@ -547,122 +637,314 @@ function init3D() {
   renderer.toneMappingExposure = 1.08;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(34, 1, 0.08, 140);
-  const view = { radius: 14.4, theta: 0.52, phi: 1.16 };
+  const camera = new THREE.PerspectiveCamera(34, 1, 0.08, 160);
+  const home = frameFor(null);
+  const view = { radius: home.radius, theta: home.theta, phi: home.phi };
   const target = { ...view };
   const pickables = [];
   const dimmable = [];
+  const q = small ? '1k' : '2k';
+  const aniso = small ? 2 : 4;
+  const seg = small
+    ? { earth: [40, 24], sheet: [28, 18], shell: [24, 16], stars: 110 }
+    : { earth: [64, 40], sheet: [40, 28], shell: [32, 22], stars: 180 };
 
-  scene.add(new THREE.AmbientLight(0xf4ead8, 0.62));
-  scene.add(new THREE.HemisphereLight(0xffe6bf, 0x1a3350, 0.45));
-  const sun = new THREE.DirectionalLight(0xfff4e2, 1.7);
-  sun.position.set(9, 4.2, 3.2);
+  scene.add(new THREE.AmbientLight(0x1a2438, 0.22));
+  const sun = new THREE.DirectionalLight(0xfff2dd, 2.35);
+  sun.position.copy(SUN).multiplyScalar(12);
   scene.add(sun);
-  const fill = new THREE.DirectionalLight(0x8eb4d4, 0.38);
-  fill.position.set(-6, -2, -4);
-  scene.add(fill);
+
+  const dayMap = loadMap(`textures/earth-day-${q}.jpg`, aniso);
+  const nightMap = loadMap(`textures/earth-night-${q}.jpg`, aniso);
+  const specMap = loadMap(`textures/earth-spec-${q}.jpg`, aniso);
+  const cloudMap = loadMap(`textures/clouds-${q}.jpg`, aniso);
 
   const earth = new THREE.Mesh(
-    new THREE.SphereGeometry(EARTH_R * 0.992, 40, 28),
-    new THREE.MeshStandardMaterial({ map: paintEarth(), roughness: 0.82, metalness: 0.04 }),
+    new THREE.SphereGeometry(EARTH_R * 0.992, seg.earth[0], seg.earth[1]),
+    new THREE.ShaderMaterial({
+      toneMapped: false,
+      uniforms: {
+        dayMap: { value: dayMap },
+        nightMap: { value: nightMap },
+        specMap: { value: specMap },
+        uSun: { value: SUN.clone() },
+      },
+      vertexShader: EARTH_VS,
+      fragmentShader: `
+        varying vec3 vNormal;
+        varying vec3 vWorld;
+        varying vec2 vUv;
+        uniform sampler2D dayMap;
+        uniform sampler2D nightMap;
+        uniform sampler2D specMap;
+        uniform vec3 uSun;
+        void main() {
+          vec3 N = normalize(vNormal);
+          vec3 L = normalize(uSun);
+          vec3 V = normalize(cameraPosition - vWorld);
+          float ndl = dot(N, L);
+          float day = smoothstep(-0.15, 0.22, ndl);
+          vec3 dayC = texture2D(dayMap, vUv).rgb;
+          vec3 nightC = max(texture2D(nightMap, vUv).rgb - vec3(0.02, 0.02, 0.05), 0.0);
+          nightC = pow(nightC, vec3(0.72)) * vec3(1.05, 0.98, 0.82);
+          vec3 H = normalize(L + V);
+          float spec = pow(max(dot(N, H), 0.0), 42.0) * texture2D(specMap, vUv).r * smoothstep(-0.05, 0.35, ndl);
+          vec3 color = mix(nightC, dayC, day) + vec3(1.0, 0.97, 0.92) * spec * 0.7;
+          gl_FragColor = vec4(color, 1.0);
+        }
+      `,
+    }),
   );
   earth.userData.layer = 'troposphere';
   scene.add(earth);
   pickables.push(earth);
 
+  const rim = new THREE.Mesh(
+    new THREE.SphereGeometry(EARTH_R * 1.035, seg.sheet[0], seg.sheet[1]),
+    new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE.FrontSide,
+      toneMapped: false,
+      blending: THREE.NormalBlending,
+      uniforms: { uSun: { value: SUN.clone() } },
+      vertexShader: EARTH_VS,
+      fragmentShader: `
+        varying vec3 vNormal;
+        varying vec3 vWorld;
+        uniform vec3 uSun;
+        void main() {
+          vec3 N = normalize(vNormal);
+          vec3 V = normalize(cameraPosition - vWorld);
+          float fres = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 2.6);
+          float ndl = dot(N, normalize(uSun));
+          float warm = smoothstep(0.4, -0.35, ndl);
+          vec3 col = mix(vec3(0.40, 0.66, 1.0), vec3(1.0, 0.52, 0.26), warm);
+          float alpha = fres * mix(0.92, 0.55, warm);
+          if (alpha < 0.02) discard;
+          gl_FragColor = vec4(col, alpha);
+        }
+      `,
+    }),
+  );
+  rim.renderOrder = 2;
+  scene.add(rim);
+
   for (const layer of LAYERS) {
-    const r0 = layer.km0 === 0 ? EARTH_R * 1.002 : radiusAt(layer.km0) + 0.01;
-    const r1 = radiusAt(layer.km1) - 0.006;
-    const mat = glassMaterial(layer.color, layer.opacity, layer.emissive);
-    const mesh = new THREE.Mesh(buildShell(r0, r1, 0), mat);
+    const r0 = layer.km0 === 0 ? EARTH_R * 1.004 : radiusAt(layer.km0) + 0.012;
+    const r1 = radiusAt(layer.km1) - 0.008;
+    const mat = layerMaterial(layer.color, layer.opacity, false);
+    const mesh = new THREE.Mesh(buildShell(r0, r1, 0, seg.shell[0], seg.shell[1]), mat);
     mesh.userData.layer = layer.id;
     mesh.userData.dimmable = true;
     mesh.userData.baseOpacity = layer.opacity;
-    mesh.userData.baseEmissive = layer.emissive;
-    mesh.renderOrder = 1 + LAYERS.indexOf(layer);
+    mesh.renderOrder = 3 + LAYERS.indexOf(layer);
     scene.add(mesh);
     pickables.push(mesh);
     dimmable.push(mesh);
   }
 
-  const ozoneMat = glassMaterial(0xb6f3c8, 0.78, 0.7);
-  ozoneMat.polygonOffset = true;
-  ozoneMat.polygonOffsetFactor = -2;
-  ozoneMat.polygonOffsetUnits = -2;
-  const ozone = new THREE.Mesh(buildShell(radiusAt(24), radiusAt(40), 0.025), ozoneMat);
+  const ozone = new THREE.Mesh(
+    buildShell(radiusAt(26), radiusAt(38), 0.02, seg.shell[0], Math.max(10, seg.shell[1] - 4)),
+    layerMaterial(0x7dffc4, 0.2, true),
+  );
   ozone.userData.layer = 'stratosphere';
   ozone.userData.dimmable = true;
-  ozone.userData.baseOpacity = 0.55;
-  ozone.userData.baseEmissive = 0.45;
-  ozone.renderOrder = 6;
+  ozone.userData.baseOpacity = 0.2;
+  ozone.renderOrder = 9;
   scene.add(ozone);
   pickables.push(ozone);
   dimmable.push(ozone);
 
-  const clouds = new THREE.Mesh(buildSheet(radiusAt(6)), new THREE.MeshStandardMaterial({
-    color: 0xf7f4ee,
-    alphaMap: cloudAlpha(),
+  const clouds = new THREE.Mesh(buildSheet(EARTH_R * 1.012, seg.sheet[0], seg.sheet[1]), new THREE.ShaderMaterial({
     transparent: true,
-    opacity: 1,
     depthWrite: false,
-    roughness: 1,
-    metalness: 0,
     side: THREE.DoubleSide,
-    emissive: 0xe7e2d8,
-    emissiveIntensity: 0.2,
+    toneMapped: false,
+    uniforms: {
+      cloudMap: { value: cloudMap },
+      uOffset: { value: 0 },
+      uOpacity: { value: 0.72 },
+      uSun: { value: SUN.clone() },
+    },
+    vertexShader: EARTH_VS,
+    fragmentShader: `
+      varying vec3 vNormal;
+      varying vec3 vWorld;
+      varying vec2 vUv;
+      uniform sampler2D cloudMap;
+      uniform float uOffset;
+      uniform float uOpacity;
+      uniform vec3 uSun;
+      void main() {
+        float d = texture2D(cloudMap, vUv + vec2(uOffset, 0.0)).r;
+        if (d < 0.08) discard;
+        float ndl = dot(normalize(vNormal), normalize(uSun));
+        float light = 0.25 + 0.75 * smoothstep(-0.2, 0.45, ndl);
+        float alpha = smoothstep(0.08, 0.55, d) * uOpacity * light;
+        gl_FragColor = vec4(vec3(0.95, 0.96, 0.98) * light, alpha);
+      }
+    `,
   }));
   clouds.userData.layer = 'troposphere';
   clouds.userData.dimmable = true;
-  clouds.userData.baseOpacity = 1;
-  clouds.userData.baseEmissive = 0.2;
-  clouds.renderOrder = 7;
+  clouds.userData.baseOpacity = 0.72;
+  clouds.renderOrder = 8;
   scene.add(clouds);
   pickables.push(clouds);
   dimmable.push(clouds);
 
-  const ringMat = (color, opacity) => new THREE.MeshBasicMaterial({
-    color, transparent: true, opacity, depthWrite: false, toneMapped: false,
+  const stormBag = { pos: [], nrm: [], col: [], idx: [] };
+  const puff = new THREE.SphereGeometry(1, 10, 8);
+  const puffMesh = new THREE.Mesh(puff);
+  for (const [x, y, z, s] of [[0, 0, 0, 0.07], [0.045, 0.04, 0.01, 0.055], [-0.03, 0.055, 0.015, 0.045], [0.01, 0.09, 0, 0.032]]) {
+    puffMesh.position.set(x, y, z);
+    puffMesh.scale.set(s, s * 1.15, s);
+    puffMesh.updateMatrix();
+    appendGeometry(stormBag, puff, puffMesh.matrix, [0.96, 0.97, 1]);
+  }
+  puff.dispose();
+  const storm = new THREE.Mesh(
+    new THREE.BufferGeometry(),
+    new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: 0.78, roughness: 1, depthWrite: false, emissive: 0xe7eef6, emissiveIntensity: 0.2 }),
+  );
+  storm.geometry.setAttribute('position', new THREE.Float32BufferAttribute(stormBag.pos, 3));
+  storm.geometry.setAttribute('normal', new THREE.Float32BufferAttribute(stormBag.nrm, 3));
+  storm.geometry.setAttribute('color', new THREE.Float32BufferAttribute(stormBag.col, 3));
+  storm.geometry.setIndex(stormBag.idx);
+  storm.position.copy(anchor(radiusAt(11), 0.08, 1.2));
+  storm.lookAt(0, 0, 0);
+  storm.userData.layer = 'troposphere';
+  storm.userData.dimmable = true;
+  storm.userData.baseOpacity = 0.72;
+  storm.renderOrder = 8;
+  scene.add(storm);
+  pickables.push(storm);
+  dimmable.push(storm);
+
+  const nlc = new THREE.Mesh(curtainGeometry([{
+    r0: radiusAt(80), r1: radiusAt(86), phi: 0.34, az: -0.2, azLen: 0.7,
+    c0: [0.75, 0.9, 1], c1: [0.9, 0.95, 1], segs: small ? 10 : 16,
+  }]), curtainMaterial());
+  nlc.material.uniforms.uOpacity.value = 0.45;
+  nlc.userData.layer = 'mesosphere';
+  nlc.userData.dimmable = true;
+  nlc.userData.baseOpacity = 0.45;
+  nlc.userData.aurora = true;
+  nlc.renderOrder = 11;
+  scene.add(nlc);
+  dimmable.push(nlc);
+
+  const meteor = new THREE.Mesh(curtainGeometry([{
+    r0: radiusAt(62), r1: radiusAt(74), phi: 1.35, az: 0.05, azLen: 0.01,
+    c0: [1, 0.45, 0.15], c1: [1, 0.95, 0.8], segs: 1,
+  }]), curtainMaterial());
+  // A long streak: rebuild as a thin ribbon along azimuth.
+  meteor.geometry.dispose();
+  meteor.geometry = curtainGeometry([{
+    r0: radiusAt(72), r1: radiusAt(76), phi: 1.05, az: 1.05, azLen: 0.7,
+    c0: [1.0, 0.28, 0.08], c1: [1.0, 0.95, 0.8], segs: 14,
+  }]);
+  meteor.material = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, side: THREE.DoubleSide,
+    blending: THREE.AdditiveBlending, toneMapped: false,
+    uniforms: { uOpacity: { value: 1 } },
+    vertexShader: `
+      varying vec2 vUv;
+      void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+    `,
+    fragmentShader: `
+      varying vec2 vUv;
+      uniform float uOpacity;
+      void main() {
+        float head = smoothstep(0.15, 1.0, vUv.x);
+        float alpha = head * uOpacity;
+        vec3 col = mix(vec3(0.55, 0.12, 0.04), vec3(1.0, 0.96, 0.86), head);
+        gl_FragColor = vec4(col, alpha);
+      }
+    `,
   });
-  const addRing = (km, tube, color, opacity) => {
-    const mesh = new THREE.Mesh(new THREE.TorusGeometry(radiusAt(km) + 0.012, tube, 5, 64), ringMat(color, opacity));
-    mesh.rotation.x = Math.PI / 2;
-    mesh.renderOrder = 9;
-    scene.add(mesh);
-    return mesh;
-  };
-  addRing(12, 0.008, 0xe0b56a, 0.85);
-  addRing(50, 0.008, 0xe0b56a, 0.8);
-  addRing(85, 0.008, 0xe0b56a, 0.8);
-  addRing(100, 0.014, 0xffd36b, 1);
+  meteor.userData.layer = 'mesosphere';
+  meteor.userData.dimmable = true;
+  meteor.userData.baseOpacity = 1;
+  meteor.renderOrder = 11;
+  scene.add(meteor);
+  pickables.push(meteor);
+  dimmable.push(meteor);
+
+  const ringBag = { pos: [], nrm: [], col: [], idx: [] };
+  for (const [km, tube, color] of [[12, 0.0042, [0.88, 0.72, 0.42]], [50, 0.0042, [0.88, 0.72, 0.42]], [85, 0.0042, [0.88, 0.72, 0.42]], [100, 0.0065, [1.0, 0.83, 0.42]]]) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(radiusAt(km) + 0.01, tube, 4, small ? 40 : 56));
+    ring.rotation.x = Math.PI / 2;
+    ring.updateMatrix();
+    const g = ring.geometry;
+    g.applyMatrix4(ring.matrix);
+    const pos = g.getAttribute('position');
+    const nrm = g.getAttribute('normal');
+    const base = ringBag.pos.length / 3;
+    for (let i = 0; i < pos.count; i++) {
+      ringBag.pos.push(pos.getX(i), pos.getY(i), pos.getZ(i));
+      ringBag.nrm.push(nrm.getX(i), nrm.getY(i), nrm.getZ(i));
+      ringBag.col.push(color[0], color[1], color[2]);
+    }
+    const index = g.getIndex();
+    for (let i = 0; i < index.count; i++) ringBag.idx.push(base + index.getX(i));
+    g.dispose();
+  }
+  const rings = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({
+    vertexColors: true, transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false,
+  }));
+  rings.geometry.setAttribute('position', new THREE.Float32BufferAttribute(ringBag.pos, 3));
+  rings.geometry.setAttribute('normal', new THREE.Float32BufferAttribute(ringBag.nrm, 3));
+  rings.geometry.setAttribute('color', new THREE.Float32BufferAttribute(ringBag.col, 3));
+  rings.geometry.setIndex(ringBag.idx);
+  rings.renderOrder = 13;
+  scene.add(rings);
 
   const issR = radiusAt(400);
   const orbitPts = [];
-  for (let i = 0; i <= 160; i++) orbitPts.push(orbitXYZ((i / 160) * Math.PI * 2, issR));
+  for (let i = 0; i < 128; i++) orbitPts.push(orbitXYZ((i / 128) * Math.PI * 2, issR));
   const orbit = new THREE.LineLoop(
     new THREE.BufferGeometry().setFromPoints(orbitPts),
-    new THREE.LineBasicMaterial({ color: 0xffd36b, transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false }),
+    new THREE.LineBasicMaterial({ color: 0xe0b56a, transparent: true, opacity: 0.55, depthWrite: false, toneMapped: false }),
   );
-  orbit.renderOrder = 9;
+  orbit.renderOrder = 13;
   scene.add(orbit);
 
   const iss = makeISS();
   scene.add(iss);
-  pickables.push(...iss.children);
+  pickables.push(iss);
+  dimmable.push(iss);
   let issT = 0.35;
+  let meteorT = 0.2;
 
-  const aurora = makeAurora();
+  const aurora = makeAurora(small ? 6 : 10);
   scene.add(aurora);
   pickables.push(aurora);
   dimmable.push(aurora);
 
+  const satGeo = new THREE.BoxGeometry(0.035, 0.012, 0.012);
+  const satMat = new THREE.MeshStandardMaterial({ color: 0xd5d8df, roughness: 0.4, metalness: 0.5, emissive: 0x334455, emissiveIntensity: 0.4, transparent: true, opacity: 1 });
+  const sats = new THREE.InstancedMesh(satGeo, satMat, 6);
+  const satDummy = new THREE.Object3D();
+  const satOrbit = [800, 1400, 2200, 3200, 4500, 7000].map((km, i) => ({ km, phase: i * 0.9, inc: 0.3 + i * 0.22 }));
+  sats.userData.layer = 'exosphere';
+  sats.userData.dimmable = true;
+  sats.userData.baseOpacity = 1;
+  sats.count = satOrbit.length;
+  scene.add(sats);
+  pickables.push(sats);
+  dimmable.push(sats);
+  let satT = 0;
+
   const starPos = [];
-  for (let i = 0; i < 280; i++) {
-    const v = new THREE.Vector3().randomDirection().multiplyScalar(36 + Math.random() * 14);
+  for (let i = 0; i < seg.stars; i++) {
+    const v = new THREE.Vector3().randomDirection().multiplyScalar(48 + Math.random() * 18);
     starPos.push(v.x, v.y, v.z);
   }
   const stars = new THREE.Points(
     new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(starPos, 3)),
-    new THREE.PointsMaterial({ color: 0xf3ecdf, size: 1.8, sizeAttenuation: false, depthWrite: false }),
+    new THREE.PointsMaterial({ color: 0xd9d3c6, size: small ? 1.15 : 1.35, sizeAttenuation: false, depthWrite: false, transparent: true, opacity: 0.75 }),
   );
   stars.renderOrder = -2;
   scene.add(stars);
@@ -691,7 +973,19 @@ function init3D() {
 
   function placeISS() {
     iss.position.copy(orbitXYZ(issT, issR));
-    iss.lookAt(0, iss.position.y, 0);
+    iss.lookAt(0, 0, 0);
+    iss.rotateZ(Math.PI / 2);
+  }
+  function placeSats(t) {
+    satOrbit.forEach((o, i) => {
+      const r = radiusAt(o.km);
+      const ang = t * 0.12 + o.phase;
+      satDummy.position.set(Math.cos(ang) * r, Math.sin(ang) * Math.sin(o.inc) * r * 0.35, Math.sin(ang) * r);
+      satDummy.lookAt(0, 0, 0);
+      satDummy.updateMatrix();
+      sats.setMatrixAt(i, satDummy.matrix);
+    });
+    sats.instanceMatrix.needsUpdate = true;
   }
 
   function placeLabels() {
@@ -724,7 +1018,7 @@ function init3D() {
       for (const item of shown) item.y += shift;
     }
     for (const item of shown) {
-      item.el.style.opacity = '1';
+      item.el.style.opacity = item.el.classList.contains('is-dim') ? '0.4' : '1';
       item.el.style.transform = `translate(12px, ${item.y}px) translateY(-50%)`;
     }
   }
@@ -763,9 +1057,17 @@ function init3D() {
     view.theta += dT * easeK;
     view.phi += (target.phi - view.phi) * easeK;
     const settled = Math.abs(target.radius - view.radius) < 0.01 && Math.abs(dT) < 0.002 && Math.abs(target.phi - view.phi) < 0.002;
-    const pulse = reduce ? 1 : 0.78 + 0.22 * Math.sin(now * 0.0015);
-    aurora.material.opacity = aurora.userData.baseOpacity * (aurora.userData.gain || 1) * pulse;
-    if (!reduce) issT += dt * 0.32;
+    if (!reduce) {
+      issT += dt * 0.18;
+      meteorT += dt * 0.05;
+      satT += dt;
+      clouds.material.uniforms.uOffset.value = (clouds.material.uniforms.uOffset.value + dt * 0.006) % 1;
+      const time = now * 0.001;
+      aurora.material.uniforms.uTime.value = time;
+      nlc.material.uniforms.uTime.value = time * 0.6;
+      meteor.rotation.y = meteorT;
+    }
+    placeSats(reduce ? 0.6 : satT);
     render();
     if (reduce && settled) { running = false; return; }
     requestAnimationFrame(loop);
@@ -777,16 +1079,13 @@ function init3D() {
   sceneApi = {
     highlight(id) {
       for (const mesh of dimmable) {
-        const on = mesh.userData.layer === id;
-        const dim = !!id && !on;
-        const base = mesh.userData.baseOpacity;
-        if (mesh.userData.aurora) {
-          mesh.userData.gain = on ? 1.2 : dim ? 0.28 : 1;
-        } else {
-          mesh.material.opacity = on ? Math.min(0.94, base + 0.38) : dim ? Math.max(0.04, base * 0.32) : base;
-        }
-        if (mesh.material.emissiveIntensity != null && mesh.userData.baseEmissive != null) {
-          mesh.material.emissiveIntensity = on ? Math.max(0.7, mesh.userData.baseEmissive + 0.4) : mesh.userData.baseEmissive;
+        const dim = !!id && mesh.userData.layer !== id;
+        const base = mesh.userData.baseOpacity ?? 1;
+        const shown = !id ? base : dim ? base * 0.14 : Math.min(0.7, base * 2.5);
+        if (mesh.material.uniforms && mesh.material.uniforms.uOpacity) {
+          mesh.material.uniforms.uOpacity.value = shown;
+        } else if ('opacity' in mesh.material) {
+          mesh.material.opacity = dim ? 0.18 : 1;
         }
       }
       poke();
@@ -874,6 +1173,8 @@ function init3D() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) poke(); });
   resize();
   placeISS();
+  placeSats(0.6);
+  requestDraw = poke;
   poke();
   window.__atmoStats = () => ({ calls: stats.calls, triangles: stats.triangles, layer: current, reduce });
 }
