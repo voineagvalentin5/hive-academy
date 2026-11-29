@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="googlebot" content="noindex, nofollow">
+<title>Times Tables · Hive Academy</title>
+<meta name="description" content="Hive Academy Multiplication Trainer. Practice times tables 1 to 12. Progress stays on this device.">
+<meta name="theme-color" content="#111216">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/montserrat-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="tt">
+<a class="skip" href="#play">Skip to the question</a>
+<nav class="bc bc--deep" aria-label="Breadcrumb">
+  <div class="bc__in">
+    <ol class="bc__list" id="bc">
+      <li class="bc__item bc__item--home"><a href="https://codex-hive.com" aria-label="Codex Hive Labs, codex-hive.com"><picture><source type="image/webp" srcset="/chl-assets/codex-hive-mark-1x.webp 1x, /chl-assets/codex-hive-mark-2x.webp 2x, /chl-assets/codex-hive-mark-3x.webp 3x"><img src="/chl-assets/codex-hive-mark-1x.png" srcset="/chl-assets/codex-hive-mark-1x.png 1x, /chl-assets/codex-hive-mark-2x.png 2x, /chl-assets/codex-hive-mark-3x.png 3x" width="26" height="32" alt="" decoding="async"></picture><span class="bc__t">Codex Hive <span class="bc__labs">Labs</span></span></a></li>
+      <li class="bc__item bc__item--academy"><a href="/" aria-label="Hive Academy"><span class="bc__t">Hive Academy</span><span class="bc__dots" aria-hidden="true">…</span></a></li>
+      <li class="bc__item bc__item--module"><a href="/math/">Math</a></li>
+      <li class="bc__item bc__item--extra"><span class="cur" aria-current="page">Times Tables</span></li>
+    </ol>
+    <span class="bc__badge">Preview</span>
+  </div>
+</nav>
+
+<main id="content" class="shell">
+  <header class="brand">
+    <div class="brand__row">
+      <svg class="laurel" viewBox="0 0 54 86" aria-hidden="true"><g fill="none" stroke="#e2b768" stroke-width="1.4"><path d="M42 80C28 68 16 50 18 16"/><ellipse cx="22" cy="26" rx="7" ry="3.2" transform="rotate(-35 22 26)"/><ellipse cx="19" cy="38" rx="7" ry="3.2" transform="rotate(-52 19 38)"/><ellipse cx="20" cy="50" rx="7" ry="3.2" transform="rotate(-68 20 50)"/><ellipse cx="26" cy="61" rx="6.5" ry="3" transform="rotate(-80 26 61)"/><ellipse cx="33" cy="70" rx="5.5" ry="2.6" transform="rotate(-88 33 70)"/></g></svg>
+      <div>
+        <h1 class="brand__name"><span class="gold">Hive Academy</span></h1>
+        <p class="kicker">Multiplication Trainer</p>
+      </div>
+      <svg class="laurel laurel--r" viewBox="0 0 54 86" aria-hidden="true"><g fill="none" stroke="#e2b768" stroke-width="1.4"><path d="M42 80C28 68 16 50 18 16"/><ellipse cx="22" cy="26" rx="7" ry="3.2" transform="rotate(-35 22 26)"/><ellipse cx="19" cy="38" rx="7" ry="3.2" transform="rotate(-52 19 38)"/><ellipse cx="20" cy="50" rx="7" ry="3.2" transform="rotate(-68 20 50)"/><ellipse cx="26" cy="61" rx="6.5" ry="3" transform="rotate(-80 26 61)"/><ellipse cx="33" cy="70" rx="5.5" ry="2.6" transform="rotate(-88 33 70)"/></g></svg>
+    </div>
+    <p class="range">Times tables 1 – 12</p>
+    <nav class="views" aria-label="Trainer">
+      <button type="button" data-view="learn" id="tab-learn">Learn</button>
+      <span class="sep" aria-hidden="true">·</span>
+      <button type="button" data-view="practice" id="tab-practice" aria-current="page">Practice</button>
+      <span class="sep" aria-hidden="true">·</span>
+      <button type="button" data-view="master" id="tab-master">Master</button>
+    </nav>
+  </header>
+
+  <div class="statbar" aria-label="Your score">
+    <div class="stat">
+      <span class="stat__k">Score</span>
+      <strong class="stat__v" id="score">0</strong>
+    </div>
+    <div class="stat">
+      <span class="stat__k">Streak</span>
+      <strong class="stat__v"><svg class="flame" id="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5c.4 3.2 2.2 4.8 2.2 7.2 0 .2 1.6-1.2 2.6-2.8.2 3.4 3.2 4.6 3.2 8.1a8 8 0 1 1-16 0c0-3.2 1.8-5.2 3.2-6.6.2 2.2 2.2 3.2 2.2 3.2.2-3.2 2.6-6.4 2.6-9.1z"/></svg><span id="streak">0</span></strong>
+    </div>
+    <div class="stat stat--prog">
+      <span class="stat__k">Progress</span>
+      <strong class="stat__v" id="prog">0 / 144</strong>
+      <span class="bar" id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="144" aria-valuenow="0" aria-label="Facts answered correctly at least once"><span id="bar-fill"></span></span>
+      <span class="pct" id="pct">0%</span>
+    </div>
+  </div>
+
+  <div class="cols">
+    <section class="panel" aria-labelledby="sel-title">
+      <h2 id="sel-title">Select tables</h2>
+      <p class="lead">Choose which times tables to practice.</p>
+      <div class="tiles" id="tiles" role="group" aria-label="Times tables"></div>
+      <h3 id="mode-title">Mode</h3>
+      <div class="modes" role="radiogroup" aria-labelledby="mode-title">
+        <button type="button" class="mode" data-mode="practice" role="radio" aria-checked="true">
+          <span class="mode__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg></span>
+          <span class="mode__txt"><strong>Practice</strong><small>Build confidence at your pace</small></span>
+          <span class="mode__ck" aria-hidden="true">✓</span>
+        </button>
+        <button type="button" class="mode" data-mode="challenge" role="radio" aria-checked="false">
+          <span class="mode__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+          <span class="mode__txt"><strong>Challenge</strong><small>Test your skills with a higher bar</small></span>
+          <span class="mode__ck" aria-hidden="true">✓</span>
+        </button>
+        <button type="button" class="mode" data-mode="speed" role="radio" aria-checked="false">
+          <span class="mode__ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v6l4 2"/></svg></span>
+          <span class="mode__txt"><strong>Speed Round</strong><small>Answer as many as you can in time</small></span>
+          <span class="mode__ck" aria-hidden="true">✓</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="panel play" id="play" aria-labelledby="play-title">
+      <h2 id="play-title" class="sr-only">Question</h2>
+      <div id="view-learn" hidden>
+        <h2 class="plain">Learn the tables</h2>
+        <p class="lead">The chart under the game lists every product from 1 × 1 to 12 × 12. Hover or tap a cell to read the fact. In Practice, tap a cell to try that fact next.</p>
+        <ul class="tips">
+          <li><strong>Practice.</strong> A hint is allowed, and a miss does not cost points.</li>
+          <li><strong>Challenge.</strong> No hints, more of the harder facts, and a wrong answer costs points.</li>
+          <li><strong>Speed Round.</strong> Answer as many as you can before 60 seconds run out.</li>
+        </ul>
+        <p class="lead" id="learn-sel"></p>
+      </div>
+      <div id="view-practice">
+        <p class="tag" id="qtag">Random question</p>
+        <p class="timer" id="timer" hidden><span id="clock">1:00</span><span id="round" class="round"></span></p>
+        <p class="eq" id="eq">
+          <span id="eq-a">?</span>
+          <span class="op" aria-hidden="true">×</span>
+          <span class="sr-only"> times </span>
+          <span id="eq-b">?</span>
+          <span class="op" aria-hidden="true">=</span>
+          <span class="sr-only"> equals </span>
+          <span class="qmark" id="qmark" aria-hidden="true">?</span>
+          <span class="sr-only" id="eq-tail"> what?</span>
+        </p>
+        <p class="fb" id="fb"></p>
+        <form id="answer-form" autocomplete="off" novalidate>
+          <div class="ans">
+            <label class="sr-only" for="ans">Your answer</label>
+            <input id="ans" name="answer" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="Enter your answer" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
+            <button type="button" class="bksp" id="bksp" aria-label="Backspace">⌫</button>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn btn--ghost" id="newq">New question</button>
+            <button type="submit" class="btn btn--gold" id="go">Submit</button>
+          </div>
+          <div class="pad" role="group" aria-label="Number pad">
+            <button type="button" data-d="1">1</button>
+            <button type="button" data-d="2">2</button>
+            <button type="button" data-d="3">3</button>
+            <button type="button" data-d="4">4</button>
+            <button type="button" data-d="5">5</button>
+            <button type="button" data-d="6">6</button>
+            <button type="button" data-d="7">7</button>
+            <button type="button" data-d="8">8</button>
+            <button type="button" data-d="9">9</button>
+            <button type="button" data-d="0" class="wide">0</button>
+            <button type="button" data-d="bs" aria-label="Backspace">⌫</button>
+          </div>
+          <p class="hintrow"><button type="button" class="btn btn--quiet" id="hint">Hint</button><span class="enterhint">Press Enter to submit.</span></p>
+        </form>
+      </div>
+      <div id="view-master" hidden>
+        <h2 class="plain">Mastery</h2>
+        <p class="lead">A times table is mastered when all 12 facts have been answered correctly in under 3 seconds, at least twice each.</p>
+        <p class="lead" id="master-sum"></p>
+        <p class="lead">Performance stats opens a grid of accuracy and speed for every fact, plus your best Speed Round.</p>
+      </div>
+      <div class="bee" id="bee" aria-hidden="true">
+        <svg viewBox="0 0 86 48">
+          <ellipse class="wing" cx="28" cy="18" rx="14" ry="8" fill="#f3e2b4" opacity=".9"/>
+          <ellipse class="wing" cx="52" cy="16" rx="14" ry="8" fill="#f3e2b4" opacity=".9"/>
+          <ellipse cx="40" cy="28" rx="18" ry="12" fill="#1a1408" stroke="#e2b768" stroke-width="1.6"/>
+          <path d="M28 28h24M30 23h20M30 33h20" stroke="#e2b768" stroke-width="1.5"/>
+          <circle cx="58" cy="26" r="6" fill="#1a1408" stroke="#e2b768" stroke-width="1.4"/>
+          <circle cx="60" cy="25" r="1.2" fill="#f3e2b4"/>
+          <path d="M62 18c2-5 7-5 8-1" fill="none" stroke="#e2b768" stroke-width="1.4"/>
+        </svg>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="master-title">
+      <h2 id="master-title">Mastery</h2>
+      <div class="ringwrap">
+        <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="ring__bg" cx="60" cy="60" r="52"/>
+          <circle class="ring__fg" id="ring" cx="60" cy="60" r="52"/>
+        </svg>
+        <p class="ring__lab" id="ring-label"><strong id="ring-pct">0%</strong><span>Mastery</span></p>
+      </div>
+      <dl class="counts">
+        <div><dt>Tables mastered</dt><dd id="c-mast">0/12</dd></div>
+        <div><dt>In progress</dt><dd id="c-prog">0</dd></div>
+        <div><dt>Not started</dt><dd id="c-new">12</dd></div>
+      </dl>
+      <h3>Recent answers</h3>
+      <p class="lead" id="recent-empty">No answers yet.</p>
+      <ol class="recent" id="recent"></ol>
+      <div class="side-actions">
+        <button type="button" class="btn btn--ghost" id="open-stats">Performance stats</button>
+        <button type="button" class="btn btn--quiet" id="reset">Reset progress</button>
+      </div>
+      <p class="fine">Saved only in this browser, on this device.</p>
+    </section>
+  </div>
+
+  <section class="panel sheet" id="chart-panel" aria-labelledby="chart-title">
+    <div class="sheet__in">
+      <div class="sheet__copy">
+        <h2 id="chart-title"><svg class="comb" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l6.2 3.6v7.2L16 17.4 9.8 13.8V6.6z"/><path d="M9.8 14.6L16 18.2l6.2-3.6v7.2L16 25.4l-6.2-3.6z"/></svg>Multiplication chart</h2>
+        <p class="range range--sm">Times tables 1 – 12</p>
+        <p class="lead">The complete multiplication table. Find the product of any two numbers from 1 to 12.</p>
+        <p class="sheet__eq" id="chart-read" aria-live="polite">Hover or tap a cell.</p>
+      </div>
+      <div>
+        <p class="swipehint">Swipe sideways to see every column.</p>
+        <div class="chart-scroll">
+          <div id="mchart" class="mchart" role="grid" aria-labelledby="chart-title"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <noscript><p class="note">The Multiplication Trainer needs JavaScript. Nothing is sent off this device.</p></noscript>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__inner">
+    <div class="foot__brand">
+      <img src="/assets/brand/academy-wordmark-dark-360.webp" width="240" height="35" alt="Hive Academy, a Codex Hive division">
+    </div>
+    <p>© 2026 Codex Hive Labs LLC · <a href="https://codex-hive.com">codex-hive.com</a></p>
+  </div>
+</footer>
+<div id="say" class="sr-only" aria-live="assertive"></div>
+
+<dialog id="stats" aria-labelledby="stats-title">
+  <h2 id="stats-title" class="plain">Performance stats</h2>
+  <p class="lead" id="stats-best"></p>
+  <p class="lead" id="heat-detail">Move across the grid. Each cell is one fact.</p>
+  <div id="heat" class="heat" role="grid" aria-labelledby="stats-title"></div>
+  <ul class="legend">
+    <li><i style="background:#2a2824"></i> Not tried</li>
+    <li><i style="background:#7a3030"></i> Under half</li>
+    <li><i style="background:#8a5a14"></i> Mixed</li>
+    <li><i style="background:#2d6a3e"></i> Strong</li>
+    <li><i style="background:#e2b768"></i> Fast and correct</li>
+  </ul>
+  <form method="dialog"><button class="btn btn--gold" value="close">Close</button></form>
+</dialog>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
