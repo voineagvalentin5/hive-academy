@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="googlebot" content="noindex, nofollow">
+<title>Layers of the atmosphere · Science · Hive Academy</title>
+<meta name="description" content="A stylized, interactive cutaway of Earth's atmosphere: troposphere, stratosphere, mesosphere, thermosphere and exosphere. Approximate textbook ranges, cited from NOAA and NASA.">
+<meta name="theme-color" content="#111216">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/montserrat-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="/tour/vendor/build/three.module.js">
+<link rel="modulepreload" href="/tour/vendor/build/three.core.js">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="app.css">
+<script type="importmap">{"imports":{"three":"/tour/vendor/build/three.module.js"}}</script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the atmosphere model</a>
+<!-- chl-bc -->
+<nav class="bc bc--deep" aria-label="Breadcrumb">
+  <div class="bc__in">
+    <ol class="bc__list" id="bc">
+      <li class="bc__item bc__item--home"><a href="https://codex-hive.com" aria-label="Codex Hive Labs, codex-hive.com"><picture><source type="image/webp" srcset="/chl-assets/codex-hive-mark-1x.webp 1x, /chl-assets/codex-hive-mark-2x.webp 2x, /chl-assets/codex-hive-mark-3x.webp 3x"><img src="/chl-assets/codex-hive-mark-1x.png" srcset="/chl-assets/codex-hive-mark-1x.png 1x, /chl-assets/codex-hive-mark-2x.png 2x, /chl-assets/codex-hive-mark-3x.png 3x" width="26" height="32" alt="" decoding="async"></picture><span class="bc__t">Codex Hive <span class="bc__labs">Labs</span></span></a></li>
+      <li class="bc__item bc__item--academy"><a href="/" aria-label="Hive Academy"><span class="bc__t">Hive Academy</span><span class="bc__dots" aria-hidden="true">…</span></a></li>
+      <li class="bc__item bc__item--module"><a href="/science/">Science</a></li>
+      <li class="bc__item bc__item--extra"><span class="cur" aria-current="page">Atmosphere</span></li>
+    </ol>
+    <span class="bc__badge">Preview</span>
+  </div>
+</nav>
+<!-- /chl-bc -->
+
+<main id="content">
+  <header class="pagehead wrap">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Science</p>
+    <h1>Layers of the <span class="gold">atmosphere.</span></h1>
+    <p class="lede">A stylized Earth, cut open so the five layers of air are easy to see. Turn it, zoom in, and tap a layer.</p>
+    <p class="note note--full">Heights in the model are stretched so the thin lower layers can be seen. On a true scale the lower atmosphere would be a hairline on the Earth, and the exosphere is squeezed the most here. Clouds, the aurora and the station are drawn big enough to spot. They are not to scale. Every altitude below is approximate.</p>
+    <p class="note note--short">Heights are stretched so the thin layers show. Nothing here is to scale. Altitudes are approximate.</p>
+  </header>
+
+  <div class="studio wrap">
+    <div class="scene-col">
+    <div class="globe">
+      <canvas id="scene" tabindex="0" aria-label="Stylized Earth with the atmosphere cut open. Drag to turn, scroll or pinch to zoom, click or tap a layer. Arrow keys change the layer."></canvas>
+      <div class="labels" id="labels" aria-hidden="true"></div>
+      <p class="scale-badge">Heights stretched · not to scale</p>
+      <p class="boot" id="boot">Loading the 3D view. If it does not appear, the text lesson further down lists every layer.</p>
+    </div>
+      <aside id="card" class="glass" aria-live="polite">
+        <p class="eyebrow" data-slot="kicker">Five layers</p>
+        <h2 id="card-title">Turn the Earth.</h2>
+        <p data-slot="range">Tap a layer, or press Next layer. Gold rings mark the pauses between layers, and the Kármán line at 100 km.</p>
+        <p data-slot="trend"></p>
+        <ul data-slot="facts"></ul>
+        <div data-slot="flies"></div>
+      </aside>
+    </div>
+      <figure class="graphpanel">
+        <figcaption>
+          <h2 id="graph-title">Altitude and temperature</h2>
+          <p class="graphpanel__desc" id="graph-desc">Same stretched scale as the globe. A classroom sketch, not a forecast: about 15°C at the surface and about −56°C at the tropopause (U.S. Standard Atmosphere), about −15°C near the stratopause (NOAA), about −85°C at the mesopause (NASA). The arrow is the thermosphere leaving this scale. The exosphere is too thin to plot.</p>
+        </figcaption>
+        <svg id="graph" role="img" aria-labelledby="graph-title graph-desc"></svg>
+      </figure>
+  </div>
+
+  <div class="tools wrap">
+    <p class="hint" id="hint">Drag to turn · scroll or pinch to zoom · tap a layer · arrow keys move between layers</p>
+    <div class="tools__nav" role="group" aria-label="Guided layers">
+      <button type="button" id="prev" class="btn btn--ghost">Previous layer</button>
+      <button type="button" id="next" class="btn btn--gold">Next layer</button>
+      <span id="step" class="step">Overview</span>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Atmosphere layers"></div>
+    <div class="tools__nav" role="group" aria-label="View">
+      <button type="button" id="zoom-in" class="btn btn--ghost">Zoom in</button>
+      <button type="button" id="zoom-out" class="btn btn--ghost">Zoom out</button>
+      <button type="button" id="reset" class="btn btn--ghost">Reset view</button>
+      <button type="button" id="motion" class="btn btn--ghost" aria-pressed="false">Reduce motion</button>
+    </div>
+  </div>
+
+  <section class="sources wrap" aria-labelledby="sources-title">
+    <h2 id="sources-title" class="section-title"><span class="hex" aria-hidden="true"></span>Sources</h2>
+    <p>Ranges and trends on this page are approximate textbook values, rounded for a classroom. They are not a weather forecast, and the model is not to scale.</p>
+    <ul>
+      <li><a href="https://www.noaa.gov/jetstream/atmosphere/layers-of-atmosphere">NOAA / NWS JetStream, “Layers of the Atmosphere.”</a> Five layers, the pauses, temperature trends, troposphere height from about 6 km at the poles to about 18–20 km at the equator, mesosphere to about 85 km, thermosphere about 85–600 km, exosphere to about 10,000 km, meteors, and about −15°C near the base of the mesosphere.</li>
+      <li><a href="https://science.nasa.gov/earth/earth-atmosphere/earths-atmosphere-a-multi-layered-cake/">NASA Science, “Earth’s Atmosphere: A Multi-layered Cake” (2019).</a> Average troposphere about 12 km, stratosphere about 12–50 km, mesosphere about 50–80 km and about −85°C at the top, thermosphere about 80–700 km, exosphere about 700–10,000 km, ozone, weather, aviation, auroras, the space station, satellites, and the Kármán line at 100 km.</li>
+      <li><a href="https://science.nasa.gov/earth/earth-atmosphere/the-atmosphere-earths-security-blanket/">NASA Science, “The Atmosphere: Earth’s Security Blanket” (2019).</a> About 80 percent of the atmosphere’s mass is in the troposphere. The conventional edge of space used here is about 100 km.</li>
+      <li><a href="https://ozonewatch.gsfc.nasa.gov/facts/">NASA Ozone Watch, “Ozone facts.”</a> The ozone layer is in the stratosphere. Peak concentration is about 30–35 km up, near 32 km.</li>
+      <li><a href="https://www.weather.gov/upperair/factsheet">NOAA / NWS, “Radiosonde Observation.”</a> A typical weather balloon climbs above about 35 km, into the stratosphere.</li>
+      <li><a href="https://www.nasa.gov/reference/international-space-station/">NASA, “International Space Station.”</a> The station’s orbit is about 370–460 km up, inclined 51.6°. A familiar round figure is about 400 km (<a href="https://www.nasa.gov/missions/station/iss-research/why-do-research-on-the-international-space-station/">NASA, station research</a>).</li>
+    </ul>
+  </section>
+
+  <div class="wrap prose">
+    <details id="fallback" open>
+      <summary>Read every layer as text</summary>
+      <p class="note">This is the same lesson without the 3D view. Altitudes are approximate. The globe stretches height so the layers can be read; it is not a scale model.</p>
+
+      <section class="lesson" data-layer="troposphere">
+        <h3>Troposphere</h3>
+        <p class="range"><span class="approx">Approximate.</span> About 0–12 km on average. The top is lower near the poles (about 6–8 km) and higher near the equator (about 18–20 km).</p>
+        <p class="trend">Temperature trend: <strong>falls with height</strong>.</p>
+        <ul class="facts">
+          <li>Almost all weather happens here, and nearly all clouds.</li>
+          <li>This layer holds most of the atmosphere’s mass, about 80 percent, and about 99 percent of its water vapor.</li>
+          <li>Most aviation flies here, including the cruise of a jet airliner.</li>
+        </ul>
+        <div class="flies">
+          <p class="flies-label">What flies here</p>
+          <ul class="icons">
+            <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M7 17h10a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 8 9.2 3.5 3.5 0 0 0 7 17z"/></svg> Clouds and weather</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M2 13h8l6-5 1.5 1.2L14 13h6l2 1.6-2 .6h-6l3.2 3.2L16 20l-6-5H2z"/></svg> Jet airliners</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="lesson" data-layer="stratosphere">
+        <h3>Stratosphere</h3>
+        <p class="range"><span class="approx">Approximate.</span> From the tropopause, about 12 km on average, up to about 50 km.</p>
+        <p class="trend">Temperature trend: <strong>rises with height</strong>. Ozone absorbs ultraviolet sunlight, and that warms the air as you go up.</p>
+        <ul class="facts">
+          <li>The ozone layer sits here. Ozone is densest about 30–35 km up, near 32 km.</li>
+          <li>It is mostly calm, without the weather and clouds of the troposphere. Polar stratospheric clouds can still form in the cold lower part.</li>
+          <li>The highest jet planes can reach this layer. Weather balloons often climb past about 35 km.</li>
+        </ul>
+        <div class="flies">
+          <p class="flies-label">What flies here</p>
+          <ul class="icons">
+            <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><circle cx="12" cy="8" r="4.5"/><path d="M12 12.5V16M9.5 19h5M10.5 16h3l-.7 3h-1.6z"/></svg> Weather balloons</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M2 13h8l6-5 1.5 1.2L14 13h6l2 1.6-2 .6h-6l3.2 3.2L16 20l-6-5H2z"/></svg> Highest jets</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="lesson" data-layer="mesosphere">
+        <h3>Mesosphere</h3>
+        <p class="range"><span class="approx">Approximate.</span> From about 50 km to about 80–85 km.</p>
+        <p class="trend">Temperature trend: <strong>falls with height</strong>. The top is the coldest part of the atmosphere, about −85°C on average.</p>
+        <ul class="facts">
+          <li>Most meteors burn up here. The streak of light is a shooting star.</li>
+          <li>Noctilucent clouds, the highest clouds, can form near the top when a little water vapor is present.</li>
+          <li>Sounding rockets and rocket-powered aircraft can reach this layer.</li>
+        </ul>
+        <div class="flies">
+          <p class="flies-label">What flies here</p>
+          <ul class="icons">
+            <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M5 17c3-1 5-3 7-8"/><circle cx="15.5" cy="7.5" r="2"/><path d="M7 19c2-.3 3.2-1.2 4.2-3"/></svg> Meteors burning up</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="lesson" data-layer="thermosphere">
+        <h3>Thermosphere</h3>
+        <p class="range"><span class="approx">Approximate.</span> From about 80–85 km to about 500–700 km, sometimes higher or lower. The top moves with solar activity. NASA describes about 80–700 km. NOAA JetStream uses about 85–600 km.</p>
+        <p class="trend">Temperature trend: <strong>rises with height</strong>, and it changes with solar activity. The air is so thin that this is not heat you would feel the way you do near the ground.</p>
+        <ul class="facts">
+          <li>Auroras shine here when particles from the Sun strike the thin gases. They can also appear in the lowest exosphere.</li>
+          <li>The International Space Station orbits in this layer, about 370–460 km up, often near 400 km. The ring is tilted about 52°, close to the station’s 51.6° orbit.</li>
+          <li>The Kármán line, at 100 km, is a conventional start of space. It sits in the lower thermosphere, not on a thermal pause. NASA notes that about 99.99997 percent of the atmosphere is below it.</li>
+        </ul>
+        <div class="flies">
+          <p class="flies-label">What flies here</p>
+          <ul class="icons">
+            <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M4 18c1.2-6 2.2-6 3.2 0s2 6 3.2 0 2-6 3.2 0 2 6 3.2 0 2.2-6 3.2 0"/></svg> Aurora</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M2 10.5h6v3H2zM16 10.5h6v3h-6z"/><rect x="8" y="10.5" width="8" height="3" rx=".4"/></svg> ISS</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="lesson" data-layer="exosphere">
+        <h3>Exosphere</h3>
+        <p class="range"><span class="approx">Approximate.</span> From the top of the thermosphere, about 600–700 km, out to about 10,000 km, where it fades toward the solar wind.</p>
+        <p class="trend">Temperature trend: <strong>no everyday temperature</strong>. Particles are so far apart that this layer does not behave like ordinary air.</p>
+        <ul class="facts">
+          <li>Some particles escape into space.</li>
+          <li>Most Earth satellites orbit in the exosphere.</li>
+          <li>There is no weather here. Auroras can still show in the lowest part.</li>
+        </ul>
+        <div class="flies">
+          <p class="flies-label">What flies here</p>
+          <ul class="icons">
+            <li><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><rect x="10" y="10" width="4" height="4" rx=".4"/><path d="M3 8l7 2.2v3.6L3 16M21 8l-7 2.2v3.6L21 16"/></svg> Satellites</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="bounds">
+        <h3>Boundaries on the model</h3>
+        <ul class="facts">
+          <li><strong>Tropopause</strong> — top of the troposphere. Its height changes with latitude and with the season.</li>
+          <li><strong>Stratopause</strong> — about 50 km, top of the stratosphere.</li>
+          <li><strong>Mesopause</strong> — about 80–85 km. Top of the mesosphere, and the coldest boundary. The model draws it at about 85 km.</li>
+          <li><strong>Kármán line</strong> — 100 km. A conventional place to mark the start of space, inside the lower thermosphere. On this stretched model it sits just above the mesopause, which is also where it sits in real kilometers. It is not one of the thermal pauses.</li>
+        </ul>
+      </section>
+    </details>
+  </div>
+  <p id="stats" class="sr-only">3D stats pending.</p>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__inner">
+    <div class="foot__brand">
+      <img src="/assets/brand/academy-wordmark-dark-360.webp" width="240" height="35" alt="Hive Academy, a Codex Hive division" loading="eager">
+    </div>
+    <p>© 2026 Codex Hive Labs LLC · <a href="https://codex-hive.com">codex-hive.com</a></p>
+  </div>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

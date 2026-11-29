@@ -68,6 +68,10 @@ section{scroll-margin-top:64px}
 .card{background:linear-gradient(180deg,var(--panel),var(--bg2));border:1px solid var(--line);border-radius:14px;padding:28px;position:relative;overflow:hidden}
 .card::before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.7}
 .card p{color:var(--muted);margin:0}
+a.card{display:block;color:inherit;text-decoration:none;transition:.25s}
+a.card:hover{border-color:rgba(201,154,75,.6);transform:translateY(-2px);box-shadow:0 18px 50px rgba(0,0,0,.35)}
+a.card .btn{margin-top:18px}
+svg.astra__emblem{display:block;height:auto}
 .card__icon{width:48px;height:54px;display:grid;place-items:center;margin-bottom:18px;background:rgba(201,154,75,.10);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
 .card__icon svg{width:24px;height:24px;fill:none;stroke:var(--gold2);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
 
