@@ -3,9 +3,17 @@
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 .pagehead{padding-top:28px;padding-bottom:8px}
+.pagehead__intro{display:flex;align-items:center;gap:28px;margin-bottom:12px}
+.pagehead__copy{flex:1;min-width:0}
+.pagehead__badge{display:block;width:148px;flex:none;filter:drop-shadow(0 10px 24px rgba(0,0,0,.5))}
+.pagehead__badge img{width:100%;height:auto;display:block}
 .pagehead h1{font-size:clamp(32px,4vw,48px);margin:0 0 10px}
-.pagehead .lede{margin:0 0 12px;font-size:17px}
+.pagehead .lede{margin:0;font-size:17px}
 .pagehead .note{margin:0;max-width:68em}
+@media (max-width:700px){
+  .pagehead__intro{flex-direction:column;align-items:flex-start;gap:10px}
+  .pagehead__badge{width:108px;order:-1}
+}
 .note--short{display:none}
 
 .studio{
