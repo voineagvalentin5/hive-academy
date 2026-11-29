@@ -1,0 +1,5 @@
+.skip{position:absolute;left:-999px;top:8px;z-index:80;background:#111216;color:var(--goldhi);padding:8px 12px;border-radius:8px}
+.skip:focus{left:12px}
+.hero--lesson .hero__inner{padding-top:56px;padding-bottom:72px}
+.hero__mark svg{width:100%;height:auto}
+.lesson-note{margin-top:8px}
