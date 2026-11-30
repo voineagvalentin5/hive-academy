@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="googlebot" content="noindex, nofollow">
+<title>Hive Academy — The Discovery Hub</title>
+<meta name="description" content="Hive Academy: a gold-glass learning dashboard. Static demo — progress is saved only in this browser.">
+<meta name="theme-color" content="#070d1f">
+<link rel="icon" type="image/png" href="assets/img/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/img/icon-256.png">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+<script>
+/* Show the desktop-hint class early to avoid a flash of the HUD on phones. */
+(function () {
+  try { if (localStorage.getItem('hiveAcademy.desktopHint.v1')) return; } catch (e) {}
+  var small = innerWidth < 900;
+  var coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
+  var ua = /Mobi|Android|iPhone|iPad|iPod|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || '');
+  if (small && (coarse || ua)) document.documentElement.classList.add('hint-pending');
+})();
+</script>
+</head>
+<body data-route="hub">
+<a class="skip" href="#view">Skip to main content</a>
+
+<!-- SVG icon sprite -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="goldg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0bd"/><stop offset=".45" stop-color="#eab04f"/><stop offset="1" stop-color="#a86f1b"/></linearGradient>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11.5 12 3.5l9 8M5.5 10v10.5h13V10M10 20.5v-6h4v6"/></symbol>
+    <symbol id="i-quests" viewBox="0 0 24 24"><path d="m12 2.5 7.5 9.5-7.5 9.5L4.5 12z"/><path d="m12 8 3.2 4-3.2 4-3.2-4z"/></symbol>
+    <symbol id="i-archives" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 12.2 9 5 9-5M3 16.2l9 5 9-5"/></symbol>
+    <symbol id="i-atlas" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M5 6.6h14M5 17.4h14"/><ellipse cx="12" cy="12" rx="4" ry="9"/></symbol>
+    <symbol id="i-astra" viewBox="0 0 24 24"><path d="M12 2.5l1.7 8 8 1.5-8 1.6L12 21.5l-1.7-7.9-8-1.6 8-1.5z"/></symbol>
+    <symbol id="i-hive-sense" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="2.4"/><circle cx="5.8" cy="9.5" r="2.4"/><circle cx="18.2" cy="9.5" r="2.4"/><circle cx="7.6" cy="17" r="2.4"/><circle cx="16.4" cy="17" r="2.4"/><circle cx="12" cy="12.5" r="2"/></symbol>
+    <symbol id="i-rosetta-logos" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3 4.5v14c4 0 7 .5 9 2 2-1.5 5-2 9-2v-14c-4 0-7 .5-9 2zM12 6.5v14"/></symbol>
+    <symbol id="i-hive-forge" viewBox="0 0 24 24"><path d="M3 7.5h14.5c0 3-2 4.5-5 4.5v3h3.5v3.5H8V15h3.5v-3C8 12 5.5 10.5 3 7.5zM17.5 7.5H22c0 2-1.5 3.5-4.5 3.5"/></symbol>
+    <symbol id="i-ero" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="2.5" r=".9"/></symbol>
+    <symbol id="i-hive-chronos" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l3.8 2.4"/></symbol>
+    <symbol id="i-history" viewBox="0 0 32 32"><path d="M3.5 12 16 4l12.5 8zM6 14v10M12 14v10M20 14v10M26 14v10M4 26.5h24M2.5 29.5h27"/></symbol>
+    <symbol id="i-scripture" viewBox="0 0 32 32"><path d="M16 8C13 6 9 5.5 4 5.5v19c5 0 9 .5 12 2.5 3-2 7-2.5 12-2.5v-19c-5 0-9 .5-12 2.5zM16 8v19M7 10c2 0 4 .3 6 1.2M7 14.5c2 0 4 .3 6 1.2M19 11.2c2-.9 4-1.2 6-1.2M19 15.7c2-.9 4-1.2 6-1.2"/></symbol>
+    <symbol id="i-science" viewBox="0 0 32 32"><ellipse cx="16" cy="16" rx="13" ry="5.2"/><ellipse cx="16" cy="16" rx="13" ry="5.2" transform="rotate(60 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="5.2" transform="rotate(120 16 16)"/><circle cx="16" cy="16" r="2" fill="currentColor"/></symbol>
+    <symbol id="i-mathematics" viewBox="0 0 32 32"><path d="M5 9h22M10.5 9c-.3 6-.6 11-2.5 15.5M20 9c0 6 .5 12 3 15.5" stroke-width="2.2"/></symbol>
+    <symbol id="i-languages" viewBox="0 0 32 32"><path d="M3 24 9.5 7l6.5 17M5.5 18.5h8M18 11h10M23 8.5V11M19.5 11c0 5 3.5 9 8 10.5M26.5 11c-.8 5-4 9-8.5 10.5"/></symbol>
+    <symbol id="i-creation-life" viewBox="0 0 32 32"><path d="M16 28V16M16 17C16 10 11 7 5 7c0 7 4 10 11 10M16 19c0-6 4-9 11-9 0 7-4 10-11 9"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l2 2H4zM10 21.2h4"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13.5" rx="1.5"/><path d="m3.5 6.5 8.5 6.8 8.5-6.8"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="4" fill="currentColor" stroke="none"/><path d="M4 21c0-5 3.7-7.2 8-7.2s8 2.2 8 7.2z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5.5 6.5 6.5L9 18.5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
+    <symbol id="i-hexes" viewBox="0 0 32 32"><path d="m16 3 4.3 2.5v5L16 13l-4.300-2.500v-5zM9.500 14.500l4.300 2.500v5L9.500 24.500 5.200 22v-5zM22.500 14.500l4.300 2.500v5l-4.300 2.500-4.300-2.500v-5z"/></symbol>
+  </defs>
+</svg>
+
+<div class="bg" aria-hidden="true"></div>
+
+<div class="stage" id="stage">
+  <!-- decorative rings / wings -->
+  <svg class="deco" id="deco" viewBox="0 0 1672 941" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="ringg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a5a16" stop-opacity=".1"/><stop offset=".25" stop-color="#e9b35c"/><stop offset=".5" stop-color="#fff1c2"/><stop offset=".78" stop-color="#e9b35c"/><stop offset="1" stop-color="#8a5a16" stop-opacity=".1"/></linearGradient>
+      <filter id="glow" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+    <g class="ring" filter="url(#glow)">
+      <ellipse cx="832" cy="196" rx="372" ry="50" fill="none" stroke="url(#ringg)" stroke-width="8"/>
+      <ellipse cx="832" cy="193" rx="372" ry="50" fill="none" stroke="#ffe6a8" stroke-opacity=".35" stroke-width="1.2"/>
+    </g>
+    <g class="ring-thin" fill="none" stroke="url(#ringg)" stroke-width="1.4" opacity=".8">
+      <ellipse cx="832" cy="206" rx="395" ry="62"/>
+    </g>
+    <g id="wings-l" class="wings" stroke="#e9b35c" fill="none"></g>
+    <g id="wings-r" class="wings" stroke="#e9b35c" fill="none"></g>
+    <g class="streaks" fill="none" stroke="url(#ringg)" stroke-linecap="round" filter="url(#glow)">
+      <path d="M392 234 Q440 226 497 250" stroke-width="2"/>
+      <path d="M1175 252 Q1235 232 1285 236" stroke-width="2"/>
+      <path d="M360 262 Q312 360 330 452" stroke-width="2.2"/>
+      <path d="M1285 350 Q1258 420 1262 500" stroke-width="2"/>
+      <path d="M346 710 Q500 696 640 704" stroke-width="2"/>
+      <path d="M1000 706 Q1120 696 1200 722" stroke-width="2"/>
+      <path d="M360 905 Q470 925 640 912" stroke-width="2"/>
+      <path d="M1000 910 Q1130 922 1190 905" stroke-width="2"/>
+    </g>
+  </svg>
+
+  <!-- top-left badge -->
+  <header class="badge glass" id="badge">
+    <a class="badge-in" href="#/hub" aria-label="Codex Hive Academy — go to Hub">
+      <img src="assets/img/logo-outline.webp" alt="" width="72" height="72">
+      <span class="badge-sep" aria-hidden="true"></span>
+      <span class="badge-txt"><b>Codex Hive</b><i>Academy</i></span>
+    </a>
+  </header>
+
+  <button class="menu-btn glass-btn" id="menuBtn" aria-controls="nav" aria-expanded="false" aria-label="Open navigation menu"><svg class="ic"><use href="#i-menu"/></svg></button>
+
+  <!-- title -->
+  <div class="title glass" id="title">
+    <i class="hexo hexo-l" aria-hidden="true"></i><i class="hexo hexo-r" aria-hidden="true"></i>
+    <h1>Hive Academy</h1>
+    <p class="sub"><span>The Discovery Hub</span></p>
+  </div>
+
+  <!-- profile -->
+  <section class="profile glass" aria-label="Explorer profile">
+    <div class="avatar" aria-hidden="true"><svg class="ic"><use href="#i-user"/></svg></div>
+    <div class="pname">Explorer</div>
+    <div class="plvl" id="lvl">Lv. 27</div>
+    <div class="pxp" id="xpTxt">42,350 / 50,000 XP</div>
+    <div class="xpbar" role="progressbar" aria-label="Experience points" aria-valuemin="0" aria-valuemax="50000" aria-valuenow="42350" id="xpBar"><span id="xpFill"></span></div>
+  </section>
+
+  <!-- bell / mail -->
+  <div class="icons">
+    <button class="oct" id="bellBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="bellPanel" aria-label="Notifications"><svg class="ic"><use href="#i-bell"/></svg><i class="dot" id="bellDot" aria-hidden="true"></i></button>
+    <button class="oct" id="mailBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="mailPanel" aria-label="Messages"><svg class="ic"><use href="#i-mail"/></svg><i class="dot" id="mailDot" aria-hidden="true"></i></button>
+    <div class="pop glass" id="bellPanel" role="dialog" aria-label="Notifications" hidden></div>
+    <div class="pop glass" id="mailPanel" role="dialog" aria-label="Messages" hidden></div>
+  </div>
+
+  <!-- left nav -->
+  <div class="scrim" id="scrim" hidden></div>
+  <nav class="nav glass" id="nav" aria-label="Main">
+    <div class="nav-head"><span>Menu</span><button class="x-btn" id="navClose" aria-label="Close navigation menu"><svg class="ic"><use href="#i-close"/></svg></button></div>
+    <ul id="navList"></ul>
+  </nav>
+
+  <!-- center -->
+  <section class="hubc" id="hubc" aria-label="Discovery Hub">
+    <img class="hubc-logo" src="assets/img/logo-3d.webp" alt="" width="320" height="320">
+    <div class="reticle" aria-hidden="true">
+      <svg viewBox="0 0 120 120"><g fill="none" stroke="url(#goldg)" stroke-width="3" stroke-linecap="round" filter="url(#glow)"><path class="r1" d="M22 40A44 44 0 0 1 52 17"/><path class="r1" d="M98 80A44 44 0 0 1 68 103"/><path class="r2" d="M22 80A44 44 0 0 0 52 103"/><path class="r2" d="M98 40A44 44 0 0 0 68 17"/></g><circle cx="60" cy="60" r="4" fill="#ffe3a0"/><path d="M60 46v8M60 66v8M46 60h8M66 60h8" stroke="#e9b35c" stroke-width="1.2" opacity=".7"/></svg>
+    </div>
+    <p class="hubc-line"><strong>Welcome, Explorer.</strong> Pick a subject below, or open your current quest.</p>
+    <p class="hubc-reset"><button class="linkbtn" data-reset>Reset demo progress</button></p>
+  </section>
+
+  <main class="view glass" id="view" tabindex="-1" aria-live="polite"></main>
+
+  <!-- quest card -->
+  <aside class="quest glass" id="quest" aria-labelledby="questTitle">
+    <header><svg class="ic diamond"><use href="#i-quests"/></svg><span>Current Quest</span></header>
+    <h2 id="questTitle">The Foundations</h2>
+    <p class="qsub">Begin your journey at Hive Academy.</p>
+    <ul class="steps" id="steps"></ul>
+    <a class="qbtn" href="#/quest/foundations" id="viewQuest"><span>View Quest</span><svg class="ic"><use href="#i-chev"/></svg></a>
+    <svg class="hexpat" viewBox="0 0 140 150" aria-hidden="true"><g id="hexpat" fill="none" stroke="#e9b35c" stroke-opacity=".45" stroke-width="1.2"></g></svg>
+  </aside>
+
+  <!-- globe -->
+  <div class="globe" id="globe">
+    <svg class="globe-deco" viewBox="0 0 300 300" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="url(#goldg)" filter="url(#glow)">
+        <path d="M38 120 A128 128 0 0 0 52 214" stroke-width="2.5" opacity=".75"/>
+        <path d="M262 100 A128 128 0 0 1 264 198" stroke-width="2.5" opacity=".75"/>
+        <ellipse cx="150" cy="258" rx="102" ry="19" stroke-width="2"/>
+        <ellipse cx="150" cy="255" rx="76" ry="13" stroke-width="2.5"/>
+        <ellipse cx="150" cy="252" rx="50" ry="8" stroke-width="2" stroke="#fff0bd"/>
+      </g>
+      <ellipse cx="150" cy="258" rx="102" ry="19" fill="#e9b35c" opacity=".1"/>
+      <ellipse class="eqring" cx="150" cy="156" rx="116" ry="14" fill="none" stroke="url(#goldg)" stroke-width="1.6" opacity=".9"/>
+    </svg>
+    <canvas id="globeCanvas" width="400" height="400" role="img" aria-label="Rotating holographic globe. Drag to spin."></canvas>
+  </div>
+
+  <!-- compass -->
+  <button class="compass" id="compass" aria-label="Compass. Press to spin the needle.">
+    <svg viewBox="0 0 240 240" aria-hidden="true" focusable="false">
+      <g fill="none" stroke="url(#goldg)" filter="url(#glow)">
+        <path d="M16 96A110 110 0 0 0 30 178" stroke-width="2.4" opacity=".75"/>
+        <path d="M222 150A110 110 0 0 1 176 214" stroke-width="2.4" opacity=".75"/>
+        <circle cx="120" cy="120" r="104" stroke-width="3"/>
+        <circle cx="120" cy="120" r="97" stroke-width="1" opacity=".8"/>
+      </g>
+      <circle cx="120" cy="120" r="94" fill="url(#cg)"/>
+      <circle cx="120" cy="120" r="89" fill="none" stroke="#e9b35c" stroke-opacity=".7" stroke-width="5" stroke-dasharray="1.6 3.2"/>
+      <circle cx="120" cy="120" r="76" fill="rgba(25,27,40,.5)" stroke="#e9b35c" stroke-opacity=".5" stroke-width="1"/>
+      <g stroke="#f0c77b" stroke-width="1" opacity=".55"><path d="M120 54v24M120 162v24M54 120h24M162 120h24"/></g>
+      <g class="cardinals" font-family="Cinzel, serif" font-size="21" fill="#f6d796" text-anchor="middle"><text x="120" y="42">N</text><text x="201" y="128">E</text><text x="120" y="212">S</text><text x="40" y="128">W</text></g>
+      <g id="needle"><path d="M120 66 142 138 120 126 98 138z" fill="url(#goldg)" stroke="#fff0bd" stroke-width="1"/><path d="M120 66 120 126 98 138z" fill="#fff0bd" opacity=".35"/><path d="M120 174 126 140 120 144 114 140z" fill="#8a5a16"/><circle cx="120" cy="124" r="3" fill="#2a1d08"/></g>
+      <defs><radialGradient id="cg" cx=".5" cy=".4" r=".7"><stop offset="0" stop-color="#b0aeb2" stop-opacity=".6"/><stop offset="1" stop-color="#3a3e56" stop-opacity=".85"/></radialGradient></defs>
+    </svg>
+  </button>
+
+  <!-- subject bar -->
+  <nav class="subjects" id="subjects" aria-label="Subjects">
+    <svg class="band" viewBox="0 0 1010 200" aria-hidden="true" focusable="false" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="bandg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4c4c8" stop-opacity=".55"/><stop offset=".5" stop-color="#6a6c7c" stop-opacity=".65"/><stop offset="1" stop-color="#2c2f44" stop-opacity=".9"/></linearGradient>
+        <linearGradient id="bandr" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffe6a8"/><stop offset=".3" stop-color="#e9a845"/><stop offset=".6" stop-color="#fff0bd"/><stop offset="1" stop-color="#d9962f"/></linearGradient>
+      </defs>
+      <ellipse cx="505" cy="102" rx="500" ry="95" fill="url(#bandg)" stroke="url(#bandr)" stroke-width="2.4"/>
+      <ellipse cx="505" cy="153" rx="415" ry="37" fill="#0a1124" fill-opacity=".92" stroke="url(#bandr)" stroke-width="3.2"/>
+      <ellipse cx="505" cy="153" rx="415" ry="37" fill="none" stroke="#fff3c9" stroke-opacity=".5" stroke-width="1"/>
+    </svg>
+    <i class="sdiv sd-0"></i><i class="sdiv sd-1"></i><i class="sdiv sd-2"></i><i class="sdiv sd-3"></i><i class="sdiv sd-4"></i>
+    <ul id="subjList"></ul>
+    <a class="hexbtn" href="#/hub" aria-label="Hive Hub — home"><svg class="ic"><use href="#i-hexes"/></svg></a>
+  </nav>
+</div>
+
+<div class="hint" id="desktopHint" hidden>
+  <div class="hint-scrim"></div>
+  <div class="hint-card glass" role="dialog" aria-modal="true" aria-labelledby="hintTitle" aria-describedby="hintBody" tabindex="-1">
+    <p class="hint-kicker">Hive Academy</p>
+    <h2 id="hintTitle">For best results, use a desktop</h2>
+    <p id="hintBody">The HIVE Academy HUD is designed for a large screen, just like it will appear in VR.</p>
+    <button type="button" class="qbtn hint-btn" id="hintContinue">Continue anyway</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="position:fixed;inset:auto 0 0 0;padding:12px;background:#222;color:#f0c77b;text-align:center">Hive Academy needs JavaScript for the interactive dashboard.</p></noscript>
+
+<script src="js/globe.js"></script>
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
