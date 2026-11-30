@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="googlebot" content="noindex, nofollow">
+<title>Inside the Earth · Science · Hive Academy</title>
+<meta name="description" content="A cutaway of Earth's interior: crust, mantle and core. Approximate depths from USGS and NASA. The thin outer layers are drawn thicker so they can be seen.">
+<meta name="theme-color" content="#111216">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/montserrat-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="/tour/vendor/build/three.module.js">
+<link rel="modulepreload" href="/tour/vendor/build/three.core.js">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="app.css">
+<script type="importmap">{"imports":{"three":"/tour/vendor/build/three.module.js"}}</script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the Earth model</a>
+<nav class="bc bc--deep" aria-label="Breadcrumb">
+  <div class="bc__in">
+    <ol class="bc__list">
+      <li class="bc__item bc__item--home"><a href="https://codex-hive.com" aria-label="Codex Hive Labs, codex-hive.com"><picture><source type="image/webp" srcset="/chl-assets/codex-hive-mark-1x.webp 1x, /chl-assets/codex-hive-mark-2x.webp 2x, /chl-assets/codex-hive-mark-3x.webp 3x"><img src="/chl-assets/codex-hive-mark-1x.png" srcset="/chl-assets/codex-hive-mark-1x.png 1x, /chl-assets/codex-hive-mark-2x.png 2x, /chl-assets/codex-hive-mark-3x.png 3x" width="26" height="32" alt="" decoding="async"></picture><span class="bc__t">Codex Hive <span class="bc__labs">Labs</span></span></a></li>
+      <li class="bc__item bc__item--academy"><a href="/" aria-label="Hive Academy"><span class="bc__t">Hive Academy</span><span class="bc__dots" aria-hidden="true">…</span></a></li>
+      <li class="bc__item bc__item--module"><a href="/science/">Science</a></li>
+      <li class="bc__item bc__item--extra"><span class="cur" aria-current="page">Geology</span></li>
+    </ol>
+    <span class="bc__badge">Preview</span>
+  </div>
+</nav>
+
+<main id="content">
+  <header class="pagehead wrap">
+    <div class="pagehead__intro">
+      <div class="pagehead__copy">
+        <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Science · Geology</p>
+        <h1>Inside the <span class="gold">Earth.</span></h1>
+        <p class="lede">A Blue Marble globe, cut open so the crust, mantle and core are easy to see. Turn it, and tap a layer.</p>
+      </div>
+      <picture class="pagehead__badge"><source type="image/webp" srcset="/assets/badges/science-256.webp 1x, /assets/badges/science-512.webp 2x"><img src="/assets/badges/science-256.png" srcset="/assets/badges/science-256.png 1x, /assets/badges/science-512.png 2x" width="256" height="256" alt="Hive Academy Science badge" decoding="async"></picture>
+    </div>
+    <p class="note note--full">Layer thicknesses are approximate. The crust and the asthenosphere are drawn much thicker than they really are, so you can see them. Deeper layers are closer to their true share of the Earth. This is a classroom sketch, not a scale model.</p>
+    <p class="note note--short">Depths are approximate. The crust is drawn thicker so you can see it.</p>
+  </header>
+
+  <div class="studio wrap">
+    <div class="scene-col">
+      <div class="globe">
+        <canvas id="scene" tabindex="0" aria-label="Earth cut open to show the crust, mantle and core. Drag to turn, scroll or pinch to zoom, click or tap a layer."></canvas>
+        <div class="labels" id="labels" aria-hidden="true"></div>
+        <p class="scale-badge">Crust drawn thicker · depths approximate</p>
+        <p class="boot" id="boot">Loading the 3D view. If it does not appear, the text lesson further down lists every layer.</p>
+      </div>
+      <aside id="card" class="glass" aria-live="polite">
+        <p class="eyebrow" data-slot="kicker">Inside the Earth</p>
+        <h2 id="card-title">Turn the Earth.</h2>
+        <p data-slot="blurb">Tap a layer, or press Next layer. The open wedge shows continental crust thicker than oceanic crust.</p>
+        <dl class="facts" data-slot="facts" hidden></dl>
+      </aside>
+    </div>
+    <aside class="graphpanel" aria-labelledby="wave-title">
+      <h2 id="wave-title">A note on earthquake waves</h2>
+      <p id="seismic">S-waves are earthquake waves that shake rock from side to side. They travel through solid rock. They do not pass through liquid. They stop at the outer core, which is one reason scientists say that layer is liquid. P-waves, which push and pull, do pass through, but they bend.</p>
+      <p class="graphpanel__desc">The lines you can turn on are a simplified sketch of some major plate boundaries, not a survey map.</p>
+    </aside>
+  </div>
+
+  <div class="tools wrap">
+    <p class="hint">Drag to turn · scroll or pinch to zoom · tap a layer · arrow keys move between layers</p>
+    <div class="tools__nav" role="group" aria-label="Guided layers">
+      <button type="button" id="prev" class="btn btn--ghost">Previous layer</button>
+      <button type="button" id="next" class="btn btn--gold">Next layer</button>
+      <span id="step" class="step">Overview</span>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Interior layers"></div>
+    <div class="tools__nav" role="group" aria-label="View">
+      <button type="button" id="plates" class="btn btn--ghost" aria-pressed="false">Plate boundaries</button>
+      <button type="button" id="zoom-in" class="btn btn--ghost">Zoom in</button>
+      <button type="button" id="zoom-out" class="btn btn--ghost">Zoom out</button>
+      <button type="button" id="reset" class="btn btn--ghost">Reset view</button>
+      <button type="button" id="motion" class="btn btn--ghost" aria-pressed="false">Reduce motion</button>
+    </div>
+  </div>
+
+  <section class="sources wrap" aria-labelledby="sources-title">
+    <h2 id="sources-title" class="section-title"><span class="hex" aria-hidden="true"></span>Sources</h2>
+    <p>Depths, states and materials below are approximate textbook values, rounded for a classroom. Temperatures inside the Earth are estimates. They change from place to place, and they are not a forecast.</p>
+    <p>The surface picture is NASA’s public-domain Blue Marble land, ocean and ice mosaic (<a href="https://visibleearth.nasa.gov/collection/1484/blue-marble">NASA Visible Earth</a>). NASA does not endorse this lesson.</p>
+    <ul>
+      <li><a href="https://pubs.usgs.gov/gip/interior/">USGS, “The Interior of the Earth.”</a> Crust, mantle and core; oceanic crust thinner than continental crust; outer core liquid iron-nickel; inner core solid iron-nickel; approximate depths.</li>
+      <li><a href="https://www.usgs.gov/programs/earthquake-hazards/science/seismic-waves">USGS, “Seismic Waves.”</a> S-waves do not travel through liquid. They do not pass through the outer core.</li>
+      <li><a href="https://science.nasa.gov/earth/facts/">NASA Science, Earth facts.</a> The inner core is about as hot as the surface of the Sun. The figure used here is the rounded range about 5,000–6,000°C.</li>
+    </ul>
+  </section>
+
+  <div class="wrap prose">
+    <details id="fallback" open>
+      <summary>Read every layer as text</summary>
+      <p class="note">Same lesson without the 3D view. Depths are approximate. In the picture, the crust and asthenosphere are drawn thicker than they are.</p>
+
+      <section class="lesson" data-layer="crust">
+        <h3>Crust</h3>
+        <p class="depth"><span class="approx">Approximate.</span> About 5–10 km under the oceans. About 30–50 km under the continents, and up to about 70 km under some mountains.</p>
+        <p class="temp">Temperature: rises with depth. Near the base of a thick crust it is often several hundred degrees Celsius. It varies from place to place.</p>
+        <p class="state">State: solid.</p>
+        <p class="materials">Materials: basalt under the oceans; granite-like silicate rock under the continents.</p>
+        <p class="fact">You live on this layer. Next to the whole Earth, it is thinner than the peel of an apple.</p>
+      </section>
+      <section class="lesson" data-layer="astheno">
+        <h3>Asthenosphere</h3>
+        <p class="depth"><span class="approx">Approximate.</span> A soft zone in the upper mantle, starting around 100 km down and reaching toward about 200–410 km.</p>
+        <p class="temp">Temperature: hot enough for the rock to flow very slowly, around 1,300°C. Approximate.</p>
+        <p class="state">State: solid, but plastic. It can creep.</p>
+        <p class="materials">Materials: peridotite, a silicate rock rich in olivine.</p>
+        <p class="fact">The stiff plates of crust and upper mantle ride on this softer rock.</p>
+      </section>
+      <section class="lesson" data-layer="upper">
+        <h3>Upper mantle</h3>
+        <p class="depth"><span class="approx">Approximate.</span> From the base of the crust to about 660 km. The asthenosphere is its softer upper part. The band drawn under that is the deeper upper mantle.</p>
+        <p class="temp">Temperature: hotter than the crust, and hotter as you go down. Roughly 1,000–2,000°C through much of this layer. Approximate.</p>
+        <p class="state">State: solid.</p>
+        <p class="materials">Materials: silicate rock, much of it the mineral olivine.</p>
+        <p class="fact">Olivine is a green mineral. A lot of the upper mantle is made of rock that contains it.</p>
+      </section>
+      <section class="lesson" data-layer="lower">
+        <h3>Lower mantle</h3>
+        <p class="depth"><span class="approx">Approximate.</span> About 660 km to about 2,900 km.</p>
+        <p class="temp">Temperature: thousands of degrees Celsius, hotter toward the core. Approximate.</p>
+        <p class="state">State: solid.</p>
+        <p class="materials">Materials: dense silicate minerals, packed tighter than the rock above.</p>
+        <p class="fact">This is the thickest layer. The rock is solid, but over a very long time it can creep.</p>
+      </section>
+      <section class="lesson" data-layer="outer">
+        <h3>Outer core</h3>
+        <p class="depth"><span class="approx">Approximate.</span> About 2,900 km to about 5,150 km.</p>
+        <p class="temp">Temperature: about 4,000–5,000°C. Approximate.</p>
+        <p class="state">State: liquid.</p>
+        <p class="materials">Materials: molten iron and nickel, with some lighter elements mixed in.</p>
+        <p class="fact">S-waves stop here because they cannot travel through liquid. Moving liquid metal in this layer helps make Earth’s magnetic field.</p>
+      </section>
+      <section class="lesson" data-layer="inner">
+        <h3>Inner core</h3>
+        <p class="depth"><span class="approx">Approximate.</span> About 5,150 km to the center, about 6,370 km down. The inner core’s radius is about 1,220 km.</p>
+        <p class="temp">Temperature: about 5,000–6,000°C, about as hot as the surface of the Sun. Approximate.</p>
+        <p class="state">State: solid.</p>
+        <p class="materials">Materials: mostly iron, with some nickel.</p>
+        <p class="fact">It stays solid even though it is hotter than the liquid metal around it, because the pressure is enormous.</p>
+      </section>
+    </details>
+  </div>
+  <p id="stats" class="sr-only">3D stats pending.</p>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__inner">
+    <div class="foot__brand">
+      <img src="/assets/brand/academy-wordmark-dark-360.webp" width="240" height="35" alt="Hive Academy, a Codex Hive division">
+    </div>
+    <p>© 2026 Codex Hive Labs LLC · <a href="https://codex-hive.com">codex-hive.com</a></p>
+  </div>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
