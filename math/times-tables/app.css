@@ -36,6 +36,8 @@ body.tt .lead{color:#e4dccb;margin:0 0 10px}
 body.tt .fine{color:#d2c8b6;font-size:13px;margin:8px 0 0}
 
 .brand{text-align:center;margin-bottom:6px}
+.brand__badge{display:block;width:92px;height:auto;margin:0 auto 6px;filter:drop-shadow(0 8px 18px rgba(0,0,0,.55))}
+.brand__badge img{width:100%;height:auto;display:block}
 .brand__row{display:flex;align-items:center;justify-content:center;gap:12px}
 .laurel{width:48px;height:76px;flex:none}
 .laurel--r{transform:scaleX(-1)}

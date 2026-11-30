@@ -58,6 +58,7 @@ h3{font-size:20px;font-weight:650}
 .lede{font-size:clamp(17px,1.6vw,20px);color:#d6d1c8;max-width:34em;margin:0 0 30px}
 .cta{display:flex;flex-wrap:wrap;gap:14px}
 .hero__mark{justify-self:center;width:min(440px,100%);filter:drop-shadow(0 20px 50px rgba(0,0,0,.6)) drop-shadow(0 0 40px rgba(201,154,75,.18))}
+.hero--lesson .hero__mark{width:min(280px,68vw)}
 
 /* sections */
 section{scroll-margin-top:64px}
@@ -74,6 +75,12 @@ a.card .btn{margin-top:18px}
 svg.astra__emblem{display:block;height:auto}
 .card__icon{width:48px;height:54px;display:grid;place-items:center;margin-bottom:18px;background:rgba(201,154,75,.10);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
 .card__icon svg{width:24px;height:24px;fill:none;stroke:var(--gold2);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+
+/* Subject badges (Math, Science) */
+picture.astra__emblem,picture.card__badge,picture.hero__badge,picture.brand__badge,picture.pagehead__badge{display:block}
+picture.astra__emblem img,picture.card__badge img,picture.hero__badge img{width:100%;height:auto;display:block}
+.card__badge{width:112px;margin:0 0 16px;filter:drop-shadow(0 8px 22px rgba(0,0,0,.45))}
+@media (max-width:480px){.card__badge{width:96px}}
 
 .pilot{background:linear-gradient(180deg,#14151a,#101115);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .pilot__inner{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;padding-top:88px;padding-bottom:88px}
