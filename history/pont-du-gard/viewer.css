@@ -1,0 +1,76 @@
+/* The 360° look-around on the two Pont du Gard lessons (History and Science).
+   Used with /lesson.css. No scripts here track anyone. */
+.studio{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px;align-items:start;padding-top:18px}
+.studio__main{min-width:0}
+
+.pano{
+  position:relative;aspect-ratio:16/9;
+  border-radius:18px;overflow:hidden;
+  border:1px solid var(--line);background:#111216;
+  user-select:none;-webkit-user-select:none;touch-action:none;
+}
+.pano__poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:opacity .5s ease}
+#scene{
+  position:absolute;inset:0;width:100%;height:100%;display:block;
+  opacity:0;transition:opacity .6s ease;
+  touch-action:none;cursor:grab;outline:none;
+}
+#scene:active{cursor:grabbing}
+#scene:focus-visible{outline:2px solid var(--goldhi);outline-offset:-4px}
+.pano.is-ready #scene{opacity:1}
+.pano.is-ready .pano__poster{opacity:0}
+.pano.no-webgl #scene{display:none}
+.pano.no-webgl .pano__poster{opacity:1}
+.pano__tag{
+  position:absolute;z-index:3;right:12px;top:12px;margin:0;pointer-events:none;
+  max-width:calc(100% - 24px);
+  font:600 12px/1.35 var(--head);color:#f3ead8;
+  background:rgba(17,18,22,.78);border:1px solid rgba(201,154,75,.35);
+  border-radius:999px;padding:7px 12px;
+}
+.pano__boot{
+  position:absolute;z-index:4;left:50%;bottom:14px;transform:translateX(-50%);
+  margin:0;max-width:calc(100% - 24px);text-align:center;
+  font:600 13px/1.35 var(--head);color:#f3ead8;
+  background:rgba(17,18,22,.85);border:1px solid rgba(201,154,75,.4);
+  border-radius:999px;padding:8px 14px;
+}
+.pano__boot[hidden]{display:none}
+
+.tools__row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.tools__label{margin:0;font:650 11px/1 var(--head);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.tools .btn[disabled]{opacity:.45;cursor:not-allowed}
+.studio__main .tools{padding-top:14px;padding-bottom:0}
+.studio__main .callout{margin:14px 0 0}
+
+.studio .glass{align-self:stretch}
+.glass .glance{margin:6px 0 0}
+.glass .glance li{font-size:14.5px}
+.glass .glance strong{color:var(--text)}
+
+/* A schematic drawing in a lesson (the three tiers, the arch). */
+.figure--svg{max-width:760px}
+.figure--svg svg{max-width:100%}
+.figure--arch{max-width:480px}
+.figure--tiers{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:12px 32px;align-items:center;max-width:none}
+.figure--tiers .figure__art svg{display:block;width:100%;height:auto}
+.figure--tiers .tiers{margin:0}
+.figure--tiers figcaption{grid-column:1/-1;margin-top:0}
+.tiers{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+.tiers li{position:relative;padding-left:18px;color:#d0cbc2;font-size:14.5px}
+.tiers li::before{content:"";position:absolute;left:0;top:.5em;width:8px;height:9px;background:var(--gold);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+
+@media (max-width:800px){
+  .figure--tiers{grid-template-columns:1fr}
+  .figure--tiers .tiers{margin-top:4px}
+  .studio{grid-template-columns:1fr}
+  .pano{aspect-ratio:4/3}
+  .studio .glass{align-self:auto}
+}
+@media (max-width:480px){
+  .pano{aspect-ratio:1/1}
+  .pano__tag{left:12px;right:auto;font-size:11px;padding:6px 10px}
+}
+@media (prefers-reduced-motion:reduce){
+  #scene,.pano__poster{transition:none}
+}

@@ -1,0 +1,99 @@
+/* Shared by the lesson pages: History · Pont du Gard and Science · Water that runs downhill.
+   The same look as the Science lessons, with no scripts that track anyone. */
+.skip{position:absolute;left:-999px;top:8px;z-index:80;background:#111216;color:var(--goldhi);padding:8px 12px;border-radius:8px}
+.skip:focus{left:12px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
+.pagehead{padding-top:28px;padding-bottom:8px}
+.pagehead__intro{display:flex;align-items:center;gap:28px;margin-bottom:12px}
+.pagehead__copy{flex:1;min-width:0}
+.pagehead__badge{display:block;width:148px;flex:none;filter:drop-shadow(0 10px 24px rgba(0,0,0,.5))}
+.pagehead__badge img{width:100%;height:auto;display:block}
+.pagehead h1{font-size:clamp(32px,4vw,48px);margin:0 0 10px}
+.pagehead .lede{margin:0;font-size:17px}
+.pagehead .note{margin:0;max-width:68em}
+.note--short{display:none}
+
+.hint{margin:0;color:var(--muted);font-size:14px}
+
+.glass{
+  position:relative;z-index:5;
+  background:linear-gradient(180deg,rgba(27,28,34,.92),rgba(17,18,22,.88));
+  border:1px solid rgba(201,154,75,.38);border-radius:14px;
+  box-shadow:0 18px 50px rgba(0,0,0,.45);
+  backdrop-filter:blur(12px);padding:16px 16px 14px;
+}
+.glass::before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);opacity:.8}
+.glass h2{font-size:22px;margin:0 0 6px}
+.glass .eyebrow{margin-bottom:6px}
+.glass p{margin:0 0 8px;color:#d6d1c8}
+.glass ul,.facts{margin:4px 0 8px;padding:0;list-style:none}
+.glass li,.facts li{position:relative;padding-left:18px;margin:0 0 6px;color:#d6d1c8;font-size:14.5px}
+.glass li::before,.facts li::before{content:"";position:absolute;left:0;top:.5em;width:8px;height:9px;background:var(--gold);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+
+.tools{display:flex;flex-direction:column;gap:12px;padding-top:16px;padding-bottom:8px}
+.tools__nav,.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.tools .btn{width:auto;background:transparent;cursor:pointer;font-size:14px;padding:10px 16px}
+.chip{
+  display:inline-flex;align-items:center;gap:7px;
+  font:650 13px/1 var(--head);color:var(--text);
+  background:rgba(27,28,34,.9);border:1px solid var(--line);
+  border-radius:999px;padding:10px 14px;cursor:pointer;
+}
+.chip:hover{border-color:var(--gold)}
+.chip[aria-pressed="true"],.chip.is-right{background:linear-gradient(180deg,#e2b768,#c99a4b);color:#16130d;border-color:transparent}
+.chip.is-wrong{border-color:#c9694b;color:#f0c9bd}
+
+.prose{padding-top:12px;padding-bottom:20px}
+.prose h2{font-size:clamp(22px,2.4vw,28px)}
+.prose p,.prose li{color:#d0cbc2}
+.prose ul{margin:0 0 10px;padding-left:18px}
+.prose a,.sources a{color:var(--gold2)}
+.lesson{border-top:1px solid var(--line);padding:16px 0}
+.lesson h3{font-size:22px}
+.lesson p{margin:0 0 8px;max-width:70em}
+.approx{font-family:var(--head);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.callout{margin:12px 0;padding:14px 16px;border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:10px;background:rgba(27,28,34,.6);color:#d6d1c8}
+.callout p{margin:0 0 6px}
+.callout p:last-child{margin:0}
+
+.figure{margin:16px 0;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,var(--panel),var(--bg2))}
+.figure figcaption{color:var(--muted);font-size:13.5px;line-height:1.45;margin-top:6px}
+.figure svg{display:block;width:100%;height:auto}
+
+.check{padding-top:8px;padding-bottom:8px}
+.q{padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:rgba(27,28,34,.55);margin-bottom:12px}
+.q__text{margin:0 0 10px;font-family:var(--head);font-weight:650;font-size:18px;color:var(--text)}
+.q__opts{display:flex;flex-wrap:wrap;gap:8px}
+.q__fb{margin:10px 0 0;min-height:1.4em;color:#d0cbc2;font-size:15px}
+
+.nextcard{display:block;text-decoration:none;color:inherit;margin:8px 0 0;padding:16px 18px;border:1px solid rgba(201,154,75,.38);border-radius:14px;background:linear-gradient(180deg,rgba(27,28,34,.92),rgba(17,18,22,.88))}
+.nextcard:hover{border-color:var(--gold)}
+.nextcard .eyebrow{margin-bottom:6px}
+.nextcard h3{margin:0 0 6px}
+.nextcard p{margin:0 0 10px;color:#d0cbc2}
+
+.sources{padding-top:12px;padding-bottom:10px}
+.sources h2{font-size:clamp(22px,2.4vw,28px)}
+.sources p,.sources li{color:#d0cbc2}
+.sources ul{margin:0;padding-left:18px;max-width:78em}
+.sources li{margin:0 0 8px}
+details.where{margin:8px 0 14px;border:1px solid var(--line);border-radius:12px;padding:4px 14px;background:rgba(27,28,34,.45)}
+details.where summary{cursor:pointer;font-family:var(--head);font-weight:650;font-size:16px;color:var(--gold2);padding:10px 0}
+details.where table{width:100%;border-collapse:collapse;font-size:14.5px;margin:6px 0 12px}
+details.where th,details.where td{text-align:left;vertical-align:top;padding:8px 10px;border-top:1px solid var(--line);color:#d0cbc2}
+details.where th{font-family:var(--head);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);border-top:0}
+
+@media (max-width:800px){
+  .pagehead{padding-top:18px}
+  .pagehead__intro{flex-direction:column;align-items:flex-start;gap:10px}
+  .pagehead__badge{width:108px;order:-1}
+  .pagehead h1{font-size:32px}
+  .note--full{display:none}
+  .note--short{display:block}
+  details.where table,details.where tbody,details.where tr,details.where td,details.where th{display:block}
+  details.where tr{padding:8px 0;border-top:1px solid var(--line)}
+  details.where td,details.where th{border:0;padding:2px 0}
+  details.where thead{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
