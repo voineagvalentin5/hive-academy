@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-lesson="history">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/lesson.css">
 <link rel="stylesheet" href="viewer.css">
-<script type="importmap">{"imports":{"three":"/tour/vendor/build/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"/tour/vendor/build/three.module.js","three/addons/":"/tour/vendor/jsm/"}}</script>
 <noscript><style>.pano__boot{display:none}</style></noscript>
 </head>
 <body>
@@ -51,15 +51,44 @@
   </header>
 
   <div class="studio wrap">
-    <div class="studio__main">
-      <div class="pano" id="pano">
-        <img id="poster" class="pano__poster" src="img/pdg-sunset-1280.webp" srcset="img/pdg-sunset-640.webp 640w, img/pdg-sunset-1280.webp 1280w" sizes="(max-width: 800px) 100vw, 760px" width="1280" height="720" alt="A rendering of the Pont du Gard: a Roman aqueduct bridge of three tiers of pale limestone arches over a river in a wooded gorge, lit by a low sun." fetchpriority="high" decoding="async">
-        <canvas id="scene" tabindex="0" role="application" aria-label="A 360-degree view around the Pont du Gard. Drag to look around, scroll or pinch to zoom. Arrow keys turn the view, plus and minus zoom, Home resets it."></canvas>
-        <p class="pano__tag">3D model · not a photograph</p>
-        <p class="pano__boot" id="boot">Loading the 360° view…</p>
+    <div class="pano" id="pano">
+      <img id="poster" class="pano__poster" src="img/pdg-sunset-1280.webp" srcset="img/pdg-sunset-640.webp 640w, img/pdg-sunset-1280.webp 1280w" sizes="(max-width: 800px) 100vw, 760px" width="1280" height="720" alt="A rendering of the Pont du Gard: a Roman aqueduct bridge of three tiers of pale limestone arches over a river in a wooded gorge, lit by a low sun." fetchpriority="high" decoding="async">
+      <canvas id="scene" tabindex="0" role="application" aria-label="A 360-degree view around the Pont du Gard. Drag to look around, scroll or pinch to zoom. Arrow keys turn the view, plus and minus zoom, Home resets it. Tap or click a part of the bridge to select it, Enter selects the part in the middle of the view, Escape clears the selection."></canvas>
+      <p class="pano__tag">3D model · not a photograph</p>
+      <p class="pano__tip" id="tip" hidden></p>
+      <p class="pano__boot" id="boot">Loading the 360° view…</p>
+    </div>
+    <section class="holo" id="holo" hidden aria-labelledby="holo-title">
+      <div class="holo__head">
+        <div>
+          <p class="eyebrow holo__eyebrow">Hologram</p>
+          <h2 id="holo-title"></h2>
+        </div>
+        <button type="button" class="holo__close" id="holo-close" aria-label="Clear the selection">×</button>
       </div>
-      <div class="tools">
-        <p class="hint" id="hint">Drag to look around · scroll or pinch to zoom · arrow keys turn, + and − zoom</p>
+      <div class="holo__stage">
+        <canvas id="holo-canvas" tabindex="0" role="application" aria-label="A hologram of the selected part of the bridge. Drag to turn it, scroll or pinch to zoom. Arrow keys turn it, plus and minus zoom, Home resets it."></canvas>
+        <div class="holo__tags" id="holo-tags" aria-hidden="true"></div>
+        <p class="holo__status" id="holo-status">Building the hologram…</p>
+      </div>
+      <div class="holo__ctl" role="group" aria-label="Hologram">
+        <button type="button" class="chip" id="holo-context" aria-pressed="true">Show in context</button>
+        <button type="button" class="chip" id="holo-spin" aria-pressed="true">Turn</button>
+        <button type="button" class="chip" id="holo-reset">Reset</button>
+      </div>
+      <p class="holo__lead" id="holo-lead"></p>
+      <ul class="holo__facts" id="holo-facts"></ul>
+      <p class="holo__note" id="holo-note" hidden></p>
+      <p class="holo__foot" id="holo-foot"></p>
+    </section>
+    <div class="tools">
+      <div class="tools__top">
+        <div class="tools__nav" role="group" aria-label="View">
+          <button type="button" class="btn btn--ghost" data-view="in">Zoom in</button>
+          <button type="button" class="btn btn--ghost" data-view="out">Zoom out</button>
+          <button type="button" class="btn btn--ghost" data-view="turn">Turn around</button>
+          <button type="button" class="btn btn--ghost" data-view="reset">Reset view</button>
+        </div>
         <div class="tools__row">
           <span class="tools__label" id="light-label">Light</span>
           <div class="chips" role="group" aria-labelledby="light-label">
@@ -67,13 +96,26 @@
             <button type="button" class="chip" data-light="golden" aria-pressed="false">Golden hour</button>
           </div>
         </div>
-        <div class="tools__nav" role="group" aria-label="View">
-          <button type="button" class="btn btn--ghost" data-view="in">Zoom in</button>
-          <button type="button" class="btn btn--ghost" data-view="out">Zoom out</button>
-          <button type="button" class="btn btn--ghost" data-view="turn">Turn around</button>
-          <button type="button" class="btn btn--ghost" data-view="reset">Reset view</button>
+      </div>
+      <div class="tools__row parts">
+        <span class="tools__label" id="parts-label">Parts</span>
+        <div class="chips" role="group" aria-labelledby="parts-label">
+          <button type="button" class="chip" data-part="tier:1" aria-pressed="false">Lowest tier</button>
+          <button type="button" class="chip" data-part="tier:2" aria-pressed="false">Middle tier</button>
+          <button type="button" class="chip" data-part="tier:3" aria-pressed="false">Top tier</button>
+          <button type="button" class="chip" data-part="channel" aria-pressed="false">Water channel</button>
         </div>
       </div>
+      <div class="tools__row parts" id="arch-step" hidden>
+        <span class="tools__label" id="arch-label">Arch</span>
+        <div class="tools__nav" role="group" aria-labelledby="arch-label">
+          <button type="button" class="btn btn--ghost" id="arch-prev" aria-label="Previous arch">‹</button>
+          <span class="arch-now" id="arch-now" aria-live="polite"></span>
+          <button type="button" class="btn btn--ghost" id="arch-next" aria-label="Next arch">›</button>
+          <button type="button" class="btn btn--ghost" id="arch-up" hidden>Whole tier</button>
+        </div>
+      </div>
+      <p class="hint" id="hint">Drag to look around · scroll or pinch to zoom · arrow keys turn, + and − zoom<span class="hint__tap"> · tap a part of the bridge to select it<span class="hint__kb"> (Enter picks the middle of the view, Esc clears)</span></span></p>
     </div>
     <aside class="glass" aria-labelledby="glance-title">
       <p class="eyebrow">At a glance</p>
@@ -86,6 +128,7 @@
         <li><strong>Built of:</strong> limestone blocks, laid without mortar.</li>
         <li><strong>Today:</strong> a UNESCO World Heritage Site since 1985.</li>
       </ul>
+      <p class="glance__cue"><span aria-hidden="true">▸</span> Tap a tier or an arch in the view, or choose a part under it: a hologram of it appears here.</p>
     </aside>
   </div>
   <p id="live" class="sr-only" aria-live="polite"></p>
@@ -220,6 +263,7 @@
   </div>
 </footer>
 <script type="module" src="viewer.js"></script>
+<script type="module" src="sections.js"></script>
 <script src="/lesson.js" defer></script>
 </body>
 </html>
