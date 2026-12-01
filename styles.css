@@ -219,3 +219,8 @@ picture.astra__emblem img,picture.card__badge img,picture.hero__badge img{width:
   .bc--deep .bc__item--module{flex-shrink:0}
   .bc--deeper .bc__item--module{display:none}
 }
+
+.astra--soon{cursor:default}
+.astra--soon:hover{border-color:inherit;transform:none;box-shadow:none}
+.astra--soon .astra__emblem{opacity:.85}
+.soon-pill{display:inline-block;font:700 12px/1 var(--head);letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);border:1px dashed rgba(201,154,75,.55);border-radius:999px;padding:10px 16px}
