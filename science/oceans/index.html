@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="googlebot" content="noindex, nofollow">
+<title>Ocean Currents · Science · Hive Academy</title>
+<meta name="description" content="A globe of the major ocean currents: warm and cold surface currents, the Antarctic Circumpolar Current and the deep-ocean conveyor belt. Paths are simplified. Sources: NOAA and NASA.">
+<meta name="theme-color" content="#111216">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/montserrat-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="/tour/vendor/build/three.module.js">
+<link rel="modulepreload" href="/tour/vendor/build/three.core.js">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="app.css">
+<script type="importmap">{"imports":{"three":"/tour/vendor/build/three.module.js"}}</script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the ocean model</a>
+<nav class="bc bc--deep" aria-label="Breadcrumb">
+  <div class="bc__in">
+    <ol class="bc__list">
+      <li class="bc__item bc__item--home"><a href="https://codex-hive.com" aria-label="Codex Hive Labs, codex-hive.com"><picture><source type="image/webp" srcset="/chl-assets/codex-hive-mark-1x.webp 1x, /chl-assets/codex-hive-mark-2x.webp 2x, /chl-assets/codex-hive-mark-3x.webp 3x"><img src="/chl-assets/codex-hive-mark-1x.png" srcset="/chl-assets/codex-hive-mark-1x.png 1x, /chl-assets/codex-hive-mark-2x.png 2x, /chl-assets/codex-hive-mark-3x.png 3x" width="26" height="32" alt="" decoding="async"></picture><span class="bc__t">Codex Hive <span class="bc__labs">Labs</span></span></a></li>
+      <li class="bc__item bc__item--academy"><a href="/" aria-label="Hive Academy"><span class="bc__t">Hive Academy</span><span class="bc__dots" aria-hidden="true">…</span></a></li>
+      <li class="bc__item bc__item--module"><a href="/science/">Science</a></li>
+      <li class="bc__item bc__item--extra"><span class="cur" aria-current="page">Ocean currents</span></li>
+    </ol>
+    <span class="bc__badge">Preview</span>
+  </div>
+</nav>
+
+<main id="content">
+  <header class="pagehead wrap">
+    <div class="pagehead__intro">
+      <div class="pagehead__copy">
+        <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Science · Ocean currents</p>
+        <h1>Rivers in the <span class="gold">ocean.</span></h1>
+        <p class="lede">A Blue Marble globe with the great ocean currents running across it. Warm currents are orange and cold currents are blue. Turn the globe, and tap a current.</p>
+      </div>
+      <picture class="pagehead__badge"><source type="image/webp" srcset="/assets/badges/science-256.webp 1x, /assets/badges/science-512.webp 2x"><img src="/assets/badges/science-256.png" srcset="/assets/badges/science-256.png 1x, /assets/badges/science-512.png 2x" width="256" height="256" alt="Hive Academy Science badge" decoding="async"></picture>
+    </div>
+    <p class="note note--full">Every path here is a simplified sketch. Real currents are wide, they wiggle, and they shift with the seasons and the weather. The moving dots show which way the water goes, not how fast. This is a classroom picture, not a chart for sailing.</p>
+    <p class="note note--short">Paths are simplified sketches. Dots show direction, not speed.</p>
+  </header>
+
+  <div class="studio wrap">
+    <div class="scene-col">
+      <div class="globe">
+        <canvas id="scene" tabindex="0" aria-label="Globe of the major ocean currents. Warm currents are orange and cold currents are blue. Drag to turn, scroll or pinch to zoom, click or tap a current."></canvas>
+        <div class="labels" id="labels" aria-hidden="true"></div>
+        <p class="legend" aria-hidden="true"><span class="legend__i legend__i--warm"></span>Warm <span class="legend__i legend__i--cold"></span>Cold</p>
+        <p class="scale-badge">Simplified paths · direction, not speed</p>
+        <p class="boot" id="boot">Loading the 3D view. If it does not appear, the text lesson further down describes every current.</p>
+      </div>
+      <aside id="card" class="glass" aria-live="polite">
+        <p class="eyebrow" data-slot="kicker">Ocean currents</p>
+        <h2 id="card-title">Turn the globe.</h2>
+        <p data-slot="blurb">Tap a current, or press Next current. The moving dots show which way the water flows.</p>
+        <dl class="facts" data-slot="facts" hidden></dl>
+      </aside>
+    </div>
+    <aside class="graphpanel" aria-labelledby="why-title">
+      <h2 id="why-title">What pushes the water?</h2>
+      <p id="why">Surface currents are pushed mostly by steady winds, such as the trade winds. Earth’s spin bends them, and the continents steer them. That makes big loops called gyres. In the northern hemisphere they turn clockwise, and in the southern hemisphere they turn counterclockwise.</p>
+      <p class="graphpanel__desc">Deep currents are different. They move because cold, salty water is heavier than warm or fresher water, so it sinks.</p>
+    </aside>
+  </div>
+
+  <div class="tools wrap">
+    <p class="hint">Drag to turn · scroll or pinch to zoom · tap a current · arrow keys move between currents</p>
+    <div class="tools__nav" role="group" aria-label="Guided currents">
+      <button type="button" id="prev" class="btn btn--ghost">Previous current</button>
+      <button type="button" id="next" class="btn btn--gold">Next current</button>
+      <span id="step" class="step">Overview</span>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Ocean currents"></div>
+    <div class="tools__nav" role="group" aria-label="View">
+      <button type="button" id="zoom-in" class="btn btn--ghost">Zoom in</button>
+      <button type="button" id="zoom-out" class="btn btn--ghost">Zoom out</button>
+      <button type="button" id="reset" class="btn btn--ghost">Reset view</button>
+      <button type="button" id="motion" class="btn btn--ghost" aria-pressed="false">Reduce motion</button>
+    </div>
+  </div>
+
+  <section class="sources wrap" aria-labelledby="sources-title">
+    <h2 id="sources-title" class="section-title"><span class="hex" aria-hidden="true"></span>Sources</h2>
+    <p>Locations, directions and temperatures are textbook-level descriptions, simplified for a classroom. The paths on the globe are hand-drawn sketches, not survey data. Sizes, speeds and loop times are left approximate on purpose.</p>
+    <p>The surface picture is NASA’s public-domain Blue Marble land, ocean and ice mosaic (<a href="https://visibleearth.nasa.gov/collection/1484/blue-marble">NASA Visible Earth</a>). NASA does not endorse this lesson.</p>
+    <ul>
+      <li><a href="https://oceanservice.noaa.gov/education/tutorial_currents/welcome.html">NOAA National Ocean Service, Currents tutorial.</a> What drives surface and deep currents, gyres and the global conveyor belt.</li>
+      <li><a href="https://oceanservice.noaa.gov/facts/gulfstream.html">NOAA National Ocean Service, “What is the Gulf Stream?”</a> Path and character of the Gulf Stream.</li>
+      <li><a href="https://oceanservice.noaa.gov/facts/upwelling.html">NOAA National Ocean Service, “What is upwelling?”</a> Why cold, nutrient-rich water rises along some coasts.</li>
+    </ul>
+  </section>
+
+  <div class="wrap prose">
+    <details id="fallback" open>
+      <summary>Read about every current as text</summary>
+      <p class="note">Same lesson without the 3D view. Paths are simplified.</p>
+
+      <section class="lesson" data-current="gulf" data-kind="warm">
+        <h3>Gulf Stream</h3>
+        <p class="where"><span class="approx">Approximate.</span> Starts in the Gulf of Mexico and the Florida Straits, then flows north along the east coast of the United States and turns east across the North Atlantic.</p>
+        <p class="water">Water: Warm.</p>
+        <p class="fact">One of the strongest currents in the world ocean. It carries far more water than any river.</p>
+      </section>
+      <section class="lesson" data-current="drift" data-kind="warm">
+        <h3>North Atlantic Drift</h3>
+        <p class="where"><span class="approx">Approximate.</span> The northeast end of the Gulf Stream system. It carries warm water toward northwestern Europe.</p>
+        <p class="water">Water: Warm, cooling as it goes north.</p>
+        <p class="fact">It helps keep winters in parts of northwestern Europe milder than other places at the same latitude.</p>
+      </section>
+      <section class="lesson" data-current="labrador" data-kind="cold">
+        <h3>Labrador Current</h3>
+        <p class="where"><span class="approx">Approximate.</span> Flows south from the Arctic along the coast of Labrador and Newfoundland, where it meets the Gulf Stream.</p>
+        <p class="water">Water: Cold.</p>
+        <p class="fact">It carries icebergs south into the busy shipping lanes of the North Atlantic.</p>
+      </section>
+      <section class="lesson" data-current="canary" data-kind="cold">
+        <h3>Canary Current</h3>
+        <p class="where"><span class="approx">Approximate.</span> Flows south along the northwest coast of Africa, past Portugal, Morocco and the Canary Islands.</p>
+        <p class="water">Water: Cold.</p>
+        <p class="fact">Winds along this coast pull cold, nutrient-rich water up from below. This is called upwelling, and it feeds rich fishing waters.</p>
+      </section>
+      <section class="lesson" data-current="brazil" data-kind="warm">
+        <h3>Brazil Current</h3>
+        <p class="where"><span class="approx">Approximate.</span> Flows south along the coast of Brazil, part of the South Atlantic gyre.</p>
+        <p class="water">Water: Warm, and fairly weak compared with the Gulf Stream.</p>
+        <p class="fact">It is the South Atlantic’s counterpart to the Gulf Stream, but it is much smaller.</p>
+      </section>
+      <section class="lesson" data-current="benguela" data-kind="cold">
+        <h3>Benguela Current</h3>
+        <p class="where"><span class="approx">Approximate.</span> Flows north along the southwest coast of Africa, past Namibia, and then bends west.</p>
+        <p class="water">Water: Cold.</p>
+        <p class="fact">Like the Canary Current, it brings up cold, nutrient-rich water along the coast and supports fisheries. It also helps keep the Namib coast dry.</p>
+      </section>
+      <section class="lesson" data-current="agulhas" data-kind="warm">
+        <h3>Agulhas Current</h3>
+        <p class="where"><span class="approx">Approximate.</span> Flows south along the southeast coast of Africa and turns back toward the Indian Ocean near the southern tip of the continent.</p>
+        <p class="water">Water: Warm.</p>
+        <p class="fact">It is one of the fastest and strongest currents in the world ocean. Some of its warm water leaks into the Atlantic as large swirls called rings.</p>
+      </section>
+      <section class="lesson" data-current="acc" data-kind="cold">
+        <h3>Antarctic Circumpolar Current</h3>
+        <p class="where"><span class="approx">Approximate.</span> Flows eastward all the way around Antarctica. It links the Atlantic, Pacific and Indian oceans.</p>
+        <p class="water">Water: Cold.</p>
+        <p class="fact">It is the only current that circles the whole globe, and it carries more water than any other current. Nothing but open ocean stands in its way.</p>
+      </section>
+      <section class="lesson" data-current="humboldt" data-kind="cold">
+        <h3>Humboldt (Peru) Current</h3>
+        <p class="where"><span class="approx">Approximate.</span> Flows north along the west coast of South America, from southern Chile toward Peru and Ecuador.</p>
+        <p class="water">Water: Cold.</p>
+        <p class="fact">Its upwelling makes one of the richest fishing areas in the world. In El Niño years the cold water weakens and warm water moves in.</p>
+      </section>
+      <section class="lesson" data-current="equatorial" data-kind="warm">
+        <h3>North Equatorial Current (Pacific)</h3>
+        <p class="where"><span class="approx">Approximate.</span> Flows west across the tropical Pacific, around 10°N, pushed by the trade winds.</p>
+        <p class="water">Water: Warm.</p>
+        <p class="fact">It feeds the Kuroshio. Water flows west along the equator, and then it turns away from the equator when it reaches Asia.</p>
+      </section>
+      <section class="lesson" data-current="kuroshio" data-kind="warm">
+        <h3>Kuroshio Current</h3>
+        <p class="where"><span class="approx">Approximate.</span> Flows north past the Philippines and Taiwan, then northeast along the coast of Japan. Its name means “black current.”</p>
+        <p class="water">Water: Warm.</p>
+        <p class="fact">It is the Pacific’s counterpart to the Gulf Stream, and it brings warm water to the seas around Japan.</p>
+      </section>
+      <section class="lesson" data-current="california" data-kind="cold">
+        <h3>California Current</h3>
+        <p class="where"><span class="approx">Approximate.</span> Flows south along the west coast of North America, from British Columbia to Baja California.</p>
+        <p class="water">Water: Cold.</p>
+        <p class="fact">It keeps the summer water off California chilly, and it helps make the fog that rolls over the coast.</p>
+      </section>
+      <section class="lesson" data-current="eac" data-kind="warm">
+        <h3>East Australian Current</h3>
+        <p class="where"><span class="approx">Approximate.</span> Flows south along the east coast of Australia, past the Great Barrier Reef.</p>
+        <p class="water">Water: Warm.</p>
+        <p class="fact">It carries tropical water, and young reef fish, farther south than they would otherwise go.</p>
+      </section>
+      <section class="lesson" data-current="conveyor" data-kind="deep">
+        <h3>Deep-ocean conveyor belt</h3>
+        <p class="where"><span class="approx">Approximate.</span> A slow loop that links all the oceans. Cold, salty water sinks in the North Atlantic and flows south deep down. It travels east around Antarctica, rises in the Indian and Pacific oceans, and returns as warm surface water.</p>
+        <p class="water">Water: Cold and deep, then warm at the surface.</p>
+        <p class="fact">Driven by differences in temperature and salt, not by wind. One trip around is thought to take hundreds of years, often given as about 1,000.</p>
+      </section>
+    </details>
+  </div>
+  <p id="stats" class="sr-only">3D stats pending.</p>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__inner">
+    <div class="foot__brand">
+      <img src="/assets/brand/academy-wordmark-dark-360.webp" width="240" height="35" alt="Hive Academy, a Codex Hive division">
+    </div>
+    <p>© 2026 Codex Hive Labs LLC · <a href="https://codex-hive.com">codex-hive.com</a></p>
+  </div>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>
