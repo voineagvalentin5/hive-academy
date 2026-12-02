@@ -178,7 +178,8 @@ function buildShell(r0, r1, nAz, nPhi, az0, az1) {
         const az = az0 + (az1 - az0) * ix / nAz;
         const ca = Math.cos(az), sa = Math.sin(az);
         const nx = sp * ca, ny = cp, nz = sp * sa;
-        const u = ((az / (Math.PI * 2)) + 1) % 1;
+        // u runs against the azimuth so the map is not mirrored. It stays continuous, so the texture repeats instead of wrapping inside the shell.
+        const u = 0.5 - az / (Math.PI * 2);
         ids.push(push(r * nx, r * ny, r * nz, sign * nx, sign * ny, sign * nz, u, 1 - polar / Math.PI));
       }
     }
@@ -231,7 +232,7 @@ function makePlates(radius) {
   };
   const ll = (lat, lon) => {
     const polar = (90 - lat) * Math.PI / 180;
-    const az = lon * Math.PI / 180;
+    const az = -lon * Math.PI / 180;
     return new THREE.Vector3(
       radius * Math.sin(polar) * Math.cos(az),
       radius * Math.cos(polar),
@@ -246,10 +247,10 @@ function makePlates(radius) {
     }
     return line;
   };
-  // Simplified major boundaries, not a survey. Longitudes match the shell's azimuth (0 faces the camera).
+  // Simplified major boundaries, not a survey. Real longitudes (east positive); the shell's azimuth runs the other way.
   add(arc([70, -20], [-55, -15], 18));
   add(arc([60, 140], [-50, 150], 16));
-  add(arc([55, 160], [30, -140], 12));
+  add(arc([55, 160], [30, 220], 12));
   add(arc([30, -140], [-40, -110], 12));
   add(arc([-40, -110], [-60, -150], 8));
   add(arc([35, 20], [10, 95], 10));
@@ -295,6 +296,7 @@ function init3D() {
 
   const day = new THREE.TextureLoader().load(`/science/atmosphere/textures/earth-day-${small ? '1k' : '2k'}.jpg`, () => requestDraw());
   day.colorSpace = THREE.SRGBColorSpace;
+  day.wrapS = THREE.RepeatWrapping;
   day.anisotropy = small ? 2 : 4;
 
   const skin = new THREE.Mesh(
