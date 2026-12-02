@@ -1,0 +1,840 @@
+<!doctype html><html lang="en"><head><meta name="robots" content="noindex, nofollow"><meta name="googlebot" content="noindex, nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hive Academy · Molecular Atlas</title><style>
+:root{color-scheme:dark;--gold:#e5b75c;--cyan:#60d5ee;--muted:#9eacbd;--line:#273b49;--panel:#101c27}*{box-sizing:border-box}body{margin:0;background:#080f17;color:#ecf2f6;font:14px/1.5 system-ui,sans-serif}header{display:flex;align-items:center;gap:16px;padding:16px 24px;border-bottom:1px solid #65512c;background:#0c1520}header strong{letter-spacing:.14em;color:var(--gold)}header small{color:var(--muted);letter-spacing:.12em}header svg{width:34px}main{max-width:1700px;margin:auto;padding:20px;display:grid;grid-template-columns:minmax(0,2.15fr) minmax(300px,1fr);gap:16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}.pad{padding:18px}h1{font-size:clamp(23px,3vw,39px);margin:0;letter-spacing:-.03em}h2{font-size:16px;margin:0 0 10px;color:var(--gold)}p{margin:8px 0;color:var(--muted)}.eyebrow{font-size:11px;letter-spacing:.2em;color:var(--gold);font-weight:700}.tabs,.controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}button,select{border:1px solid #40515e;border-radius:8px;background:#162432;color:#e7eef4;padding:9px 13px;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#e5b75c;color:#111a22;border-color:#e5b75c;font-weight:bold}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cyan)}.viewport{position:relative;background:radial-gradient(ellipse at center,#102c3d,#070e16 70%);height:clamp(330px,47vw,570px);border:1px solid #263e4c;border-radius:12px;overflow:hidden}.viewport canvas{width:100%;height:100%;display:block;touch-action:none}.over{position:absolute;top:12px;left:12px;background:#0a1722d9;padding:8px 12px;border:1px solid #3b5967;border-radius:8px;pointer-events:none;color:var(--cyan);font-size:12px}.legend{position:absolute;bottom:12px;left:12px;right:12px;display:flex;gap:12px;flex-wrap:wrap;pointer-events:none;font-size:11px;color:#d4dfe5}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.metric{background:#0a151f;border:1px solid #273b49;padding:10px;border-radius:8px}.metric small{color:var(--muted);display:block}.metric b{font-size:19px;font-variant-numeric:tabular-nums}.side{display:flex;flex-direction:column;gap:16px}.control{margin:13px 0}.control label{display:flex;justify-content:space-between;gap:8px}input[type=range]{width:100%;accent-color:var(--gold)}input[type=checkbox]{accent-color:var(--gold)}.chart{width:100%;height:180px;display:block}.divider{border-top:1px solid var(--line);margin:14px 0}.note{border-left:2px solid var(--gold);padding-left:12px;font-size:12px}.molgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.molgrid button{text-align:left}.molgrid small{display:block;color:inherit;opacity:.8}.hidden{display:none!important}a{color:var(--cyan)}footer{padding:0 20px 24px;color:var(--muted);max-width:1700px;margin:auto;font-size:12px}@media(max-width:850px){main{grid-template-columns:1fr;padding:12px}header{padding:12px}header small{display:none}.viewport{height:420px}.metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.metric b{font-size:15px}}@media(max-width:420px){.viewport{height:350px}.pad{padding:12px}.metric{padding:6px}}
+</style></head><body><div style="padding:9px 20px;background:#081421;border-bottom:1px solid #4c4532;font:13px system-ui;display:flex;gap:18px;flex-wrap:wrap"><a style="color:#e4ba69" href="../index.html">← Matter Explorer</a><a style="color:#a9dcea" href="../molecular/Molecular_Atlas.html">Molecules</a><a style="color:#a9dcea" href="../atomic/Quantum_Atomic_Explorer.html">Atoms</a><a style="color:#a9dcea" href="../nuclear/Nuclear_Atlas.html">Nuclei</a><a style="color:#a9dcea" href="../particle/Particle_Atlas.html">Particles</a><a style="color:#a9dcea" href="../research/HL3_Explorer.html">HL-3 laboratory</a></div><header><svg viewBox="0 0 40 40" fill="none" stroke="#e5b75c" stroke-width="3"><path d="M20 3 35 12V28L20 37 5 28V12Z"/><path d="M27 13 20 9 12 14V26L20 31 27 27"/></svg><strong>CODEX HIVE · ACADEMY</strong><small>SCIENCE ATLAS / 02</small></header><main><section class="panel pad"><div class="eyebrow">MATTER EXPLORER / MOLECULAR SCALE</div><h1 id="title">The molecular bond</h1><p id="subtitle">Two nuclei. One electron. A quantum description of bonding.</p><div class="tabs"><button id="qtab" aria-pressed="true">Quantum lab · H₂⁺</button><button id="mtab" aria-pressed="false">Molecule library</button></div><div class="viewport"><canvas id="scene" aria-label="Rotatable 3D molecular visualization"></canvas><div class="over" id="viewlabel">H₂⁺ · probability cloud</div><div class="legend" id="legend"><span><i class="dot" style="background:#4acbff"></i>Positive ψ</span><span><i class="dot" style="background:#e5b75c"></i>Negative ψ</span><span><i class="dot" style="background:#ff7767"></i>Proton (magnified)</span></div></div><div class="controls"><button id="left">↶ Rotate</button><button id="right">Rotate ↷</button><button id="zoomout">− Zoom</button><button id="zoomin">+ Zoom</button><button id="reset">Reset view</button><button id="slice" aria-pressed="false">Density slice</button></div><div class="metrics" id="metrics"><div class="metric"><small>Separation</small><b id="m1"></b></div><div class="metric"><small>Orbital overlap S</small><b id="m2"></b></div><div class="metric"><small>Relative energy</small><b id="m3"></b></div></div><p id="explain"></p></section><aside class="side"><section class="panel pad" id="quantum"><h2>Quantum orbital controls</h2><div class="tabs"><button id="bond" aria-pressed="true">Bonding σ</button><button id="anti" aria-pressed="false">Antibonding σ*</button><button id="separate" aria-pressed="false">Separate AOs</button></div><div class="control"><label for="distance">Internuclear separation <b id="dist"></b></label><input id="distance" type="range" min="0.7" max="7" step="0.1" value="2.5"></div><div class="control"><label for="density">Cloud visibility <b id="denval"></b></label><input id="density" type="range" min="10" max="100" value="85"></div><label><input type="checkbox" id="phase" checked> Show wavefunction sign</label><br><label><input type="checkbox" id="nuclei" checked> Show magnified protons</label><div class="divider"></div><h2>Potential energy curves</h2><canvas id="energy" class="chart" aria-label="Bonding and antibonding energy relative to separated hydrogen and proton"></canvas><p>Relative to H + H⁺. Cyan: bonding. Amber: antibonding. The minimal-basis model predicts its bonding minimum near 2.49 a₀.</p><div class="divider"></div><h2>Wavefunction</h2><p>ψ± = (φA ± φB) / √[2(1 ± S)]<br>ρ = |ψ|²<br>S = exp(−R)(1 + R + R²/3), R in a₀.</p><p class="note">One-electron H₂⁺, fixed nuclei, unoptimized hydrogen 1s basis. No electron paths. Energy and density are approximate, not exact solutions.</p></section><section class="panel pad hidden" id="library"><h2>Choose a molecule</h2><div class="molgrid" id="molbuttons"></div><div class="divider"></div><h2>Structure details</h2><p id="molinfo"></p><div id="bondinfo"></div><p class="note">Experimental reference or force-field optimized geometry; spheres and rods are schematic. No quantum electron density is calculated for this library.</p></section><section class="panel pad"><h2>Explore the physics</h2><p>Compare the bonding cloud with the antibonding cloud. Notice the nodal plane between the protons in σ*. Change the separation and watch the overlap and energy change.</p><p><a href="https://chem.libretexts.org/Courses/BethuneCookman_University/BCU%3A_CH_332_Physical_Chemistry_II/Text/9%3A_Chemical_Bonding_in_Diatomic_Molecules/9.04%3A_Chemical_Bond_Stability">Quantum model reference</a> · <a href="https://www.rdkit.org/">Geometry engine</a></p></section></aside></main><footer>HIVE ACADEMY • Molecular Atlas v0.1 • Interactive model, not a photograph. Drag to rotate; scroll or use zoom controls. Distances in atomic units (a₀) or ångströms (Å) as labeled. Models are not drawn with true nuclear radii.</footer><script>
+const molecules=[
+  {
+    "key": "H2",
+    "name": "Hydrogen",
+    "formula": "H\u2082",
+    "shape": "Linear",
+    "atoms": [
+      {
+        "element": "H",
+        "xyz": [
+          -0.3705,
+          0.0,
+          0.0
+        ],
+        "radius": 0.19,
+        "color": "#dce6eb"
+      },
+      {
+        "element": "H",
+        "xyz": [
+          0.3705,
+          0.0,
+          0.0
+        ],
+        "radius": 0.19,
+        "color": "#dce6eb"
+      }
+    ],
+    "bonds": [
+      {
+        "a": 0,
+        "b": 1,
+        "order": 1.0,
+        "length": 0.741
+      }
+    ],
+    "method": "NIST experimental bond length",
+    "optimization_status": null
+  },
+  {
+    "key": "H2O",
+    "name": "Water",
+    "formula": "H\u2082O",
+    "shape": "Bent",
+    "atoms": [
+      {
+        "element": "O",
+        "xyz": [
+          0.007544053151179059,
+          0.3977434312055659,
+          0.0
+        ],
+        "radius": 0.31,
+        "color": "#e94941"
+      },
+      {
+        "element": "H",
+        "xyz": [
+          -0.7671031370575063,
+          -0.1843931649307481,
+          0.0
+        ],
+        "radius": 0.19,
+        "color": "#dce6eb"
+      },
+      {
+        "element": "H",
+        "xyz": [
+          0.7595590839063273,
+          -0.21335026627481782,
+          0.0
+        ],
+        "radius": 0.19,
+        "color": "#dce6eb"
+      }
+    ],
+    "bonds": [
+      {
+        "a": 0,
+        "b": 1,
+        "order": 1.0,
+        "length": 0.9690001475022514
+      },
+      {
+        "a": 0,
+        "b": 2,
+        "order": 1.0,
+        "length": 0.9690005746035001
+      }
+    ],
+    "method": "ETKDGv3 + MMFF94",
+    "optimization_status": 0
+  },
+  {
+    "key": "CO2",
+    "name": "Carbon dioxide",
+    "formula": "CO\u2082",
+    "shape": "Linear",
+    "atoms": [
+      {
+        "element": "O",
+        "xyz": [
+          -1.162,
+          0.0,
+          0.0
+        ],
+        "radius": 0.31,
+        "color": "#e94941"
+      },
+      {
+        "element": "C",
+        "xyz": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "radius": 0.31,
+        "color": "#4b5c71"
+      },
+      {
+        "element": "O",
+        "xyz": [
+          1.162,
+          0.0,
+          0.0
+        ],
+        "radius": 0.31,
+        "color": "#e94941"
+      }
+    ],
+    "bonds": [
+      {
+        "a": 0,
+        "b": 1,
+        "order": 2.0,
+        "length": 1.162
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "order": 2.0,
+        "length": 1.162
+      }
+    ],
+    "method": "NIST experimental linear geometry",
+    "optimization_status": null
+  },
+  {
+    "key": "CH4",
+    "name": "Methane",
+    "formula": "CH\u2084",
+    "shape": "Tetrahedral",
+    "atoms": [
+      {
+        "element": "C",
+        "xyz": [
+          -1.666300363574526e-08,
+          -7.370583843394264e-09,
+          -1.9357436479361388e-08
+        ],
+        "radius": 0.31,
+        "color": "#4b5c71"
+      },
+      {
+        "element": "H",
+        "xyz": [
+          -0.6753425222607747,
+          0.8541226094981355,
+          -0.08536135294053732
+        ],
+        "radius": 0.19,
+        "color": "#dce6eb"
+      },
+      {
+        "element": "H",
+        "xyz": [
+          -0.3949462513108711,
+          -0.8359379305393451,
+          -0.5814849735183834
+        ],
+        "radius": 0.19,
+        "color": "#dce6eb"
+      },
+      {
+        "element": "H",
+        "xyz": [
+          0.08475366301507041,
+          -0.2937409757001314,
+          1.048538274086024
+        ],
+        "radius": 0.19,
+        "color": "#dce6eb"
+      },
+      {
+        "element": "H",
+        "xyz": [
+          0.9855351272195793,
+          0.27555630411192494,
+          -0.381691928269667
+        ],
+        "radius": 0.19,
+        "color": "#dce6eb"
+      }
+    ],
+    "bonds": [
+      {
+        "a": 0,
+        "b": 1,
+        "order": 1.0,
+        "length": 1.0921993873761466
+      },
+      {
+        "a": 0,
+        "b": 2,
+        "order": 1.0,
+        "length": 1.0921993826997838
+      },
+      {
+        "a": 0,
+        "b": 3,
+        "order": 1.0,
+        "length": 1.0921993845042572
+      },
+      {
+        "a": 0,
+        "b": 4,
+        "order": 1.0,
+        "length": 1.0921993929473552
+      }
+    ],
+    "method": "ETKDGv3 + MMFF94",
+    "optimization_status": 0
+  },
+  {
+    "key": "NH3",
+    "name": "Ammonia",
+    "formula": "NH\u2083",
+    "shape": "Trigonal pyramidal",
+    "atoms": [
+      {
+        "element": "N",
+        "xyz": [
+          0.0043196407467975305,
+          0.0045333117855444575,
+          0.29552868276955363
+        ],
+        "radius": 0.31,
+        "color": "#4f8bff"
+      },
+      {
+        "element": "H",
+        "xyz": [
+          0.9170901077002498,
+          -0.19955088661307313,
+          -0.10889773852137496
+        ],
+        "radius": 0.19,
+        "color": "#dce6eb"
+      },
+      {
+        "element": "H",
+        "xyz": [
+          -0.6320357105539495,
+          -0.6979143201444902,
+          -0.07860965120238364
+        ],
+        "radius": 0.19,
+        "color": "#dce6eb"
+      },
+      {
+        "element": "H",
+        "xyz": [
+          -0.2893740378930978,
+          0.8929318949720189,
+          -0.10802129304579505
+        ],
+        "radius": 0.19,
+        "color": "#dce6eb"
+      }
+    ],
+    "bonds": [
+      {
+        "a": 0,
+        "b": 1,
+        "order": 1.0,
+        "length": 1.019000007662717
+      },
+      {
+        "a": 0,
+        "b": 2,
+        "order": 1.0,
+        "length": 1.0189996573505349
+      },
+      {
+        "a": 0,
+        "b": 3,
+        "order": 1.0,
+        "length": 1.0189998049368496
+      }
+    ],
+    "method": "ETKDGv3 + MMFF94",
+    "optimization_status": 0
+  },
+  {
+    "key": "O2",
+    "name": "Oxygen",
+    "formula": "O\u2082",
+    "shape": "Linear",
+    "atoms": [
+      {
+        "element": "O",
+        "xyz": [
+          -0.604,
+          0.0,
+          0.0
+        ],
+        "radius": 0.31,
+        "color": "#e94941"
+      },
+      {
+        "element": "O",
+        "xyz": [
+          0.604,
+          0.0,
+          0.0
+        ],
+        "radius": 0.31,
+        "color": "#e94941"
+      }
+    ],
+    "bonds": [
+      {
+        "a": 0,
+        "b": 1,
+        "order": 2.0,
+        "length": 1.208
+      }
+    ],
+    "method": "NIST experimental bond length",
+    "optimization_status": null
+  },
+  {
+    "key": "N2",
+    "name": "Nitrogen",
+    "formula": "N\u2082",
+    "shape": "Linear",
+    "atoms": [
+      {
+        "element": "N",
+        "xyz": [
+          -0.549,
+          0.0,
+          0.0
+        ],
+        "radius": 0.31,
+        "color": "#4f8bff"
+      },
+      {
+        "element": "N",
+        "xyz": [
+          0.549,
+          0.0,
+          0.0
+        ],
+        "radius": 0.31,
+        "color": "#4f8bff"
+      }
+    ],
+    "bonds": [
+      {
+        "a": 0,
+        "b": 1,
+        "order": 3.0,
+        "length": 1.098
+      }
+    ],
+    "method": "NIST experimental bond length",
+    "optimization_status": null
+  },
+  {
+    "key": "C2H4",
+    "name": "Ethene",
+    "formula": "C\u2082H\u2084",
+    "shape": "Planar around carbon",
+    "atoms": [
+      {
+        "element": "C",
+        "xyz": [
+          -0.6515511903637601,
+          0.016949102927051693,
+          0.14586186449567928
+        ],
+        "radius": 0.31,
+        "color": "#4b5c71"
+      },
+      {
+        "element": "C",
+        "xyz": [
+          0.6515510527377163,
+          -0.01694888532070077,
+          -0.14586260440406001
+        ],
+        "radius": 0.31,
+        "color": "#4b5c71"
+      },
+      {
+        "element": "H",
+        "xyz": [
+          -1.2566333078838876,
+          -0.8835932767902446,
+          0.1113451312407345
+        ],
+        "radius": 0.19,
+        "color": "#dce6eb"
+      },
+      {
+        "element": "H",
+        "xyz": [
+          -1.138840824285614,
+          0.9459074283048976,
+          0.4249280387478117
+        ],
+        "radius": 0.19,
+        "color": "#dce6eb"
+      },
+      {
+        "element": "H",
+        "xyz": [
+          1.1388409894345595,
+          -0.9459079754772904,
+          -0.4249255082055366
+        ],
+        "radius": 0.19,
+        "color": "#dce6eb"
+      },
+      {
+        "element": "H",
+        "xyz": [
+          1.2566332803609859,
+          0.8835936063562865,
+          -0.11134692187462895
+        ],
+        "radius": 0.19,
+        "color": "#dce6eb"
+      }
+    ],
+    "bonds": [
+      {
+        "a": 0,
+        "b": 1,
+        "order": 2.0,
+        "length": 1.3357872941970135
+      },
+      {
+        "a": 0,
+        "b": 2,
+        "order": 1.0,
+        "length": 1.0854917556039407
+      },
+      {
+        "a": 0,
+        "b": 3,
+        "order": 1.0,
+        "length": 1.0854919102546219
+      },
+      {
+        "a": 1,
+        "b": 4,
+        "order": 1.0,
+        "length": 1.0854918598813554
+      },
+      {
+        "a": 1,
+        "b": 5,
+        "order": 1.0,
+        "length": 1.0854918764513197
+      }
+    ],
+    "method": "ETKDGv3 + MMFF94",
+    "optimization_status": 0
+  },
+  {
+    "key": "C2H6",
+    "name": "Ethane",
+    "formula": "C\u2082H\u2086",
+    "shape": "Tetrahedral around carbon",
+    "atoms": [
+      {
+        "element": "C",
+        "xyz": [
+          -0.7558153659697514,
+          0.007099600842113857,
+          -0.01650379534035457
+        ],
+        "radius": 0.31,
+        "color": "#4b5c71"
+      },
+      {
+        "element": "C",
+        "xyz": [
+          0.7558155643130716,
+          -0.00709963854432898,
+          0.016503817591695023
+        ],
+        "radius": 0.31,
+        "color": "#4b5c71"
+      },
+      {
+        "element": "H",
+        "xyz": [
+          -1.16335135400464,
+          -0.10038070072392129,
+          0.9931410124517823
+        ],
+        "radius": 0.19,
+        "color": "#dce6eb"
+      },
+      {
+        "element": "H",
+        "xyz": [
+          -1.1222634329720842,
+          0.948089400691788,
+          -0.43754333766383624
+        ],
+        "radius": 0.19,
+        "color": "#dce6eb"
+      },
+      {
+        "element": "H",
+        "xyz": [
+          -1.1346211586161628,
+          -0.8155813974287491,
+          -0.6302809052373879
+        ],
+        "radius": 0.19,
+        "color": "#dce6eb"
+      },
+      {
+        "element": "H",
+        "xyz": [
+          1.134621157294107,
+          0.8155825008770895,
+          0.6302789264783839
+        ],
+        "radius": 0.19,
+        "color": "#dce6eb"
+      },
+      {
+        "element": "H",
+        "xyz": [
+          1.163351445051313,
+          0.10037862066637004,
+          -0.9931410825118181
+        ],
+        "radius": 0.19,
+        "color": "#dce6eb"
+      },
+      {
+        "element": "H",
+        "xyz": [
+          1.1222631449041467,
+          -0.9480883863803622,
+          0.43754536423153584
+        ],
+        "radius": 0.19,
+        "color": "#dce6eb"
+      }
+    ],
+    "bonds": [
+      {
+        "a": 0,
+        "b": 1,
+        "order": 1.0,
+        "length": 1.5120579321898808
+      },
+      {
+        "a": 0,
+        "b": 2,
+        "order": 1.0,
+        "length": 1.0940841990769814
+      },
+      {
+        "a": 0,
+        "b": 3,
+        "order": 1.0,
+        "length": 1.0940842222748866
+      },
+      {
+        "a": 0,
+        "b": 4,
+        "order": 1.0,
+        "length": 1.0940841805327297
+      },
+      {
+        "a": 1,
+        "b": 5,
+        "order": 1.0,
+        "length": 1.0940838469174028
+      },
+      {
+        "a": 1,
+        "b": 6,
+        "order": 1.0,
+        "length": 1.0940840436625923
+      },
+      {
+        "a": 1,
+        "b": 7,
+        "order": 1.0,
+        "length": 1.09408392588135
+      }
+    ],
+    "method": "ETKDGv3 + MMFF94",
+    "optimization_status": 0
+  },
+  {
+    "key": "C6H6",
+    "name": "Benzene",
+    "formula": "C\u2086H\u2086",
+    "shape": "Planar aromatic ring",
+    "atoms": [
+      {
+        "element": "C",
+        "xyz": [
+          0.8035125186794055,
+          -1.1401047553207229,
+          -0.008248466072987092
+        ],
+        "radius": 0.31,
+        "color": "#4b5c71"
+      },
+      {
+        "element": "C",
+        "xyz": [
+          1.3888563978870954,
+          0.12580050230209786,
+          -0.028129242717953844
+        ],
+        "radius": 0.31,
+        "color": "#4b5c71"
+      },
+      {
+        "element": "C",
+        "xyz": [
+          0.5853441018400825,
+          1.2659053206063693,
+          -0.01987348171283466
+        ],
+        "radius": 0.31,
+        "color": "#4b5c71"
+      },
+      {
+        "element": "C",
+        "xyz": [
+          -0.8035124418760745,
+          1.1401050457871105,
+          0.008258695488344191
+        ],
+        "radius": 0.31,
+        "color": "#4b5c71"
+      },
+      {
+        "element": "C",
+        "xyz": [
+          -1.3888567746208977,
+          -0.12580037288400184,
+          0.028123763511711447
+        ],
+        "radius": 0.31,
+        "color": "#4b5c71"
+      },
+      {
+        "element": "C",
+        "xyz": [
+          -0.5853441257650254,
+          -1.2659051896880857,
+          0.01987279055882145
+        ],
+        "radius": 0.31,
+        "color": "#4b5c71"
+      },
+      {
+        "element": "H",
+        "xyz": [
+          1.4295412805660126,
+          -2.0283778557081718,
+          -0.014664587817494018
+        ],
+        "radius": 0.19,
+        "color": "#dce6eb"
+      },
+      {
+        "element": "H",
+        "xyz": [
+          2.4709351512075335,
+          0.22381319709426978,
+          -0.05005713051084315
+        ],
+        "radius": 0.19,
+        "color": "#dce6eb"
+      },
+      {
+        "element": "H",
+        "xyz": [
+          1.0413948812186882,
+          2.2521911343610657,
+          -0.035361055747813404
+        ],
+        "radius": 0.19,
+        "color": "#dce6eb"
+      },
+      {
+        "element": "H",
+        "xyz": [
+          -1.4295409069473717,
+          2.0283780397112845,
+          0.014703372524249195
+        ],
+        "radius": 0.19,
+        "color": "#dce6eb"
+      },
+      {
+        "element": "H",
+        "xyz": [
+          -2.4709363481979785,
+          -0.22381329711760614,
+          0.05002252702339482
+        ],
+        "radius": 0.19,
+        "color": "#dce6eb"
+      },
+      {
+        "element": "H",
+        "xyz": [
+          -1.0413937339914705,
+          -2.2521917691436086,
+          0.03535281547340507
+        ],
+        "radius": 0.19,
+        "color": "#dce6eb"
+      }
+    ],
+    "bonds": [
+      {
+        "a": 0,
+        "b": 1,
+        "order": 1.5,
+        "length": 1.3948257322988467
+      },
+      {
+        "a": 1,
+        "b": 2,
+        "order": 1.5,
+        "length": 1.394825854438156
+      },
+      {
+        "a": 2,
+        "b": 3,
+        "order": 1.5,
+        "length": 1.3948260205351308
+      },
+      {
+        "a": 3,
+        "b": 4,
+        "order": 1.5,
+        "length": 1.3948258449802755
+      },
+      {
+        "a": 4,
+        "b": 5,
+        "order": 1.5,
+        "length": 1.3948260281217595
+      },
+      {
+        "a": 5,
+        "b": 0,
+        "order": 1.5,
+        "length": 1.3948259150083975
+      },
+      {
+        "a": 0,
+        "b": 6,
+        "order": 1.0,
+        "length": 1.0867300852555106
+      },
+      {
+        "a": 1,
+        "b": 7,
+        "order": 1.0,
+        "length": 1.0867298417688707
+      },
+      {
+        "a": 2,
+        "b": 8,
+        "order": 1.0,
+        "length": 1.0867299042241758
+      },
+      {
+        "a": 3,
+        "b": 9,
+        "order": 1.0,
+        "length": 1.0867299962164647
+      },
+      {
+        "a": 4,
+        "b": 10,
+        "order": 1.0,
+        "length": 1.086730091933098
+      },
+      {
+        "a": 5,
+        "b": 11,
+        "order": 1.0,
+        "length": 1.0867300001145297
+      }
+    ],
+    "method": "ETKDGv3 + MMFF94",
+    "optimization_status": 0
+  }
+];
+const $=id=>document.getElementById(id);let R=2.5,state=1,mode='q',selected=1,angX=.19,angY=.35,zoom=1,showSlice=false,points=[];
+const S=r=>Math.exp(-r)*(1+r+r*r/3), E=(r,s)=>( (Math.exp(-2*r)*(1+1/r)-1/r+s*(-Math.exp(-r)*(1+r)))/(1+s*S(r))+1/r)*27.211386;
+function psi(x,y,z){let a=Math.exp(-Math.hypot(x+R/2,y,z))/Math.sqrt(Math.PI),b=Math.exp(-Math.hypot(x-R/2,y,z))/Math.sqrt(Math.PI);return state===0?Math.sqrt((a*a+b*b)/2):(a+state*b)/Math.sqrt(2*(1+state*S(R)))}
+function sampler(){let seed=73621;let rand=()=>{seed=(Math.imul(1664525,seed)+1013904223)>>>0;return (seed+.5)/4294967296};points=[];while(points.length<18000){let cen=rand()<.5?-R/2:R/2,rad=-Math.log(rand()*rand()*rand())/2,cz=2*rand()-1,t=2*Math.PI*rand(),sr=rad*Math.sqrt(1-cz*cz),x=cen+sr*Math.cos(t),y=sr*Math.sin(t),z=rad*cz,a=Math.exp(-Math.hypot(x+R/2,y,z)),b=Math.exp(-Math.hypot(x-R/2,y,z));if(state===0||rand()<(a+state*b)**2/(2*(a*a+b*b))){points.push([x,y,z,state===-1&&x>0?-1:1]);}}}
+function prep(c){let rect=c.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2),w=Math.round(rect.width*d),h=Math.round(rect.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h}let g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);return [g,rect.width,rect.height]}
+function projection(p,scale,w,h){let [x,y,z]=p,cy=Math.cos(angY),sy=Math.sin(angY),cx=Math.cos(angX),sx=Math.sin(angX),X=x*cy+z*sy,Z=-x*sy+z*cy,Y=y*cx-Z*sx;return [w/2+X*scale,h/2-Y*scale,y*sx+Z*cx]}
+function ball(g,x,y,r,color){let grad=g.createRadialGradient(x-r*.33,y-r*.35,r*.05,x,y,r);grad.addColorStop(0,'#f1f6fa');grad.addColorStop(.24,color);grad.addColorStop(1,'#14202c');g.fillStyle=grad;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill()}
+function draw(){let [g,w,h]=prep($('scene'));g.clearRect(0,0,w,h);let sc=Math.min(w,h)/(mode==='q'?9:7)*zoom; if(mode==='q'){
+ if(showSlice){let off=document.createElement('canvas');off.width=240;off.height=180;let cg=off.getContext('2d'),im=cg.createImageData(240,180);let max=0;for(let j=0;j<180;j++)for(let i=0;i<240;i++){let v=psi((i-120)*w/240/sc,(90-j)*h/180/sc,0);max=Math.max(max,v*v)}for(let j=0;j<180;j++)for(let i=0;i<240;i++){let v=psi((i-120)*w/240/sc,(90-j)*h/180/sc,0),k=(j*240+i)*4,a=Math.pow(v*v/max,.42);let col=v<0&&$('phase').checked?[237,169,64]:[48,180,244];im.data.set([...col,Math.round(a*240*$('density').value/100)],k)}cg.putImageData(im,0,0);g.drawImage(off,0,0,w,h);if($('nuclei').checked){ball(g,w/2-R/2*sc,h/2,6,'#ee6558');ball(g,w/2+R/2*sc,h/2,6,'#ee6558')}}else{
+ let visible=Math.round(points.length*$('density').value/100),p=points.slice(0,visible).map(v=>[...projection(v,sc,w,h),v[3]]);p.sort((a,b)=>a[2]-b[2]);g.globalCompositeOperation='lighter';for(let [x,y,z,sg] of p){g.fillStyle=sg<0&&$('phase').checked?'rgba(235,154,55,.19)':'rgba(55,177,246,.19)';g.fillRect(x,y,2,2)}g.globalCompositeOperation='source-over';if($('nuclei').checked)for(let v of [-R/2,R/2]){let [x,y]=projection([v,0,0],sc,w,h);ball(g,x,y,Math.max(4,sc*.12),'#ef6558')}}
+ }else{let m=molecules[selected],radius=Math.max(...m.atoms.map(a=>Math.hypot(...a.xyz)));sc=Math.min(w,h)/(2*radius+2.4)*zoom;let ps=m.atoms.map(a=>projection(a.xyz,sc,w,h));let items=[];for(let b of m.bonds)items.push({z:(ps[b.a][2]+ps[b.b][2])/2,b});for(let i=0;i<ps.length;i++)items.push({z:ps[i][2],i});items.sort((a,b)=>a.z-b.z);for(let t of items){if(t.b){let a=ps[t.b.a],b=ps[t.b.b];g.lineCap='round';g.strokeStyle='#8797a6';g.lineWidth=Math.max(3,sc*.14);g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();}else{let a=m.atoms[t.i],p=ps[t.i];ball(g,p[0],p[1],a.radius*sc,a.color);g.fillStyle='#fff';g.font='bold 12px system-ui';g.textAlign='center';g.fillText(a.element,p[0],p[1]+4)}}}}
+function graph(){if(mode!=='q')return;let [g,w,h]=prep($('energy'));g.clearRect(0,0,w,h);let L=38,T=8,W=w-L-12,H=h-30,X=r=>L+(r-.7)/6.3*W,Y=e=>T+(24-e)/28*H;g.strokeStyle='#334955';g.fillStyle='#a5b6c1';g.font='10px system-ui';for(let e of [-4,0,8,16,24]){g.beginPath();g.moveTo(L,Y(e));g.lineTo(w-10,Y(e));g.stroke();g.fillText(e+' eV',0,Y(e)+3)}for(let r of [1,3,5,7])g.fillText(r+' a₀',X(r)-9,h-4);g.save();g.beginPath();g.rect(L,T,W,H);g.clip();for(let s of [1,-1]){g.strokeStyle=s===1?'#55d5ee':'#e5b75c';g.lineWidth=2;g.beginPath();for(let i=0;i<=200;i++){let r=.7+6.3*i/200,x=X(r),y=Y(E(r,s));i?g.lineTo(x,y):g.moveTo(x,y)}g.stroke()}g.setLineDash([3,3]);g.strokeStyle='#e4edf1';g.beginPath();g.moveTo(X(R),T);g.lineTo(X(R),T+H);g.stroke();g.setLineDash([]);if(state){g.fillStyle='#fff';g.beginPath();g.arc(X(R),Y(E(R,state)),4,0,7);g.fill()}g.restore()}
+function setState(s){state=s;for(let [id,v] of [['bond',1],['anti',-1],['separate',0]])$(id).setAttribute('aria-pressed',s===v);sampler();update()}
+function update(){if(mode==='q'){let n=state===1?'Bonding σ':state===-1?'Antibonding σ*':'Independent atomic densities';$('viewlabel').textContent='H₂⁺ · '+n+(showSlice?' · x–y slice':' · 3D cloud');$('dist').textContent=R.toFixed(1)+' a₀';$('denval').textContent=$('density').value+'%';$('m1').textContent=(R*.529177).toFixed(3)+' Å';$('m2').textContent=S(R).toFixed(3);$('m3').textContent=state?E(R,state).toFixed(2)+' eV':'—';$('explain').textContent=state===1?'Constructive interference increases probability between the two nuclei.':state===-1?'Destructive interference creates a nodal plane: the electron probability is zero midway between the nuclei.':'Reference only: equal mixture of two independent 1s probability densities, not a molecular eigenstate.';graph()}else{let m=molecules[selected];$('title').textContent=m.name;$('subtitle').textContent=m.formula+' · molecular geometry';$('viewlabel').textContent=m.formula+' · ball-and-stick model';$('molinfo').textContent=m.shape+' · '+m.method;$('bondinfo').textContent=m.bonds.map(b=>m.atoms[b.a].element+'–'+m.atoms[b.b].element+' '+b.length.toFixed(3)+' Å (order '+b.order+')').join(' · ');$('explain').textContent='Explore the three-dimensional geometry of '+m.name.toLowerCase()+'. Bond order is listed in the structure panel; rods do not depict actual electron density.';document.querySelectorAll('#molbuttons button').forEach((b,i)=>b.setAttribute('aria-pressed',i===selected))}draw()}
+function setMode(m){mode=m;showSlice=false;$('slice').setAttribute('aria-pressed','false');for(let [id,on] of [['quantum',m==='q'],['library',m==='m'],['metrics',m==='q'],['slice',m==='q'],['legend',m==='q']])$(id).classList.toggle('hidden',!on);$('qtab').setAttribute('aria-pressed',m==='q');$('mtab').setAttribute('aria-pressed',m==='m');if(m==='q'){$('title').textContent='The molecular bond';$('subtitle').textContent='Two nuclei. One electron. A quantum description of bonding.'}zoom=1;update()}
+for(let [id,v] of [['bond',1],['anti',-1],['separate',0]])$(id).onclick=()=>setState(v);$('distance').oninput=()=>{R=+$('distance').value;sampler();update()};for(let id of ['density','phase','nuclei'])$(id).oninput=update;$('qtab').onclick=()=>setMode('q');$('mtab').onclick=()=>setMode('m');$('slice').onclick=()=>{showSlice=!showSlice;$('slice').setAttribute('aria-pressed',showSlice);update()};for(let [id,k] of [['left',-.25],['right',.25]])$(id).onclick=()=>{angY+=k;draw()};for(let [id,k] of [['zoomin',1.2],['zoomout',1/1.2]])$(id).onclick=()=>{zoom=Math.max(.3,Math.min(4,zoom*k));draw()};$('reset').onclick=()=>{angX=.19;angY=.35;zoom=1;draw()};molecules.forEach((m,i)=>{let b=document.createElement('button');b.textContent=m.formula+' · '+m.name;b.onclick=()=>{selected=i;zoom=1;update()};$('molbuttons').append(b)});let pointer=null;$('scene').onpointerdown=e=>{pointer=[e.clientX,e.clientY];$('scene').setPointerCapture(e.pointerId)};$('scene').onpointermove=e=>{if(!pointer)return;angY+=(e.clientX-pointer[0])*.008;angX+=(e.clientY-pointer[1])*.008;pointer=[e.clientX,e.clientY];if(!showSlice)draw()};$('scene').onpointerup=$('scene').onpointercancel=()=>pointer=null;$('scene').addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.3,Math.min(4,zoom*Math.exp(-e.deltaY*.001)));draw()},{passive:false});window.addEventListener('resize',()=>{draw();graph()});sampler();update();
+</script></body></html>
