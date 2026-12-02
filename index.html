@@ -140,16 +140,18 @@
         <p>Try an idea before you practice it: concept labs for grades 6 to 8 on ratios, equations and graphs, plus a times-tables trainer.</p>
         <span class="btn btn--gold btn--sm">Open Math <span aria-hidden="true">→</span></span>
       </a>
-      <article class="card">
+      <a class="card" href="/ai/#labs" id="ai-card">
         <div class="card__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/><path d="M10 10h4v4h-4z"/></svg></div>
         <h3>AI technology</h3>
-        <p>Learn how modern AI tools work and how to use them thoughtfully, by building with them.</p>
-      </article>
-      <article class="card">
+        <p>See how AI works by trying tiny machines that write, learn and draw, and pick up habits for using it thoughtfully.</p>
+        <span class="btn btn--gold btn--sm">Open the AI labs <span aria-hidden="true">→</span></span>
+      </a>
+      <a class="card" href="/ai/#make" id="creativity-card">
         <div class="card__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3l2.2 5.3L20 9l-4.4 3.8L17 19l-5-3-5 3 1.4-6.2L4 9l5.8-.7z"/></svg></div>
         <h3>Creativity</h3>
-        <p>Make things: stories, images, worlds and ideas, with the Hive as your workshop.</p>
-      </article>
+        <p>Make stories and pictures with a tiny machine, keep the ones you like, and say how you made them.</p>
+        <span class="btn btn--gold btn--sm">Make something <span aria-hidden="true">→</span></span>
+      </a>
     </div>
   </section>
 
@@ -208,5 +210,6 @@
 (function(){var b=document.getElementById('tour-vr');if(!b||!navigator.xr||!navigator.xr.isSessionSupported)return;
 navigator.xr.isSessionSupported('immersive-vr').then(function(ok){if(!ok)return;b.href='/tour/?mode=vr';b.removeAttribute('aria-disabled');b.removeAttribute('role');b.classList.add('device--on');b.title='Take a tour of our place in your VR headset';}).catch(function(){});})();
 </script>
+<script src="/feedback.js" defer></script>
 </body>
 </html>

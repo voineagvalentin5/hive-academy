@@ -37,4 +37,6 @@ $('orbital').onchange=e=>select(e.target.value);$('cut').oninput=e=>{cut=+e.targ
 for(const id of ['density','phase','nucleus'])$(id).onclick=()=>{mode=id;for(const v of ['density','phase','nucleus'])$(v).classList.toggle('active',v===id);if(id==='nucleus'){$('trueScale').checked=true;zoom=Math.log10(meta.view/((.84075e-15/5.29177210903e-11)*3));$('zoom').value=zoom;}else{zoom=0;$('zoom').value=0;$('trueScale').checked=false;}request()};
 $('reset').onclick=()=>{yaw=.4;pitch=.25;zoom=0;$('zoom').value=0;request()};canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)};canvas.onpointermove=e=>{if(drag){yaw+=(e.clientX-drag[0])*.008;pitch=Math.max(-Math.PI/2,Math.min(Math.PI/2,pitch+(e.clientY-drag[1])*.008));drag=[e.clientX,e.clientY];request()}};canvas.onpointerup=canvas.onpointercancel=()=>drag=null;canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(-1,Math.min(6,zoom-e.deltaY*.0015));$('zoom').value=zoom;request()},{passive:false});
 function transition(){const [a,b]=$('transition').value.split(',').map(Number),energy=13.605693*(1/b**2-1/a**2);$('wave').textContent=`${(1239.841984/energy).toFixed(2)} nm · ${energy.toFixed(3)} eV`};$('transition').onchange=transition;transition();select(META[0].key);
-</script></body></html>
+</script>
+<script src="/feedback.js" defer></script>
+</body></html>

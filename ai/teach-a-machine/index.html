@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="googlebot" content="noindex, nofollow">
+<title>Teach a machine · Hive Academy</title>
+<meta name="description" content="A Hive Academy AI lab on how machines learn from examples: draw shapes, teach a tiny machine, and see why more examples, the right examples and a "not sure" level matter. Everything runs in your browser.">
+<meta name="theme-color" content="#111216">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/montserrat-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/math/labs/lab.css">
+<link rel="stylesheet" href="/ai/ai.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="lab">
+<a class="skip" href="#content">Skip to the lab</a>
+<!-- chl-bc -->
+<nav class="bc" aria-label="Breadcrumb">
+  <div class="bc__in">
+    <ol class="bc__list" id="bc">
+      <li class="bc__item bc__item--home"><a href="https://codex-hive.com" aria-label="Codex Hive Labs, codex-hive.com"><picture><source type="image/webp" srcset="/chl-assets/codex-hive-mark-1x.webp 1x, /chl-assets/codex-hive-mark-2x.webp 2x, /chl-assets/codex-hive-mark-3x.webp 3x"><img src="/chl-assets/codex-hive-mark-1x.png" srcset="/chl-assets/codex-hive-mark-1x.png 1x, /chl-assets/codex-hive-mark-2x.png 2x, /chl-assets/codex-hive-mark-3x.png 3x" width="26" height="32" alt="" decoding="async"></picture><span class="bc__t">Codex Hive <span class="bc__labs">Labs</span></span></a></li>
+      <li class="bc__item bc__item--academy"><a href="/" aria-label="Hive Academy"><span class="bc__t">Hive Academy</span><span class="bc__dots" aria-hidden="true">…</span></a></li>
+      <li class="bc__item bc__item--module"><a href="/ai/">AI &amp; Creativity</a></li>
+      <li class="bc__item bc__item--extra"><span class="cur" aria-current="page">Teach a machine</span></li>
+    </ol>
+    <span class="bc__badge">Preview</span>
+  </div>
+</nav>
+<!-- /chl-bc -->
+
+<main id="content" class="lab-shell">
+  <header class="lab-head">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>AI lab<span class="gradepill">Suggested ages 10 and up</span></p>
+    <h1>Teach a <span class="gold">machine.</span></h1>
+    <p class="lede">A machine can learn from examples instead of rules. Draw shapes to teach a tiny machine, test it, then say why it gets things right and wrong.</p>
+  </header>
+  <noscript><p class="note">This lab needs JavaScript. Nothing is sent anywhere: it all runs in your browser.</p></noscript>
+  <div class="rounds" id="rounds" role="group"></div>
+  <ol class="rail" id="rail"></ol>
+  <div class="lab-grid">
+    <section class="lcard lstage" id="stage" aria-label="The machine for this round"></section>
+    <section class="lcard lcoach" id="coach" aria-label="Your turn"></section>
+  </div>
+  <details class="grownups">
+    <summary>For grown-ups</summary>
+    <div class="grownups__body">
+      <h3>What this lab is about</h3>
+      <p>Machine learning means a computer learns patterns from examples, instead of following rules a person wrote. This lab lets kids teach a very small machine by drawing. The machine keeps their drawings, and to name a new one it finds the example that looks most like it. The closest example wins.</p>
+      <h3>What it is, and what it is not</h3>
+      <p>This is one of the simplest ways to learn from examples. Today's image tools use much bigger networks, but the main idea carries over: what a machine can do depends on the examples it learned from. The machine here does not know what a ring is. It only compares drawings, and that is the point.</p>
+      <h3>The five rounds</h3>
+      <ul>
+        <li><strong>Show it examples.</strong> Kids draw their own examples and see which one the machine matched.</li>
+        <li><strong>More examples.</strong> Machines with more examples name more new drawings right. Each result is an average over 10 machines, so luck matters less.</li>
+        <li><strong>What is missing?</strong> Machines that only saw big shapes are poor at small ones. When examples leave something out, the machine has a blind spot.</li>
+        <li><strong>It always answers.</strong> A machine gives its best match even for a shape it has never seen. A "not sure" level helps, and a level that is too high refuses things it knows.</li>
+        <li><strong>Teach it your own.</strong> The learner chooses the names and the examples, and so decides what the machine learns.</li>
+      </ul>
+      <h3>Things to ask</h3>
+      <ul>
+        <li>Which example did the machine match? Why did it look most like that one?</li>
+        <li>What kinds of drawings did the machine never see?</li>
+        <li>When would a "not sure" answer be better than a wrong answer?</li>
+      </ul>
+      <h3>Privacy and access</h3>
+      <p>Drawings are used in the page only. They are not saved and not sent anywhere. The grid works with touch, a mouse, or a keyboard (arrow keys move, Space fills a square). The drawing itself is a picture, so a learner who cannot see it hears the answers and match scores in words but not the drawing. The "Add a sample" buttons let anyone use the lab without drawing.</p>
+    </div>
+  </details>
+  <div class="lab-foot"><span>Your progress stays on this device. Nothing is sent to us.</span><button type="button" id="reset">Reset my progress in this lab</button></div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__inner">
+    <div class="foot__brand">
+      <img src="/assets/brand/academy-wordmark-dark-360.webp" width="240" height="35" alt="Hive Academy, a Codex Hive division" loading="eager">
+    </div>
+    <p>© 2026 Codex Hive Labs LLC · <a href="https://codex-hive.com">codex-hive.com</a></p>
+  </div>
+</footer>
+<script src="/math/labs/lab.js" data-store="hive-ai-labs-v1" data-sw="/ai/sw.js" data-scope="/ai/" data-speak="plain" data-back="/ai/" data-backlabel="Back to AI &amp; Creativity"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+<script src="/feedback.js" defer></script>
+</body>
+</html>

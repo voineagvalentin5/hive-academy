@@ -14,6 +14,7 @@ Open `index.html` through any static server, e.g. `python3 -m http.server 8000` 
 - Bell and mail open sample notification/message panels.
 - Holographic globe (Canvas 2D from a land-mask image, drag to spin) and an animated compass (press it to spin the needle). No CDN needed; works offline.
 - On phones and small touch screens, a gold-glass notice suggests using a desktop (the HUD is meant to preview the VR layout). Dismiss with “Continue anyway”; the choice is remembered on this device.
+- "Give us your feedback" on the Hub opens a short form that starts an email, already written, in the visitor's own email app (or copies it). The page itself sends nothing. It comes from `../feedback.js`, the one script every Academy page uses (this page loads it by a relative path, so it still works when opened from a folder).
 - Keyboard accessible, `prefers-reduced-motion` respected. Desktop is a 1672x941 stage scaled to the window; narrow/portrait screens get a stacked layout with a nav drawer and a bottom subject bar.
 
 ## Placeholder content

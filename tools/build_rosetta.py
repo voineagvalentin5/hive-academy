@@ -182,5 +182,11 @@ if "G-DW4D6JPPB4" not in head:
         "gtag('js',new Date());gtag('config','G-DW4D6JPPB4');</script>\n</head>"
     ), 1)
 
+# Every Academy page carries the "Give us your feedback" button (/feedback.js).
+if "/feedback.js" not in script:
+    j = script.rfind("</body>")
+    assert j >= 0, "no </body> to put the feedback script before"
+    script = script[:j] + '<script src="/feedback.js" defer></script>\n' + script[j:]
+
 OUT.write_text(head + script, encoding="utf-8")
 print("wrote", OUT, len(head + script))

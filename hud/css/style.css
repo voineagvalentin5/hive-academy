@@ -101,6 +101,10 @@ ul{padding:0;list-style:none}
 .hubc-line{width:min(600px,90%);margin:10px 0 0;text-wrap:balance;text-align:center;font-family:var(--body);font-size:21px;color:var(--txt);pointer-events:auto}
 .hubc-line strong{font-weight:600;color:#f6dca0}
 .hubc-reset{margin:4px 0 0;pointer-events:auto}
+.hubc-feedback{margin:12px 0 0;pointer-events:auto}
+.fbbtn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 24px;border-radius:999px;border:1.5px solid var(--gold);background:rgba(10,14,30,.6);color:var(--gold-hi);font:500 14px/1.2 var(--sans);letter-spacing:.1em;cursor:pointer}
+.fbbtn:hover{background:rgba(233,179,92,.2);color:#fff7dc}
+.fbbtn:focus-visible{outline:2px solid var(--gold-hi);outline-offset:3px}
 
 body[data-route=view] .hubc,body[data-route=hub] .view{display:none}
 /* view */
