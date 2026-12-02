@@ -1,0 +1,11 @@
+/* Codex Hive interaction language: restrained at rest, illuminated on exploration.
+ Opt-in via .hive-illuminate and --hive-accent. Works with keyboard and touch. */
+.matter-page button.hive-illuminate{--hive-accent:#e7bb6a;position:relative;isolation:isolate;border:1px solid #665638;background:#25231e;color:#f1e9dc;transition:background-color .15s,border-color .15s,box-shadow .15s,color .15s}
+@supports(background:color-mix(in srgb,red,blue)){
+.matter-page button.hive-illuminate{background:color-mix(in srgb,var(--hive-accent) 19%,#17191e);border-color:color-mix(in srgb,var(--hive-accent) 65%,#25262b)}
+}
+@media(hover:hover) and (pointer:fine){.matter-page button.hive-illuminate:not(:disabled):hover{background:var(--hive-accent);border-color:var(--hive-accent);color:#111216;box-shadow:0 0 15px color-mix(in srgb,var(--hive-accent) 75%,transparent)}}
+.matter-page button.hive-illuminate:not(:disabled):is(:active,:focus-visible){background:var(--hive-accent);color:#111216;border-color:var(--hive-accent);box-shadow:0 0 15px color-mix(in srgb,var(--hive-accent) 75%,transparent)}
+.matter-page button.hive-illuminate[aria-pressed=true]{background:var(--hive-accent);color:#111216;border-color:#ffda85;box-shadow:0 0 15px color-mix(in srgb,var(--hive-accent) 75%,transparent),inset 0 0 10px #ffffff30}
+.matter-page button.hive-illuminate:disabled{opacity:.4;cursor:default;box-shadow:none}
+@media(prefers-reduced-motion:reduce){.matter-page button.hive-illuminate{transition:none}}
