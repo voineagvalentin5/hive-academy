@@ -55,6 +55,7 @@
 .choices{border:0;padding:0;margin:0 0 4px;min-width:0}
 .choices legend{font:650 17px/1.4 var(--head);padding:0;margin-bottom:12px}
 .choice{display:flex;align-items:center;gap:12px;min-height:52px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);cursor:pointer;margin-bottom:10px;font-size:17px;line-height:1.35}
+.choice .thumb{flex:none;width:84px;height:60px;border-radius:8px;background:rgba(255,255,255,.04)}
 .choice input{width:22px;height:22px;accent-color:var(--gold);flex:none;margin:0}
 .choice:hover{border-color:var(--gold)}
 .choice:focus-within{outline:2px solid var(--goldhi);outline-offset:2px}
@@ -69,6 +70,8 @@
 .fb{margin:14px 0 0;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);font-size:17px;line-height:1.5}
 .fb:empty{display:none}
 .fb__tag{display:block;font:700 12px/1 var(--head);letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}
+.fb ul{margin:6px 0 0;padding-left:20px}
+.fb li{margin:0 0 4px}
 .fb--good{border-color:#7ee2a8}
 .fb--good .fb__tag{color:#7ee2a8}
 .fb--try{border-color:rgba(255,155,138,.85)}

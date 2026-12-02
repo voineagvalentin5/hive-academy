@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="googlebot" content="noindex, nofollow">
+<title>Graph stories · Hive Academy</title>
+<meta name="description" content="A Hive Academy math lab on graphs and functions: a graph tells how one amount changes as another does. Flat means not changing, steeper means faster. Progress stays on this device.">
+<meta name="theme-color" content="#111216">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/montserrat-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/math/labs/lab.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="lab">
+<a class="skip" href="#content">Skip to the lab</a>
+<!-- chl-bc -->
+<nav class="bc" aria-label="Breadcrumb">
+  <div class="bc__in">
+    <ol class="bc__list" id="bc">
+      <li class="bc__item bc__item--home"><a href="https://codex-hive.com" aria-label="Codex Hive Labs, codex-hive.com"><picture><source type="image/webp" srcset="/chl-assets/codex-hive-mark-1x.webp 1x, /chl-assets/codex-hive-mark-2x.webp 2x, /chl-assets/codex-hive-mark-3x.webp 3x"><img src="/chl-assets/codex-hive-mark-1x.png" srcset="/chl-assets/codex-hive-mark-1x.png 1x, /chl-assets/codex-hive-mark-2x.png 2x, /chl-assets/codex-hive-mark-3x.png 3x" width="26" height="32" alt="" decoding="async"></picture><span class="bc__t">Codex Hive <span class="bc__labs">Labs</span></span></a></li>
+      <li class="bc__item bc__item--academy"><a href="/" aria-label="Hive Academy"><span class="bc__t">Hive Academy</span><span class="bc__dots" aria-hidden="true">…</span></a></li>
+      <li class="bc__item bc__item--module"><a href="/math/">Math</a></li>
+      <li class="bc__item bc__item--extra"><span class="cur" aria-current="page">Graphs</span></li>
+    </ol>
+    <span class="bc__badge">Preview</span>
+  </div>
+</nav>
+<!-- /chl-bc -->
+
+<main id="content" class="lab-shell">
+  <header class="lab-head">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Math lab<span class="gradepill">Grade 8</span></p>
+    <h1>Graph <span class="gold">stories.</span></h1>
+    <p class="lede">A graph tells how one thing changes as another thing changes. Guess the graph of a story, watch it drawn, then say why it looks that way.</p>
+  </header>
+  <noscript><p class="note">This lab needs JavaScript. Nothing is sent anywhere: it all runs in your browser.</p></noscript>
+  <div class="rounds" id="rounds" role="group"></div>
+  <ol class="rail" id="rail"></ol>
+  <div class="lab-grid">
+    <section class="lcard lstage" id="stage" aria-label="The picture for this round"></section>
+    <section class="lcard lcoach" id="coach" aria-label="Your turn"></section>
+  </div>
+  <details class="grownups">
+    <summary>For grown-ups</summary>
+    <div class="grownups__body">
+      <h3>What this lab is about</h3>
+      <p>In grade 8, kids work with functions: how one amount depends on another. Two slips are common. One is reading a graph as a picture of the path, so a walk over a hill gets a hill-shaped graph. The other is mixing up how far something went with how fast it went.</p>
+      <h3>The probe in round 1</h3>
+      <p>Mia walks at a steady pace over a hill. Her distance from home grows steadily, so the graph is a straight line. Many kids pick the graph that looks like the hill. Let them guess first; the walk and the graph drawn together are what teach.</p>
+      <h3>Things to ask</h3>
+      <ul>
+        <li>What does a flat part of the line mean in this story?</li>
+        <li>Which line is steeper, and who is walking faster?</li>
+        <li>What does the 3 mean in the taxi rule? What does the 2 mean?</li>
+      </ul>
+      <h3>How it works</h3>
+      <p>You can drag the dots on Leo's graph, or use the number buttons: both do the same thing. Every graph is also written out in words, and the cost rounds have a table of all the numbers. "Play" can be replaced by the time slider, so nothing has to move on its own. Nothing is scored or timed.</p>
+    </div>
+  </details>
+  <div class="lab-foot"><span>Your progress stays on this device. Nothing is sent to us.</span><button type="button" id="reset">Reset my progress in this lab</button></div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__inner">
+    <div class="foot__brand">
+      <img src="/assets/brand/academy-wordmark-dark-360.webp" width="240" height="35" alt="Hive Academy, a Codex Hive division" loading="eager">
+    </div>
+    <p>© 2026 Codex Hive Labs LLC · <a href="https://codex-hive.com">codex-hive.com</a></p>
+  </div>
+</footer>
+<script src="/math/labs/lab.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

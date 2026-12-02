@@ -134,7 +134,7 @@
     var inputs = [];
     o.options.forEach(function (op) {
       var inp = el('input', { type: 'radio', name: name, value: op.value });
-      var lab = el('label', { class: 'choice' }, [inp, el('span', { text: op.label })]);
+      var lab = el('label', { class: 'choice' }, op.node ? [inp, op.node, el('span', { text: op.label })] : [inp, el('span', { text: op.label })]); // op.node: a small picture beside the words
       inp.addEventListener('change', function () {
         labels.forEach(function (l) { l.classList.remove('is-picked'); });
         lab.classList.add('is-picked');
@@ -167,7 +167,8 @@
         clear(box);
         box.className = 'fb fb--' + kind;
         box.appendChild(el('span', { class: 'fb__tag', text: tag }));
-        box.appendChild(doc.createTextNode(text));
+        if (Array.isArray(text)) box.appendChild(el('ul', null, text.map(function (t) { return el('li', { text: t }); })));
+        else box.appendChild(doc.createTextNode(text));
       },
       clear: function () { clear(box); box.className = 'fb'; }
     };
