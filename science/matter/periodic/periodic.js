@@ -1,5 +1,5 @@
 'use strict';
-const $=id=>document.getElementById(id),base='/science/matter/',colors={'Alkali metal':'#dba15a','Alkaline earth':'#e0c06c','Transition metal':'#d3b878','Post-transition metal':'#85a6ae','Metalloid':'#9cc491','Other nonmetal':'#76d3cb','Halogen':'#91baff','Noble gas':'#b8a3df','Lanthanide':'#cf95ba','Actinide':'#d78e83'};
+const $=id=>document.getElementById(id),base='/science/matter/',colors={"Alkali metal":"#e7a24d","Alkaline earth":"#eccb63","Transition metal":"#dfbf71","Post-transition metal":"#8fb7c2","Metalloid":"#9fd18c","Other nonmetal":"#6fe2d8","Halogen":"#82b9ff","Noble gas":"#c1a0f0","Lanthanide":"#dd8dc8","Actinide":"#e58a7d"};
 let elements=[],selected=29,compact=window.matchMedia('(max-width: 700px)').matches;
 function node(tag,text,cls){let n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n}
 function displayWeight(e){return e.weight??'—'}
