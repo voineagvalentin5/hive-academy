@@ -8,18 +8,7 @@
   function $(id) { return document.getElementById(id); }
 
   /* ---- little helpers ---- */
-  function action(text, cls, fn) { // a button that stays focusable when it is not available (aria-disabled), so focus is never lost
-    var b = el('button', { type: 'button', class: 'btn-lab' + (cls ? ' ' + cls : ''), text: text });
-    b.addEventListener('click', function (e) { if (b.getAttribute('aria-disabled') === 'true') { e.preventDefault(); return; } fn(b); });
-    return b;
-  }
-  function off(b, yes) { b.setAttribute('aria-disabled', yes ? 'true' : 'false'); }
-  function strong(t) { return el('strong', { text: t }); }
-  function head(api, title, spoken) {
-    api.coach.appendChild(el('h2', { text: title }));
-    var lb = L.listenButton(spoken);
-    if (lb) api.coach.appendChild(el('div', { class: 'coach__tools' }, [lb]));
-  }
+  var action = L.action, off = L.off, strong = L.strong, head = L.head;
   function optionLabel(r, value) { var o = r.options.filter(function (x) { return x[0] === value; })[0]; return o ? o[1] : value; }
 
   /* ---- the picture of a recipe: batch boxes, a double number line and a ratio table ---- */
@@ -294,36 +283,7 @@
     }
     return g === r.answer ? 'Your guess was right: ' + optionLabel(r, g) + '.' : 'You guessed ' + optionLabel(r, g) + '. The matching mix is ' + optionLabel(r, r.answer) + '.';
   }
-  function renderExplain(r, api) {
-    var text = recap(r, api);
-    api.extra = E.EXPLAIN_LEGEND;
-    head(api, 'Say why', function () { return text + ' ' + E.EXPLAIN_LEGEND + ' ' + r.explain.map(function (e) { return e[1]; }).join(' Or: '); });
-    if (text) api.coach.appendChild(el('p', { class: 'guessline', text: text }));
-    var check;
-    var group = L.choiceGroup({
-      legend: E.EXPLAIN_LEGEND,
-      options: r.explain.map(function (e) { return { value: e[0], label: e[1] }; }),
-      onChange: function () { off(check, false); }
-    });
-    api.coach.appendChild(group.node);
-    var fb = L.feedback(api.coach);
-    var finished = false;
-    check = action('Check my answer', 'btn-lab--gold', function () {
-      if (finished) return;
-      var v = group.value();
-      if (!v) { fb.show('info', 'Pick one', 'Choose the sentence you think is best.'); return; }
-      var e = r.explain.filter(function (x) { return x[0] === v; })[0];
-      if (v === r.right) {
-        finished = true; group.lock(); group.mark(v); off(check, true);
-        fb.show('good', 'Yes', e[2]);
-        api.finish();
-      } else {
-        fb.show('try', 'Not quite', e[2] + ' Pick again.');
-      }
-    });
-    off(check, true);
-    api.coach.appendChild(el('div', { class: 'btn-row' }, [check]));
-  }
+  function renderExplain(r, api) { L.explainStep(api, r, E.EXPLAIN_LEGEND, recap(r, api)); }
 
   /* ---- go ---- */
   var flow = new L.Flow({

@@ -466,7 +466,7 @@
       if (hover && ((axis === "row" && n === hover.a) || (axis === "col" && n === hover.b))) hot = true;
       if (lock && lock.axis === axis && lock.n === n) hot = true;
       el.classList.toggle("hot", hot);
-      if (axis) el.setAttribute("aria-pressed", lock && lock.axis === axis && lock.n === n ? "true" : "false");
+      if (axis) el.setAttribute("aria-current", lock && lock.axis === axis && lock.n === n ? "true" : "false"); // a header cell cannot be "pressed"; "current" is allowed on it
     });
     document.querySelectorAll("#mchart .cell").forEach(function (el) {
       var a = +el.dataset.a, b = +el.dataset.b;
@@ -511,7 +511,7 @@
     if (axis) {
       b.dataset.axis = axis;
       b.dataset.n = String(n);
-      b.setAttribute("aria-pressed", "false");
+      b.setAttribute("aria-current", "false");
       b.setAttribute("aria-label", axis === "row" ? (n + " times table, row") : ("Times " + n + ", column"));
       b.addEventListener("click", function () {
         if (chart.lock && chart.lock.axis === axis && chart.lock.n === n) chart.lock = null;

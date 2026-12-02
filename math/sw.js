@@ -4,7 +4,7 @@
    Change CACHE when the file list changes. */
 var CACHE = "hive-math-v1";
 var CORE = [
-  "/math/", "/math/math.css",
+  "/math/", "/math/math.css", "/math/landing.js", "/math/offline.js",
   "/math/labs/lab.css", "/math/labs/lab.js",
   "/math/ratios/", "/math/ratios/app.css", "/math/ratios/engine.js", "/math/ratios/app.js",
   "/math/balance/", "/math/balance/app.css", "/math/balance/engine.js", "/math/balance/app.js",
