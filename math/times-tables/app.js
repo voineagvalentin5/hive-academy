@@ -14,7 +14,7 @@
   var phase = "ask";
   var view = "practice";
   var speed = { running: false, startedAt: null, round: 0, tick: 0, advance: 0 };
-  var chart = { hover: null, lock: null };
+  var chart = { hover: null, lock: null, selected: null };
   var resetArmed = false;
   var glowTimer = 0;
 
@@ -446,7 +446,7 @@
   }
 
   function paintChart() {
-    var hover = chart.hover;
+    var hover = chart.hover || chart.selected;
     var lock = chart.lock;
     var read = $("chart-read");
     if (hover) {
@@ -473,7 +473,11 @@
       var on = !!(hover && a === hover.a && b === hover.b);
       if (lock && lock.axis === "row" && a === lock.n) on = true;
       if (lock && lock.axis === "col" && b === lock.n) on = true;
-      el.classList.toggle("on", on);
+      el.classList.toggle("on", on || !!(chart.selected && a === chart.selected.a && b === chart.selected.b));
+      var selected = !!(chart.selected && a === chart.selected.a && b === chart.selected.b);
+      el.classList.toggle("selected", selected);
+      el.classList.toggle("cross", !!(hover && (a === hover.a || b === hover.b)));
+      el.setAttribute("aria-selected", String(selected));
     });
   }
 
@@ -516,6 +520,7 @@
       b.addEventListener("click", function () {
         if (chart.lock && chart.lock.axis === axis && chart.lock.n === n) chart.lock = null;
         else chart.lock = E.chartHeaderAction(axis, n);
+        chart.selected = null;
         chart.hover = null;
         paintChart();
       });
@@ -523,6 +528,7 @@
       b.setAttribute("aria-label", "Clear highlight");
       b.addEventListener("click", function () {
         chart.lock = null;
+        chart.selected = null;
         chart.hover = null;
         paintChart();
       });
@@ -540,6 +546,8 @@
     var t = e.currentTarget;
     var a = +t.dataset.a, b = +t.dataset.b;
     var action = E.chartCellAction(state.mode, a, b);
+    chart.selected = { a: a, b: b };
+    chart.lock = null;
     chart.hover = { a: a, b: b };
     paintChart();
     if (!action.loadQuestion) return;
@@ -587,8 +595,14 @@
         cell.tabIndex = first ? 0 : -1;
         first = false;
         var color = E.productColor(a * b);
-        cell.style.background = color.hex;
-        cell.style.color = color.text;
+        var saturation = Math.min(90, color.s + 10);
+        function shade(light) { return "hsl(" + color.h + ", " + saturation + "%, " + light + "%)"; }
+        cell.style.setProperty("--product-base", shade(Math.min(25, color.l)));
+        cell.style.setProperty("--product-cross", shade(Math.min(26, color.l)));
+        cell.style.setProperty("--product-border", shade(43));
+        cell.style.setProperty("--product-bright", shade(74));
+        cell.style.setProperty("--product-glow", "hsla(" + color.h + ", " + saturation + "%, 64%, .60)");
+        cell.setAttribute("aria-selected", "false");
         cell.addEventListener("pointerover", onCellOver);
         cell.addEventListener("focus", onCellOver);
         cell.addEventListener("click", onCellClick);

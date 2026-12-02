@@ -2,7 +2,7 @@
    Network first, so a new version shows up right away; if the network is slow (3 seconds) or gone, the copy kept on this
    device is used instead. Only same-origin GET requests are stored. Nothing from another host is ever cached or fetched.
    Change CACHE when the file list changes. */
-var CACHE = "hive-math-v2";
+var CACHE = "hive-math-v3";
 var CORE = ["/learning/depth.css", "/learning/depth.js", "/learning/matter.json", "/learning/academy.json", "/learning/stories.json", 
   "/math/", "/math/math.css", "/math/landing.js", "/math/offline.js",
   "/math/labs/lab.css", "/math/labs/lab.js",

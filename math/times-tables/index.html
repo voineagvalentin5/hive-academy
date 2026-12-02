@@ -30,25 +30,16 @@
 </nav>
 
 <section class="hive-depth" id="hive-depth" data-lesson="times" aria-label="Learning depth"><p class="hd-kicker">HIVE ACADEMY · UNIVERSAL LEARNING</p><p>Loading six learning depths. <a href="/learning/">Explore all guides.</a></p></section><div id="hive-original-lesson"></div><main id="content" class="shell">
-  <header class="brand">
-    <picture class="brand__badge"><source type="image/webp" srcset="/assets/badges/math-256.webp 1x, /assets/badges/math-512.webp 2x"><img src="/assets/badges/math-256.png" srcset="/assets/badges/math-256.png 1x, /assets/badges/math-512.png 2x" width="256" height="256" alt="Hive Academy Math badge" decoding="async"></picture>
-    <div class="brand__row">
-      <svg class="laurel" viewBox="0 0 54 86" aria-hidden="true"><g fill="none" stroke="#e2b768" stroke-width="1.4"><path d="M42 80C28 68 16 50 18 16"/><ellipse cx="22" cy="26" rx="7" ry="3.2" transform="rotate(-35 22 26)"/><ellipse cx="19" cy="38" rx="7" ry="3.2" transform="rotate(-52 19 38)"/><ellipse cx="20" cy="50" rx="7" ry="3.2" transform="rotate(-68 20 50)"/><ellipse cx="26" cy="61" rx="6.5" ry="3" transform="rotate(-80 26 61)"/><ellipse cx="33" cy="70" rx="5.5" ry="2.6" transform="rotate(-88 33 70)"/></g></svg>
-      <div>
-        <h1 class="brand__name"><span class="gold">Hive Academy</span></h1>
-        <p class="kicker">Multiplication Trainer</p>
-      </div>
-      <svg class="laurel laurel--r" viewBox="0 0 54 86" aria-hidden="true"><g fill="none" stroke="#e2b768" stroke-width="1.4"><path d="M42 80C28 68 16 50 18 16"/><ellipse cx="22" cy="26" rx="7" ry="3.2" transform="rotate(-35 22 26)"/><ellipse cx="19" cy="38" rx="7" ry="3.2" transform="rotate(-52 19 38)"/><ellipse cx="20" cy="50" rx="7" ry="3.2" transform="rotate(-68 20 50)"/><ellipse cx="26" cy="61" rx="6.5" ry="3" transform="rotate(-80 26 61)"/><ellipse cx="33" cy="70" rx="5.5" ry="2.6" transform="rotate(-88 33 70)"/></g></svg>
-    </div>
-    <p class="range">Times tables 1 – 12</p>
-    <nav class="views" aria-label="Trainer">
-      <button type="button" data-view="learn" id="tab-learn">Learn</button>
-      <span class="sep" aria-hidden="true">·</span>
-      <button type="button" data-view="practice" id="tab-practice" aria-current="page">Practice</button>
-      <span class="sep" aria-hidden="true">·</span>
-      <button type="button" data-view="master" id="tab-master">Master</button>
-    </nav>
-  </header>
+  <nav class="trainer-nav" aria-label="Math lessons"><a href="/math/">Math home</a><a href="/math/ratios/">Ratios</a><a href="/math/balance/">Equations</a><a href="/math/graphs/">Graphs</a><a href="/math/times-tables/" aria-current="page">Multiplication</a><a href="/learning/">Learning library</a></nav>
+<header class="brand">
+  <div class="brand__intro"><div><p class="eyebrow">MATH · PATTERNS &amp; NUMBER SENSE</p><h1 class="brand__name">Multiplication <span class="gold">Trainer.</span></h1><p class="lede">Discover the patterns behind multiplication, explore every product, and build confidence at your own pace.</p></div><picture class="brand__badge"><source type="image/webp" srcset="/assets/badges/math-256.webp 1x, /assets/badges/math-512.webp 2x"><img src="/assets/badges/math-256.png" width="112" height="112" alt="Hive Academy Math badge" decoding="async"></picture></div>
+  <div class="trainer-status"><span class="trainer-dot" aria-hidden="true"></span><b>Interactive mathematics lab</b><span>12 tables · 144 facts · Private, on-device progress</span></div>
+  <nav class="views" aria-label="Trainer">
+    <button type="button" data-view="learn" id="tab-learn"><small>01 · DISCOVER</small><strong>Learn</strong></button>
+    <button type="button" data-view="practice" id="tab-practice" aria-current="page"><small>02 · EXPERIMENT</small><strong>Practice</strong></button>
+    <button type="button" data-view="master" id="tab-master"><small>03 · REVIEW</small><strong>Master</strong></button>
+  </nav>
+</header>
 
   <div class="statbar" aria-label="Your score">
     <div class="stat">
@@ -191,13 +182,14 @@
   <section class="panel sheet" id="chart-panel" aria-labelledby="chart-title">
     <div class="sheet__in">
       <div class="sheet__copy">
-        <h2 id="chart-title"><svg class="comb" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l6.2 3.6v7.2L16 17.4 9.8 13.8V6.6z"/><path d="M9.8 14.6L16 18.2l6.2-3.6v7.2L16 25.4l-6.2-3.6z"/></svg>Multiplication chart</h2>
+        <p class="eyebrow">NUMBER ATLAS · 01–12</p><h2 id="chart-title"><svg class="comb" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3l6.2 3.6v7.2L16 17.4 9.8 13.8V6.6z"/><path d="M9.8 14.6L16 18.2l6.2-3.6v7.2L16 25.4l-6.2-3.6z"/></svg>Multiplication chart</h2>
         <p class="range range--sm">Times tables 1 – 12</p>
         <p class="lead">The complete multiplication table. Find the product of any two numbers from 1 to 12.</p>
-        <p class="sheet__eq" id="chart-read" aria-live="polite">Hover or tap a cell.</p>
+        <div class="chart-inspector"><p class="chart-inspector__label">SELECTED FACT</p><p class="sheet__eq" id="chart-read" aria-live="polite">Hover or tap a cell.</p></div>
+<div class="product-legend" aria-label="Product color scale from low to high"><div class="product-spectrum"></div><div class="product-legend__labels"><span>1 · Low</span><span>72</span><span>144 · High</span></div></div><p class="chart-help">Select a row or column to illuminate its table. Tap × to clear the selection.</p>
       </div>
       <div>
-        <p class="swipehint">Swipe sideways to see every column.</p>
+        <p class="swipehint">Swipe sideways to see every column. Row labels stay in view.</p>
         <div class="chart-scroll">
           <div id="mchart" class="mchart" role="grid" aria-labelledby="chart-title"></div>
         </div>
@@ -222,7 +214,7 @@
   <h2 id="stats-title" class="plain">Performance stats</h2>
   <p class="lead" id="stats-best"></p>
   <p class="lead" id="heat-detail">Move across the grid. Each cell is one fact.</p>
-  <div id="heat" class="heat" role="grid" aria-labelledby="stats-title"></div>
+  <div class="chart-scroll"><div id="heat" class="heat" role="grid" aria-labelledby="stats-title"></div></div>
   <ul class="legend">
     <li><i style="background:#2a2824"></i> Not tried</li>
     <li><i style="background:#7a3030"></i> Under half</li>
