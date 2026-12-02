@@ -1,0 +1,406 @@
+<!doctype html><html lang="en"><head><meta name="robots" content="noindex, nofollow"><meta name="googlebot" content="noindex, nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hive Academy | Particle Atlas</title><link rel="stylesheet" href="../style.css"></head><body><header><b>⬡ CODEX HIVE · ACADEMY</b><nav><a href="../index.html">Matter Explorer</a><a href="../nuclear/Nuclear_Atlas.html">Nuclear Atlas</a><small>SCIENCE ATLAS / 04</small></nav></header><main><div class="eyebrow">Matter Explorer / subatomic scale</div><h1>Inside the proton</h1><p>Explore valence quarks, color charge, weak interactions and the Standard Model.</p><div class="bar" id="tabs"><button data-tab="hadron" aria-pressed="true">Hadron explorer</button><button data-tab="standard" aria-pressed="false">Standard Model</button><button data-tab="weak" aria-pressed="false">Beta decay</button></div><div class="layout"><section class="panel"><div class="eyebrow" id="viewtag">Valence accounting · schematic</div><h2 id="viewtitle">Proton</h2><div id="scene"><div class="canvas"><canvas id="c" aria-label="Rotatable schematic particle visualization"></canvas></div><div class="bar"><button id="left">↶ Rotate</button><button id="right">Rotate ↷</button><button id="minus">− Zoom</button><button id="plus">+ Zoom</button><button id="reset">Reset</button></div></div><div id="catalog" class="catalog hidden"></div><div id="metrics" class="metrics"></div><p id="description" aria-live="polite"></p></section><aside class="panel"><div id="hadron-panel"><h2>Valence composition</h2><label for="hadron">Select a hadron</label><select id="hadron"></select><div class="rule"></div><h3>Reveal model layers</h3><label><input id="cloud" type="checkbox" checked> Gluon / sea backdrop (illustrative)</label><br><label><input id="quarks" type="checkbox" checked> Valence markers</label><br><label><input id="labels" type="checkbox" checked> Flavor and charge labels</label><div class="rule"></div><label for="spread">Exploded spacing <b id="spreadval">0%</b></label><input id="spread" type="range" min="0" max="100" value="0"><button id="color">Permute color assignments</button><p class="note">Color is a quantum label, not optical color. Physical hadrons are color singlets; the displayed assignments are bookkeeping, not the complete singlet wavefunction. Sea quarks and gluons are dynamic quantum degrees of freedom, not static particles arranged on a shell.</p><a id="export" download href="models/proton.glb">Download selected GLB model</a></div><div id="standard-panel" class="hidden"><h2 id="pname">Up quark</h2><p id="pdetail"></p><label><input id="anti" type="checkbox"> Show charge-conjugate partner for fermions</label><p class="note">17 conventional particle categories, grouping W⁺/W⁻ and the eight gluon states. Gravity is not part of the Standard Model. Neutrino masses and mixing require physics beyond its minimal original formulation.</p></div><div id="weak-panel" class="hidden"><h2>Neutron beta-minus decay</h2><p>n → p + e⁻ + ν̄ₑ</p><label for="stage">Reaction storyboard <b id="stagename">Initial</b></label><input id="stage" type="range" min="0" max="2" step="1" value="0"><button id="play">Play storyboard</button><div class="rule"></div><p id="weakdetails"></p><p class="note">The intermediate W⁻ is virtual. This sequence is a diagrammatic teaching aid, not a real-time trajectory, a decay-rate calculation, or a simulation of the weak field.</p></div><div class="rule"></div><h3>Scientific references</h3><p><a href="https://home.web.cern.ch/science/physics/standard-model/">CERN · Standard Model</a><br><a href="https://www.energy.gov/science/doe-explainsthe-standard-model-particle-physics">DOE · Standard Model</a><br><a href="https://openstax.org/books/university-physics-volume-3/pages/11-5-the-standard-model">OpenStax · particle physics</a></p></aside></div><section class="panel" style="margin-top:16px"><h2>What this model is — and is not</h2><p>Valence flavors and electric charge are physical accounting. Rendered positions, sphere sizes, diffuse field glow and exploded views are schematic. The model does not solve QCD, calculate parton distributions, or resolve actual quark locations. Confinement means isolated colored quarks are not observed under ordinary conditions.</p></section></main><footer>Hive Academy · Particle Atlas v0.1 · Offline · No tracking</footer><script>
+const D={
+  "hadrons": [
+    {
+      "id": "proton",
+      "name": "Proton",
+      "points": [
+        {
+          "flavor": "u",
+          "xyz": [
+            4.8373548566320456e-17,
+            0.79,
+            0.14
+          ],
+          "color": 0,
+          "anti": false,
+          "q3": 2
+        },
+        {
+          "flavor": "u",
+          "xyz": [
+            -0.6841600689897067,
+            -0.3949999999999998,
+            -0.14
+          ],
+          "color": 1,
+          "anti": false,
+          "q3": 2
+        },
+        {
+          "flavor": "d",
+          "xyz": [
+            0.6841600689897064,
+            -0.39500000000000035,
+            0.14
+          ],
+          "color": 2,
+          "anti": false,
+          "q3": -1
+        }
+      ],
+      "q3": 3,
+      "b3": 3
+    },
+    {
+      "id": "neutron",
+      "name": "Neutron",
+      "points": [
+        {
+          "flavor": "u",
+          "xyz": [
+            4.8373548566320456e-17,
+            0.79,
+            0.14
+          ],
+          "color": 0,
+          "anti": false,
+          "q3": 2
+        },
+        {
+          "flavor": "d",
+          "xyz": [
+            -0.6841600689897067,
+            -0.3949999999999998,
+            -0.14
+          ],
+          "color": 1,
+          "anti": false,
+          "q3": -1
+        },
+        {
+          "flavor": "d",
+          "xyz": [
+            0.6841600689897064,
+            -0.39500000000000035,
+            0.14
+          ],
+          "color": 2,
+          "anti": false,
+          "q3": -1
+        }
+      ],
+      "q3": 0,
+      "b3": 3
+    },
+    {
+      "id": "antiproton",
+      "name": "Antiproton",
+      "points": [
+        {
+          "flavor": "~u",
+          "xyz": [
+            4.8373548566320456e-17,
+            0.79,
+            0.14
+          ],
+          "color": 0,
+          "anti": true,
+          "q3": -2
+        },
+        {
+          "flavor": "~u",
+          "xyz": [
+            -0.6841600689897067,
+            -0.3949999999999998,
+            -0.14
+          ],
+          "color": 1,
+          "anti": true,
+          "q3": -2
+        },
+        {
+          "flavor": "~d",
+          "xyz": [
+            0.6841600689897064,
+            -0.39500000000000035,
+            0.14
+          ],
+          "color": 2,
+          "anti": true,
+          "q3": 1
+        }
+      ],
+      "q3": -3,
+      "b3": -3
+    },
+    {
+      "id": "antineutron",
+      "name": "Antineutron",
+      "points": [
+        {
+          "flavor": "~u",
+          "xyz": [
+            4.8373548566320456e-17,
+            0.79,
+            0.14
+          ],
+          "color": 0,
+          "anti": true,
+          "q3": -2
+        },
+        {
+          "flavor": "~d",
+          "xyz": [
+            -0.6841600689897067,
+            -0.3949999999999998,
+            -0.14
+          ],
+          "color": 1,
+          "anti": true,
+          "q3": 1
+        },
+        {
+          "flavor": "~d",
+          "xyz": [
+            0.6841600689897064,
+            -0.39500000000000035,
+            0.14
+          ],
+          "color": 2,
+          "anti": true,
+          "q3": 1
+        }
+      ],
+      "q3": 0,
+      "b3": -3
+    },
+    {
+      "id": "pion_plus",
+      "name": "Positive pion",
+      "points": [
+        {
+          "flavor": "u",
+          "xyz": [
+            4.8373548566320456e-17,
+            0.79,
+            0.14
+          ],
+          "color": 0,
+          "anti": false,
+          "q3": 2
+        },
+        {
+          "flavor": "~d",
+          "xyz": [
+            -1.4512064569896134e-16,
+            -0.79,
+            -0.14
+          ],
+          "color": 0,
+          "anti": true,
+          "q3": 1
+        }
+      ],
+      "q3": 3,
+      "b3": 0
+    },
+    {
+      "id": "pion_minus",
+      "name": "Negative pion",
+      "points": [
+        {
+          "flavor": "d",
+          "xyz": [
+            4.8373548566320456e-17,
+            0.79,
+            0.14
+          ],
+          "color": 0,
+          "anti": false,
+          "q3": -1
+        },
+        {
+          "flavor": "~u",
+          "xyz": [
+            -1.4512064569896134e-16,
+            -0.79,
+            -0.14
+          ],
+          "color": 0,
+          "anti": true,
+          "q3": -2
+        }
+      ],
+      "q3": -3,
+      "b3": 0
+    },
+    {
+      "id": "kaon_plus",
+      "name": "Positive kaon",
+      "points": [
+        {
+          "flavor": "u",
+          "xyz": [
+            4.8373548566320456e-17,
+            0.79,
+            0.14
+          ],
+          "color": 0,
+          "anti": false,
+          "q3": 2
+        },
+        {
+          "flavor": "~s",
+          "xyz": [
+            -1.4512064569896134e-16,
+            -0.79,
+            -0.14
+          ],
+          "color": 0,
+          "anti": true,
+          "q3": 1
+        }
+      ],
+      "q3": 3,
+      "b3": 0
+    }
+  ],
+  "particles": [
+    {
+      "name": "Up",
+      "q3": 2,
+      "spin": "½",
+      "generation": 1,
+      "kind": "Quark",
+      "symbol": "u"
+    },
+    {
+      "name": "Down",
+      "q3": -1,
+      "spin": "½",
+      "generation": 1,
+      "kind": "Quark",
+      "symbol": "d"
+    },
+    {
+      "name": "Charm",
+      "q3": 2,
+      "spin": "½",
+      "generation": 2,
+      "kind": "Quark",
+      "symbol": "c"
+    },
+    {
+      "name": "Strange",
+      "q3": -1,
+      "spin": "½",
+      "generation": 2,
+      "kind": "Quark",
+      "symbol": "s"
+    },
+    {
+      "name": "Top",
+      "q3": 2,
+      "spin": "½",
+      "generation": 3,
+      "kind": "Quark",
+      "symbol": "t"
+    },
+    {
+      "name": "Bottom",
+      "q3": -1,
+      "spin": "½",
+      "generation": 3,
+      "kind": "Quark",
+      "symbol": "b"
+    },
+    {
+      "symbol": "e",
+      "name": "Electron",
+      "q3": -3,
+      "spin": "½",
+      "generation": 1,
+      "kind": "Lepton"
+    },
+    {
+      "symbol": "νe",
+      "name": "Electron neutrino",
+      "q3": 0,
+      "spin": "½",
+      "generation": 1,
+      "kind": "Lepton"
+    },
+    {
+      "symbol": "μ",
+      "name": "Muon",
+      "q3": -3,
+      "spin": "½",
+      "generation": 2,
+      "kind": "Lepton"
+    },
+    {
+      "symbol": "νμ",
+      "name": "Muon neutrino",
+      "q3": 0,
+      "spin": "½",
+      "generation": 2,
+      "kind": "Lepton"
+    },
+    {
+      "symbol": "τ",
+      "name": "Tau",
+      "q3": -3,
+      "spin": "½",
+      "generation": 3,
+      "kind": "Lepton"
+    },
+    {
+      "symbol": "ντ",
+      "name": "Tau neutrino",
+      "q3": 0,
+      "spin": "½",
+      "generation": 3,
+      "kind": "Lepton"
+    },
+    {
+      "symbol": "γ",
+      "name": "Photon",
+      "q3": 0,
+      "spin": "1",
+      "generation": null,
+      "kind": "Gauge boson"
+    },
+    {
+      "symbol": "g",
+      "name": "Gluon",
+      "q3": 0,
+      "spin": "1",
+      "generation": null,
+      "kind": "Gauge boson"
+    },
+    {
+      "symbol": "W±",
+      "name": "W boson",
+      "q3": null,
+      "spin": "1",
+      "generation": null,
+      "kind": "Gauge boson"
+    },
+    {
+      "symbol": "Z",
+      "name": "Z boson",
+      "q3": 0,
+      "spin": "1",
+      "generation": null,
+      "kind": "Gauge boson"
+    },
+    {
+      "symbol": "H",
+      "name": "Higgs boson",
+      "q3": 0,
+      "spin": "0",
+      "generation": null,
+      "kind": "Scalar boson"
+    }
+  ]
+}, $=id=>document.getElementById(id), c=$('c'), ctx=c.getContext('2d');let mode='hadron',h=D.hadrons[0],particle=D.particles[0],ax=-.35,ay=.3,zoom=1,offset=0,timer=0;const colors=['#ed626b','#4dd68f','#47a3f6'], antiColors=['#35cbd0','#e27bdd','#efc36b'], charge=q=>q===null?'±1':q===0?'0':(q>0?'+':'−')+(Math.abs(q)===3?'1':Math.abs(q)+'/3'),fmt=q=>charge(q)+' e';
+for(const v of D.hadrons){let o=document.createElement('option');o.value=v.id;o.textContent=v.name;$('hadron').append(o)}for(const p of D.particles){let b=document.createElement('button');b.dataset.kind=p.kind;b.dataset.symbol=p.symbol;b.innerHTML='<b>'+p.symbol+'</b><small>'+p.name+'</small><small>'+p.kind+'</small>';b.onclick=()=>{particle=p;update()};$('catalog').append(b)}
+function metric(arr){$('metrics').replaceChildren(...arr.map(([k,v])=>{let x=document.createElement('div');x.className='metric';let a=document.createElement('small'),b=document.createElement('b');a.textContent=k;b.textContent=v;x.append(a,b);return x}))}
+function project(p,W,H,s=1){let [x,y,z]=p;let u=x*Math.cos(ay)+z*Math.sin(ay),v=-x*Math.sin(ay)+z*Math.cos(ay),w=y*Math.cos(ax)-v*Math.sin(ax),d=y*Math.sin(ax)+v*Math.cos(ax);let k=Math.min(W,H)*.29*zoom*s;return [W/2+u*k,H/2-w*k,d,k]}
+function sphere(x,y,r,col){let g=ctx.createRadialGradient(x-r*.3,y-r*.35,0,x,y,r);g.addColorStop(0,'#ffffff');g.addColorStop(.25,col);g.addColorStop(1,'#13243a');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=1.2;ctx.stroke()}
+function draw(){if(mode==='standard')return;let b=c.getBoundingClientRect(),W=b.width,H=b.height;if(!W||!H)return;let dpr=Math.min(devicePixelRatio,2);c.width=W*dpr;c.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);let bg=ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,Math.max(W,H)*.6);bg.addColorStop(0,'#173c52');bg.addColorStop(1,'#06101b');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);ctx.fillStyle='#6a8ca1';ctx.font='11px system-ui';ctx.fillText('SCHEMATIC · NOT TO SCALE',14,21);if(mode==='weak'){drawWeak(W,H);return}let k=Math.min(W,H)*.32*zoom;if($('cloud').checked){let glow=ctx.createRadialGradient(W/2,H/2,0,W/2,H/2,k*1.25);glow.addColorStop(0,'#4a9bb336');glow.addColorStop(.7,'#3ba8cc19');glow.addColorStop(1,'#3ba8cc00');ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);for(let i=0;i<420;i++){let a=i*2.399963,b=Math.acos(1-2*(i+.5)/420),r=.35+.85*((i*37%421)/421);let [x,y,z]=project([r*Math.sin(b)*Math.cos(a),r*Math.cos(b),r*Math.sin(b)*Math.sin(a)],W,H);ctx.fillStyle='rgba(102,206,238,'+(.1+.2*(z+1)/2)+')';ctx.beginPath();ctx.arc(x,y,1.4,0,7);ctx.fill()}}if(!$('quarks').checked)return;let e=1+Number($('spread').value)/100*.9;let items=h.points.map(p=>({p,xyz:project(p.xyz.map(v=>v*e),W,H)})).sort((a,b)=>a.xyz[2]-b.xyz[2]);for(let {p,xyz:[x,y,z,k]} of items){let col=(p.anti?antiColors:colors)[(p.color+offset)%3];sphere(x,y,Math.min(k*.31,60),col);if($('labels').checked){ctx.textAlign='center';ctx.fillStyle='#fff';ctx.font='bold 22px system-ui';ctx.fillText(p.flavor.replace('~','anti-'),x,y+7);ctx.font='12px system-ui';ctx.fillText(fmt(p.q3),x,y+Math.min(k*.31,60)+20)}}ctx.textAlign='left'}
+function drawWeak(W,H){let stage=+$('stage').value;let parts=stage===0?[['n','0',.5,.43,'#79c9ee']]:stage===1?[['u','+2/3',.23,.46,'#dc9c72'],['W⁻','−1',.65,.46,'#cda3ec']]:[['p','+1',.22,.44,'#e8a15b'],['e⁻','−1',.51,.36,'#77d9fa'],['ν̄ₑ','0',.78,.62,'#91d7bd']];ctx.textAlign='center';for(let [s,q,x,y,col] of parts){sphere(x*W,y*H,Math.min(34,W*.08),col);ctx.fillStyle='#fff';ctx.font='bold 22px system-ui';ctx.fillText(s,x*W,y*H+8);ctx.font='13px system-ui';ctx.fillText(q+' e',x*W,y*H+53)}ctx.fillStyle='#aec6d8';ctx.font='13px system-ui';ctx.fillText(['Initial neutron (udd)','Quark-level vertex: d → u + W⁻ (spectators omitted)','Final particles: p + e⁻ + electron antineutrino'][stage],W/2,H-25);ctx.textAlign='left'}
+function update(){for(let m of ['hadron','standard','weak'])$(m+'-panel').classList.toggle('hidden',mode!==m);$('scene').classList.toggle('hidden',mode==='standard');$('catalog').classList.toggle('hidden',mode!=='standard');$('spreadval').textContent=$('spread').value+'%';if(mode==='hadron'){$('viewtitle').textContent=h.name;$('viewtag').textContent='Valence accounting · schematic';metric([['Electric charge',fmt(h.q3)],['Baryon number',String(h.b3/3)],['Valence count',String(h.points.length)]]);$('description').textContent='Valence content: '+h.points.map(p=>p.flavor.replace('~','anti-')).join(' + ')+'. The full hadron state includes gluons and sea contributions.';$('export').href='models/'+h.id+'.glb'}else if(mode==='standard'){let p=particle,anti=$('anti').checked&&['Lepton','Quark'].includes(p.kind);$('viewtitle').textContent='Standard Model catalog';$('viewtag').textContent='17 conventional categories';$('pname').textContent=(anti?'Anti-':'')+p.name;$('pdetail').textContent=p.kind+(p.generation?' · Generation '+p.generation:'')+(p.kind==='Quark'?' · carries color charge':'');metric([['Electric charge',fmt(anti?-p.q3:p.q3)],['Spin',p.spin+' ℏ'],['Generation',p.generation||'—']]);$('description').textContent='Select a particle to inspect its quantum numbers. Particle categories are not physical spheres.';document.querySelectorAll('[data-symbol]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.symbol===p.symbol)))}else{$('viewtitle').textContent='Beta-minus decay';$('viewtag').textContent='Weak interaction · storyboard';let st=+$('stage').value;$('stagename').textContent=['Initial','Virtual exchange','Products'][st];metric([['Total electric charge','0 e'],['Baryon number','1'],['Electron lepton number','0']]);$('weakdetails').textContent=['Neutron valence content udd.','One down quark changes flavor to up; a virtual W⁻ mediates the weak interaction.','The proton (uud), electron and electron antineutrino conserve electric charge, baryon number and electron lepton number in this reaction.'][st];$('description').textContent='At the complete reaction level, all displayed conserved numbers match. Energy and momentum require a kinematic model, which is not included.'}draw()}
+$('hadron').onchange=()=>{h=D.hadrons.find(v=>v.id===$('hadron').value);update()};for(let id of ['cloud','quarks','labels','spread','anti','stage'])$(id).oninput=update;$('color').onclick=()=>{offset=(offset+1)%3;draw()};for(let b of document.querySelectorAll('[data-tab]'))b.onclick=()=>{clearInterval(timer);mode=b.dataset.tab;for(let x of document.querySelectorAll('[data-tab]'))x.setAttribute('aria-pressed',String(x===b));update()};$('play').onclick=()=>{clearInterval(timer);$('stage').value=0;update();let v=0;timer=setInterval(()=>{$('stage').value=++v;update();if(v>=2)clearInterval(timer)},800)};for(let [id,fn] of Object.entries({left:()=>ay-=.3,right:()=>ay+=.3,minus:()=>zoom=Math.max(.5,zoom/1.15),plus:()=>zoom=Math.min(2.3,zoom*1.15),reset:()=>{ax=-.35;ay=.3;zoom=1}}))$(id).onclick=()=>{fn();draw()};let drag=null;c.onpointerdown=e=>{drag=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(!drag)return;ay+=(e.clientX-drag[0])*.01;ax+=(e.clientY-drag[1])*.01;drag=[e.clientX,e.clientY];draw()};c.onpointerup=c.onpointercancel=()=>drag=null;new ResizeObserver(draw).observe(c);update();
+</script></body></html>
