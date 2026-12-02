@@ -1,0 +1,708 @@
+[
+  {
+    "id": "bible-creation",
+    "title": "God Makes the World",
+    "url": "/modules/scripture-memory/#story/creation",
+    "subject": "Scripture",
+    "source": "Genesis 1:1–2:3",
+    "vocabulary": [
+      "Bible",
+      "story",
+      "verse",
+      "passage",
+      "context",
+      "interpretation"
+    ],
+    "levels": [
+      {
+        "explanation": "God made the world.",
+        "quest": "Name something God made in the story.",
+        "answer": "Light, plants, animals or people."
+      },
+      {
+        "explanation": "God made light, land, seas and living things.",
+        "quest": "What does the story say God thought of His creation?",
+        "answer": "It was very good."
+      },
+      {
+        "explanation": "The creation story describes an ordered sequence and a seventh day of rest.",
+        "quest": "What happened on the seventh day?",
+        "answer": "God rested."
+      },
+      {
+        "explanation": "Genesis describes people as made in God's image.",
+        "quest": "How does the text describe humanity?",
+        "answer": "Male and female, made in God's image."
+      },
+      {
+        "explanation": "Read Genesis 1:1–2:3 as the passage supplied for the lesson.",
+        "quest": "What repeated ideas organize the account?",
+        "answer": "God speaks, creation follows, and God sees its goodness."
+      },
+      {
+        "explanation": "Analyze the structure, sequence and theological emphasis of the passage without treating the retelling as a scientific model.",
+        "quest": "What must be distinguished in an interpretation?",
+        "answer": "The actual wording, its literary structure, and additional interpretive claims."
+      }
+    ]
+  },
+  {
+    "id": "bible-noah",
+    "title": "Noah and the Ark",
+    "url": "/modules/scripture-memory/#story/noah",
+    "subject": "Scripture",
+    "source": "Genesis 6:9–9:17",
+    "vocabulary": [
+      "Bible",
+      "story",
+      "verse",
+      "passage",
+      "context",
+      "interpretation"
+    ],
+    "levels": [
+      {
+        "explanation": "Noah listened to God and built an ark.",
+        "quest": "What did Noah build?",
+        "answer": "An ark."
+      },
+      {
+        "explanation": "The story says the ark kept Noah and those with him safe during the flood.",
+        "quest": "What sign did God give afterward?",
+        "answer": "A bow in the cloud."
+      },
+      {
+        "explanation": "The biblical story connects Noah's obedience with God's covenant after the flood.",
+        "quest": "What does the covenant promise in the retelling?",
+        "answer": "No future flood to destroy the earth."
+      },
+      {
+        "explanation": "Read the story's stated Genesis passage and follow command, flood, preservation and covenant.",
+        "quest": "Which part explains the sign of the bow?",
+        "answer": "The covenant after the flood."
+      },
+      {
+        "explanation": "Distinguish the biblical description from visual or historical reconstruction.",
+        "quest": "What can the memory verse establish directly?",
+        "answer": "The text's statement about the bow as a covenant sign, not dimensions or archaeological evidence beyond the passage."
+      },
+      {
+        "explanation": "Compare the narrative sequence and covenant language in Genesis 6:9–9:17.",
+        "quest": "How should a reconstruction be evaluated?",
+        "answer": "Identify textual statements separately from derived geometry, historical claims and assumptions."
+      }
+    ]
+  },
+  {
+    "id": "bible-abraham",
+    "title": "God's Promise to Abraham",
+    "url": "/modules/scripture-memory/#story/abraham",
+    "subject": "Scripture",
+    "source": "Genesis 12:1–4; 15:5–6; 17:5; 18:1–14; 21:1–3",
+    "vocabulary": [
+      "Bible",
+      "story",
+      "verse",
+      "passage",
+      "context",
+      "interpretation"
+    ],
+    "levels": [
+      {
+        "explanation": "God made a promise to Abraham.",
+        "quest": "What did God ask Abram to look at?",
+        "answer": "The stars."
+      },
+      {
+        "explanation": "Abram trusted God and went where God directed him. Later Isaac was born.",
+        "quest": "Who was Abraham and Sarah's son?",
+        "answer": "Isaac."
+      },
+      {
+        "explanation": "The story links God's promise, Abram's faith and the birth of Isaac.",
+        "quest": "Why are the stars used in the story?",
+        "answer": "They illustrate the promised numerous descendants."
+      },
+      {
+        "explanation": "Read the listed passages and trace promise, name change and fulfillment.",
+        "quest": "What changed when Abram became Abraham?",
+        "answer": "His name, in connection with God's covenant promise."
+      },
+      {
+        "explanation": "Compare Genesis 15:5–6 with the later birth narrative.",
+        "quest": "What is the distinction between promise and fulfillment?",
+        "answer": "The promise is given before Isaac's birth; the later narrative describes its fulfillment."
+      },
+      {
+        "explanation": "Trace the theme of faith through the supplied passages, noting narrative context.",
+        "quest": "How can the lesson avoid reading later assumptions into each verse?",
+        "answer": "Compare the actual references, their sequence and wording before drawing theological conclusions."
+      }
+    ]
+  },
+  {
+    "id": "bible-joseph",
+    "title": "Joseph and His Brothers",
+    "url": "/modules/scripture-memory/#story/joseph",
+    "subject": "Scripture",
+    "source": "Genesis 37; 39–45; 50:15–21",
+    "vocabulary": [
+      "Bible",
+      "story",
+      "verse",
+      "passage",
+      "context",
+      "interpretation"
+    ],
+    "levels": [
+      {
+        "explanation": "Joseph's brothers hurt him, but later he spoke kindly to them.",
+        "quest": "Who did Joseph forgive?",
+        "answer": "His brothers."
+      },
+      {
+        "explanation": "Joseph went to Egypt. God was with him, and he helped store food before a famine.",
+        "quest": "Why did his brothers come to Egypt?",
+        "answer": "To buy food."
+      },
+      {
+        "explanation": "The story moves from betrayal through prison, leadership, famine and reunion.",
+        "quest": "How did Joseph treat his brothers when they learned who he was?",
+        "answer": "He comforted them and spoke kindly."
+      },
+      {
+        "explanation": "Genesis 50:20 interprets the earlier harm in light of later preservation.",
+        "quest": "Does the retelling say the brothers' actions were good?",
+        "answer": "No. Their actions were harmful; the story distinguishes their intent from God's purpose."
+      },
+      {
+        "explanation": "Read the narrative and distinguish Joseph's choices from the actions of others.",
+        "quest": "How does the ending address fear and reconciliation?",
+        "answer": "Joseph reassures his brothers and speaks kindly rather than taking revenge."
+      },
+      {
+        "explanation": "Examine the narrative arc across the cited chapters and the final statement of intent.",
+        "quest": "Why must an application not excuse wrongdoing?",
+        "answer": "The passage distinguishes harmful human intent from God's good purpose; reconciliation is not denial of harm."
+      }
+    ]
+  },
+  {
+    "id": "bible-red-sea",
+    "title": "Moses and the Red Sea",
+    "url": "/modules/scripture-memory/#story/red-sea",
+    "subject": "Scripture",
+    "source": "Exodus 14",
+    "vocabulary": [
+      "Bible",
+      "story",
+      "verse",
+      "passage",
+      "context",
+      "interpretation"
+    ],
+    "levels": [
+      {
+        "explanation": "God helped His people cross the sea.",
+        "quest": "Who led Israel in the story?",
+        "answer": "Moses."
+      },
+      {
+        "explanation": "The Israelites were afraid as Pharaoh's army followed them. God made a way through the sea.",
+        "quest": "What did they walk on?",
+        "answer": "Dry ground, according to the story."
+      },
+      {
+        "explanation": "Exodus 14 describes pursuit, fear, Moses' words and deliverance.",
+        "quest": "What did Moses tell the people about fear?",
+        "answer": "Not to be afraid."
+      },
+      {
+        "explanation": "Follow the sequence of actions in Exodus 14 and compare it with the memory verse.",
+        "quest": "Who does the narrative credit with saving Israel?",
+        "answer": "The LORD."
+      },
+      {
+        "explanation": "Distinguish the scriptural account from proposed physical or geographical reconstructions.",
+        "quest": "What does the retelling actually claim about the wind?",
+        "answer": "The LORD sent a strong east wind; it supplies no modern fluid model."
+      },
+      {
+        "explanation": "Analyze the narrative's deliverance theme and the roles of Moses, Israel and Pharaoh.",
+        "quest": "How should a historical reconstruction be presented?",
+        "answer": "Separate the text's account from geographical hypotheses or scientific claims requiring independent evidence."
+      }
+    ]
+  },
+  {
+    "id": "bible-david",
+    "title": "David and Goliath",
+    "url": "/modules/scripture-memory/#story/david",
+    "subject": "Scripture",
+    "source": "1 Samuel 17",
+    "vocabulary": [
+      "Bible",
+      "story",
+      "verse",
+      "passage",
+      "context",
+      "interpretation"
+    ],
+    "levels": [
+      {
+        "explanation": "David trusted God when he faced Goliath.",
+        "quest": "What was David's job before the battle?",
+        "answer": "He kept his father's sheep."
+      },
+      {
+        "explanation": "Goliath frightened Israel's army. David trusted the LORD and went to face him.",
+        "quest": "What did David carry?",
+        "answer": "His staff, sling and stones."
+      },
+      {
+        "explanation": "The story contrasts the fear of Israel's army with David's confidence in God.",
+        "quest": "Where did David say his help came from?",
+        "answer": "The LORD."
+      },
+      {
+        "explanation": "Read 1 Samuel 17 with its key verse about the battle belonging to the LORD.",
+        "quest": "What reason does David give for his confidence?",
+        "answer": "The LORD had helped him before and would deliver him."
+      },
+      {
+        "explanation": "Compare David's words with the narrative events. Distinguish trust in God from a claim about guaranteed outcomes in every conflict.",
+        "quest": "What central theological claim does the key verse express?",
+        "answer": "The battle belongs to the LORD."
+      },
+      {
+        "explanation": "Examine the narrative's speeches, contrast and resolution in their context.",
+        "quest": "Why should a lesson avoid turning this into instructions for fighting?",
+        "answer": "Its purpose here is understanding the narrative and its faith theme, not imitating violence."
+      }
+    ]
+  },
+  {
+    "id": "bible-daniel",
+    "title": "Daniel and the Lions",
+    "url": "/modules/scripture-memory/#story/daniel",
+    "subject": "Scripture",
+    "source": "Daniel 6",
+    "vocabulary": [
+      "Bible",
+      "story",
+      "verse",
+      "passage",
+      "context",
+      "interpretation"
+    ],
+    "levels": [
+      {
+        "explanation": "Daniel prayed to God every day.",
+        "quest": "What did Daniel keep doing when the law changed?",
+        "answer": "Praying."
+      },
+      {
+        "explanation": "The king's law tried to stop Daniel from praying to God. Daniel kept praying.",
+        "quest": "What happened in the lions' den?",
+        "answer": "God sent His angel and shut the lions' mouths."
+      },
+      {
+        "explanation": "Daniel's story connects worship, a conflicting law and faithfulness.",
+        "quest": "How often does the retelling say Daniel prayed?",
+        "answer": "Three times a day."
+      },
+      {
+        "explanation": "Read Daniel 6 and compare the decree with Daniel's response.",
+        "quest": "Did Daniel change his practice when the decree was issued?",
+        "answer": "No. He continued as before."
+      },
+      {
+        "explanation": "Analyze the story's contrast between human authority and Daniel's commitment to God.",
+        "quest": "What does the key verse describe as the source of rescue?",
+        "answer": "God sending His angel."
+      },
+      {
+        "explanation": "Examine the passage's narrative structure and theological emphasis.",
+        "quest": "How can the lesson apply faithfulness without promising identical outcomes?",
+        "answer": "Distinguish the reported deliverance in this particular story from a universal prediction."
+      }
+    ]
+  },
+  {
+    "id": "bible-jonah",
+    "title": "Jonah and the Great Fish",
+    "url": "/modules/scripture-memory/#story/jonah",
+    "subject": "Scripture",
+    "source": "Jonah 1–3",
+    "vocabulary": [
+      "Bible",
+      "story",
+      "verse",
+      "passage",
+      "context",
+      "interpretation"
+    ],
+    "levels": [
+      {
+        "explanation": "God told Jonah to go to Nineveh.",
+        "quest": "Did Jonah go there right away?",
+        "answer": "No."
+      },
+      {
+        "explanation": "Jonah ran away. The story says a great fish swallowed him, and Jonah prayed.",
+        "quest": "What did Jonah do inside the fish?",
+        "answer": "He prayed to the LORD."
+      },
+      {
+        "explanation": "Jonah eventually went to Nineveh, and its people turned from their evil way.",
+        "quest": "What happened after the people changed?",
+        "answer": "God did not destroy the city."
+      },
+      {
+        "explanation": "Read Jonah 1–3 and identify command, refusal, prayer and renewed obedience.",
+        "quest": "How did Jonah's response change?",
+        "answer": "He first fled, then prayed and went to Nineveh."
+      },
+      {
+        "explanation": "Compare Jonah's actions with the Ninevites' response. The key verse emphasizes salvation belonging to the LORD.",
+        "quest": "What change does the passage attribute to Nineveh?",
+        "answer": "The people believed God and turned from evil."
+      },
+      {
+        "explanation": "Analyze the narrative's use of contrast and divine mercy within the assigned chapters.",
+        "quest": "What should be separated from the lesson's textual claims?",
+        "answer": "Modern biological speculation and other external claims not established by the narrative."
+      }
+    ]
+  },
+  {
+    "id": "bible-jesus-born",
+    "title": "Jesus Is Born",
+    "url": "/modules/scripture-memory/#story/jesus-born",
+    "subject": "Scripture",
+    "source": "Luke 2:1–20; Matthew 1:21–23",
+    "vocabulary": [
+      "Bible",
+      "story",
+      "verse",
+      "passage",
+      "context",
+      "interpretation"
+    ],
+    "levels": [
+      {
+        "explanation": "Jesus was born in Bethlehem.",
+        "quest": "Where did Mary lay Jesus?",
+        "answer": "In a manger."
+      },
+      {
+        "explanation": "Shepherds heard good news from an angel and came to see Jesus.",
+        "quest": "Who told the shepherds?",
+        "answer": "An angel of the Lord."
+      },
+      {
+        "explanation": "The story connects Jesus' birth with His name and the promise of salvation.",
+        "quest": "What does Emmanuel mean?",
+        "answer": "God with us."
+      },
+      {
+        "explanation": "Compare the Luke birth narrative and Matthew's explanation of Jesus' name.",
+        "quest": "Why does Matthew say He is named Jesus?",
+        "answer": "He shall save His people from their sins."
+      },
+      {
+        "explanation": "Read the supplied passages and distinguish the events described in Luke from Matthew's theological statements.",
+        "quest": "Which text supplies the Emmanuel explanation?",
+        "answer": "Matthew 1:23."
+      },
+      {
+        "explanation": "Analyze the two passages together within the module's stated theological framing.",
+        "quest": "How should a combined retelling preserve the sources?",
+        "answer": "Keep each narrative's details and theological statements traceable to its own passage."
+      }
+    ]
+  },
+  {
+    "id": "bible-who-is-jesus",
+    "title": "Who Is Jesus?",
+    "url": "/modules/scripture-memory/#story/who-is-jesus",
+    "subject": "Scripture",
+    "source": "John 1:1–17; Matthew 1:23; 1 Timothy 3:16",
+    "vocabulary": [
+      "Bible",
+      "story",
+      "verse",
+      "passage",
+      "context",
+      "interpretation"
+    ],
+    "levels": [
+      {
+        "explanation": "Jesus is God with us, as the Bible teaches.",
+        "quest": "What does Emmanuel mean?",
+        "answer": "God with us."
+      },
+      {
+        "explanation": "John says the Word was God and became flesh.",
+        "quest": "Who does the lesson identify as the Word made flesh?",
+        "answer": "Jesus Christ."
+      },
+      {
+        "explanation": "The story connects John 1 with Emmanuel and God's revelation in Jesus.",
+        "quest": "What happened to the Word in John 1:14?",
+        "answer": "The Word was made flesh and dwelt among us."
+      },
+      {
+        "explanation": "Read John 1:1–17 and distinguish the opening statement from the incarnation statement.",
+        "quest": "What does John 1:1 say about the Word?",
+        "answer": "The Word was with God, and the Word was God."
+      },
+      {
+        "explanation": "Compare the supplied John, Matthew and Timothy references within the module's Apostolic Pentecostal interpretation.",
+        "quest": "What is the module's central theological claim?",
+        "answer": "Jesus is the Word made flesh, God with us."
+      },
+      {
+        "explanation": "Examine the passage's language of Word, flesh, grace and truth; distinguish textual statements from doctrinal synthesis.",
+        "quest": "How should the interpretation be supported?",
+        "answer": "Read the full cited passages and show how the theological conclusion is drawn from their wording."
+      }
+    ]
+  },
+  {
+    "id": "bible-storm",
+    "title": "Jesus Calms the Storm",
+    "url": "/modules/scripture-memory/#story/storm",
+    "subject": "Scripture",
+    "source": "Mark 4:35–41",
+    "vocabulary": [
+      "Bible",
+      "story",
+      "verse",
+      "passage",
+      "context",
+      "interpretation"
+    ],
+    "levels": [
+      {
+        "explanation": "Jesus was with His friends in a boat during a storm.",
+        "quest": "What happened after Jesus spoke?",
+        "answer": "The storm stopped."
+      },
+      {
+        "explanation": "The disciples were afraid when waves came into the boat. Jesus told the sea to be still.",
+        "quest": "Who calmed the storm in the story?",
+        "answer": "Jesus."
+      },
+      {
+        "explanation": "Mark 4 describes fear, Jesus' command and the disciples' response.",
+        "quest": "What did the disciples wonder about?",
+        "answer": "Who Jesus was, since even wind and sea obeyed Him."
+      },
+      {
+        "explanation": "Read the passage and compare the disciples' fear before and after the calm.",
+        "quest": "What does the story emphasize about Jesus?",
+        "answer": "His authority over wind and sea."
+      },
+      {
+        "explanation": "Study the narrative's contrast between danger, calm and the disciples' question.",
+        "quest": "Why is the final question important?",
+        "answer": "It directs attention to Jesus' identity and authority."
+      },
+      {
+        "explanation": "Examine the episode in its literary context, distinguishing theological interpretation from meteorological explanation.",
+        "quest": "Does the lesson supply a physical storm mechanism?",
+        "answer": "No. It presents the biblical narrative and its theological claim."
+      }
+    ]
+  },
+  {
+    "id": "bible-five-thousand",
+    "title": "Jesus Feeds Five Thousand",
+    "url": "/modules/scripture-memory/#story/five-thousand",
+    "subject": "Scripture",
+    "source": "John 6:1–14, 35",
+    "vocabulary": [
+      "Bible",
+      "story",
+      "verse",
+      "passage",
+      "context",
+      "interpretation"
+    ],
+    "levels": [
+      {
+        "explanation": "Jesus fed many people.",
+        "quest": "What food did the boy have?",
+        "answer": "Five loaves and two fish."
+      },
+      {
+        "explanation": "Jesus gave thanks, and the disciples gave food to the crowd.",
+        "quest": "How many baskets of pieces were left?",
+        "answer": "Twelve."
+      },
+      {
+        "explanation": "The narrative describes provision, and later Jesus calls Himself the bread of life.",
+        "quest": "What does the bread of life statement direct attention to?",
+        "answer": "Jesus Himself, beyond the physical food."
+      },
+      {
+        "explanation": "Read John 6:1–14 and 35. Distinguish the feeding event from the later statement.",
+        "quest": "Which statement is the key verse?",
+        "answer": "John 6:35, about Jesus as the bread of life."
+      },
+      {
+        "explanation": "Compare the narrative details with the theological meaning of the bread imagery.",
+        "quest": "Why is the later saying not simply a count of food?",
+        "answer": "It uses bread to express Jesus' role in giving life."
+      },
+      {
+        "explanation": "Analyze the assigned portions of John 6 within their narrative and theological contexts.",
+        "quest": "What must a full interpretation account for?",
+        "answer": "The feeding event, its immediate response and the later bread-of-life discourse, without replacing the text with speculation."
+      }
+    ]
+  },
+  {
+    "id": "bible-risen",
+    "title": "Jesus Is Risen",
+    "url": "/modules/scripture-memory/#story/risen",
+    "subject": "Scripture",
+    "source": "Matthew 27:57–28:10; Acts 2:38",
+    "vocabulary": [
+      "Bible",
+      "story",
+      "verse",
+      "passage",
+      "context",
+      "interpretation"
+    ],
+    "levels": [
+      {
+        "explanation": "Jesus is risen, the Bible tells us.",
+        "quest": "What did the angel tell the women?",
+        "answer": "Jesus had risen."
+      },
+      {
+        "explanation": "The women came to the tomb, and later Jesus met them.",
+        "quest": "What did they do when they met Him?",
+        "answer": "They worshipped Him."
+      },
+      {
+        "explanation": "The story connects Jesus' resurrection with the later call in Acts to respond to the gospel.",
+        "quest": "What does Peter call people to do in Acts 2:38?",
+        "answer": "Repent, be baptized in Jesus Christ's name and receive the Holy Ghost."
+      },
+      {
+        "explanation": "Read Matthew 27:57–28:10 and Acts 2:38 as distinct passages.",
+        "quest": "Which passage describes the empty tomb and meeting Jesus?",
+        "answer": "Matthew."
+      },
+      {
+        "explanation": "Compare the resurrection narrative with Peter's later instruction. The module presents them within its Apostolic Pentecostal framework.",
+        "quest": "Why keep the two passages distinct?",
+        "answer": "They describe different events; the lesson connects their theological meaning."
+      },
+      {
+        "explanation": "Analyze the resurrection account and Acts 2:38 in their contexts.",
+        "quest": "How should doctrinal conclusions be presented?",
+        "answer": "Trace them to the cited passages, identifying narrative evidence and theological synthesis separately."
+      }
+    ]
+  },
+  {
+    "id": "bible-pentecost",
+    "title": "The Day of Pentecost",
+    "url": "/modules/scripture-memory/#story/pentecost",
+    "subject": "Scripture",
+    "source": "Acts 1:4–5; 2:1–41",
+    "vocabulary": [
+      "Bible",
+      "story",
+      "verse",
+      "passage",
+      "context",
+      "interpretation"
+    ],
+    "levels": [
+      {
+        "explanation": "Jesus' followers received the Holy Ghost.",
+        "quest": "What did Jesus tell them to do first?",
+        "answer": "Wait."
+      },
+      {
+        "explanation": "The disciples were together. The story says they were filled with the Holy Ghost and spoke with other tongues.",
+        "quest": "Who gave them the words to speak?",
+        "answer": "The Spirit gave them utterance."
+      },
+      {
+        "explanation": "Peter preached about Jesus. The people asked what they should do.",
+        "quest": "What response is taught in Acts 2:38?",
+        "answer": "Repent, be baptized in the name of Jesus Christ, and receive the gift of the Holy Ghost."
+      },
+      {
+        "explanation": "Read Acts 1:4–5 and 2:1–41. Follow promise, fulfillment, preaching and response.",
+        "quest": "How many people were baptized that day in the story?",
+        "answer": "About three thousand."
+      },
+      {
+        "explanation": "Compare the promise in Acts 1 with the events and instruction in Acts 2.",
+        "quest": "What does the module identify as the response to Peter's preaching?",
+        "answer": "The Acts 2:38 response, within its stated Apostolic Pentecostal teaching."
+      },
+      {
+        "explanation": "Examine the passage's narrative sequence and theological claims; preserve the exact quoted verse in its chosen translation.",
+        "quest": "How should the retelling relate to Acts 2:38?",
+        "answer": "It may explain the verse in accessible language, but the actual quotation and context remain available unchanged."
+      }
+    ]
+  },
+  {
+    "id": "rosetta",
+    "title": "Rosetta Logos · research literacy",
+    "url": "/modules/rosetta-logos/",
+    "subject": "Research",
+    "companionOnly": true,
+    "source": "Preliminary Rosetta Logos module",
+    "vocabulary": [
+      "word",
+      "meaning",
+      "similarity",
+      "language family",
+      "embedding",
+      "baseline"
+    ],
+    "levels": [
+      {
+        "explanation": "People speak many languages. Words can have similar meanings even if they sound different.",
+        "quest": "Think of two words in languages you know with similar meanings. Do they have to sound alike?",
+        "answer": "No. Similar meaning does not require similar sound."
+      },
+      {
+        "explanation": "A computer can group words by how they are used. The research chart shows patterns, not a map of where languages were born.",
+        "quest": "If two words appear close together, does that prove they came from the same old word?",
+        "answer": "No. Similar use and shared ancestry are different things."
+      },
+      {
+        "explanation": "An embedding represents a word as numbers learned from text. Researchers compare patterns between languages.",
+        "quest": "Why might a language with less training text get a different score?",
+        "answer": "The model has less evidence from which to learn its word relationships."
+      },
+      {
+        "explanation": "The module compares mean shapes, family relationships and shuffled baselines. Training-text volume explains much of the ranking.",
+        "quest": "Does a high centrality score establish a root language?",
+        "answer": "No. Centrality depends on the dataset and method, and is not evidence of direct ancestry."
+      },
+      {
+        "explanation": "Compare rotation-free similarity, family balancing and corpus-size controls. The reported findings are preliminary; no test identifies a single root language.",
+        "quest": "What is the purpose of a shuffled baseline?",
+        "answer": "It estimates similarity expected by chance after breaking the relevant correspondence."
+      },
+      {
+        "explanation": "Audit the corpora, anchors, language-family dependence and permutation design. The three wider datasets measure different constructs and should not be pooled as equivalent evidence.",
+        "quest": "What would an independent replication require?",
+        "answer": "Accessible corpora, preprocessing and alignment code, frozen hypotheses, appropriate nulls, held-out tests and uncertainty estimates."
+      }
+    ]
+  }
+]

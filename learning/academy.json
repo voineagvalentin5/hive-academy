@@ -1,0 +1,646 @@
+[
+  {
+    "id": "atmosphere",
+    "title": "Layers of the atmosphere",
+    "url": "/science/atmosphere/",
+    "subject": "Science",
+    "vocabulary": [
+      "air",
+      "layer",
+      "weather",
+      "atmosphere",
+      "altitude",
+      "temperature"
+    ],
+    "levels": [
+      {
+        "explanation": "Earth wears a blanket of air. We live at the bottom of it.",
+        "quest": "Turn the Earth and find the layer closest to the ground.",
+        "answer": "The troposphere."
+      },
+      {
+        "explanation": "Clouds and most weather happen in the lowest layer. Higher up the air gets very thin.",
+        "quest": "Tap the layers from bottom to top. Which comes first?",
+        "answer": "Troposphere, then stratosphere."
+      },
+      {
+        "explanation": "The atmosphere is divided into layers by temperature trends. Jets, meteors and satellites occupy different height ranges.",
+        "quest": "Find the layer where many meteors burn up.",
+        "answer": "The mesosphere."
+      },
+      {
+        "explanation": "Compare temperature and altitude through the troposphere, stratosphere, mesosphere and thermosphere. The exosphere gradually merges into space.",
+        "quest": "Why are the lower layers stretched in the model?",
+        "answer": "They are thin relative to Earth's radius; stretching makes them visible."
+      },
+      {
+        "explanation": "Temperature can rise with altitude where radiation is absorbed, including ozone absorption in the stratosphere. Layer boundaries are approximate.",
+        "quest": "Compare the temperature direction in troposphere and stratosphere.",
+        "answer": "Generally decreases in the troposphere and increases in the stratosphere."
+      },
+      {
+        "explanation": "Use the cited altitude and temperature ranges as approximate reference data. The stylized globe does not solve atmospheric dynamics or density.",
+        "quest": "What would you need to calculate pressure at a given height?",
+        "answer": "A density or temperature profile, gravity, boundary pressure and a hydrostatic model; the rendered thickness is not data."
+      }
+    ]
+  },
+  {
+    "id": "geology",
+    "title": "Inside the Earth",
+    "url": "/science/geology/",
+    "subject": "Science",
+    "vocabulary": [
+      "crust",
+      "mantle",
+      "core",
+      "liquid",
+      "seismic waves",
+      "density"
+    ],
+    "levels": [
+      {
+        "explanation": "Earth has layers inside it. We live on its thin rocky outside.",
+        "quest": "Open the globe's cutaway and find the outside layer.",
+        "answer": "The crust."
+      },
+      {
+        "explanation": "Earth has a rocky crust, a deep mantle and a core. Part of its core is liquid and part is solid.",
+        "quest": "Find the outer and inner core. Which is liquid?",
+        "answer": "The outer core."
+      },
+      {
+        "explanation": "The mantle is mostly solid rock that can slowly deform. Earth's outer core is liquid; its inner core is solid.",
+        "quest": "Compare the crust to the mantle in the cutaway. Which is thicker?",
+        "answer": "The mantle."
+      },
+      {
+        "explanation": "Earthquake waves change speed and path through materials. Their behavior gives evidence for Earth's layered interior.",
+        "quest": "Why can shear waves not travel through the liquid outer core?",
+        "answer": "A liquid does not support ordinary propagating shear waves."
+      },
+      {
+        "explanation": "Separate compositional layers from mechanical layers. The asthenosphere is a weak, slowly deforming mantle region, not a worldwide molten ocean.",
+        "quest": "Compare crust, upper mantle and asthenosphere. Are these identical categories?",
+        "answer": "No. The crust and mantle are compositional regions; the asthenosphere is a mechanical region."
+      },
+      {
+        "explanation": "Evaluate seismic inference and the stylized cutaway's assumptions. Depths are approximate; the crust is deliberately exaggerated.",
+        "quest": "Can the model's rendered crust thickness be used as a seismic measurement?",
+        "answer": "No. Use the cited depths and seismic observations rather than visual proportions."
+      }
+    ]
+  },
+  {
+    "id": "oceans",
+    "title": "Rivers in the ocean",
+    "url": "/science/oceans/",
+    "subject": "Science",
+    "vocabulary": [
+      "ocean",
+      "current",
+      "warm",
+      "cold",
+      "wind",
+      "circulation"
+    ],
+    "levels": [
+      {
+        "explanation": "Ocean water moves. Some moving water is warm and some is cold.",
+        "quest": "Find an orange current and a blue current on the globe.",
+        "answer": "Orange marks warm currents; blue marks cold currents."
+      },
+      {
+        "explanation": "Currents carry water across the sea. Winds help move surface water.",
+        "quest": "Follow the moving dots along a current. What do the dots tell you?",
+        "answer": "The direction of flow."
+      },
+      {
+        "explanation": "Currents move heat around Earth. Wind, Earth's rotation and density differences help shape circulation.",
+        "quest": "Find the Gulf Stream and the Labrador Current. Do they carry similarly warm water?",
+        "answer": "No. The Gulf Stream is warm and the Labrador Current is cold."
+      },
+      {
+        "explanation": "Surface circulation and deep circulation are connected but not identical. Temperature and salinity influence seawater density.",
+        "quest": "Explore the deep-ocean conveyor. Why is density important?",
+        "answer": "Denser water can sink, helping drive parts of deep circulation."
+      },
+      {
+        "explanation": "Wind stress, Coriolis deflection and basin boundaries influence ocean gyres; buoyancy forcing matters for overturning.",
+        "quest": "Compare a surface gyre with the deep-ocean diagram. Does a single mechanism explain both?",
+        "answer": "No. Wind-driven and density-driven mechanisms interact."
+      },
+      {
+        "explanation": "The paths are hand-drawn NOAA-inspired schematics, not observational velocity fields or a circulation solver.",
+        "quest": "Design a validation of a current path.",
+        "answer": "Compare the schematic with measured current direction and seasonal variability; do not infer speed from animated dots."
+      }
+    ]
+  },
+  {
+    "id": "aqueduct",
+    "title": "Water that runs downhill",
+    "url": "/science/aqueduct/",
+    "subject": "Science",
+    "vocabulary": [
+      "water",
+      "slope",
+      "gravity",
+      "arch",
+      "limescale",
+      "compression"
+    ],
+    "levels": [
+      {
+        "explanation": "Water runs downhill. The Romans built a bridge to help water reach a city.",
+        "quest": "Find the water channel high on the bridge.",
+        "answer": "It is at the top."
+      },
+      {
+        "explanation": "A tiny downhill slope can let water travel far without pumps. Stone arches help hold the channel up.",
+        "quest": "Select an arch. What is above it?",
+        "answer": "More stonework and the water channel higher up."
+      },
+      {
+        "explanation": "Gravity moves water through a gently sloping channel. Minerals left behind by hard water can form a crust.",
+        "quest": "Find the limescale explanation. Where did it come from?",
+        "answer": "Minerals dissolved in the water."
+      },
+      {
+        "explanation": "An arch carries loads mainly through compression toward its supports. An aqueduct needs a continuous downhill grade.",
+        "quest": "Compare the channel and a lower arch. Which carries water?",
+        "answer": "The channel; the arches carry structural loads."
+      },
+      {
+        "explanation": "Slope is vertical drop divided by horizontal distance. The aqueduct's long route uses a small average gradient, while the arches support its elevation over the valley.",
+        "quest": "Why would a steep downhill stretch alone not guarantee an effective aqueduct?",
+        "answer": "The entire route, channel capacity, continuity and flow losses matter."
+      },
+      {
+        "explanation": "Distinguish published bridge measurements from reconstruction choices. The lesson is not a hydraulic or structural solver.",
+        "quest": "Propose a calculation of flow capacity.",
+        "answer": "Obtain channel cross-section, slope, roughness and boundary conditions, then choose a suitable open-channel model."
+      }
+    ]
+  },
+  {
+    "id": "pont",
+    "title": "The Pont du Gard",
+    "url": "/history/pont-du-gard/",
+    "subject": "History",
+    "vocabulary": [
+      "Roman",
+      "bridge",
+      "aqueduct",
+      "arch",
+      "stone",
+      "evidence"
+    ],
+    "levels": [
+      {
+        "explanation": "Long ago people built a big stone bridge for water. It is in France.",
+        "quest": "Look around and count the rows of arches.",
+        "answer": "Three tiers."
+      },
+      {
+        "explanation": "The Romans built the Pont du Gard as part of a long aqueduct. Water passed along its top.",
+        "quest": "Find the channel at the top. Was the main purpose to carry cars?",
+        "answer": "No. It carried water."
+      },
+      {
+        "explanation": "The bridge crossed a river valley on three tiers of arches. Its stone structure supported the water channel.",
+        "quest": "Select two tiers and compare their spans and heights.",
+        "answer": "Use the displayed dimensions; tiers differ in size."
+      },
+      {
+        "explanation": "Historical reconstruction combines measurements and choices. The lesson labels published facts and model details separately.",
+        "quest": "Find a published dimension and a model-only fact.",
+        "answer": "A sourced measurement is evidence; a reconstruction choice is not a measured fact."
+      },
+      {
+        "explanation": "Analyze how Roman masonry and the aqueduct route met the engineering need. Distinguish the surviving structure from its modeled appearance.",
+        "quest": "Why can the 360° view not tell us exactly what the ancient landscape looked like?",
+        "answer": "Lighting, vegetation and scenery are reconstruction choices."
+      },
+      {
+        "explanation": "Read the lesson's source table and investigate disagreements before treating figures as definitive. The scene is a Blender model, not a scan.",
+        "quest": "How would you validate one arch measurement?",
+        "answer": "Compare the model data against a reliable survey or primary source with units and uncertainty."
+      }
+    ]
+  },
+  {
+    "id": "pyramids",
+    "title": "The Great Pyramids",
+    "url": "/history/great-pyramids/",
+    "subject": "History",
+    "vocabulary": [
+      "Egypt",
+      "pyramid",
+      "tomb",
+      "pharaoh",
+      "chamber",
+      "reconstruction"
+    ],
+    "levels": [
+      {
+        "explanation": "Long ago people in Egypt built huge stone pyramids. Three famous ones stand at Giza.",
+        "quest": "Look around and find the three large pyramids.",
+        "answer": "Khufu, Khafre and Menkaure."
+      },
+      {
+        "explanation": "The pyramids were built as royal tombs. The Sphinx is a large stone figure nearby.",
+        "quest": "Find the Sphinx in the model.",
+        "answer": "It has a lion's body and a human head."
+      },
+      {
+        "explanation": "The Giza complex includes pyramids, temples, causeways and smaller tombs. The Great Pyramid has passages and chambers.",
+        "quest": "Open the Great Pyramid cutaway. Are all the spaces solid stone?",
+        "answer": "No. It includes passages, chambers and a detected void."
+      },
+      {
+        "explanation": "The site reflects ancient Egyptian royal funerary architecture. Archaeological evidence and historical estimates guide reconstructions.",
+        "quest": "Compare the three large pyramids and inspect their dimensions.",
+        "answer": "They have different sizes; the lesson shows measurements and model choices separately."
+      },
+      {
+        "explanation": "Examine the plateau plan and distinguish published distances, estimated stone counts and reconstructed casing. The 2017 void is not proof of its purpose.",
+        "quest": "What can we conclude from a detected void?",
+        "answer": "A lower-density region exists according to the detection; its precise function is not established."
+      },
+      {
+        "explanation": "Evaluate source disagreements and model error. The modeled causeway is shorter than the published figure; rendered appearance is not photographic evidence.",
+        "quest": "Compare the model's approximately 472 m causeway with 494 m published. What is the difference?",
+        "answer": "About 22 m, roughly 4.5% of the published length."
+      }
+    ]
+  },
+  {
+    "id": "tabernacle",
+    "title": "The Tabernacle",
+    "url": "/history/tabernacle/",
+    "subject": "History",
+    "vocabulary": [
+      "worship",
+      "tent",
+      "court",
+      "cubit",
+      "veil",
+      "sanctuary"
+    ],
+    "levels": [
+      {
+        "explanation": "The Bible tells of a special tent where God's people worshipped. It could travel with them.",
+        "quest": "Find the tent inside its court.",
+        "answer": "The tent stands within the surrounding court."
+      },
+      {
+        "explanation": "Exodus describes a court, an altar, a basin and a tent with special furnishings.",
+        "quest": "Look inside the tent and find the veil.",
+        "answer": "It divides the inner spaces."
+      },
+      {
+        "explanation": "The Tabernacle was described as a portable sanctuary. Its measurements are given in cubits, and its furnishings have different purposes.",
+        "quest": "Find the altar, lampstand and ark in the model.",
+        "answer": "The altar, lampstand and ark are separate furnishings in the described layout."
+      },
+      {
+        "explanation": "Compare the court, Holy Place and Most Holy Place in the biblical description. The model uses Scripture-tagged measurements and reconstructed choices.",
+        "quest": "Why is the camp layout not a measured archaeological plan?",
+        "answer": "No remains of the Tabernacle have been identified; the layout is modeled from the text and assumptions."
+      },
+      {
+        "explanation": "Study the construction descriptions and their cubit measurements. The chosen modern cubit conversion is an assumption, not a certainty.",
+        "quest": "What happens to all converted lengths if the assumed cubit is larger?",
+        "answer": "They increase proportionally, while their textual cubit counts stay the same."
+      },
+      {
+        "explanation": "Separate textual evidence, derived geometry and interpretive reconstruction. Verify the cited passages and document uncertainty in measurements and furnishings.",
+        "quest": "How would you assess a proposed reconstruction of the veil or camp?",
+        "answer": "Compare it with the text, record choices where the text is silent, and avoid claiming archaeological confirmation."
+      }
+    ]
+  },
+  {
+    "id": "temple",
+    "title": "Solomon's Temple",
+    "url": "/history/solomons-temple/",
+    "subject": "History",
+    "vocabulary": [
+      "temple",
+      "Jerusalem",
+      "pillar",
+      "cubit",
+      "sanctuary",
+      "source"
+    ],
+    "levels": [
+      {
+        "explanation": "The Bible tells about a house King Solomon built for the Lord. It had two great pillars.",
+        "quest": "Find the two pillars in the scene.",
+        "answer": "They are Jachin and Boaz."
+      },
+      {
+        "explanation": "The temple had a porch, rooms and a special inner sanctuary. The Bible describes its furnishings.",
+        "quest": "Find the bronze Sea and the pillars.",
+        "answer": "The Sea is a large basin; the pillars stand near the porch."
+      },
+      {
+        "explanation": "Kings and Chronicles describe the temple. Its house and court served worship, and the model shows the inner rooms and side chambers.",
+        "quest": "Open the side-chamber cutaway. What do you notice?",
+        "answer": "The model shows three storeys of side chambers."
+      },
+      {
+        "explanation": "Compare the temple's spaces and bronze furnishings with the biblical measurements. Some figures in Kings and Chronicles differ.",
+        "quest": "Find a figure where the lesson records two different values.",
+        "answer": "For example, the porch height or the Sea's capacity."
+      },
+      {
+        "explanation": "Study the structure and source disagreements. A reconstruction must choose between some measurements or represent alternatives.",
+        "quest": "Why should the two recorded capacities of the bronze Sea remain visible?",
+        "answer": "They are distinct textual figures; hiding one would misrepresent the source evidence."
+      },
+      {
+        "explanation": "Audit the reconstruction using Kings and Chronicles, recorded model choices and derived dimensions. No identified temple remains verify the model.",
+        "quest": "What should an uncertainty note include for a disputed pillar height?",
+        "answer": "Both reported figures, the relevant textual references, the adopted model value and the reason it was chosen."
+      }
+    ]
+  },
+  {
+    "id": "ratios",
+    "title": "Stretch the recipe",
+    "url": "/math/ratios/",
+    "subject": "Math",
+    "vocabulary": [
+      "same",
+      "group",
+      "ratio",
+      "scale",
+      "equivalent",
+      "proportion"
+    ],
+    "levels": [
+      {
+        "explanation": "If one cup goes with two cups, two cups go with four cups. We can make more without changing the mix.",
+        "quest": "Try making two copies of a recipe. Does the mix change?",
+        "answer": "No, if every part is doubled."
+      },
+      {
+        "explanation": "A ratio compares two amounts. To keep the same recipe, change both amounts the same way.",
+        "quest": "Mix blue and yellow, then double both. Does the shade stay the same?",
+        "answer": "Yes, in this model."
+      },
+      {
+        "explanation": "Equivalent ratios are made by multiplying or dividing both parts by the same nonzero factor.",
+        "quest": "Compare 2:3 and 4:6. Are they equivalent?",
+        "answer": "Yes, both parts were doubled."
+      },
+      {
+        "explanation": "A ratio table shows a constant proportional relationship. Adding equal amounts to both parts does not usually preserve the ratio.",
+        "quest": "Compare 2:3 and 4:5. Are they equivalent?",
+        "answer": "No. Their cross-products differ."
+      },
+      {
+        "explanation": "For ratios a:b and c:d with positive denominators, equivalence means ad = bc. Connect this to a unit rate and y = kx.",
+        "quest": "Test 6:9 against 10:15.",
+        "answer": "They are equivalent because 6×15 = 9×10 = 90."
+      },
+      {
+        "explanation": "Examine the engine's ratio equivalence and its illustrative paint model. Multiplicative scaling is a mathematical invariant; the color response is a model.",
+        "quest": "Explain why multiplying both inputs preserves a weighted mixture's normalized fractions.",
+        "answer": "a/(a+b) and b/(a+b) are unchanged when both inputs are multiplied by the same positive factor."
+      }
+    ]
+  },
+  {
+    "id": "balance",
+    "title": "Balance the scale",
+    "url": "/math/balance/",
+    "subject": "Math",
+    "vocabulary": [
+      "same",
+      "equal",
+      "balance",
+      "unknown",
+      "equation",
+      "solution"
+    ],
+    "levels": [
+      {
+        "explanation": "A balanced scale has the same weight on both sides. A bag can hide a number of weights.",
+        "quest": "Try a number in the bag. Can you make the scale level?",
+        "answer": "Yes, when both sides have the same weight."
+      },
+      {
+        "explanation": "An equals sign says two amounts are the same. Take the same number from both sides to keep them equal.",
+        "quest": "Use the scale to remove equal weights. Does it stay balanced?",
+        "answer": "Yes."
+      },
+      {
+        "explanation": "A letter can stand for a number we do not know. We can find it by doing the same operation to both sides.",
+        "quest": "Solve x + 3 = 8 using the scale idea.",
+        "answer": "x = 5."
+      },
+      {
+        "explanation": "Collect like terms and undo operations in a linear equation. Check the answer in the original equation.",
+        "quest": "Solve 2x + 3 = 11.",
+        "answer": "x = 4."
+      },
+      {
+        "explanation": "Solve ax+b = cx+d by preserving equality; when a≠c, x = (d−b)/(a−c).",
+        "quest": "Solve 3x+2 = x+10.",
+        "answer": "x = 4."
+      },
+      {
+        "explanation": "Identify the conditions for uniqueness, no solution or infinitely many solutions. The model represents weights and positive quantities; algebra can extend beyond those constraints.",
+        "quest": "Compare 2x+3=2x+3 and 2x+3=2x+4.",
+        "answer": "The first is true for all x; the second has no solution."
+      }
+    ]
+  },
+  {
+    "id": "graphs",
+    "title": "Graph stories",
+    "url": "/math/graphs/",
+    "subject": "Math",
+    "vocabulary": [
+      "line",
+      "change",
+      "time",
+      "graph",
+      "slope",
+      "rate"
+    ],
+    "levels": [
+      {
+        "explanation": "A graph can tell a story. A line can go up, down or stay flat.",
+        "quest": "Find a flat part of a story graph. What does it mean?",
+        "answer": "The amount is not changing."
+      },
+      {
+        "explanation": "A graph shows how one thing changes while another changes, such as distance over time.",
+        "quest": "Choose a graph of someone stopping. What shape shows the stop?",
+        "answer": "A horizontal segment."
+      },
+      {
+        "explanation": "Steeper lines mean faster change when the same scales are used. A distance-time graph is not a drawing of the path.",
+        "quest": "Compare two rising lines. Which changes faster?",
+        "answer": "The one with the larger slope on the same axes."
+      },
+      {
+        "explanation": "Slope is change in vertical value divided by change in horizontal value. An intercept is the starting value when x = 0.",
+        "quest": "Find the slope from (0,2) to (3,8).",
+        "answer": "6/3 = 2."
+      },
+      {
+        "explanation": "Linear graphs can compare rates and initial fees. Their crossing point represents equal outputs at one input.",
+        "quest": "Compare A = 3+2t and B = 7+t. When are they equal?",
+        "answer": "t = 4; both values are 11."
+      },
+      {
+        "explanation": "Analyze piecewise linear models and the limits of interpolation. Rates have units; steepness depends on axis scaling.",
+        "quest": "How would you compare slopes from graphs with different units?",
+        "answer": "Convert to compatible units and calculate numerical change ratios rather than relying on visual steepness."
+      }
+    ]
+  },
+  {
+    "id": "times",
+    "title": "Multiplication Trainer",
+    "url": "/math/times-tables/",
+    "subject": "Math",
+    "vocabulary": [
+      "group",
+      "count",
+      "multiply",
+      "product",
+      "factor",
+      "distributive law"
+    ],
+    "levels": [
+      {
+        "explanation": "Three groups of two make six. Multiplication is a quick way to count equal groups.",
+        "quest": "Find 3 × 2 in the table.",
+        "answer": "6."
+      },
+      {
+        "explanation": "A multiplication fact tells how many in equal groups. You can count by twos, threes or fives.",
+        "quest": "What is 4 groups of 3?",
+        "answer": "12."
+      },
+      {
+        "explanation": "Products can be rearranged: 4 × 7 is the same as 7 × 4. Use patterns to learn facts.",
+        "quest": "Find the matching squares for 6 × 8 and 8 × 6.",
+        "answer": "Both are 48."
+      },
+      {
+        "explanation": "Break a difficult fact into easier ones using the distributive law.",
+        "quest": "Find 7 × 8 as 5 × 8 plus 2 × 8.",
+        "answer": "40 + 16 = 56."
+      },
+      {
+        "explanation": "Use factors, multiples, commutativity and distributivity to explain patterns across the 1–12 grid.",
+        "quest": "Why is 12 × 9 equal to 12 × 10 minus 12?",
+        "answer": "Multiplication distributes over subtraction, so the result is 108."
+      },
+      {
+        "explanation": "Analyze the multiplication table as a discrete function f(a,b)=ab and practice retrieval without confusing speed with understanding.",
+        "quest": "Explain why all entries in row 6 are even.",
+        "answer": "Each is 6b = 2(3b), a multiple of two."
+      }
+    ]
+  },
+  {
+    "id": "phonics",
+    "title": "Hive Phonics",
+    "url": "/modules/phonics/",
+    "subject": "Literacy",
+    "vocabulary": [
+      "sound",
+      "letter",
+      "blend",
+      "vowel",
+      "phoneme",
+      "grapheme"
+    ],
+    "levels": [
+      {
+        "explanation": "Letters help us read. Listen to the sound at the start of apple.",
+        "quest": "Listen to A, then find apple.",
+        "answer": "Apple starts with the short a sound in this lesson."
+      },
+      {
+        "explanation": "Letters can stand for sounds. Blend c, a and t to read cat.",
+        "quest": "Use the blending bee to read cat.",
+        "answer": "The sounds blend into cat."
+      },
+      {
+        "explanation": "A short-vowel word like cat has three sound parts. Swap one sound to make a new word.",
+        "quest": "Change cat to hat. Which sound changes?",
+        "answer": "The first sound, /k/ to /h/."
+      },
+      {
+        "explanation": "Separate letter names, written letters and speech sounds. Some spellings use more than one sound, such as x at the end of fox.",
+        "quest": "Why does the app use fox for x?",
+        "answer": "The letter x represents /ks/ at the end of fox."
+      },
+      {
+        "explanation": "A phoneme is a contrastive speech sound and a grapheme is its written representation. The app practices simple short-vowel patterns rather than all English spelling rules.",
+        "quest": "Compare cat and hat. What is the contrastive phoneme change?",
+        "answer": "The initial phoneme changes from /k/ to /h/."
+      },
+      {
+        "explanation": "Evaluate phonics instruction by distinguishing recognition, blending, decoding and transfer to unfamiliar words. The module uses A–Z sounds and CVC practice, not a complete reading curriculum.",
+        "quest": "How would you check transfer beyond memorized picture words?",
+        "answer": "Ask the learner to decode a new decodable word with the same taught correspondences, without the picture cue."
+      }
+    ]
+  },
+  {
+    "id": "bible",
+    "title": "Hive Kids Bible",
+    "url": "/modules/scripture-memory/",
+    "subject": "Scripture",
+    "vocabulary": [
+      "Bible",
+      "story",
+      "verse",
+      "covenant",
+      "gospel",
+      "context"
+    ],
+    "levels": [
+      {
+        "explanation": "The Bible tells us about God and His people. We can listen to a story and learn a verse.",
+        "quest": "Choose a Bible story and listen to it. Who is the story about?",
+        "answer": "Use the story's names and events to tell it back."
+      },
+      {
+        "explanation": "Read a story, say its key verse and tell what happened first, next and last.",
+        "quest": "Choose Noah's story. What sign does the story say God gave?",
+        "answer": "The bow in the cloud, a sign of His covenant."
+      },
+      {
+        "explanation": "Connect the key verse to the passage it comes from. Practice putting its words in order and explaining its meaning.",
+        "quest": "Open Jesus Calms the Storm. What did Jesus do in the story?",
+        "answer": "He rebuked the wind and spoke peace to the sea."
+      },
+      {
+        "explanation": "Read the supporting passage as well as the memory verse. Identify a key theme and what the text actually says.",
+        "quest": "In the Pentecost story, what did Peter tell the people to do?",
+        "answer": "Repent, be baptized in the name of Jesus Christ, and receive the gift of the Holy Ghost, as Acts 2:38 teaches."
+      },
+      {
+        "explanation": "Compare translations without changing the quoted text. Distinguish narrative events, direct statements and theological interpretation.",
+        "quest": "Compare the displayed KJV and WEB key verse for a story. What remains the central meaning?",
+        "answer": "Identify the shared idea from both exact translations; do not replace either quotation with a paraphrase."
+      },
+      {
+        "explanation": "Examine the passage in its literary and historical context and trace themes across the supplied references. The module follows its stated Apostolic Pentecostal framing.",
+        "quest": "Read the passages for Who Is Jesus? and Pentecost. How are identity and response connected in the module?",
+        "answer": "The Word made flesh is identified with Jesus, and Acts 2 presents Peter's response to the gospel; distinguish the textual statements from your synthesis."
+      }
+    ]
+  }
+]
