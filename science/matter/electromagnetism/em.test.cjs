@@ -1,0 +1,16 @@
+'use strict';const E=require('./em-core.js'),assert=require('node:assert/strict');let n=0;
+const near=(a,b,t=1e-9)=>assert.ok(Math.abs(a-b)<=t*Math.max(1,Math.abs(b)),a+' != '+b);
+const check=(s,f)=>{f();n++;console.log('PASS '+s)};
+check('Coulomb inverse square',()=>{let q=[{x:0,y:0,q:1e-9}];near(E.electric(.1,0,q).mag,4*E.electric(.2,0,q).mag)});
+check('negative charge reverses field',()=>{near(E.electric(.1,0,[{x:0,y:0,q:-1e-9}]).x,-E.electric(.1,0,[{x:0,y:0,q:1e-9}]).x)});
+check('equal charges cancel field at center',()=>{near(E.electric(0,0,[{x:-.1,y:0,q:1e-9},{x:.1,y:0,q:1e-9}]).mag,0)});
+check('dipole potential cancels at midpoint',()=>{let s=E.electric(0,0,[{x:-.1,y:0,q:1e-9},{x:.1,y:0,q:-1e-9}]);near(s.V,0);assert.ok(s.x>0)});
+check('singularities omitted',()=>{assert.ok(E.electric(0,0,[{x:0,y:0,q:1e-9}])===null&&E.wire(0,0,[{x:0,y:0,I:1}])===null)});
+check('wire right hand rule',()=>{let s=E.wire(.1,0,[{x:0,y:0,I:2}]);near(s.x,0);near(s.y,4e-6);near(E.wire(.1,0,[{x:0,y:0,I:-2}]).y,-s.y)});
+check('wire inverse radius',()=>{let w=[{x:0,y:0,I:2}];near(E.wire(.1,0,w).mag,2*E.wire(.2,0,w).mag)});
+check('Faraday numerical derivative',()=>{for(let t=0;t<1;t+=.01){let f=t=>E.loop(100,.2,.01,2,t,10,1),dt=1e-6;near(f(t).emf,-(f(t+dt).flux-f(t-dt).flux)/(2*dt),1e-7)}});
+check('generator peak and zero speed',()=>{near(E.loop(100,.2,.01,2,.125,10,1).emf,100*.2*.01*4*Math.PI);near(E.loop(100,.2,.01,0,5,10,1).emf,0)});
+check('load power and torque',()=>{let s=E.loop(100,.2,.01,2,.125,10,1);near(s.power,s.current**2*10);near(s.torque,.2);near(s.torquePeak,.2)});
+check('series current and energy conservation',()=>{let s=E.circuit(12,4,8,false);near(s.I,1);near(s.V1+s.V2,12);near(s.P,s.P1+s.P2);near(s.I1,s.I2)});
+check('parallel current and energy conservation',()=>{let s=E.circuit(12,4,8,true);near(s.R,8/3);near(s.I,s.I1+s.I2);near(s.V1,12);near(s.V2,12);near(s.P,s.P1+s.P2)});
+console.log(n+' tests passed');
