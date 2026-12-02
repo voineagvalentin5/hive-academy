@@ -1,0 +1,17 @@
+'use strict';const O=require('./optics-core.js'),assert=require('node:assert/strict');let n=0;const near=(a,b,t=1e-9)=>assert.ok(Math.abs(a-b)<=t*Math.max(1,Math.abs(b)),a+' != '+b),check=(s,f)=>{f();n++;console.log('PASS '+s)};
+check('normal incidence Fresnel',()=>{let a=O.interfaceRay(1,1.5,0);near(a.r,0);near(a.R,.04);near(a.T,.96)});
+check('Snell law and flux conservation',()=>{for(let i=0;i<=85;i++){let a=O.interfaceRay(1,1.5,i);near(Math.sin(i*O.rad),1.5*Math.sin(a.r*O.rad));near(a.R+a.T,1);assert.ok(a.R>=0&&a.R<=1)}});
+check('total internal reflection',()=>{let a=O.interfaceRay(1.5,1,50);assert.ok(a.tir&&a.r===null);near(a.critical,41.8103148958);near(a.T,0)});
+check('equal indices',()=>{let a=O.interfaceRay(1.2,1.2,45);near(a.r,45);near(a.R,0)});
+check('prism dispersion',()=>{let b=O.prism(450,48),r=O.prism(650,48);assert.ok(b.n>r.n&&b.deviation>r.deviation);near(b.r1+b.r2,60)});
+check('prism no dispersion',()=>{near(O.prism(450,48,0).deviation,O.prism(650,48,0).deviation)});
+check('prism exit Snell law',()=>{let p=O.prism(550,48);near(p.n*Math.sin(p.r2*O.rad),Math.sin((30-p.exit)*O.rad))});
+check('prism TIR',()=>{assert.ok(O.prism(400,25,2).tir)});
+check('converging lens real image',()=>{let a=O.lens(10,30,4);near(a.image,15);near(a.m,-.5);near(a.height,-2)});
+check('virtual and diverging lenses',()=>{let a=O.lens(10,5,4),b=O.lens(-10,30,4);near(a.image,-10);near(a.m,2);near(b.image,-7.5);near(b.m,.25)});
+check('focal plane',()=>{assert.ok(O.lens(10,10,4).image===null)});
+check('diffraction center and symmetry',()=>{near(O.diffraction(550,80,200,1,0,true),1);near(O.diffraction(550,80,200,1,.003,true),O.diffraction(550,80,200,1,-.003,true))});
+check('single slit first null',()=>{let s=550e-9/80e-6,y=s/Math.sqrt(1-s*s);near(O.diffraction(550,80,200,1,y,false),0)});
+check('double slit minimum',()=>{let s=550e-9/(2*200e-6),y=s/Math.sqrt(1-s*s);near(O.diffraction(550,80,200,1,y,true),0)});
+check('fringe spacing and photon energy',()=>{near(O.fringe(500,200,1),.0025);near(O.photon(500).ev,2.4796839687);near(O.photon(500).frequency,599584916000000,1e-12)});
+console.log(n+' tests passed');
