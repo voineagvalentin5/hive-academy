@@ -1,10 +1,18 @@
-/* Shared helpers for the Math concept labs. No network, no trackers: everything here runs in the page.
+/* Shared helpers for the concept labs (Math, and AI & Creativity). No network, no trackers: everything here runs in the page.
    Progress (which rounds you finished) is kept in this browser's localStorage and nowhere else.
-   Read-aloud uses the voice your own device already has (speechSynthesis); nothing is sent to a server. */
+   Read-aloud uses the voice your own device already has (speechSynthesis); nothing is sent to a server.
+   A section says how it uses this kit with data- attributes on the script tag that loads it (the Math pages use none):
+     data-store="hive-ai-labs-v1"   the localStorage key for that section's progress
+     data-sw="/ai/sw.js" data-scope="/ai/"   the offline worker that section registers
+     data-speak="plain"             read text out as written (Math turns 2:3 into "2 to 3", = into "equals" and so on)
+     data-back="/ai/" data-backlabel="Back to AI & Creativity"   where "the lab is finished" sends the learner (Math: /math/) */
 (function (root) {
   'use strict';
-  var KEY = 'hive-math-labs-v1';
   var doc = root.document;
+  var me = doc.currentScript; // the <script> that loaded this file
+  function opt(name, dflt) { var v = me && me.getAttribute('data-' + name); return v || dflt; }
+  var KEY = opt('store', 'hive-math-labs-v1');
+  var PLAIN_SPEECH = opt('speak', '') === 'plain';
 
   function safe(fn, dflt) { try { return fn(); } catch (e) { return dflt; } }
 
@@ -88,6 +96,7 @@
   /* ---- read aloud with the device's own voice ---- */
   var canSpeak = !!(root.speechSynthesis && root.SpeechSynthesisUtterance);
   function speakable(text) { // say maths the way you would say it out loud
+    if (PLAIN_SPEECH) return String(text).replace(/\s+/g, ' ').trim();
     return String(text)
       .replace(/(\d)\s*:\s*(\d)/g, '$1 to $2')
       .replace(/\s*×\s*/g, ' times ')
@@ -291,7 +300,7 @@
         primary = el('button', { type: 'button', class: 'btn-lab btn-lab--gold', text: 'Do the lab again' });
         primary.addEventListener('click', function () { started = true; go(0, 0); });
         row.appendChild(primary);
-        row.appendChild(el('a', { class: 'btn-lab', href: '/math/', text: 'Back to Math' }));
+        row.appendChild(el('a', { class: 'btn-lab', href: opt('back', '/math/'), text: opt('backlabel', 'Back to Math') }));
       }
       els.coach.appendChild(box);
       els.coach.appendChild(row);
@@ -355,7 +364,7 @@
   function registerOffline() {
     if (!('serviceWorker' in root.navigator)) return;
     root.addEventListener('load', function () {
-      root.navigator.serviceWorker.register('/math/sw.js', { scope: '/math/' }).catch(function () {});
+      root.navigator.serviceWorker.register(opt('sw', '/math/sw.js'), { scope: opt('scope', '/math/') }).catch(function () {});
     });
   }
 

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="googlebot" content="noindex, nofollow">
+<title>Picture from noise · Hive Academy</title>
+<meta name="description" content="A Hive Academy AI lab on how a picture maker works: it starts from random noise, cleans it a little at a time, and is steered by words. Guess, try it, then say why. Everything runs in your browser.">
+<meta name="theme-color" content="#111216">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/montserrat-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/math/labs/lab.css">
+<link rel="stylesheet" href="/ai/ai.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="lab">
+<a class="skip" href="#content">Skip to the lab</a>
+<!-- chl-bc -->
+<nav class="bc" aria-label="Breadcrumb">
+  <div class="bc__in">
+    <ol class="bc__list" id="bc">
+      <li class="bc__item bc__item--home"><a href="https://codex-hive.com" aria-label="Codex Hive Labs, codex-hive.com"><picture><source type="image/webp" srcset="/chl-assets/codex-hive-mark-1x.webp 1x, /chl-assets/codex-hive-mark-2x.webp 2x, /chl-assets/codex-hive-mark-3x.webp 3x"><img src="/chl-assets/codex-hive-mark-1x.png" srcset="/chl-assets/codex-hive-mark-1x.png 1x, /chl-assets/codex-hive-mark-2x.png 2x, /chl-assets/codex-hive-mark-3x.png 3x" width="26" height="32" alt="" decoding="async"></picture><span class="bc__t">Codex Hive <span class="bc__labs">Labs</span></span></a></li>
+      <li class="bc__item bc__item--academy"><a href="/" aria-label="Hive Academy"><span class="bc__t">Hive Academy</span><span class="bc__dots" aria-hidden="true">…</span></a></li>
+      <li class="bc__item bc__item--module"><a href="/ai/">AI &amp; Creativity</a></li>
+      <li class="bc__item bc__item--extra"><span class="cur" aria-current="page">Picture from noise</span></li>
+    </ol>
+    <span class="bc__badge">Preview</span>
+  </div>
+</nav>
+<!-- /chl-bc -->
+
+<main id="content" class="lab-shell">
+  <header class="lab-head">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>AI lab<span class="gradepill">Ages 10 and up</span></p>
+    <h1>Picture from <span class="gold">noise.</span></h1>
+    <p class="lede">A picture machine starts with random dots and cleans them up a little at a time. Make pictures with a tiny one, change the words and the start, then say why it works.</p>
+  </header>
+  <noscript><p class="note">This lab needs JavaScript. Nothing is sent anywhere: it all runs in your browser.</p></noscript>
+  <div class="rounds" id="rounds" role="group"></div>
+  <ol class="rail" id="rail"></ol>
+  <div class="lab-grid">
+    <section class="lcard lstage" id="stage" aria-label="The machine for this round"></section>
+    <section class="lcard lcoach" id="coach" aria-label="Your turn"></section>
+  </div>
+  <details class="grownups">
+    <summary>For grown-ups</summary>
+    <div class="grownups__body">
+      <h3>What this lab is about</h3>
+      <p>AI picture makers start with a screen of random coloured dots, called noise. They remove a little of the noise at each step, steered by the words that were typed in, until a picture appears. This lab lets kids watch and try that way of working with a tiny picture machine.</p>
+      <h3>What it is, and what it is not</h3>
+      <p>The pictures here are drawn from small recipes that people wrote: a sky, a sun or moon, a place and some clouds. The machine did not learn them from pictures, and it can only draw a few kinds of scene (four times of day, four places, with or without clouds). We did it this way so that every step can be seen and every word can be traced. A real picture maker has learned patterns from a very large collection of pictures and can draw almost anything. It works in the same way: it starts from noise, cleans it a bit at a time, and uses the words to steer.</p>
+      <p>Real picture makers learned from pictures that people made. Who made those pictures, and whether they agreed, are things people are still talking about. That is a good thing to talk about together.</p>
+      <h3>The five rounds</h3>
+      <ul>
+        <li><strong>From noise to picture.</strong> The big shapes show first, covered in speckles. The small details come last.</li>
+        <li><strong>Same words, new start.</strong> The words say what kind of picture. The random start decides the details. The same start number gives exactly the same picture.</li>
+        <li><strong>Steer it with words.</strong> The machine knows only a few words. It leaves out the rest, and it says which ones it left out.</li>
+        <li><strong>How many steps?</strong> More steps clean the noise more carefully, and take more work.</li>
+        <li><strong>Make your own.</strong> Learners choose the words, the start number and the steps, keep the pictures they like, save them, and copy a line that says how they were made.</li>
+      </ul>
+      <h3>Things to ask</h3>
+      <ul>
+        <li>Which words changed the picture, and which words did the machine ignore?</li>
+        <li>What could go wrong if someone believed every picture a machine makes?</li>
+        <li>When you share a picture a machine helped make, what would you like people to know?</li>
+      </ul>
+      <h3>Privacy and access</h3>
+      <p>The words and start numbers stay in the page. They are not saved and not sent anywhere. A picture can be saved to the device with "Save as an image", and the file stays on the device. The pictures are made of coloured squares, so a learner who cannot see them reads a description in words under each one, which says where the sun or moon is and how many clouds there are. "Play" is turned off on devices that ask for less movement; the slider does the same job.</p>
+    </div>
+  </details>
+  <div class="lab-foot"><span>Your progress stays on this device. Nothing is sent to us.</span><button type="button" id="reset">Reset my progress in this lab</button></div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__inner">
+    <div class="foot__brand">
+      <img src="/assets/brand/academy-wordmark-dark-360.webp" width="240" height="35" alt="Hive Academy, a Codex Hive division" loading="eager">
+    </div>
+    <p>© 2026 Codex Hive Labs LLC · <a href="https://codex-hive.com">codex-hive.com</a></p>
+  </div>
+</footer>
+<script src="/math/labs/lab.js" data-store="hive-ai-labs-v1" data-sw="/ai/sw.js" data-scope="/ai/" data-speak="plain" data-back="/ai/" data-backlabel="Back to AI &amp; Creativity"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+<script src="/feedback.js" defer></script>
+</body>
+</html>

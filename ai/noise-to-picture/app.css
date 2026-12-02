@@ -1,0 +1,34 @@
+/* Picture from Noise: the picture, the little pictures under it, and the words panel. Nothing moves unless the learner presses Play. */
+.picfig{margin:0 0 12px}
+.btn-row + .picfig,.btn-row + .gallery{margin-top:14px}
+.btn-lab[aria-pressed="true"]{border-color:var(--goldhi);background:rgba(255,211,107,.16);color:var(--goldhi)}
+.pic{display:block;width:100%;max-width:512px;height:auto;image-rendering:pixelated;image-rendering:crisp-edges;border:1px solid var(--line);border-radius:10px;background:#0b0c10}
+.picdesc{margin:8px 0 0;max-width:512px;font-size:16px;line-height:1.5;color:#d6d1c8}
+.picdesc strong{color:var(--goldhi)}
+.ends{display:flex;flex-wrap:wrap;gap:14px;margin:0 0 8px}
+.ends .picfig{flex:1 1 200px;min-width:0;max-width:320px;margin:0}
+.ends .pic{max-width:none}
+.gallery{list-style:none;margin:10px 0 12px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.gallery li{min-width:0}
+.gallery .picfig{margin:0}
+.gallery .pic{max-width:none}
+.gallery .picdesc{font-size:15px;line-height:1.4}
+.rowbtns{display:inline-flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.btn-lab--small{padding-left:14px;padding-right:14px;font-size:15px}
+.gallery .picdesc .btn-lab{margin-top:6px}
+.h3{font-size:17px;margin:16px 0 4px}
+
+/* writing the words, and the words the machine knew */
+.textin{display:block;width:100%;min-height:44px;margin:0 0 10px;padding:8px 12px;border:1px solid rgba(201,154,75,.55);border-radius:10px;background:#0f1014;color:var(--text);font:400 17px/1.4 var(--body)}
+.textin:focus-visible{outline:2px solid var(--goldhi);outline-offset:2px}
+.textin--short{width:7.5em;margin:0}
+.vocab{margin:0 0 8px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg2)}
+.vocab dt,.words dt{margin:10px 0 0;font:650 13px/1.3 var(--head);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.vocab dt:first-child,.words dt:first-child{margin-top:0}
+.vocab dd,.words dd{margin:2px 0 0;font-size:17px;line-height:1.45}
+.panel:empty{display:none}
+.words{margin:8px 0 12px;padding:10px 14px;border:1px solid var(--gold);border-radius:12px;background:rgba(201,154,75,.06);max-width:512px}
+.words dd strong{color:var(--goldhi)}
+.copybox{margin:8px 0}
+.copybox:empty{display:none}
+.copybox .small{margin:0;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);overflow-wrap:anywhere}

@@ -1,0 +1,48 @@
+/* Teach a Machine: the drawing grid, example boxes, small pictures and results. */
+.tm{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:18px;align-items:start;margin:0 0 12px}
+@media (max-width:760px){.tm{grid-template-columns:minmax(0,1fr)}}
+.tm__draw h3,.tm__boxes h3,.h3{font-size:17px;margin:0 0 8px}
+.h3{margin-top:16px}
+.tm__draw{min-width:0}
+
+/* the grid you draw on */
+.pgrid{display:flex;flex-direction:column;gap:1px;width:min(100%,340px);padding:2px;border:1px solid var(--line);border-radius:10px;background:#0b0c10;touch-action:none;user-select:none;-webkit-user-select:none}
+.prow{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:1px}
+.pcell{aspect-ratio:1;border-radius:3px;background:rgba(255,255,255,.07);cursor:pointer}
+.pcell.on{background:linear-gradient(180deg,#ffd36b,#c99a4b)}
+.pcell:hover{background:rgba(255,211,107,.25)}
+.pcell.on:hover{background:linear-gradient(180deg,#ffe08f,#d9a850)}
+.pcell:focus-visible{outline:2px solid #fff;outline-offset:1px;position:relative;z-index:1}
+
+/* small pictures of drawings */
+.tsvg{display:block;width:56px;height:56px;border:1px solid var(--line);border-radius:8px;background:#0b0c10;fill:var(--goldhi);shape-rendering:crispEdges}
+.tfigs{display:flex;flex-wrap:wrap;gap:10px 12px;margin:8px 0 12px}
+.tfig{margin:0;width:84px;text-align:center}
+.tfig .tsvg{margin:0 auto 4px}
+.tfig figcaption{font-size:13px;line-height:1.25;color:#d6d1c8}
+.thumbs{list-style:none;margin:6px 0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.thumbs .tfig{width:64px}
+.thumbs .tsvg{width:48px;height:48px}
+
+/* a box for each shape you teach */
+.cbox{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);margin:0 0 12px}
+.cbox:last-child{margin-bottom:0}
+.nameinput{width:100%;min-height:44px;padding:8px 12px;margin:0 0 6px;border:1px solid rgba(201,154,75,.55);border-radius:10px;background:#0f1014;color:var(--text);font:650 17px var(--head)}
+.nameinput:focus-visible{outline:2px solid var(--goldhi);outline-offset:2px}
+.cbox .btn-row{margin-top:8px}
+
+/* what the machine said */
+.result{margin:8px 0}
+.result:empty{display:none}
+.answer{padding:12px 14px;border:1px solid var(--gold);border-radius:12px;background:rgba(201,154,75,.06)}
+.answer__main{margin:0 0 6px;font-size:18px}
+.answer__main strong{color:var(--goldhi)}
+.mistakes h3,.saw h3{font-size:16px;margin:14px 0 4px}
+.saw summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--gold2);font:600 15px/1.3 var(--head)}
+.saw summary:focus-visible{outline:2px solid var(--goldhi);outline-offset:2px;border-radius:8px}
+.out{min-width:0}
+
+/* tests in the not-sure round */
+.tests{list-style:none;margin:8px 0;padding:0;display:grid;gap:8px}
+.test{display:flex;align-items:center;gap:12px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);font-size:16px}
+.test .tsvg{flex:none;width:44px;height:44px}
