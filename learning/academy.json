@@ -642,5 +642,51 @@
         "answer": "The Word made flesh is identified with Jesus, and Acts 2 presents Peter's response to the gospel; distinguish the textual statements from your synthesis."
       }
     ]
+  },
+  {
+    "id": "machu-picchu",
+    "title": "Machu Picchu",
+    "url": "/history/machu-picchu/",
+    "subject": "History",
+    "vocabulary": [
+      "mountain",
+      "Inca",
+      "terrace",
+      "drainage",
+      "masonry",
+      "radiocarbon dating"
+    ],
+    "levels": [
+      {
+        "explanation": "Long ago, the Inca built stone houses high in the mountains of Peru. They made flat steps on the hillside.",
+        "quest": "Find the green steps in the mountain model. What are they called?",
+        "answer": "Terraces."
+      },
+      {
+        "explanation": "The Inca built terraces to make useful land on steep hills. They also guided spring water through channels and fountains.",
+        "quest": "Choose the water system. What makes water move downhill?",
+        "answer": "Gravity."
+      },
+      {
+        "explanation": "Machu Picchu has groups of stone buildings, open spaces and agricultural terraces. Stone walls and drainage helped people build on steep, rainy terrain.",
+        "quest": "Compare the terraces with the plaza. Why are their shapes different?",
+        "answer": "Terraces follow the hillside in steps; the plaza provides a more open space."
+      },
+      {
+        "explanation": "The Inca used retaining walls, foundations and water channels to make a settlement on a mountain ridge. Evidence supports a fifteenth-century occupation; the model's dimensions are illustrative.",
+        "quest": "Inspect the fountains and terraces. How do they address different water needs?",
+        "answer": "The spring-fed fountains supply water; terrace drainage helps manage rain and protect soil and structures."
+      },
+      {
+        "explanation": "Machu Picchu is often interpreted as an estate associated with Pachacuti. Radiocarbon results published in 2021 suggest activity around 1420–1532 CE, challenging older chronologies.",
+        "quest": "Why is an occupation estimate different from a precisely known construction date?",
+        "answer": "Dated samples constrain human activity; they do not directly date every wall or prove a single founding event."
+      },
+      {
+        "explanation": "Evaluate archaeological dating, hydraulic engineering, landscape modification and competing interpretations separately. This schematic geometry has no survey coordinates or measured dimensions.",
+        "quest": "Design a validation of a future terrain and architecture reconstruction.",
+        "answer": "Use licensed terrain and survey data, record coordinate system and uncertainty, compare measured footprints and elevations, and label inferred features separately from observations."
+      }
+    ]
   }
 ]
