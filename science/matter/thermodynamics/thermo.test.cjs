@@ -1,0 +1,16 @@
+'use strict';
+const assert=require('node:assert/strict'),T=require('./thermo-core.js');let n=0;
+const check=(name,f)=>{f();n++;console.log('PASS '+name)},near=(a,b,tol=1e-8)=>assert.ok(Math.abs(a-b)<=tol, a+' != '+b);
+check('initial state',()=>{for(const p of ['isothermal','adiabatic','isochoric','isobaric']){let s=T.gas(p,1);near(s.T,300);near(s.V,25);near(s.Q,0);near(s.W,0)}});
+check('ideal gas equation and first law',()=>{for(let p of ['isothermal','adiabatic','isochoric','isobaric'])for(let r=.5;r<=2;r+=.01){let s=T.gas(p,r);near(s.P*s.V,T.R*s.T);near(s.Q-s.W,s.dU)}});
+check('isothermal expansion',()=>{let s=T.gas('isothermal',2);near(s.T,300);near(s.P,T.gas('isothermal',1).P/2);near(s.W,T.R*300*Math.log(2));near(s.Q,s.W)});
+check('adiabatic compression',()=>{let s=T.gas('adiabatic',.5);assert.ok(s.T>300&&s.W<0);near(s.Q,0);near(s.S,0);near(s.P*Math.pow(s.V,T.gamma),T.gas('adiabatic',1).P*Math.pow(25,T.gamma))});
+check('isochoric heating',()=>{let s=T.gas('isochoric',2);near(s.V,25);near(s.T,600);near(s.W,0);near(s.Q,s.dU)});
+check('isobaric expansion',()=>{let s=T.gas('isobaric',2);near(s.P,T.gas('isobaric',1).P);near(s.T,600);near(s.W,T.R*300)});
+check('water phase boundaries',()=>{let [a,b,c,d]=T.boundaries;near(T.heating(0,.25).T,-20);near(T.heating(a,.25).T,0);near(T.heating(b,.25).T,0);near(T.heating(c,.25).T,100);near(T.heating(d,.25).T,100)});
+check('latent heating and mass scaling',()=>{let s=T.heating(42+167,.25);near(s.liquid,.5);near(s.T,0);near(s.Q,(42+167)*.25);let v=T.heating(T.boundaries[2]+1128,1);near(v.vapor,.5);near(v.T,100)});
+check('phase mass conservation',()=>{for(let h=0;h<=3200;h+=.5){let s=T.heating(h,.25);near(s.ice+s.liquid+s.vapor,1);assert.ok(Math.min(s.ice,s.liquid,s.vapor)>=-1e-10)}});
+check('exchange conservation and entropy',()=>{for(let [a,b] of [[80,20],[10,90],[50,50]])for(let t=0;t<=600;t+=3){let s=T.exchange(a,b,8,t);near(s.C1*s.T1+s.C2*s.T2,s.C1*a+s.C2*b);assert.ok(s.S>=-1e-9);assert.ok(Math.abs(s.T1-s.T2)<=Math.abs(a-b)+1e-9)}});
+check('equilibrium and time zero',()=>{let s=T.exchange(80,20,10,0);near(s.T1,80);near(s.T2,20);let f=T.exchange(80,20,10,1e6);near(f.T1,f.eq);near(f.T2,f.eq);near(f.eq,(500*80+800*20)/1300);near(f.rate,0)});
+check('invalid inputs rejected',()=>{assert.throws(()=>T.gas('unknown',1));assert.throws(()=>T.heating(-1,.25));assert.throws(()=>T.exchange(80,20,-1,5))});
+console.log(n+' tests passed');
