@@ -11,7 +11,6 @@ import * as THREE from 'three';
 
 const DEG = Math.PI / 180;
 const ITEM = { In_debir: 1, In_cherubim: 2, In_ark: 3, In_incense: 4, In_lamps: 5 };
-const CUT_X = 3.3;                                  // where the house is cut across to show the chambers (metres east of the middle of the nave)
 const cub = (n) => `${n} cubit${n === 1 ? '' : 's'}`;
 
 export const shapes = {
@@ -94,11 +93,15 @@ export const shapes = {
       return { clip: [-0.05, 1e9], clipAxis: 'z', special: { target, dist, yaw: Math.PI, amp: 0.26 }, base: false, pitch: 9 * DEG };
     }
     if (sel.kind === 'chambers' && info) {
-      // a cross-section: a slice 5 cubits thick is cut across the house at the middle of the nave and seen from the east
+      // seen from the east, where the ends of the three storeys show their stepped profile, 5, 6 and 7 cubits broad
       const H = info.house;
-      return { clip: [CUT_X - 1.1, CUT_X + 1.1], clipAxis: 'x', special: { target: new THREE.Vector3(CUT_X, H.height * 0.4, 0), dist: 34, yaw: Math.PI / 2, amp: 0.45 }, base: false, pitch: 8 * DEG };
+      return { clip: null, special: { target: new THREE.Vector3(H.x1, H.height * 0.4, 0), dist: 36, yaw: Math.PI / 2, amp: 0.5 }, base: false, pitch: 10 * DEG };
     }
-    if (sel.kind === 'complex') return { clip: null, special: null, base: false, pitch: 55 * DEG };
+    if (sel.kind === 'complex') {                    // the whole hill from above, a little nearer than the frame that fits everything
+      const P = info && info.platform ? info.platform : null;
+      const target = P ? new THREE.Vector3(21.7, 3, 31.5) : null;
+      return { clip: null, special: target ? { target, dist: 215, yaw: -0.5, amp: 0 } : null, base: false, pitch: 55 * DEG };
+    }
     if (sel.kind === 'court' || sel.kind === 'palace' || sel.kind === 'building') return { clip: null, special: null, base: false, pitch: 42 * DEG };
     if (sel.kind === 'stands' || sel.kind === 'stand') return { clip: null, special: null, base: false, pitch: 30 * DEG };
     return { clip: null, special: null, base: true };
@@ -122,7 +125,7 @@ export const shapes = {
       out.push({ a: v(Pr.x1 + 1.5, 0, Pr.width / 2 + 3 * c + 0.5), b: v(Pr.x1 + 1.5, Pr.height, Pr.width / 2 + 3 * c + 0.5), text: cub(30), kind: 'model' });
     } else if (sel.kind === 'chambers') {
       const Ch = info.chambers;
-      const x = CUT_X;
+      const x = H.x1 + 0.4;                                                  // at the east end of the chambers, where their ends show
       const w = Ch.widths;
       for (let k = 0; k < 3; k++) {                                          // the three storeys, on the south side (positive z), each measured across at its own height
         const t = H.wall[k];
