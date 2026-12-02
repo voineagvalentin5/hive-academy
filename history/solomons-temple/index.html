@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en" data-lesson="history" data-world="/history/solomons-temple/world.js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="googlebot" content="noindex, nofollow">
+<title>Solomon’s Temple · History · Hive Academy</title>
+<meta name="description" content="A History lesson about Solomon’s Temple, the house that the Books of Kings and Chronicles say King Solomon built in Jerusalem. Look around its hill in 360° in morning or evening light, select any part of it to see a hologram, then read what the text says about how it was made. The pictures are a 3D model made from the sizes the text gives.">
+<meta name="theme-color" content="#111216">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/montserrat-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="/tour/vendor/build/three.module.js">
+<link rel="modulepreload" href="/tour/vendor/build/three.core.js">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/lesson.css">
+<link rel="stylesheet" href="/lesson3d/lesson3d.css">
+<script type="importmap">{"imports":{"three":"/tour/vendor/build/three.module.js","three/addons/":"/tour/vendor/jsm/"}}</script>
+<noscript><style>.pano__boot{display:none}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the Solomon’s Temple lesson</a>
+<!-- chl-bc -->
+<nav class="bc bc--deep" aria-label="Breadcrumb">
+  <div class="bc__in">
+    <ol class="bc__list" id="bc">
+      <li class="bc__item bc__item--home"><a href="https://codex-hive.com" aria-label="Codex Hive Labs, codex-hive.com"><picture><source type="image/webp" srcset="/chl-assets/codex-hive-mark-1x.webp 1x, /chl-assets/codex-hive-mark-2x.webp 2x, /chl-assets/codex-hive-mark-3x.webp 3x"><img src="/chl-assets/codex-hive-mark-1x.png" srcset="/chl-assets/codex-hive-mark-1x.png 1x, /chl-assets/codex-hive-mark-2x.png 2x, /chl-assets/codex-hive-mark-3x.png 3x" width="26" height="32" alt="" decoding="async"></picture><span class="bc__t">Codex Hive <span class="bc__labs">Labs</span></span></a></li>
+      <li class="bc__item bc__item--academy"><a href="/" aria-label="Hive Academy"><span class="bc__t">Hive Academy</span><span class="bc__dots" aria-hidden="true">…</span></a></li>
+      <li class="bc__item bc__item--module"><a href="/history/">History</a></li>
+      <li class="bc__item bc__item--extra"><span class="cur" aria-current="page">Solomon’s Temple</span></li>
+    </ol>
+    <span class="bc__badge">Preview</span>
+  </div>
+</nav>
+<!-- /chl-bc -->
+
+<main id="content">
+  <header class="pagehead wrap">
+    <div class="pagehead__intro">
+      <div class="pagehead__copy">
+        <p class="eyebrow"><span class="dot" aria-hidden="true"></span>History</p>
+        <h1>Solomon’s <span class="gold">Temple.</span></h1>
+        <p class="lede">The house that the Books of Kings and Chronicles say King Solomon built for the God of Israel on a hill in Jerusalem, with two bronze pillars in front and a great bronze Sea in its court. Look around the hill in 360°, select any part of it, then read what the text says about how it was made.</p>
+      </div>
+      <picture class="pagehead__badge"><source type="image/webp" srcset="/assets/badges/history-256.webp 1x, /assets/badges/history-512.webp 2x"><img src="/assets/badges/history-256.png" srcset="/assets/badges/history-256.png 1x, /assets/badges/history-512.png 2x" width="256" height="256" alt="Hive Academy History badge" decoding="async"></picture>
+    </div>
+    <p class="note note--full">The pictures are renders of a 3D model, not photographs. The model follows the sizes the Bible gives, which are in cubits. The Bible does not say how long a cubit was, says nothing about many details, and nothing of Solomon’s temple has been found, so the length of the cubit, the hill, the court and the details the text leaves open are the model’s own choices. In the panel, “Scripture” means the text gives a fact and “Model” means the model chose it; the table further down says where readers differ.</p>
+    <p class="note note--short">3D model, not photographs. “Scripture” facts are from the text; “Model” facts are the model’s choices.</p>
+  </header>
+
+  <div class="studio wrap">
+    <div class="pano" id="pano">
+      <img id="poster" class="pano__poster" src="img/temple-morning-1280.webp" srcset="img/temple-morning-640.webp 640w, img/temple-morning-1280.webp 1280w" sizes="(max-width: 800px) 100vw, 760px" width="1280" height="720" alt="A rendering of Solomon’s temple on its hill in Jerusalem: a long stone house with a porch and two bronze pillars at its front, a great bronze altar in the paved court before it, the bronze Sea on its oxen beside it, a stone wall round the court and Solomon’s buildings beyond." fetchpriority="high" decoding="async">
+      <canvas id="scene" tabindex="0" role="application" aria-label="A 360-degree view around Solomon’s temple on its hill in Jerusalem. Drag to look around, scroll or pinch to zoom. Arrow keys turn the view, plus and minus zoom, Home resets it. Tap or click a part to select it, Enter selects the part in the middle of the view, Escape clears the selection."></canvas>
+      <p class="pano__tag">3D model · not a photograph</p>
+      <p class="pano__tip" id="tip" hidden></p>
+      <p class="pano__boot" id="boot">Loading the 360° view…</p>
+    </div>
+    <section class="holo" id="holo" hidden aria-labelledby="holo-title">
+      <div class="holo__head">
+        <div>
+          <p class="eyebrow holo__eyebrow">Hologram</p>
+          <h2 id="holo-title"></h2>
+        </div>
+        <button type="button" class="holo__close" id="holo-close" aria-label="Clear the selection">×</button>
+      </div>
+      <div class="holo__stage">
+        <canvas id="holo-canvas" tabindex="0" role="application" aria-label="A hologram of the selected part of Solomon’s temple. Drag to turn it, scroll or pinch to zoom. Arrow keys turn it, plus and minus zoom, Home resets it."></canvas>
+        <div class="holo__tags" id="holo-tags" aria-hidden="true"></div>
+        <p class="holo__status" id="holo-status">Building the hologram…</p>
+      </div>
+      <div class="holo__ctl" role="group" aria-label="Hologram">
+        <button type="button" class="chip" id="holo-context" aria-pressed="true">Show in context</button>
+        <button type="button" class="chip" id="holo-spin" aria-pressed="true">Turn</button>
+        <button type="button" class="chip" id="holo-reset">Reset</button>
+      </div>
+      <p class="holo__lead" id="holo-lead"></p>
+      <ul class="holo__facts" id="holo-facts"></ul>
+      <p class="holo__note" id="holo-note" hidden></p>
+      <p class="holo__foot" id="holo-foot"></p>
+    </section>
+    <div class="tools">
+      <div class="tools__top">
+        <div class="tools__nav" role="group" aria-label="View">
+          <button type="button" class="btn btn--ghost" data-view="in">Zoom in</button>
+          <button type="button" class="btn btn--ghost" data-view="out">Zoom out</button>
+          <button type="button" class="btn btn--ghost" data-view="turn">Turn around</button>
+          <button type="button" class="btn btn--ghost" data-view="reset">Reset view</button>
+        </div>
+        <div class="tools__row">
+          <span class="tools__label" id="light-label">Light</span>
+          <div class="chips" role="group" aria-labelledby="light-label">
+            <button type="button" class="chip" data-light="morning" aria-pressed="true">Morning</button>
+            <button type="button" class="chip" data-light="evening" aria-pressed="false">Evening</button>
+          </div>
+        </div>
+      </div>
+      <div class="tools__row parts">
+        <span class="tools__label" id="parts-label">Parts</span>
+        <div class="chips" role="group" aria-labelledby="parts-label">
+          <button type="button" class="chip" data-part="complex" aria-pressed="false">The whole hill</button>
+          <button type="button" class="chip" data-part="house" aria-pressed="false">House</button>
+          <button type="button" class="chip" data-part="porch" aria-pressed="false">Porch</button>
+          <button type="button" class="chip" data-part="chambers" aria-pressed="false">Side chambers</button>
+          <button type="button" class="chip" data-part="pillars" aria-pressed="false">Pillars</button>
+          <button type="button" class="chip" data-part="altar" aria-pressed="false">Altar</button>
+          <button type="button" class="chip" data-part="sea" aria-pressed="false">The Sea</button>
+          <button type="button" class="chip" data-part="stands" aria-pressed="false">Stands</button>
+          <button type="button" class="chip" data-part="court" aria-pressed="false">Court</button>
+          <button type="button" class="chip" data-part="palace" aria-pressed="false">Solomon’s buildings</button>
+          <button type="button" class="chip" data-part="inside" aria-pressed="false">Inside the house</button>
+        </div>
+      </div>
+      <div class="tools__row parts" id="arch-step" hidden>
+        <span class="tools__label" id="arch-label">Browse</span>
+        <div class="tools__nav" role="group" aria-labelledby="arch-label">
+          <button type="button" class="btn btn--ghost" id="arch-prev" aria-label="Previous">‹</button>
+          <span class="arch-now" id="arch-now" aria-live="polite"></span>
+          <button type="button" class="btn btn--ghost" id="arch-next" aria-label="Next">›</button>
+          <button type="button" class="btn btn--ghost" id="arch-up" hidden>The whole group</button>
+        </div>
+      </div>
+      <p class="hint" id="hint">Drag to look around · scroll or pinch to zoom · arrow keys turn, + and − zoom<span class="hint__tap"> · tap a part of the temple or its court to select it<span class="hint__kb"> (Enter picks the middle of the view, Esc clears)</span></span></p>
+    </div>
+    <aside class="glass" aria-labelledby="glance-title">
+      <p class="eyebrow">At a glance</p>
+      <h2 id="glance-title">A house on a hill</h2>
+      <ul class="glance">
+        <li><strong>What:</strong> the first temple in Jerusalem: a long stone house with a cedar roof, a porch and side chambers, inside a walled court with a great bronze altar and bronze vessels.</li>
+        <li><strong>Where and when:</strong> on Mount Moriah in Jerusalem (2 Chronicles 3:1), begun in the fourth year of Solomon’s reign and finished in the eleventh: seven years (1 Kings 6:1, 38).</li>
+        <li><strong>Built by:</strong> King Solomon, with cedar and cypress timber from Hiram, king of Tyre, and bronze work by another craftsman from Tyre, also called Hiram (1 Kings 5:8 to 10, 7:13 to 14).</li>
+        <li><strong>Size:</strong> a house 60 cubits long, 20 wide and 30 high, with a porch 20 cubits wide and 10 deep.</li>
+        <li><strong>A cubit:</strong> not given in the text. About 45 to 52 cm, depending on which cubit is meant.</li>
+        <li><strong>Today:</strong> no remains of it have been found.</li>
+      </ul>
+      <p class="glance__cue"><span aria-hidden="true">▸</span> Tap the house, the pillars, the altar or the Sea in the view, or choose a part under it: a hologram of it appears here.</p>
+    </aside>
+  </div>
+  <p id="live" class="sr-only" aria-live="polite"></p>
+
+  <div class="wrap prose">
+    <h2>The story</h2>
+
+    <section class="lesson">
+      <h3>A house for the Lord</h3>
+      <p>According to the First Book of Kings, King Solomon began to build the house of the Lord in the fourth year of his reign, in the second month, and finished it in the eleventh year, in the eighth month: seven years (1 Kings 6:1, 37 to 38). The Second Book of Chronicles says it stood on Mount Moriah in Jerusalem, on the threshing floor of Ornan the Jebusite, where the Lord had appeared to David (2 Chronicles 3:1). Hiram, the king of Tyre, sent cedar and cypress timber and Solomon sent wheat and oil in return, and Solomon drafted labourers to cut the stone and the wood (1 Kings 5:6 to 18). The stone was cut at the quarry, so that no hammer or axe or tool of iron was heard in the house while it was being built (1 Kings 6:7).</p>
+    </section>
+
+    <section class="lesson">
+      <h3>The house and its porch</h3>
+      <p>The house was 60 cubits long, 20 wide and 30 high, and a porch across its front, 20 cubits wide like the house and 10 deep, stood before it (1 Kings 6:2 to 3). Its windows were narrow, with recessed frames (1 Kings 6:4), and its ceiling was of beams and planks of cedar (1 Kings 6:9). Inside, the walls were lined with cedar, carved with gourds and open flowers, and overlaid with gold; the floor was cypress overlaid with gold (1 Kings 6:15 to 22, 29 to 30). The Bible does not say which way the front faced. The model faces it east, toward the sunrise, as most readers do; the inner sanctuary is at the west end.</p>
+      <p>If a cubit is taken as 44.5 cm, which is what the model does, the house is about 27 metres long, 9 metres wide and 13 metres high. 2 Chronicles gives the porch’s height as 120 cubits, which is about 53 metres, a tower, but some manuscripts and translations read 20 (2 Chronicles 3:4). The model draws the porch as high as the house.</p>
+    </section>
+
+    <section class="lesson">
+      <h3>The side chambers</h3>
+      <p>Against the north, south and west walls of the house Solomon built three storeys of side chambers, each 5 cubits high. The lowest was 5 cubits broad, the middle 6 and the third 7, because the wall of the house stepped in at each storey, so that the beams could rest on the ledges instead of being built into the wall (1 Kings 6:5 to 6, 10). The door to the lowest storey was on the south side, and stairs led up to the others (1 Kings 6:8).</p>
+    </section>
+
+    <section class="lesson">
+      <h3>Inside the house</h3>
+      <p>The house was divided into two rooms. The nave, in front, was 40 cubits long. At the back, on the west, the inner sanctuary, the Most Holy Place, was a cube of 20 cubits in every direction, overlaid with pure gold (1 Kings 6:16 to 22). In it stood two cherubim of olivewood overlaid with gold, each 10 cubits high. Each wing was 5 cubits long, and the wings reached so that one touched one wall, the other cherub’s wing touched the other wall, and the inner wings met in the middle of the room (1 Kings 6:23 to 28). When the house was finished, the priests brought the ark of the covenant into the inner sanctuary and set it under the wings of the cherubim, and a cloud filled the house (1 Kings 8:6 to 11). In the nave stood a golden altar and ten lampstands of pure gold, five on the south and five on the north (1 Kings 7:48 to 49; 2 Chronicles 4:7). Choose “Inside the house” under the view to see the rooms in the hologram.</p>
+    </section>
+
+    <section class="lesson">
+      <h3>Two pillars, an altar and a sea of bronze</h3>
+      <p>The bronze work was cast by a craftsman from Tyre called Hiram, in the clay ground of the Jordan plain between Succoth and Zarethan (1 Kings 7:13 to 14, 46). At the porch he set up two pillars of cast bronze, each 18 cubits high and a line of 12 cubits round, with capitals of lily-work 5 cubits high, hung with chains and rows of pomegranates. The one on the south he named Jachin, the one on the north Boaz (1 Kings 7:15 to 22). Before the house stood a bronze altar 20 cubits long, 20 wide and 10 high (2 Chronicles 4:1). South-east of the house stood the Sea, a round basin 10 cubits across and 5 high, with a brim like the flower of a lily, resting on twelve bronze oxen, three facing each way (1 Kings 7:23 to 26, 39). Ten bronze stands on wheels, each 4 cubits long, 4 wide and 3 high, each with a basin of its own, stood five on the south side of the house and five on the north (1 Kings 7:27 to 39). The priests washed in the Sea, and the burnt offerings were rinsed in the basins (2 Chronicles 4:6).</p>
+      <p>The text says a line of 30 cubits measured the Sea round. A circle 10 cubits across is about 31.4 cubits round, so the number is a rounding, and the model draws the 10 cubits. The two books also differ on how much it held: 2,000 baths in Kings, 3,000 in Chronicles (1 Kings 7:26; 2 Chronicles 4:5).</p>
+    </section>
+
+    <section class="lesson">
+      <h3>The court and Solomon’s buildings</h3>
+      <p>The house stood in an inner court walled with three courses of hewn stone and one course of cedar beams (1 Kings 6:36). A great court round all the buildings was built the same way (1 Kings 7:12). Solomon spent thirteen years on his own buildings: the House of the Forest of Lebanon, 100 cubits long, 50 wide and 30 high, on rows of cedar pillars; the Hall of Pillars, 50 cubits by 30; the Hall of the Throne, where he gave judgment; his own house; and a house like it for Pharaoh’s daughter (1 Kings 7:1 to 8). The text gives no sizes for the court, and says nothing about where the buildings stood in relation to one another, so the model puts them side by side on the hill, south of the house.</p>
+    </section>
+
+    <section class="lesson">
+      <h3>What became of it</h3>
+      <p>The Bible says the Babylonians burned the house in the nineteenth year of Nebuchadnezzar, broke up the bronze pillars, the stands and the Sea, and carried the bronze off to Babylon (2 Kings 25:8 to 17), a date usually given as 586 BC (some say 587). A second temple was built on the same hill after the exile (Ezra 3 to 6), rebuilt on a grand scale by Herod and destroyed by the Romans in AD 70. The Dome of the Rock stands there today. No remains of Solomon’s temple have been identified, and the hill is holy to Jews and Muslims and archaeologists have not been able to dig on it, so what is said about its form rests on the text and on temples of the same age found in what is now Turkey and Syria, at Tell Tayinat and ‘Ain Dara, which also have a porch, a long hall and an inner room. The Books of Kings and Chronicles were written long after Solomon’s time, and scholars disagree about how closely they describe a real building.</p>
+    </section>
+
+    <div class="callout">
+      <p><strong>How long is a cubit?</strong> The Bible measures in cubits, roughly the length from the elbow to the fingertips, and never says how many centimetres. 2 Chronicles 3:3 speaks of “cubits of the old standard”, without saying what that was. The “common” cubit is usually put at about 44.5 cm (17.5 inches), within a range of 42 to 48 cm, and the “royal” or long cubit at about 52.5 cm. The model uses 44.5 cm, the same as in the Tabernacle lesson; with a 52.5 cm cubit every size would be about 18% larger.</p>
+    </div>
+  </div>
+
+  <section class="check wrap" aria-labelledby="check-title">
+    <h2 id="check-title" class="section-title"><span class="hex" aria-hidden="true"></span>Check yourself</h2>
+    <div class="q" data-answer="1" data-right="60 cubits long, 20 wide and 30 high (1 Kings 6:2).">
+      <p class="q__text">According to 1 Kings, how many cubits long was the house?</p>
+      <div class="q__opts" role="group" aria-label="Answers">
+        <button type="button" class="chip">30 cubits</button>
+        <button type="button" class="chip">60 cubits</button>
+        <button type="button" class="chip">120 cubits</button>
+      </div>
+      <p class="q__fb" aria-live="polite"></p>
+    </div>
+    <div class="q" data-answer="0" data-right="Jachin on the south and Boaz on the north (1 Kings 7:21).">
+      <p class="q__text">What were the two bronze pillars at the porch called?</p>
+      <div class="q__opts" role="group" aria-label="Answers">
+        <button type="button" class="chip">Jachin and Boaz</button>
+        <button type="button" class="chip">Bezalel and Oholiab</button>
+        <button type="button" class="chip">Shiloh and Gibeon</button>
+      </div>
+      <p class="q__fb" aria-live="polite"></p>
+    </div>
+    <div class="q" data-answer="0" data-right="The ark of the covenant, under the wings of the cherubim (1 Kings 8:6).">
+      <p class="q__text">What did the priests set in the inner sanctuary, under the wings of the two cherubim?</p>
+      <div class="q__opts" role="group" aria-label="Answers">
+        <button type="button" class="chip">The ark of the covenant</button>
+        <button type="button" class="chip">The bronze Sea</button>
+        <button type="button" class="chip">The altar of burnt offering</button>
+      </div>
+      <p class="q__fb" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <a class="nextcard" href="/history/pont-du-gard/">
+      <p class="eyebrow eyebrow--muted">Another History lesson</p>
+      <h3>The Pont du Gard</h3>
+      <p>A Roman bridge for water, three tiers of arches high over a river in southern France. Look around it in 360° and select its arches.</p>
+      <span class="btn btn--gold btn--sm">Open the lesson <span aria-hidden="true">→</span></span>
+    </a>
+  </div>
+
+  <div class="wrap prose">
+    <details class="where">
+      <summary>Where the numbers come from, and where readers differ</summary>
+      <table>
+        <thead><tr><th>Figure</th><th>Used here</th><th>Source</th><th>Where readers differ</th></tr></thead>
+        <tbody>
+          <tr><td>The house</td><td>60 cubits long, 20 wide and 30 high, measured inside; stone cut at the quarry; a ceiling of cedar</td><td>1 Kings 6:2, 7, 9; 2 Chronicles 3:3</td><td>2 Chronicles 3:3 gives the foundation as 60 by 20 “in cubits of the old standard”. The thickness of the walls and the shape of the roof are not given; the model’s roof is flat.</td></tr>
+          <tr><td>The porch</td><td>20 cubits long (the width of the house) and 10 deep; no height in Kings</td><td>1 Kings 6:3; 2 Chronicles 3:4</td><td>2 Chronicles gives the height as 120 cubits; some manuscripts and translations read 20. The model uses 30, the height of the house.</td></tr>
+          <tr><td>The side chambers</td><td>Three storeys, 5, 6 and 7 cubits broad, each 5 high, against the north, south and west walls; door on the south, with stairs</td><td>1 Kings 6:5 to 6, 8, 10</td><td>The text says the wall stepped in with “offsets” but not by how much: the model uses 4, 3 and 2 cubits.</td></tr>
+          <tr><td>The nave and the inner sanctuary</td><td>Nave 40 cubits long; inner sanctuary 20 by 20 by 20, overlaid with pure gold</td><td>1 Kings 6:16 to 22; 2 Chronicles 3:8</td><td>2 Chronicles 3:8 gives its gold as 600 talents. The house is 30 cubits high and the sanctuary 20: the model closes it with a ceiling and leaves the space above empty.</td></tr>
+          <tr><td>The cherubim</td><td>Two of olivewood overlaid with gold, each 10 cubits high, each wing 5 cubits, the outer wings touching the walls and the inner wings meeting in the middle</td><td>1 Kings 6:23 to 28; 2 Chronicles 3:10 to 13</td><td>2 Chronicles has the wings reach 20 cubits in all and has the cherubim facing the nave. Their bodies and faces are not described.</td></tr>
+          <tr><td>The ark</td><td>The ark of Exodus: 2.5 by 1.5 by 1.5 cubits; set under the wings of the cherubim; poles whose ends were seen from the Holy Place</td><td>1 Kings 8:6 to 9; Exodus 25:10</td><td>Kings gives no size. The model draws the poles short.</td></tr>
+          <tr><td>The furniture of the nave</td><td>A golden altar, a golden table for the bread of the Presence, ten lampstands of pure gold, five on each side</td><td>1 Kings 7:48 to 50; 2 Chronicles 4:7 to 8</td><td>Kings has one table; Chronicles has ten. No sizes are given for any of them; the model draws the altar and the lampstands and no table.</td></tr>
+          <tr><td>The two pillars</td><td>18 cubits high, a line of 12 cubits round, hollow; capitals of 5 cubits with lily-work, chains and 200 pomegranates in two rows; Jachin south, Boaz north</td><td>1 Kings 7:15 to 22; 2 Chronicles 3:15 to 17; 2 Kings 25:17; Jeremiah 52:21 to 23</td><td>2 Chronicles 3:15 gives 35 cubits and 3:16 a hundred pomegranates; 2 Kings 25:17 gives a capital of 3 cubits. The Hebrew says “right” and “left”: the ESV has south and north.</td></tr>
+          <tr><td>The altar</td><td>Bronze, 20 by 20 by 10 cubits</td><td>2 Chronicles 4:1; 1 Kings 8:64</td><td>1 Kings does not describe the altar. The stepped top and the ramp are the model’s.</td></tr>
+          <tr><td>The Sea</td><td>Round, 10 cubits brim to brim, 5 high, a line of 30 cubits round, a handbreadth thick, a brim like a lily; two rows of gourds; twelve oxen facing north, west, south and east; 2,000 baths; at the south-east corner</td><td>1 Kings 7:23 to 26, 39; 2 Chronicles 4:2 to 6, 10</td><td>2 Chronicles has 3,000 baths, and the Hebrew has oxen where Kings has gourds under the brim. A circle 10 cubits across is about 31.4 round, not 30.</td></tr>
+          <tr><td>The ten stands</td><td>Bronze, 4 by 4 by 3 cubits, with panels of lions, oxen and cherubim and four wheels a cubit and a half high; a basin 4 cubits across holding 40 baths on each; five on the south and five on the north</td><td>1 Kings 7:27 to 39; 2 Chronicles 4:6</td><td>The description is hard to picture and readers draw it differently. The model draws plain stands on wheels.</td></tr>
+          <tr><td>The court</td><td>Three courses of hewn stone and one of cedar beams</td><td>1 Kings 6:36, 7:12; 2 Chronicles 4:9</td><td>No size is given. The model’s court is 176 by 96 cubits with a gate on the east.</td></tr>
+          <tr><td>Solomon’s buildings</td><td>House of the Forest of Lebanon, 100 by 50 by 30 cubits; Hall of Pillars, 50 by 30; Hall of the Throne; the king’s house and Pharaoh’s daughter’s</td><td>1 Kings 7:1 to 12</td><td>No other sizes and no places are given.</td></tr>
+          <tr><td>The time</td><td>Seven years for the house, thirteen for Solomon’s own house</td><td>1 Kings 6:38, 7:1</td><td>The dates in years BC are debated.</td></tr>
+          <tr><td>The cubit</td><td>0.4445 m (17.5 inches): the “common” cubit</td><td>Eerdmans Dictionary of the Bible (common cubit, about 44.5 cm, within 42 to 48); Biblical Archaeology Review (a long cubit of about 52.5 cm); the ESV’s note (about 18 inches or 45 cm)</td><td>Which cubit the temple texts mean is not settled; 2 Chronicles 3:3 says “of the old standard”.</td></tr>
+        </tbody>
+      </table>
+      <p><strong>What the 3D model chooses for itself.</strong> The length of the cubit; the hill, the platform, the valleys and the light; the court’s size, its gate and its paving; the places of the altar, the Sea, the stands and Solomon’s buildings; the thickness of the walls, the flat roof and the way the house faces; the height of the porch; the shapes of the oxen, the cherubim, the lampstands and the panels; the poles of the ark; and where each piece stands inside. Nothing in the model was measured, and the text gives no drawing.</p>
+    </details>
+  </div>
+
+  <section class="sources wrap" aria-labelledby="sources-title">
+    <h2 id="sources-title" class="section-title"><span class="hex" aria-hidden="true"></span>Sources</h2>
+    <p>The sizes and quotations come from the Bible’s text, read in several translations; numbers and verse references were gathered from search summaries of the pages below, and a few (the capital of 3 cubits in 2 Kings 25:17 and the shields in 1 Kings 10:17 among them) from memory, so check them against the text. Where translations differ, the table above says so. The 360° pictures were rendered with Blender from a 3D model made for Hive Academy. They are not photographs.</p>
+    <ul>
+      <li><a href="https://www.esv.org/verses/1+Kings+6/">1 Kings 6</a> (ESV) and <a href="https://www.esv.org/2Ch3.3-4%3B1K6.2-3/">2 Chronicles 3:3 to 4 with 1 Kings 6:2 to 3</a> (ESV). The house, its porch and the court.</li>
+      <li><a href="https://www.bible.com/bible/59/1KI.6.19-38.ESV">1 Kings 6:19 to 38</a> (ESV). The inner sanctuary, the cherubim, the doors and the court.</li>
+      <li><a href="https://www.esv.org/verses/1+Kings+7:1–14">1 Kings 7:1 to 14</a> (ESV). Solomon’s own buildings.</li>
+      <li><a href="https://www.esv.org/1K7.15-21%3B2Ch3.15-17">1 Kings 7:15 to 21 with 2 Chronicles 3:15 to 17</a> (ESV). The two bronze pillars.</li>
+      <li><a href="https://www.esv.org/1K7.23-26%3B2Ch4.2-5/">1 Kings 7:23 to 26 with 2 Chronicles 4:2 to 5</a> (ESV). The Sea.</li>
+      <li><a href="https://www.esv.org/verses/1+Kings+7:27–47/">1 Kings 7:27 to 47</a> (ESV) and <a href="https://biblehub.com/esv/2_chronicles/4.htm">2 Chronicles 4</a> (ESV, Bible Hub). The stands, the basins, the altar and the lampstands.</li>
+      <li><a href="https://biblehub.com/topical/t/the_cubit.htm">Bible Hub, the cubit</a> and <a href="https://library.biblicalarchaeology.org/sidebar/measurements-in-the-bible-evidence-at-st-etienne-for-the-length-of-the-cubit-and-the-reed/">Biblical Archaeology Review, measurements in the Bible</a>. The length of a cubit.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__inner">
+    <div class="foot__brand">
+      <img src="/assets/brand/academy-wordmark-dark-360.webp" width="240" height="35" alt="Hive Academy, a Codex Hive division" loading="eager">
+    </div>
+    <p>© 2026 Codex Hive Labs LLC · <a href="https://codex-hive.com">codex-hive.com</a></p>
+  </div>
+</footer>
+<script type="module" src="/lesson3d/viewer.js"></script>
+<script type="module" src="/lesson3d/sections.js"></script>
+<script src="/lesson.js" defer></script>
+</body>
+</html>
