@@ -1,0 +1,10 @@
+(function(root,factory){const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.Mechanics=api})(typeof globalThis!=='undefined'?globalThis:this,function(){
+'use strict';
+const G=6.67430e-11,C=299792458,EARTH=5.9722e24,RE=6371000,TAU=2*Math.PI;
+function projectile(v,angle,g,h,t,m=1){let a=angle*Math.PI/180,vx=v*Math.cos(a),vy0=v*Math.sin(a),flight=(vy0+Math.sqrt(vy0*vy0+2*g*h))/g,tt=Math.max(0,Math.min(t,flight)),vy=vy0-g*tt,y=Math.max(0,h+vy0*tt-.5*g*tt*tt),x=vx*tt,peak=h+vy0*vy0/(2*g);return {x,y,vx,vy,flight,range:vx*flight,peak,KE:.5*m*(vx*vx+vy*vy),PE:m*g*y,speed:Math.hypot(vx,vy),t:tt}}
+function oscillator(m,k,A,t){let w=Math.sqrt(k/m),x=A*Math.cos(w*t),v=-A*w*Math.sin(w*t);return {w,x,v,F:-k*x,KE:.5*m*v*v,PE:.5*k*x*x,total:.5*k*A*A,period:TAU/w}}
+function kepler(a,e,mu,t){let n=Math.sqrt(mu/a**3),M=((n*t%TAU)+TAU)%TAU,E=e<.8?M:Math.PI;for(let j=0;j<24;j++){let d=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));E-=d;if(Math.abs(d)<1e-13)break}let r=a*(1-e*Math.cos(E)),x=a*(Math.cos(E)-e),y=a*Math.sqrt(1-e*e)*Math.sin(E),vx=-a*n*Math.sin(E)/(1-e*Math.cos(E)),vy=a*n*Math.sqrt(1-e*e)*Math.cos(E)/(1-e*Math.cos(E));return {x,y,r,vx,vy,v:Math.hypot(vx,vy),period:TAU/n,KE:.5*(vx*vx+vy*vy),PE:-mu/r,total:-mu/(2*a),h:Math.sqrt(mu*a*(1-e*e)),E,M,peri:a*(1-e),apo:a*(1+e)}}
+function relativity(beta,years){let gamma=1/Math.sqrt(1-beta*beta);return {gamma,proper:years/gamma,distance:beta*years/2,delta:years-years/gamma,momentum:gamma*beta,KE:gamma-1,contraction:1/gamma}}
+function schwarzschild(mass,r){let rs=2*G*mass/(C*C),u=rs/r;if(u>=1)return null;let f=Math.sqrt(1-u);return {rs,ratio:r/rs,f,redshift:1/f-1,lossPerDay:86400*u/(1+f),potential:-G*mass/r,g:G*mass/(r*r*f)}}
+return {G,C,EARTH,RE,TAU,projectile,oscillator,kepler,relativity,schwarzschild};
+});
