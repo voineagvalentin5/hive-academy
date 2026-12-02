@@ -1,11 +1,15 @@
 // The lesson's parts: what is selected, the buttons that choose it, and the hologram panel that shows it.
 //
 // A part is chosen three ways: by tapping it in the 360° view (viewer.js says so with a pdg:pick event), with the
-// chips and the arch stepper under the view (for keyboards, and for parts that cannot be seen from the gravel
-// bank, like the water channel), or by pressing Enter in the middle of the view. Whichever way, this file is the one
-// place that knows the selection: it tells the view (pdg:set), fills the panel, and loads the hologram (holo.js and
-// the model) only when the first part is chosen, so a visitor who never selects anything never downloads them.
-import { key, same, parse, label, describe, FOOT, TIER_COUNTS } from './parts.js';
+// chips and the stepper under the view (for keyboards, and for parts that cannot be seen from where the pictures were
+// taken), or by pressing Enter in the middle of the view. Whichever way, this file is the one place that knows the
+// selection: it tells the view (pdg:set), fills the panel, and loads the hologram (holo.js and the model) only when the
+// first part is chosen, so a visitor who never selects anything never downloads them.
+//
+// Everything about a particular monument comes from the lesson's world.js (named in <html data-world="...">): what a part
+// is called and says, how the stepper moves between parts, where the model is, what the fact labels read.
+const world = (await import(document.documentElement.dataset.world)).default;
+const { key, same, parse, label, describe, nav, chipOn, chipParent } = world.parts;
 
 const $ = (id) => document.getElementById(id);
 const panel = $('holo');
@@ -13,8 +17,8 @@ const panel = $('holo');
 if (panel) init();
 
 function init() {
-  const lesson = document.documentElement.dataset.lesson || 'history';
-  const MODEL = new URL('./model/', import.meta.url).href;
+  const lesson = document.documentElement.dataset.lesson || world.defaultLesson;
+  const modelUrl = (file) => new URL(file, world.dir).href;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const stacked = window.matchMedia('(max-width: 800px)');
   const el = {
@@ -39,7 +43,7 @@ function init() {
 
   function ensureInfo() {
     if (!infoPromise) {
-      infoPromise = fetch(`${MODEL}pdg-parts.json`).then((r) => r.json()).then((j) => { info = j; return j; }).catch(() => null);
+      infoPromise = fetch(modelUrl(world.model.info)).then((r) => r.json()).then((j) => { info = j; return j; }).catch(() => null);
     }
     return infoPromise;
   }
@@ -52,12 +56,13 @@ function init() {
       holoPromise = (async () => {
         try {
           const [mod, inf] = await Promise.all([import('./holo.js'), ensureInfo()]);
-          holo = await mod.createHolo({ canvas: el.canvas, tags: el.tags, glb: `${MODEL}pdg-parts.glb`, info: inf, reduceMotion });
+          holo = await mod.createHolo({ canvas: el.canvas, tags: el.tags, glb: modelUrl(world.model.glb), info: inf, reduceMotion, shapes: world.shapes });
           holo.setContext(el.context.getAttribute('aria-pressed') === 'true');
           holo.setSpin(el.spin.getAttribute('aria-pressed') === 'true');
           el.status.hidden = true;
           return holo;
         } catch (err) {
+          console.warn('hologram:', err && err.message ? err.message : err);
           holoFailed = true;
           el.status.hidden = false;
           el.status.textContent = 'The hologram could not be drawn in this browser. The facts below still apply.';
@@ -78,28 +83,26 @@ function init() {
       const li = document.createElement('li');
       const tag = document.createElement('span');
       tag.className = `holo__tag holo__tag--${f.kind}`;
-      tag.textContent = f.kind === 'published' ? 'Published' : 'Model';
+      tag.textContent = world.tags[f.kind] || world.tags.model;
       li.append(tag, ` ${f.text}`);
       el.facts.appendChild(li);
     }
     el.note.hidden = !d.hidden;
-    el.note.textContent = d.hidden ? 'From the gravel bank where the picture was taken, this part is out of sight. The hologram still shows it.' : '';
-    el.foot.textContent = FOOT[lesson] || FOOT.history;
+    el.note.textContent = d.hidden ? world.outOfSight : '';
+    el.foot.textContent = world.parts.foot(lesson);
   }
 
   function syncControls() {
     for (const c of chips) {
       const s = parse(c.dataset.part);
-      const on = Boolean(selection) && ((s.kind === 'channel' && selection.kind === 'channel') || (s.kind === 'tier' && selection.kind === 'tier' && selection.tier === s.tier));
-      c.setAttribute('aria-pressed', String(on));
-      c.classList.toggle('is-parent', Boolean(selection) && selection.kind === 'arch' && s.kind === 'tier' && selection.tier === s.tier);
+      c.setAttribute('aria-pressed', String(chipOn(s, selection)));
+      c.classList.toggle('is-parent', chipParent(s, selection));
     }
-    const tier = selection && (selection.kind === 'tier' || selection.kind === 'arch') ? selection.tier : 0;
-    el.step.hidden = !tier;
-    if (tier) {
-      const n = TIER_COUNTS[tier];
-      el.now.textContent = selection.kind === 'arch' ? `Arch ${selection.n} of ${n}` : `${n} arches`;
-      el.up.hidden = selection.kind !== 'arch';
+    const go = nav(selection);
+    el.step.hidden = !go;
+    if (go) {
+      el.now.textContent = go.text;
+      el.up.hidden = !go.up;
     }
   }
 
@@ -142,15 +145,13 @@ function init() {
 
   // from the buttons
   for (const c of chips) c.addEventListener('click', () => toggle(parse(c.dataset.part), true));
-  const step = (dir) => {
-    if (!selection || selection.kind === 'channel') return;
-    const n = TIER_COUNTS[selection.tier];
-    const at = selection.kind === 'arch' ? selection.n : (dir > 0 ? 0 : n + 1);
-    setSelection({ kind: 'arch', tier: selection.tier, n: ((at - 1 + dir + n) % n) + 1 }, true);
+  const step = (which) => {
+    const go = nav(selection);
+    if (go && go[which]) setSelection(go[which], true);
   };
-  el.prev.addEventListener('click', () => step(-1));
-  el.next.addEventListener('click', () => step(1));
-  el.up.addEventListener('click', () => { if (selection && selection.kind === 'arch') setSelection({ kind: 'tier', tier: selection.tier }, true); });
+  el.prev.addEventListener('click', () => step('prev'));
+  el.next.addEventListener('click', () => step('next'));
+  el.up.addEventListener('click', () => step('up'));
   el.close.addEventListener('click', () => { setSelection(null); if (el.scene) el.scene.focus(); });
   panel.addEventListener('keydown', (e) => { if (e.key === 'Escape') { setSelection(null); if (el.scene) el.scene.focus(); } });
 

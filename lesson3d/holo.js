@@ -1,14 +1,23 @@
 // The hologram: a small 3D view of the model's own parts, drawn as light.
 //
-// model/pdg-parts.glb holds the parts that the 360° pictures' model is made of (one node per bay's core, arch ring and
-// keystones, the ledges, the channel, the cutwaters, and a strip of ground and the low-water plane for context),
-// exported from the same Blender layout code. Here each part is drawn twice: a faint fill that glows at its edges
-// (a Fresnel rim, scan lines, a bright line that sweeps up it now and then) and its edges as thin lines. The
-// selection is bright, the rest of the bridge a faint ghost, and a projector base glows under it.
+// The lesson's model/*.glb holds the parts that the 360° pictures' model is made of (one node per part, plus a strip of
+// ground for context), exported from the same Blender layout code. Here each part is drawn twice: a faint fill that glows
+// at its edges (a Fresnel rim, scan lines, a bright line that sweeps up it now and then) and its edges as thin lines. The
+// selection is bright, the rest a faint ghost, and a projector base glows under it.
 //
-//     const holo = await createHolo({ canvas, tags, glb, info, reduceMotion });
-//     holo.show({ kind: 'arch', tier: 1, n: 2 });   // or { kind: 'tier', tier } or { kind: 'channel' }
-//     holo.hide();  holo.setContext(false);  holo.setSpin(false);  holo.reset();
+// What is particular to a monument is in the lesson's own shapes object (history/<lesson>/holo-shapes.js): which node is
+// which part, which parts a selection lights up and how brightly, how the view is framed, and which dimensions are drawn.
+// This file is the machinery and knows none of that:
+//
+//     shapes.classify(nodeName) -> { role, wire?, ...whatever the shapes need to tell parts apart }
+//     shapes.membership(sel, part) -> 'sel' | 'support' | 'ghost'
+//     shapes.weights(part, membership, showContext, sel) -> { f: fill, l: lines }, each 0 to about 1
+//     shapes.color(sel, part, membership) -> 'cyan' | 'amber'                       (optional)
+//     shapes.view(sel, box, info) -> { clip: [a, b] | null, clipAxis?: 'x' | 'z', special: { target, dist, yaw, amp } | null, base: bool, pitch: radians }   (optional; clip keeps what lies between a and b on the axis, x by default)
+//     shapes.dims(sel, info, box) -> [{ a: [x, y, z], b: [x, y, z], text, kind: 'published' | 'model' }]
+//
+//     const holo = await createHolo({ canvas, tags, glb, info, reduceMotion, shapes });
+//     holo.show(selection);  holo.hide();  holo.setContext(false);  holo.setSpin(false);  holo.reset();
 //
 // Nothing is sent anywhere. Three.js and its glTF loader are the ones vendored in /tour/vendor.
 import * as THREE from 'three';
@@ -22,10 +31,11 @@ const VERT = `
   varying vec3 vW;
   void main() { vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
 const FILL = `
-  uniform vec3 uColor; uniform float uAlpha; uniform float uTime; uniform float uScan; uniform float uBeamY; uniform float uBeamW; uniform float uFlick; uniform vec2 uClip;
+  uniform vec3 uColor; uniform float uAlpha; uniform float uTime; uniform float uScan; uniform float uBeamY; uniform float uBeamW; uniform float uFlick; uniform vec2 uClip; uniform float uClipZ;
   varying vec3 vW;
   void main() {
-    if (vW.x < uClip.x || vW.x > uClip.y) discard;
+    float cv = mix(vW.x, vW.z, uClipZ);
+    if (cv < uClip.x || cv > uClip.y) discard;
     vec3 n = normalize(cross(dFdx(vW), dFdy(vW)));
     float f = 1.0 - abs(dot(n, normalize(cameraPosition - vW)));
     float rim = pow(f, 2.0);
@@ -35,10 +45,11 @@ const FILL = `
     gl_FragColor = vec4(uColor * (0.8 + 0.6 * rim + beam), a);
   }`;
 const LINE = `
-  uniform vec3 uColor; uniform float uAlpha; uniform float uTime; uniform float uScan; uniform float uBeamY; uniform float uBeamW; uniform float uFlick; uniform vec2 uClip;
+  uniform vec3 uColor; uniform float uAlpha; uniform float uTime; uniform float uScan; uniform float uBeamY; uniform float uBeamW; uniform float uFlick; uniform vec2 uClip; uniform float uClipZ;
   varying vec3 vW;
   void main() {
-    if (vW.x < uClip.x || vW.x > uClip.y) discard;
+    float cv = mix(vW.x, vW.z, uClipZ);
+    if (cv < uClip.x || cv > uClip.y) discard;
     float scan = 0.72 + 0.28 * sin(vW.y * uScan - uTime * 2.2);
     float beam = exp(-pow((vW.y - uBeamY) / uBeamW, 2.0));
     gl_FragColor = vec4(uColor * (1.0 + beam), uAlpha * (scan * uFlick + beam * 0.9));
@@ -68,13 +79,13 @@ const BEAM_V = `
 
 const additive = { transparent: true, depthWrite: false, depthTest: true, blending: THREE.AdditiveBlending, side: THREE.DoubleSide };
 
-export async function createHolo({ canvas, tags, glb, info, reduceMotion = false }) {
+export async function createHolo({ canvas, tags, glb, info, reduceMotion = false, shapes }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setClearColor(0x000000, 0);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(30, 1, 1, 6000);
   const shared = {
-    uTime: { value: 0 }, uScan: { value: 1 }, uBeamY: { value: -999 }, uBeamW: { value: 1 }, uFlick: { value: 1 }, uClip: { value: new THREE.Vector2(-1e9, 1e9) },
+    uTime: { value: 0 }, uScan: { value: 1 }, uBeamY: { value: -999 }, uBeamW: { value: 1 }, uFlick: { value: 1 }, uClip: { value: new THREE.Vector2(-1e9, 1e9) }, uClipZ: { value: 0 },
   };
 
   const gltf = await new GLTFLoader().loadAsync(glb);
@@ -86,17 +97,14 @@ export async function createHolo({ canvas, tags, glb, info, reduceMotion = false
     if (!o.isMesh) return;
     const geom = o.geometry.clone().applyMatrix4(o.matrixWorld);
     geom.computeBoundingBox();
-    const m = /^T(\d)_A(\d+)_(core|ring|key)$/.exec(o.name) || /^T(\d)_(ledge|cover)$/.exec(o.name);
     const part = {
-      name: o.name, geom, box: geom.boundingBox.clone(),
-      role: m ? (m[3] || m[2]) : o.name.toLowerCase(), tier: m ? Number(m[1]) : (o.name === 'Cutwaters' ? 1 : o.name === 'Channel' ? 3 : 0),
-      arch: m && m[3] ? Number(m[2]) : 0,
+      name: o.name, geom, box: geom.boundingBox.clone(), ...shapes.classify(o.name),
       cur: { f: 0, l: 0 }, tgt: { f: 0, l: 0 }, color: CYAN.slice(), colorTgt: CYAN.slice(), kind: 'sel',
     };
     const uniform = () => ({ ...shared, uColor: { value: new THREE.Color(...CYAN) }, uAlpha: { value: 0 } });
     part.fillMat = new THREE.ShaderMaterial({ uniforms: uniform(), vertexShader: VERT, fragmentShader: FILL, ...additive });
     part.fill = new THREE.Mesh(geom, part.fillMat);
-    const edges = part.role === 'ground' ? new THREE.WireframeGeometry(geom) : new THREE.EdgesGeometry(geom, 25);
+    const edges = part.wire ? new THREE.WireframeGeometry(geom) : new THREE.EdgesGeometry(geom, part.edgeAngle || 25);
     part.lineMat = new THREE.ShaderMaterial({ uniforms: uniform(), vertexShader: VERT, fragmentShader: LINE, ...additive });
     part.lines = new THREE.LineSegments(edges, part.lineMat);
     part.fill.visible = part.lines.visible = false;
@@ -112,24 +120,11 @@ export async function createHolo({ canvas, tags, glb, info, reduceMotion = false
   const frameBox = new THREE.Box3();
   let longShape = false;
   let sway = { c: 0, a: 0.62 }; // a long shape sways to and fro round this yaw instead of turning right round
-  let special = null; // { target, dist, yaw, amp }: a hand-picked view, for the channel
+  let special = null; // { target, dist, yaw, amp }: a hand-picked view, when the shapes ask for one
 
-  /** 'sel' (bright), 'support' (half bright: what carries the selection) or 'ghost' (the rest of the bridge) for a part. */
-  function membership(p) {
-    if (!sel || p.role === 'ground' || p.role === 'water') return 'ghost';
-    if (sel.kind === 'channel') return p.role === 'channel' ? 'sel' : (p.tier === 3 ? 'support' : 'ghost');
-    if (p.role === 'channel') return 'ghost';
-    if (sel.kind === 'tier') return p.tier === sel.tier ? 'sel' : 'ghost';
-    return p.tier === sel.tier && p.arch === sel.n ? 'sel' : 'ghost';
-  }
-  function targetsFor(p) {
-    if (p.role === 'ground') return { f: 0, l: showContext ? 0.11 : 0.07 };
-    if (p.role === 'water') return { f: showContext ? 0.05 : 0.03, l: 0 };
-    const m = membership(p);
-    if (m === 'sel') return { f: p.role === 'channel' ? 1.3 : 0.9, l: 1.0 };
-    if (m === 'support') return { f: 0.12, l: 0.5 };
-    return showContext ? { f: 0, l: 0.14 } : { f: 0, l: 0 };
-  }
+  /** 'sel' (bright), 'support' (half bright: what carries the selection) or 'ghost' (the rest of the monument) for a part. */
+  function membership(p) { return sel ? shapes.membership(sel, p) : 'ghost'; }
+  function targetsFor(p) { return shapes.weights(p, membership(p), showContext, sel); }
 
   // --- the camera: a slow orbit round what is shown -------------------------------------------
   const orbit = { yaw: 0, pitch: 16 * DEG, dist: 100, target: new THREE.Vector3() };
@@ -211,64 +206,36 @@ export async function createHolo({ canvas, tags, glb, info, reduceMotion = false
     tagEls.push({ el, p: new THREE.Vector3().addVectors(a, b).multiplyScalar(0.5) });
   }
 
-  const fmt = (x, d = 1) => (Math.round(x * 10 ** d) / 10 ** d).toString();
   function buildDims() {
     clearGroup(dims);
     tags.textContent = '';
     tagEls = [];
     if (!sel || !info) return;
-    const z = frameBox.max.z + Math.max(0.6, frameBox.getSize(new THREE.Vector3()).z * 0.06);
-    const T = info.tiers;
-    if (sel.kind === 'arch') {
-      const a = info.arches.find((x) => x.tier === sel.tier && x.n === sel.n);
-      if (a) {
-        dimension(new THREE.Vector3(a.x0, a.springY, z), new THREE.Vector3(a.x1, a.springY, z), `${fmt(a.span, 2)} m`, a.published ? 'published' : 'model');
-        const t = T[String(sel.tier)];
-        const bottom = sel.tier === 1 ? info.footY : sel.tier === 2 ? T['1'].topY : T['2'].topY;
-        dimension(new THREE.Vector3(a.bayX0, bottom, z), new THREE.Vector3(a.bayX0, t.topY, z), `${fmt(t.height, 2)} m`, 'published');
-      }
-    } else if (sel.kind === 'tier') {
-      const t = T[String(sel.tier)];
-      const bottom = sel.tier === 1 ? info.footY : sel.tier === 2 ? T['1'].topY : T['2'].topY;
-      dimension(new THREE.Vector3(t.x0, bottom - Math.max(1.2, t.height * 0.08), z), new THREE.Vector3(t.x1, bottom - Math.max(1.2, t.height * 0.08), z), `${fmt(t.length, 2)} m`, 'published');
-      dimension(new THREE.Vector3(t.x0 - 2, bottom, z), new THREE.Vector3(t.x0 - 2, t.topY, z), `${fmt(t.height, 2)} m`, 'published');
-    } else if (info.channel) {
-      const c = info.channel;
-      const x = frameBox.max.x + 0.15;
-      const w = frameBox.getSize(new THREE.Vector3()).z;
-      dimension(new THREE.Vector3(x, c.floorY, frameBox.max.z + 0.9), new THREE.Vector3(x, c.ceilingY, frameBox.max.z + 0.9), `${fmt(c.height)} m`, 'published');
-      dimension(new THREE.Vector3(x, c.floorY - 0.6, frameBox.min.z), new THREE.Vector3(x, c.floorY - 0.6, frameBox.min.z + w), `${fmt(c.width)} m`, 'model');
-    }
+    for (const d of shapes.dims(sel, info, frameBox)) dimension(new THREE.Vector3(...d.a), new THREE.Vector3(...d.b), d.text, d.kind);
   }
 
   // --- show / hide ------------------------------------------------------------------------------
-  let kindBefore = '';
+  let hadSpecial = false;
   function show(next) {
     sel = next;
     if (!next) { hide(); return; }
     const box = new THREE.Box3();
     for (const p of parts) if (membership(p) === 'sel') box.union(p.box);
-    special = null;
-    if (next.kind === 'channel') {
-      // the channel is a thin tube 275 m long inside the top tier: show a short slice cut off the end of the bridge
-      const c = box.getCenter(new THREE.Vector3());
-      const slice = 14;
-      shared.uClip.value.set(box.max.x - slice, box.max.x + 0.05);
-      special = { target: new THREE.Vector3(box.max.x - slice * 0.45, c.y - 0.9, c.z), dist: 23, yaw: 0.95, amp: 0.3 };
-    } else {
-      shared.uClip.value.set(-1e9, 1e9);
-    }
+    const view = (shapes.view && shapes.view(next, box, info)) || {};
+    special = view.special || null;
+    shared.uClip.value.set(view.clip ? view.clip[0] : -1e9, view.clip ? view.clip[1] : 1e9);
+    shared.uClipZ.value = view.clipAxis === 'z' ? 1 : 0;
     frame(box);
-    const archSel = next.kind === 'arch';
+    goal.pitch = view.pitch != null ? view.pitch : 16 * DEG;
     for (const p of parts) {
       p.tgt = targetsFor(p);
-      p.colorTgt = archSel && p.role === 'key' && membership(p) === 'sel' ? AMBER.slice() : CYAN.slice();
+      p.colorTgt = shapes.color && shapes.color(next, p, membership(p)) === 'amber' ? AMBER.slice() : CYAN.slice();
     }
-    if (next.kind === 'channel') clearGroup(base); else buildBase(box);
+    if (view.base === false) clearGroup(base); else buildBase(box);
     buildDims();
-    if (!visible) { orbit.dist = goal.dist * 1.6; orbit.target.copy(goal.target); orbit.yaw = special ? special.yaw : -0.5; }
-    else if (special || kindBefore === 'channel') { orbit.yaw = sway.c; }
-    kindBefore = next.kind;
+    if (!visible) { orbit.dist = goal.dist * 1.6; orbit.target.copy(goal.target); orbit.yaw = special ? special.yaw : -0.5; orbit.pitch = goal.pitch; }
+    else if (special || hadSpecial) { orbit.yaw = sway.c; orbit.pitch = goal.pitch; }
+    hadSpecial = Boolean(special);
     visible = true;
     userYawAt = -1e9;
     wake();
@@ -282,8 +249,9 @@ export async function createHolo({ canvas, tags, glb, info, reduceMotion = false
     tagEls = [];
     sel = null;
     special = null;
-    kindBefore = '';
+    hadSpecial = false;
     shared.uClip.value.set(-1e9, 1e9);
+    shared.uClipZ.value = 0;
     stop();
   }
   function setContext(on) {

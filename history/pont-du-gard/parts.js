@@ -103,6 +103,31 @@ export function describe(s, info, lesson, seen = true) {
   return { title: label(s), lead, facts, hidden: !seen };
 }
 
+/** The code (red, green, blue of the ID map, 0 for "any") that a selection stands for. The channel is inside the top tier. */
+export function codeOf(s) {
+  if (!s) return { r: 0, g: 0, b: 0 };
+  if (s.kind === 'channel') return { r: 3, g: 0, b: 0 };
+  return { r: s.tier, g: 0, b: s.kind === 'arch' ? s.n : 0 };
+}
+
+/**
+ * The stepper under the view: null when there is nothing to step through, else the text to show, the selection that comes
+ * before and after this one (the arches of a tier go round in a circle), and the one that "up" goes to (an arch to its tier).
+ */
+export function nav(s) {
+  if (!s || s.kind === 'channel') return null;
+  const n = TIER_COUNTS[s.tier];
+  if (s.kind === 'tier') return { text: `${n} arches`, prev: { kind: 'arch', tier: s.tier, n }, next: { kind: 'arch', tier: s.tier, n: 1 }, up: null };
+  const at = (k) => ({ kind: 'arch', tier: s.tier, n: ((s.n - 1 + k + n) % n) + 1 });
+  return { text: `Arch ${s.n} of ${n}`, prev: at(-1), next: at(1), up: { kind: 'tier', tier: s.tier } };
+}
+
+/** Does the button for chip (a selection) show as pressed when s is selected? And is s inside what the chip stands for? */
+export const chipOn = (chip, s) => Boolean(s) && ((chip.kind === 'channel' && s.kind === 'channel') || (chip.kind === 'tier' && s.kind === 'tier' && s.tier === chip.tier));
+export const chipParent = (chip, s) => Boolean(s) && s.kind === 'arch' && chip.kind === 'tier' && s.tier === chip.tier;
+
+export const foot = (lesson) => FOOT[lesson] || FOOT.history;
+
 export const FOOT = {
   history: 'A hologram of the 3D model, drawn from the bridge’s published dimensions. Where sources differ, the table below the lesson says so.',
   science: 'A hologram of the 3D model, drawn from the bridge’s published dimensions. The arch rings and the stone counts are the model’s own.',

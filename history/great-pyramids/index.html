@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en" data-lesson="history" data-world="/history/great-pyramids/world.js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="googlebot" content="noindex, nofollow">
+<title>The Great Pyramids of Giza · History · Hive Academy</title>
+<meta name="description" content="A History lesson about the Great Pyramids of Giza and the Sphinx. Look around the plateau in 360° in morning or sunset light, select any part of it to see a hologram, then read how the pyramids were built and what became of them. The pictures are a 3D model made from published dimensions.">
+<meta name="theme-color" content="#111216">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/montserrat-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="/tour/vendor/build/three.module.js">
+<link rel="modulepreload" href="/tour/vendor/build/three.core.js">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/lesson.css">
+<link rel="stylesheet" href="/lesson3d/lesson3d.css">
+<script type="importmap">{"imports":{"three":"/tour/vendor/build/three.module.js","three/addons/":"/tour/vendor/jsm/"}}</script>
+<noscript><style>.pano__boot{display:none}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the Great Pyramids lesson</a>
+<!-- chl-bc -->
+<nav class="bc bc--deep" aria-label="Breadcrumb">
+  <div class="bc__in">
+    <ol class="bc__list" id="bc">
+      <li class="bc__item bc__item--home"><a href="https://codex-hive.com" aria-label="Codex Hive Labs, codex-hive.com"><picture><source type="image/webp" srcset="/chl-assets/codex-hive-mark-1x.webp 1x, /chl-assets/codex-hive-mark-2x.webp 2x, /chl-assets/codex-hive-mark-3x.webp 3x"><img src="/chl-assets/codex-hive-mark-1x.png" srcset="/chl-assets/codex-hive-mark-1x.png 1x, /chl-assets/codex-hive-mark-2x.png 2x, /chl-assets/codex-hive-mark-3x.png 3x" width="26" height="32" alt="" decoding="async"></picture><span class="bc__t">Codex Hive <span class="bc__labs">Labs</span></span></a></li>
+      <li class="bc__item bc__item--academy"><a href="/" aria-label="Hive Academy"><span class="bc__t">Hive Academy</span><span class="bc__dots" aria-hidden="true">…</span></a></li>
+      <li class="bc__item bc__item--module"><a href="/history/">History</a></li>
+      <li class="bc__item bc__item--extra"><span class="cur" aria-current="page">Great Pyramids</span></li>
+    </ol>
+    <span class="bc__badge">Preview</span>
+  </div>
+</nav>
+<!-- /chl-bc -->
+
+<main id="content">
+  <header class="pagehead wrap">
+    <div class="pagehead__intro">
+      <div class="pagehead__copy">
+        <p class="eyebrow"><span class="dot" aria-hidden="true"></span>History</p>
+        <h1>The Great <span class="gold">Pyramids.</span></h1>
+        <p class="lede">Three royal tombs and a stone lion on a desert plateau, built about 4,500 years ago at Giza, in Egypt. Look around the plateau in 360°, select any part of it, then read how the pyramids were built and what became of them.</p>
+      </div>
+      <picture class="pagehead__badge"><source type="image/webp" srcset="/assets/badges/history-256.webp 1x, /assets/badges/history-512.webp 2x"><img src="/assets/badges/history-256.png" srcset="/assets/badges/history-256.png 1x, /assets/badges/history-512.png 2x" width="256" height="256" alt="Hive Academy History badge" decoding="async"></picture>
+    </div>
+    <p class="note note--full">The pictures are renders of a 3D model, not photographs. The model follows the monuments’ published sizes and the published places of the pyramids and the Sphinx, but the ground, the stone pattern, the smaller tombs, the plants and the light are the model’s own choices. Figures on this page are approximate and cited, and where the sources disagree the table further down says so.</p>
+    <p class="note note--short">3D model, not photographs. Figures are approximate and cited below.</p>
+  </header>
+
+  <div class="studio wrap">
+    <div class="pano" id="pano">
+      <img id="poster" class="pano__poster" src="img/giza-morning-1280.webp" srcset="img/giza-morning-640.webp 640w, img/giza-morning-1280.webp 1280w" sizes="(max-width: 800px) 100vw, 760px" width="1280" height="720" alt="A rendering of the Giza plateau: the Pyramid of Khafre, with some of its smooth casing still at the top, on the left, and the Great Pyramid on the right, rising from the desert under a clear sky." fetchpriority="high" decoding="async">
+      <canvas id="scene" tabindex="0" role="application" aria-label="A 360-degree view around the Giza plateau, with the three great pyramids and the Sphinx. Drag to look around, scroll or pinch to zoom. Arrow keys turn the view, plus and minus zoom, Home resets it. Tap or click a part to select it, Enter selects the part in the middle of the view, Escape clears the selection."></canvas>
+      <p class="pano__tag">3D model · not a photograph</p>
+      <p class="pano__tip" id="tip" hidden></p>
+      <p class="pano__boot" id="boot">Loading the 360° view…</p>
+    </div>
+    <section class="holo" id="holo" hidden aria-labelledby="holo-title">
+      <div class="holo__head">
+        <div>
+          <p class="eyebrow holo__eyebrow">Hologram</p>
+          <h2 id="holo-title"></h2>
+        </div>
+        <button type="button" class="holo__close" id="holo-close" aria-label="Clear the selection">×</button>
+      </div>
+      <div class="holo__stage">
+        <canvas id="holo-canvas" tabindex="0" role="application" aria-label="A hologram of the selected part of the Giza complex. Drag to turn it, scroll or pinch to zoom. Arrow keys turn it, plus and minus zoom, Home resets it."></canvas>
+        <div class="holo__tags" id="holo-tags" aria-hidden="true"></div>
+        <p class="holo__status" id="holo-status">Building the hologram…</p>
+      </div>
+      <div class="holo__ctl" role="group" aria-label="Hologram">
+        <button type="button" class="chip" id="holo-context" aria-pressed="true">Show in context</button>
+        <button type="button" class="chip" id="holo-spin" aria-pressed="true">Turn</button>
+        <button type="button" class="chip" id="holo-reset">Reset</button>
+      </div>
+      <p class="holo__lead" id="holo-lead"></p>
+      <ul class="holo__facts" id="holo-facts"></ul>
+      <p class="holo__note" id="holo-note" hidden></p>
+      <p class="holo__foot" id="holo-foot"></p>
+    </section>
+    <div class="tools">
+      <div class="tools__top">
+        <div class="tools__nav" role="group" aria-label="View">
+          <button type="button" class="btn btn--ghost" data-view="in">Zoom in</button>
+          <button type="button" class="btn btn--ghost" data-view="out">Zoom out</button>
+          <button type="button" class="btn btn--ghost" data-view="turn">Turn around</button>
+          <button type="button" class="btn btn--ghost" data-view="reset">Reset view</button>
+        </div>
+        <div class="tools__row">
+          <span class="tools__label" id="light-label">Light</span>
+          <div class="chips" role="group" aria-labelledby="light-label">
+            <button type="button" class="chip" data-light="morning" aria-pressed="true">Morning</button>
+            <button type="button" class="chip" data-light="sunset" aria-pressed="false">Sunset</button>
+          </div>
+        </div>
+      </div>
+      <div class="tools__row parts">
+        <span class="tools__label" id="parts-label">Parts</span>
+        <div class="chips" role="group" aria-labelledby="parts-label">
+          <button type="button" class="chip" data-part="plateau" aria-pressed="false">The plateau</button>
+          <button type="button" class="chip" data-part="pyramid:khufu" aria-pressed="false">Great Pyramid</button>
+          <button type="button" class="chip" data-part="pyramid:khafre" aria-pressed="false">Khafre</button>
+          <button type="button" class="chip" data-part="pyramid:menkaure" aria-pressed="false">Menkaure</button>
+          <button type="button" class="chip" data-part="queens" aria-pressed="false">Small pyramids</button>
+          <button type="button" class="chip" data-part="sphinx" aria-pressed="false">Sphinx</button>
+          <button type="button" class="chip" data-part="temples" aria-pressed="false">Temples</button>
+          <button type="button" class="chip" data-part="fields" aria-pressed="false">Tombs of nobles</button>
+          <button type="button" class="chip" data-part="inside" aria-pressed="false">Inside the Great Pyramid</button>
+        </div>
+      </div>
+      <div class="tools__row parts" id="arch-step" hidden>
+        <span class="tools__label" id="arch-label">Browse</span>
+        <div class="tools__nav" role="group" aria-labelledby="arch-label">
+          <button type="button" class="btn btn--ghost" id="arch-prev" aria-label="Previous">‹</button>
+          <span class="arch-now" id="arch-now" aria-live="polite"></span>
+          <button type="button" class="btn btn--ghost" id="arch-next" aria-label="Next">›</button>
+          <button type="button" class="btn btn--ghost" id="arch-up" hidden>The whole group</button>
+        </div>
+      </div>
+      <p class="hint" id="hint">Drag to look around · scroll or pinch to zoom · arrow keys turn, + and − zoom<span class="hint__tap"> · tap a part of the plateau to select it<span class="hint__kb"> (Enter picks the middle of the view, Esc clears)</span></span></p>
+    </div>
+    <aside class="glass" aria-labelledby="glance-title">
+      <p class="eyebrow">At a glance</p>
+      <h2 id="glance-title">Tombs on a plateau</h2>
+      <ul class="glance">
+        <li><strong>Where:</strong> Giza, on the west bank of the Nile, at the edge of today’s Cairo, Egypt.</li>
+        <li><strong>When:</strong> about 4,500 years ago, in the Fourth Dynasty. Sources differ by decades.</li>
+        <li><strong>What for:</strong> tombs for three kings: Khufu, Khafre and Menkaure.</li>
+        <li><strong>How tall:</strong> the Great Pyramid was 146.6 m when built, and the tallest structure in the world for more than 3,800 years.</li>
+        <li><strong>Built of:</strong> limestone, with granite in the King’s Chamber and on Menkaure’s lowest courses.</li>
+        <li><strong>Today:</strong> part of a UNESCO World Heritage Site since 1979.</li>
+      </ul>
+      <p class="glance__cue"><span aria-hidden="true">▸</span> Tap a pyramid, the Sphinx or a temple in the view, or choose a part under it: a hologram of it appears here.</p>
+    </aside>
+  </div>
+  <p id="live" class="sr-only" aria-live="polite"></p>
+
+  <div class="wrap prose">
+    <h2>The story</h2>
+
+    <section class="lesson">
+      <h3>Tombs for three kings</h3>
+      <p>The pyramids of Giza were built as tombs for three kings of Egypt’s Fourth Dynasty: Khufu, Khafre and Menkaure. They stand on a limestone plateau on the west bank of the Nile, where the river’s floodplain ends and the desert begins. Each pyramid was the centre of a complex: a temple against its east face, a long covered causeway running down the slope, and a temple at the bottom, at the edge of the floodplain.</p>
+    </section>
+
+    <section class="lesson">
+      <h3>Three pyramids, three sizes</h3>
+      <p>The Great Pyramid of Khufu is the largest. It was 146.6 metres high when it was built, and each side of its base is about 230 metres long. Khafre’s pyramid is almost as tall, 143.5 metres, and its steeper sides make it look as big. It is the only one of the three that still wears some of its smooth outer casing, near the top. Menkaure’s pyramid is much smaller, 65.5 metres, but its lowest courses were covered in granite.</p>
+      <figure class="figure figure--svg">
+        <div class="figure__art"><svg viewBox="0 0 640 224" role="img" aria-labelledby="pyr-t pyr-d" focusable="false">
+<title id="pyr-t">The three great pyramids at the same scale</title>
+<desc id="pyr-d">Three pyramids side by side. Khufu’s Great Pyramid is 146.6 metres high when built and about 138.5 metres now, with a base about 230 metres across. Khafre’s is 143.5 metres high, about 136.4 now, with a base about 215 metres across. Menkaure’s is 65.5 metres high, about 61 now, with a base about 103 metres across. The missing tops are drawn dashed. Heights and base lengths are to scale.</desc>
+<polygon points="14.0,176.0 244.3,176.0 135.5,37.5 122.8,37.5" fill="#c9a265"/>
+<polyline points="122.8,37.5 129.2,29.4 135.5,37.5" fill="none" stroke="#e0b56a" stroke-width="1.4" stroke-dasharray="4 3"/>
+<text x="129.2" y="22.4" text-anchor="middle" font-family="Montserrat,system-ui,sans-serif" font-weight="700" font-size="14" fill="#e0b56a">146.6 m</text>
+<text x="129.2" y="198.0" text-anchor="middle" font-family="Montserrat,system-ui,sans-serif" font-weight="650" font-size="13" fill="#d0cbc2">Khufu</text>
+<polygon points="268.0,176.0 483.2,176.0 380.9,39.6 370.3,39.6" fill="#c9a265"/>
+<polyline points="370.3,39.6 375.6,32.5 380.9,39.6" fill="none" stroke="#e0b56a" stroke-width="1.4" stroke-dasharray="4 3"/>
+<text x="375.6" y="25.5" text-anchor="middle" font-family="Montserrat,system-ui,sans-serif" font-weight="700" font-size="14" fill="#e0b56a">143.5 m</text>
+<text x="375.6" y="198.0" text-anchor="middle" font-family="Montserrat,system-ui,sans-serif" font-weight="650" font-size="13" fill="#d0cbc2">Khafre</text>
+<polygon points="503.0,176.0 606.4,176.0 558.3,115.0 551.1,115.0" fill="#c9a265"/>
+<polyline points="551.1,115.0 554.7,110.5 558.3,115.0" fill="none" stroke="#e0b56a" stroke-width="1.4" stroke-dasharray="4 3"/>
+<text x="554.7" y="103.5" text-anchor="middle" font-family="Montserrat,system-ui,sans-serif" font-weight="700" font-size="14" fill="#e0b56a">65.5 m</text>
+<text x="554.7" y="198.0" text-anchor="middle" font-family="Montserrat,system-ui,sans-serif" font-weight="650" font-size="13" fill="#d0cbc2">Menkaure</text>
+<rect x="0" y="176.0" width="640" height="3" fill="#111216" opacity=".7"/>
+</svg></div>
+        <figcaption>The three pyramids at the same scale. The part of each that is now missing from the top is drawn dashed. Heights and base lengths are to scale.</figcaption>
+      </figure>
+    </section>
+
+    <section class="lesson">
+      <h3>A mountain of blocks</h3>
+      <p>By modern estimates, the Great Pyramid holds about 2.3 million blocks of stone, averaging about 2.5 tonnes each. Most of the limestone was quarried close by, on the plateau itself. The fine white limestone for the smooth casing came from Tura, across the river, and the huge granite beams over the King’s Chamber, up to about 80 tonnes each, came from Aswan, far up the Nile. Estimates of how long the Great Pyramid took to build run from about 20 to about 27 years.</p>
+    </section>
+
+    <section class="lesson">
+      <h3>Who built them?</h3>
+      <p>The evidence points away from slaves. Near the plateau, archaeologists led by Mark Lehner uncovered the town where the builders lived: bakeries, grain stores and barracks, and the bones of cattle and sheep sent to feed them. Modern estimates put the work crews at 20,000 to 30,000 people, not the 100,000 that the Greek historian Herodotus wrote about some 2,000 years later. In 2013 a French team found the oldest known inscribed papyri, on the Red Sea coast at Wadi al-Jarf. They are the logbook of an inspector named Merer, whose crew carried blocks of Tura limestone by boat to the Great Pyramid, in the 26th or 27th year of Khufu’s reign.</p>
+    </section>
+
+    <section class="lesson">
+      <h3>Inside the Great Pyramid</h3>
+      <p>Passages lead into the Great Pyramid to three main rooms: the King’s Chamber, about 10.5 metres long and lined with pink granite; the Queen’s Chamber, a little smaller; and an unfinished chamber cut into the rock far below. A great sloping hall, the Grand Gallery, about 47 metres long, leads up to the King’s Chamber, and five low chambers above it help to carry the weight of the stone overhead. In 2017 scientists using cosmic-ray detectors found a large void above the Grand Gallery, at least 30 metres long. What it is for is still unknown. Choose “Inside the Great Pyramid” under the view to see the rooms in the hologram; in the model, they are placed only approximately.</p>
+    </section>
+
+    <section class="lesson">
+      <h3>The Sphinx and the temples</h3>
+      <p>At the foot of the plateau, the Great Sphinx was carved from the plateau’s own rock: a lion’s body about 73 metres long, with a king’s head. It is usually thought to show Khafre, though that is debated, and it looks due east, over the floodplain. Khafre’s causeway, about 494 metres long and climbing about 46 metres, ran from his pyramid down to his valley temple, close to the Sphinx.</p>
+    </section>
+
+    <section class="lesson">
+      <h3>What happened to the casing</h3>
+      <p>When the pyramids were new, they were covered in smooth, pale limestone casing. Most of it is gone. An earthquake in 1303 (some sources say 1300) loosened it, and in the centuries after, casing stones were carted off to build mosques and fortresses in Cairo. A few stones of the lowest course are left on the Great Pyramid, and the top of Khafre’s pyramid still wears its casing. The Great Pyramid is the oldest of the Seven Wonders of the Ancient World and the only one still standing. Since 1979 the pyramids have been part of a UNESCO World Heritage Site.</p>
+    </section>
+
+    <div class="callout">
+      <p><strong>How sure are we of the date?</strong> “About 4,500 years ago” is a round figure. Sources date the Great Pyramid anywhere from about 2600 BC to about 2500 BC, and some give about 2560 BC for its completion. Merer’s logbook is dated to the 26th or 27th year of Khufu’s reign; its editors place that around 2607 to 2605 BC, while another estimate gives a wider range, 2633 to 2605 BC.</p>
+    </div>
+  </div>
+
+  <section class="check wrap" aria-labelledby="check-title">
+    <h2 id="check-title" class="section-title"><span class="hex" aria-hidden="true"></span>Check yourself</h2>
+    <div class="q" data-answer="0" data-right="Khufu, Khafre and Menkaure, three kings of Egypt’s Fourth Dynasty.">
+      <p class="q__text">Who were the three great pyramids built for?</p>
+      <div class="q__opts" role="group" aria-label="Answers">
+        <button type="button" class="chip">Three kings</button>
+        <button type="button" class="chip">Three generals</button>
+        <button type="button" class="chip">Three priests</button>
+      </div>
+      <p class="q__fb" aria-live="polite"></p>
+    </div>
+    <div class="q" data-answer="1" data-right="146.6 metres. It is about 138.5 metres now, because the casing and the top are gone.">
+      <p class="q__text">About how tall was the Great Pyramid when it was built?</p>
+      <div class="q__opts" role="group" aria-label="Answers">
+        <button type="button" class="chip">About 47 metres</button>
+        <button type="button" class="chip">About 147 metres</button>
+        <button type="button" class="chip">About 247 metres</button>
+      </div>
+      <p class="q__fb" aria-live="polite"></p>
+    </div>
+    <div class="q" data-answer="1" data-right="Casing stones were carted off to build mosques and fortresses in Cairo, after an earthquake loosened them.">
+      <p class="q__text">What happened to the pyramids’ smooth white casing?</p>
+      <div class="q__opts" role="group" aria-label="Answers">
+        <button type="button" class="chip">It was never built</button>
+        <button type="button" class="chip">Most of it was taken for buildings in Cairo</button>
+        <button type="button" class="chip">It was painted over</button>
+      </div>
+      <p class="q__fb" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <a class="nextcard" href="/history/pont-du-gard/">
+      <p class="eyebrow eyebrow--muted">Another History lesson</p>
+      <h3>The Pont du Gard</h3>
+      <p>A Roman bridge for water, three tiers of arches high over a river in southern France. Look around it in 360° and select its arches.</p>
+      <span class="btn btn--gold btn--sm">Open the lesson <span aria-hidden="true">→</span></span>
+    </a>
+  </div>
+
+  <div class="wrap prose">
+    <details class="where">
+      <summary>Where the numbers come from, and where sources disagree</summary>
+      <table>
+        <thead><tr><th>Figure</th><th>Used here</th><th>Source</th><th>Where sources differ</th></tr></thead>
+        <tbody>
+          <tr><td>Great Pyramid: height</td><td>146.6 m when built, about 138.5 m now</td><td>Wikipedia; Britannica</td><td>146.5 m and 146.59 m (Lehner’s estimate) for the original; 138.5 to 138.8 m for the present height.</td></tr>
+          <tr><td>Great Pyramid: base and slope</td><td>About 230.3 m a side; about 51.8° (51°50′40″)</td><td>Wikipedia; Petrie’s survey (230.35 m)</td><td>Lehner 230.33 m; designed as 440 cubits, about 230.6 m. Britannica gives the slope as 51.87°, another source 51°52′.</td></tr>
+          <tr><td>Great Pyramid: blocks and weight</td><td>About 2.3 million blocks, about 2.5 tonnes each on average; granite beams up to about 80 tonnes</td><td>National Geographic; EBSCO; Wikipedia</td><td>National Geographic gives 2.5 to 15 tonnes; total weight is given as about 5 or 6 million tonnes; volume about 2.6 million m³ (about 2.5 million with the rock inside).</td></tr>
+          <tr><td>Time to build, and date</td><td>About 20 to 27 years; about 4,500 years ago</td><td>Wikipedia (about 27 years); Herodotus, as reported (20 years)</td><td>Sources date the pyramid from about 2600 to 2500 BC. The logbook of Merer is dated by its editors to about 2607 to 2605 BC, and by another estimate to 2633 to 2605 BC.</td></tr>
+          <tr><td>Khafre’s pyramid</td><td>143.5 m when built, about 136.4 m now; about 215 m a side; 53°10′</td><td>Wikipedia; Britannica</td><td>An older NOVA page gives a base of 695 ft and a present height of 450 ft; another source gives 216 m a side.</td></tr>
+          <tr><td>Menkaure’s pyramid</td><td>65.5 m when built, about 61 m now; base 102.2 by 104.6 m; 51°20′25″</td><td>Wikipedia; PBS NOVA</td><td>The base is also given as 108.5 m, about 105 m and 109 m. The lowest sixteen courses were granite, and sources differ on how many survive.</td></tr>
+          <tr><td>The small pyramids beside the Great Pyramid</td><td>G1-a 49.5 m and 30.25 m; G1-b 50 m and 30 m; G1-c 46.25 m and 29.6 m (side of the base, height when built)</td><td>Wikipedia, one page for each</td><td>Copies of the pages differ in places. Who each was built for is disputed: Lehner links G1-a to Hetepheres I; for G1-b, Lehner and Stadelmann name Meritites I and Hawass another queen.</td></tr>
+          <tr><td>The Great Sphinx</td><td>About 73 m long, 20 m high, 19 m wide at the haunches</td><td>Wikipedia; the Getty’s catalogue; University of Memphis</td><td>The Getty and the University of Memphis give 73.5 m for the length. Britannica says it likely dates from Khafre’s reign, but sources differ on the king.</td></tr>
+          <tr><td>Khafre’s causeway</td><td>About 494 m, climbing about 46 m</td><td>Wikipedia (494.6 m); Madain Project</td><td>One source gives 495 m. The model’s causeway measures about 472 m, a little shorter, because the model puts its valley temple closer.</td></tr>
+          <tr><td>Where the monuments stand</td><td>The Great Pyramid and Khafre’s 480 m apart; Khafre’s and Menkaure’s 465 m</td><td>Worked out from their published coordinates (Wikipedia; GeoNames)</td><td>GeoNames and OpenStreetMap place the pyramids a few seconds of arc away from Wikipedia’s coordinates, a few tens of metres.</td></tr>
+          <tr><td>The plateau and the floodplain</td><td>The plateau about 60 m above sea level; the floodplain, in the pyramids’ time, about 12 m</td><td>Wikipedia; Lehner (2020)</td><td>Lehner gives 12.0 to 12.5 m for the floodplain of the Fourth Dynasty.</td></tr>
+          <tr><td>King’s Chamber</td><td>About 10.45 m by 5.2 m, 5.8 m high, of granite</td><td>One survey page; PBS NOVA</td><td>A NOVA page lists a “burial chamber” 10.8 m high, which does not agree.</td></tr>
+          <tr><td>Grand Gallery</td><td>About 47 m long and 8 to 9 m high, rising at about 26°</td><td>Madain Project; PBS NOVA (154 ft)</td><td>The height is given as 26 ft (7.9 m), 29 ft (8.8 m) and 8.74 m.</td></tr>
+          <tr><td>Queen’s Chamber</td><td>About 5.7 m by 5.2 m, 6.1 m high</td><td>PBS NOVA</td><td>A 19th-century account gives about 17 by 18 ft and 20 ft high.</td></tr>
+          <tr><td>The descending passage and the unfinished chamber</td><td>About 58.5 m (192 ft); the chamber about 14 m by 7 m</td><td>PBS NOVA</td><td>A survey page gives the chamber as 46.1 by 26.9 ft; how deep it lies was not found.</td></tr>
+          <tr><td>The void above the Grand Gallery</td><td>At least 30 m long, about as high as the Gallery (found in 2017)</td><td>ScanPyramids team; PBS NOVA; Physics World</td><td>Zahi Hawass argues it is part of the regular structure of the pyramid.</td></tr>
+          <tr><td>Builders</td><td>20,000 to 30,000 workers; not slaves</td><td>PBS NOVA; Harvard Magazine; Discover</td><td>Herodotus gave 100,000. Lehner says the workers were not slaves “in the modern sense”, and that there were slaves in Egypt.</td></tr>
+          <tr><td>The casing</td><td>Loosened by the earthquake of 1303, and carted off for Cairo’s buildings</td><td>Wikipedia; Live Science; Springer’s <em>Heritage Science</em></td><td>Wikipedia dates the earthquake to AD 1300. One source says casing was taken in 1356 by Sultan al-Hasan, and more in the early 19th century by Muhammad Ali Pasha.</td></tr>
+          <tr><td>World Heritage Site</td><td>1979 (Memphis and its Necropolis, the pyramid fields from Giza to Dahshur)</td><td>UNESCO list entry 86</td><td>None found.</td></tr>
+        </tbody>
+      </table>
+      <p><strong>What the 3D model chooses for itself.</strong> The ground, the dunes, the fields and the palms; the stone pattern and the count of courses (200 in the Great Pyramid); how high the bedrock stands under each pyramid (the model puts Khafre’s about 8 m higher than Khufu’s); where the small pyramids and the fields of tombs stand and how much of them is left; the shape of the Sphinx’s face, headdress and paws; the sizes and shapes of the temples; where each room inside the Great Pyramid lies; and the light. Nothing in the model was measured on site, and it is not a laser scan.</p>
+    </details>
+  </div>
+
+  <section class="sources wrap" aria-labelledby="sources-title">
+    <h2 id="sources-title" class="section-title"><span class="hex" aria-hidden="true"></span>Sources</h2>
+    <p>Figures are rounded for a classroom and can differ a little between sources. Where they disagree, both values are shown in the table above. The 360° pictures were rendered with Blender from a 3D model made for Hive Academy. They are not photographs.</p>
+    <ul>
+      <li><a href="https://en.wikipedia.org/wiki/Great_Pyramid_of_Giza">Great Pyramid of Giza</a>, <a href="https://en.wikipedia.org/wiki/Pyramid_of_Khafre">Pyramid of Khafre</a>, <a href="https://en.wikipedia.org/wiki/Pyramid_of_Menkaure">Pyramid of Menkaure</a>, <a href="https://en.wikipedia.org/wiki/Giza_pyramid_complex">Giza pyramid complex</a> and <a href="https://en.wikipedia.org/wiki/Great_Sphinx_of_Giza">Great Sphinx of Giza</a> (Wikipedia). Sizes, slopes, coordinates and the causeway.</li>
+      <li><a href="https://en.wikipedia.org/wiki/Pyramid_G1-a">G1-a</a>, <a href="https://en.wikipedia.org/wiki/Pyramid_G1-b">G1-b</a>, <a href="https://en.wikipedia.org/wiki/Pyramid_G1-c">G1-c</a> and <a href="https://en.wikipedia.org/wiki/Pyramid_G3-a">G3-a</a> (Wikipedia). The small pyramids.</li>
+      <li><a href="https://www.britannica.com/place/Great-Pyramid-of-Giza">Britannica, Great Pyramid of Giza</a>, <a href="https://www.britannica.com/topic/Pyramids-of-Giza">Pyramids of Giza</a> and <a href="https://www.britannica.com/place/Great-Sphinx">Great Sphinx</a>. Slope, casing and the Sphinx.</li>
+      <li><a href="https://www.pbs.org/wgbh/nova/interactive/explore-ancient-egypt/app/media/popupcontent/360view/khufu_inside_1.html">PBS NOVA, inside the Great Pyramid</a>, <a href="https://www.pbs.org/wgbh/nova/pyramid/explore/menkaurestory.html">Menkaure’s pyramid</a> and <a href="https://www.pbs.org/wgbh/nova/lostempires/obelisk/explore/sanskhafre.html">Khafre’s</a>. Rooms and passages; the older figures for Khafre and Menkaure.</li>
+      <li><a href="https://www.pbs.org/wgbh/nova/article/who-built-the-pyramids/">PBS NOVA, Who built the pyramids?</a>, <a href="https://www.harvardmagazine.com/2003/07/who-built-the-pyramids.html">Harvard Magazine</a> and <a href="https://www.discovermagazine.com/who-built-the-egyptian-pyramids-not-slaves-42207">Discover</a>. The builders and their town.</li>
+      <li><a href="https://www.nationalgeographic.com/history/article/giza-pyramids">National Geographic, How were the Pyramids of Giza built?</a>, <a href="https://ebsco.com/research-starters/history/great-pyramid">EBSCO, Great Pyramid</a> and <a href="https://smarthistory.org/pyramid-of-khafre-and-the-great-sphinx">Smarthistory</a>. Blocks, weight and the Sphinx.</li>
+      <li><a href="https://en.wikipedia.org/wiki/Diary_of_Merer">Diary of Merer</a> (Wikipedia), <a href="https://www.history.com/news/egypts-oldest-papyri-detail-great-pyramid-construction">History.com</a> and <a href="https://arxiv.org/abs/2411.08061">Timekeeping at Akhet Khufu</a> (arXiv). The logbook and its date.</li>
+      <li><a href="https://physicsworld.com/a/muons-reveal-hidden-void-in-egyptian-pyramid">Physics World</a> and <a href="https://www.pbs.org/wgbh/nova/article/cosmic-ray-muons-reveal-hidden-void-in-the-great-pyramid">PBS NOVA</a> on the ScanPyramids void; <a href="https://arxiv.org/abs/1711.01576">the team’s paper</a> (arXiv).</li>
+      <li><a href="https://madainproject.com/grand_gallery_%28pyramid_of_khufu%29">Madain Project, Grand Gallery</a> and <a href="https://madainproject.com/valley_temple_of_khafre">Khafre’s valley temple</a>.</li>
+      <li><a href="https://www.getty.edu/cona/CONAFullSubject.aspx?subid=700008620">The Getty, Great Sphinx</a> and <a href="https://www.memphis.edu/egypt/resources/colortour/giza4.php">University of Memphis, Institute of Egyptian Art and Archaeology</a>. The Sphinx’s size.</li>
+      <li><a href="https://www.geonames.org/349500">GeoNames, Pyramid of Khafre</a> and <a href="https://www.geonames.org/6301906">Pyramid of Menkaure</a>. Coordinates.</li>
+      <li><a href="https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/Egypt-Libya/GizehPorts-Lehner2020.pdf">Lehner (2020), Giza and its ports</a>. The floodplain in the Fourth Dynasty.</li>
+      <li><a href="https://www.livescience.com/how-egyptian-pyramids-originally-looked">Live Science, what the pyramids looked like</a> and <a href="https://heritagesciencejournal.springeropen.com/articles/10.1186/s40494-020-0356-9">Heritage Science (Springer)</a>. The casing.</li>
+      <li><a href="https://whc.unesco.org/en/list/86">UNESCO, Memphis and its Necropolis, the Pyramid Fields from Giza to Dahshur</a>. The World Heritage listing.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__inner">
+    <div class="foot__brand">
+      <img src="/assets/brand/academy-wordmark-dark-360.webp" width="240" height="35" alt="Hive Academy, a Codex Hive division" loading="eager">
+    </div>
+    <p>© 2026 Codex Hive Labs LLC · <a href="https://codex-hive.com">codex-hive.com</a></p>
+  </div>
+</footer>
+<script type="module" src="/lesson3d/viewer.js"></script>
+<script type="module" src="/lesson3d/sections.js"></script>
+<script src="/lesson.js" defer></script>
+</body>
+</html>
