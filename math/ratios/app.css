@@ -1,0 +1,59 @@
+/* Ratios lab: batches, the double number line, the ratio table and the paint mixer. */
+.lab{--qa:#ffd36b;--qb:#5ec8e5}
+.visual{min-width:0}
+.goal{margin:0 0 12px;font-size:17px}
+.goal strong{color:var(--goldhi)}
+.tiles__legend{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin:0 0 10px;font-size:15px;color:#d6d1c8}
+.key{display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:6px}
+.key--a{background:var(--qa);border-radius:3px}
+.key--b{background:var(--qb);border-radius:50%}
+.tiles{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px}
+.tile{display:flex;flex-direction:column;gap:7px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);min-width:84px}
+.tile--small{border-style:dashed}
+.tile__row{display:flex;align-items:center;flex-wrap:wrap;gap:4px;min-height:16px}
+.tile__n{font:700 14px/1 var(--head);margin-right:6px;min-width:1.2em;color:var(--text)}
+.pip{display:inline-block;width:14px;height:14px}
+.pip--a{background:var(--qa);border-radius:3px}
+.pip--b{background:var(--qb);border-radius:50%}
+.totals{margin:0 0 10px;font-size:18px;line-height:1.45}
+.totals strong{color:var(--goldhi)}
+
+.nline{display:block;width:100%;height:auto;margin:6px 0 12px;overflow:visible}
+.nline text{fill:var(--text);font:600 17px var(--head)}
+.nline .nl-name{font-size:15px;fill:var(--muted);font-weight:650}
+.nline .nl-hop{font-size:14px;fill:var(--muted)}
+.nline .nl-link{stroke:rgba(236,232,225,.22);stroke-dasharray:3 4}
+.nline .nl-goal{fill:var(--goldhi)}
+.nline .nl-goaltxt{fill:var(--goldhi);font-size:14px;font-weight:700}
+
+.tablewrap{overflow-x:auto;margin:0 0 6px;border-radius:8px}
+.tablewrap:focus-visible{outline:2px solid var(--goldhi);outline-offset:2px}
+.numtable td{min-width:3.2em}
+.numtable td.is-now{color:var(--goldhi);font-weight:700}
+
+/* the paint mixer */
+.swatches{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 14px}
+.swatch{margin:0;min-width:0}
+.swatch__chip{height:110px;border-radius:14px;border:2px solid rgba(236,232,225,.55);transition:background-color .25s}
+.swatch figcaption{margin-top:8px;font-size:15px;line-height:1.4}
+.swatch figcaption strong{display:block;font:700 13px/1.2 var(--head);letter-spacing:.12em;text-transform:uppercase;color:var(--goldhi);margin-bottom:2px}
+.swatch--empty .swatch__chip{background-image:repeating-linear-gradient(45deg,rgba(236,232,225,.14) 0 8px,transparent 8px 16px)}
+.verdict{margin:0 0 10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);font-size:17px;line-height:1.45}
+.verdict strong{display:block;font:700 12px/1 var(--head);letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}
+.verdict--same{border-color:#7ee2a8}
+.verdict--same strong{color:#7ee2a8}
+.verdict--close,.verdict--different{border-color:rgba(255,155,138,.85)}
+.verdict--close strong,.verdict--different strong{color:#ffb3a5}
+.mixers{display:flex;flex-wrap:wrap;gap:6px 26px;margin:6px 0 4px}
+.guessline{margin:0 0 12px;padding:8px 12px;border-left:3px solid var(--gold);background:rgba(201,154,75,.08);border-radius:0 10px 10px 0;font-size:16px}
+.hint{margin:10px 0 0;font-size:16px;color:#d6d1c8}
+
+@media (max-width:400px){ /* the picture shrinks with the screen, so its words get bigger to stay readable */
+  .nline text{font-size:20px}
+  .nline .nl-name,.nline .nl-hop,.nline .nl-goaltxt{font-size:18px}
+}
+@media (max-width:560px){
+  .swatches{grid-template-columns:1fr 1fr;gap:10px}
+  .swatch__chip{height:84px}
+  .mixers{gap:6px 14px}
+}

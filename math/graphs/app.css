@@ -1,0 +1,75 @@
+/* Graph Stories lab: graphs, walking scenes, the time slider and the fare cards. */
+.lab{--qa:#ffd36b;--qb:#5ec8e5}
+.graph,.scene{display:block;width:100%;max-width:560px;height:auto;margin:0 auto;overflow:visible}
+.scene{margin-bottom:6px}
+.g-grid{stroke:rgba(236,232,225,.12);stroke-width:1}
+.g-axes{stroke:#a7a29a;stroke-width:2;fill:none}
+.g-tick{fill:var(--muted);font:600 14px var(--head)}
+.g-title{fill:var(--text);font:650 14px var(--head)}
+.g-line,.g-trace{stroke:var(--qa);stroke-width:4;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.g-line--b{stroke:var(--qb)}
+.g-line--thin{stroke-width:3;opacity:.55}
+.g-guess{stroke:#a7a29a;stroke-width:3;stroke-dasharray:7 6;fill:none;stroke-linejoin:round}
+.g-dot{fill:var(--qa);stroke:#111216;stroke-width:3}
+.g-dot--b{fill:var(--qb)}
+.g-ring{fill:none;stroke:#7ee2a8;stroke-width:3}
+.g-handle{fill:var(--qa);stroke:#111216;stroke-width:3;cursor:grab;touch-action:none}
+.g-handle:hover,.g-handle.is-drag{fill:#fff0b8}
+.g-help{stroke:#ece8e1;stroke-width:2;stroke-dasharray:5 5;fill:none}
+.g-label{fill:var(--text);font:700 14px var(--head)}
+.g-label--a{fill:var(--qa)}
+.g-label--b{fill:var(--qb)}
+.g-label--good{fill:#7ee2a8}
+
+.sc-ground{stroke:#6d6f78;stroke-width:4;stroke-linecap:round}
+.sc-tick{stroke:#a7a29a;stroke-width:2}
+.sc-num{fill:var(--muted);font:600 13px var(--head)}
+.sc-walker{fill:var(--qa);stroke:#111216;stroke-width:3}
+.sc-hill{fill:#25332a;stroke:#6f8f6f;stroke-width:3;stroke-linejoin:round}
+.sc-house{fill:#c99a4b}
+.sc-tree{fill:#6f8f6f}
+.sc-tag{fill:var(--text);font:700 13px var(--head)}
+
+.readout{margin:4px 0 6px;font-size:17px;line-height:1.45}
+.gwords{margin:2px 0 8px;font-size:15px;color:#d6d1c8}
+.timebox{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0}
+.timebox label{font:650 15px/1.2 var(--head)}
+.timebox input[type=range]{flex:1 1 150px;min-width:120px;height:44px;margin:0;accent-color:#c99a4b}
+.timeout{font:700 18px/1 var(--head);min-width:3.4em;font-variant-numeric:tabular-nums}
+.drawgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px;margin:8px 0}
+.drawgrid .field{margin:4px 0}
+.drawgrid .field__name{min-width:0;font-size:14px;flex:1 1 100%}
+.drawgrid .field__name+*{flex:none}
+.farecards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:6px 0 12px}
+.farecard{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--bg2)}
+.farecard h3{margin:0 0 6px;font:700 18px/1.2 var(--head)}
+.farecard p{margin:0;font-size:16px}
+.farecard--b{border-color:rgba(94,200,229,.5)}
+.sides{border:0;padding:0;margin:8px 0 4px;min-width:0}
+.sides legend{font:650 15px/1.3 var(--head);margin:0 0 6px;padding:0}
+.seg__row{display:flex;flex-wrap:wrap;gap:8px}
+.seg label{position:relative;display:inline-flex}
+.seg input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.seg span{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);font:600 15px/1.2 var(--head)}
+.seg input:checked + span{background:linear-gradient(180deg,#e2b768,#c99a4b);color:#16130d;border-color:transparent}
+.seg input:focus-visible + span{outline:2px solid var(--goldhi);outline-offset:3px}
+.seg label:hover span{border-color:var(--gold)}
+.guessline{margin:0 0 12px;padding:8px 12px;border-left:3px solid var(--gold);background:rgba(201,154,75,.08);border-radius:0 10px 10px 0;font-size:16px}
+.hint{margin:10px 0 0;font-size:16px;color:#d6d1c8}
+.thumb .th-axes{stroke:#a7a29a;stroke-width:2;fill:none}
+.thumb .th-line{stroke:var(--qa);stroke-width:3.5;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.moredata{margin:8px 0 0}
+.moredata summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--gold2);font:600 15px/1.3 var(--head)}
+.moredata summary:focus-visible{outline:2px solid var(--goldhi);outline-offset:2px;border-radius:8px}
+.tablewrap{overflow-x:auto;margin:0 0 6px}
+.numtable td.is-now{color:var(--goldhi);font-weight:700}
+
+@media (max-width:400px){ /* the picture shrinks with the screen, so its words get bigger to stay readable */
+  .g-tick{font-size:19px}
+  .g-title{font-size:18px}
+  .g-label{font-size:18px}
+  .sc-num,.sc-tag{font-size:17px}
+}
+@media (max-width:359px){
+  .drawgrid{grid-template-columns:minmax(0,1fr)}
+}
