@@ -24,8 +24,9 @@
   var uid = (function () { var n = 0; return function (p) { n++; return p + n; }; })();
 
   /* ---- something that is still running (Play) must stop when the learner moves on ---- */
-  var playTimer = null, onResize = null;
-  function stopPlay() { if (playTimer) { window.clearInterval(playTimer); playTimer = null; } onResize = null; }
+  var playTimer = null, onResize = null; // onResize: what the step on the screen wants done when the window changes size
+  function stopPlay() { if (playTimer) { window.clearInterval(playTimer); playTimer = null; } }
+  function leaveStage() { stopPlay(); onResize = null; } // moving to another step or round
   window.addEventListener('resize', function () { if (onResize) onResize(); });
 
   /* ---- pictures: a small canvas that the browser enlarges with sharp squares. A person who cannot see it reads the words beside it. ---- */
@@ -73,7 +74,7 @@
 
   /* ---- the same three little pieces every Try step has ---- */
   function intro(r, api) {
-    stopPlay();
+    leaveStage();
     head(api, 'Try it', function () { return r.tryText; });
     api.coach.appendChild(el('p', { class: 'prompt', text: r.tryText }));
     api.coach.appendChild(el('p', { class: 'guessline' }, ['Your guess: ', strong(optionLabel(r, api.scratch.guess))]));
@@ -92,7 +93,7 @@
 
   /* ---- step 1: Guess ---- */
   function renderGuess(r, api) {
-    stopPlay();
+    leaveStage();
     head(api, 'Guess first', function () {
       return r.story + ' ' + r.question + ' ' + r.options.map(function (o) { return o[1]; }).join('. ');
     });
@@ -247,6 +248,8 @@
           var diff = differing(p.img, img, 0);
           addPic(p.seed, true, img); st.again++;
           paintAll();
+          var back = [].filter.call(gal.querySelectorAll('button'), function (b) { return b.getAttribute('aria-label') === 'Draw it again, start ' + p.seed; })[0];
+          if (back) back.focus(); // the gallery was drawn again, so keep the keyboard where it was
           var msg = 'Start ' + p.seed + ' again: ' + diff + ' of ' + (W * H) + ' squares are different. ' + (diff === 0 ? 'It is exactly the same picture.' : 'It is almost the same picture.');
           L.announce(msg);
           fb.show('good', 'Same start, same picture', msg + ' The words did not decide the small details. The start number did.' + left());
@@ -458,7 +461,7 @@
         var sv = el('button', { type: 'button', class: 'btn-lab btn-lab--small', text: 'Save', 'aria-label': 'Save the picture with start ' + k.seed + ' as an image file' });
         sv.addEventListener('click', function () { savePng(k.img, k.seed); L.announce('Saving the picture to your device.'); });
         var rm = el('button', { type: 'button', class: 'btn-lab btn-lab--small', text: 'Remove', 'aria-label': 'Remove the picture with start ' + k.seed + ' from the ones I kept' });
-        rm.addEventListener('click', function () { st.kept.splice(i, 1); paintKept(); L.announce('Removed.'); });
+        rm.addEventListener('click', function () { st.kept.splice(i, 1); paintKept(); L.announce('Removed.'); keep.focus(); });
         f.caption.appendChild(el('br'));
         f.caption.appendChild(el('span', { class: 'rowbtns' }, [sv, rm]));
         keptList.appendChild(el('li', null, [f.node]));
@@ -524,7 +527,7 @@
   }
 
   function renderTry(r, api) {
-    stopPlay();
+    leaveStage();
     if (r.id === 'noise') tryNoise(r, api);
     else if (r.id === 'start') tryStart(r, api);
     else if (r.id === 'words') tryWords(r, api);
@@ -538,7 +541,7 @@
     if (g == null) return '';
     return g === r.answer ? 'Your guess was right: ' + optionLabel(r, g) + '.' : 'You guessed: ' + optionLabel(r, g) + '. What happened: ' + optionLabel(r, r.answer) + '.';
   }
-  function renderExplain(r, api) { stopPlay(); L.explainStep(api, r, E.EXPLAIN_LEGEND, recap(r, api)); }
+  function renderExplain(r, api) { leaveStage(); L.explainStep(api, r, E.EXPLAIN_LEGEND, recap(r, api)); }
 
   /* ---- go ---- */
   var flow = new L.Flow({
@@ -550,6 +553,6 @@
   var first = 0;
   for (var i = 0; i < ROUNDS.length; i++) { if (doneIds.indexOf(ROUNDS[i].id) < 0) { first = i; break; } }
   flow.start(first);
-  $('reset').addEventListener('click', function () { stopPlay(); flow.reset(); L.announce('Progress reset. Back to round 1.'); });
+  $('reset').addEventListener('click', function () { leaveStage(); flow.reset(); L.announce('Progress reset. Back to round 1.'); });
   L.registerOffline();
 })();
