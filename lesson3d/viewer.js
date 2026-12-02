@@ -1,17 +1,18 @@
-// A 360-degree look around the Pont du Gard, with parts you can select.
+// A 360-degree look around a monument, with parts you can select. The same code serves every lesson that has one:
+// the lesson's own folder has a world.js (named in <html data-world="...">) that says which pictures, which lights, how
+// the codes in the ID map are named and what each part is called; nothing here is about any one monument.
 //
-// The two pictures are renders of a 3D model made from the monument's published
-// dimensions (not photographs): the same place and camera, with the sun at 3.5 and at 12
-// degrees. Each is a band of an equirectangular picture, from 25 degrees below the horizon
-// to 65 above it. One full-screen shader turns every pixel into a direction, reads the
-// picture there, and fades the sky above and the ground below the band into plain colour.
+// The pictures are renders of a 3D model made from the monument's published dimensions (not photographs): the same place
+// and camera in two lights. Each is a band of an equirectangular picture, usually from 25 degrees below the horizon to 65
+// above it. One full-screen shader turns every pixel into a direction, reads the picture there, and fades the sky above
+// and the ground below the band into plain colour.
 //
-// A third picture, the ID map, was rendered from the same scene, camera and random seed with
-// every surface painted a flat code: red = the tier (1 to 3), green = what it is (1 masonry,
-// 2 an arch ring, 3 the opening of an arch) and blue = which arch. It lines up with the
-// pictures pixel for pixel, so the shader can light up whatever is selected, and a click or a
-// tap can say what is under it. Selecting is the other pages' business (sections.js); this file
-// only draws it and reports what was picked, with events on the document:
+// A third picture, the ID map, was rendered from the same scene, camera and random seed with every surface painted a flat
+// code: red = which part of the monument, green = what sort of surface, blue = which one of several. It lines up with the
+// pictures pixel for pixel, so the shader can light up whatever is selected, and a click or a tap can say what is under it.
+// A selection is a code with zeros for "any": (2, 0, 0) is everything with red 2, (1, 0, 5) is red 1 and blue 5.
+// Selecting is the other scripts' business (sections.js); this file only draws it and reports what was picked, with events
+// on the document:
 //     pdg:pick  { sel, source }   the visitor tapped, clicked or pressed Enter on a part (sel is null for empty space)
 //     pdg:set   { sel, center }   (listened to) show this selection, and turn to it if center is true
 //     pdg:seen  { key, seen }     (sent back) whether any of the selection can be seen from here
@@ -20,7 +21,11 @@
 // Three.js (vendored in /tour/vendor) only provides the WebGL context and the textures.
 // Nothing is sent anywhere.
 import * as THREE from 'three';
-import { fromCode, label, key } from './parts.js';
+
+const world = (await import(document.documentElement.dataset.world)).default;
+const { fromCode, label, key, codeOf } = world.parts;
+// which (red, green, blue) can occur in this world's ID map; a world that does not say gets the Pont du Gard's ranges
+const isCode = world.parts.isCode || ((r, g, b) => r <= 3 && g <= 3 && b <= 35);
 
 const stage = document.getElementById('pano');
 const canvas = document.getElementById('scene');
@@ -30,14 +35,16 @@ const live = document.getElementById('live');
 const tip = document.getElementById('tip');
 const lightButtons = Array.from(document.querySelectorAll('[data-light]'));
 
-const LIGHTS = {
-  sunset: { name: 'Sunset', file: 'pdg-sunset', zenith: '#3b3578', nadir: '#2a2a20' },
-  golden: { name: 'Golden hour', file: 'pdg-golden', zenith: '#3c5a94', nadir: '#6a6244' },
-};
-const BAND = [-25, 65]; // degrees below and above the horizon that the pictures cover
-const IMG = new URL('./img/', import.meta.url).href;
+const LIGHTS = world.lights; // { key: { name, file, zenith, nadir } }: the pictures are img/<file>-<size>.webp
+const BAND = world.band; // degrees below and above the horizon that the pictures cover
+const IMG = new URL('img/', world.dir).href;
 const DEG = Math.PI / 180;
-const START = { yaw: 0, pitch: 9 * DEG, hfov: 86 * DEG };
+const START = { yaw: world.start.yaw * DEG, pitch: world.start.pitch * DEG, hfov: world.start.hfov * DEG };
+// The smallest area, in pixels of the full-size (6144 wide) map, that makes a part "in sight". A world whose map has parts only
+// a few pixels across sets this above 1, so that they count as out of sight and light nothing up instead of showing a few
+// stray dots. (The half-size map gives the same answer: areas are worked out for the full size.)
+const MIN_SEEN = Math.max(1, Number(world.minSeen) || 1);
+const FULL_WIDTH = 6144;
 
 function fallback(message) {
   stage.classList.add('no-webgl');
@@ -56,7 +63,7 @@ function setPoster(light) {
 
 function chosenLight() {
   const h = location.hash.replace('#', '');
-  return LIGHTS[h] ? h : 'sunset';
+  return LIGHTS[h] ? h : world.defaultLight;
 }
 
 function markLight(light, announce) {
@@ -104,7 +111,7 @@ function start() {
     uLat: { value: new THREE.Vector2(BAND[0] * DEG, BAND[1] * DEG) },
     uZenA: { value: colour(LIGHTS[light].zenith) }, uZenB: { value: colour(LIGHTS[light].zenith) },
     uNadA: { value: colour(LIGHTS[light].nadir) }, uNadB: { value: colour(LIGHTS[light].nadir) },
-    uId: { value: none }, uSel: { value: new THREE.Vector2(0, 0) }, uHov: { value: new THREE.Vector2(0, 0) },
+    uId: { value: none }, uSel: { value: new THREE.Vector3(0, 0, 0) }, uHov: { value: new THREE.Vector3(0, 0, 0) },
     uOn: { value: 0 }, uTime: { value: 0 }, uAge: { value: 9 }, uAnim: { value: reduceMotion ? 0 : 1 },
   };
   const material = new THREE.ShaderMaterial({
@@ -118,7 +125,7 @@ function start() {
       uniform sampler2D uA; uniform sampler2D uB; uniform float uMix;
       uniform vec2 uTan; uniform mat3 uRot; uniform vec2 uLat;
       uniform vec3 uZenA; uniform vec3 uZenB; uniform vec3 uNadA; uniform vec3 uNadB;
-      uniform sampler2D uId; uniform vec2 uSel; uniform vec2 uHov;
+      uniform sampler2D uId; uniform vec3 uSel; uniform vec3 uHov;
       uniform float uOn; uniform float uTime; uniform float uAge; uniform float uAnim;
       varying vec2 vNdc;
       const float PI = 3.14159265358979;
@@ -137,15 +144,16 @@ function start() {
       }
       float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 
-      // What the ID map says is at a place in the picture: (tier, kind, arch), as whole numbers.
+      // What the ID map says is at a place in the picture: (red, green, blue), as whole numbers.
       vec3 idAt(vec2 uv) { return floor(textureLod(uId, uv, 0.0).rgb * 255.0 + 0.5); }
-      // Is that place part of the selection s = (tier, arch)? arch 0 means the whole tier; otherwise that arch's ring and opening.
-      bool inSel(vec3 id, vec2 s) {
+      // Is that place part of the selection s? A zero in s means "any" (red must always match).
+      bool inSel(vec3 id, vec3 s) {
         if (s.x < 0.5 || abs(id.x - s.x) > 0.5) return false;
-        if (s.y < 0.5) return true;
-        return id.y > 1.5 && abs(id.z - s.y) < 0.5;
+        if (s.y > 0.5 && abs(id.y - s.y) > 0.5) return false;
+        if (s.z > 0.5 && abs(id.z - s.z) > 0.5) return false;
+        return true;
       }
-      float edgeOf(vec2 uv, vec2 ex, vec2 ey, vec2 s, bool here) {
+      float edgeOf(vec2 uv, vec2 ex, vec2 ey, vec3 s, bool here) {
         float n = float(inSel(idAt(uv + ex), s)) + float(inSel(idAt(uv - ex), s)) + float(inSel(idAt(uv + ey), s)) + float(inSel(idAt(uv - ey), s));
         return here ? (n < 3.5 ? 1.0 : 0.0) : (n > 0.5 ? 1.0 : 0.0);
       }
@@ -253,18 +261,18 @@ function start() {
 
   // --- the parts: what is under every pixel, from the ID map -------------------------------
   let ids = null; // { w, h, rgba (the bottom row first, like the texture), cache }
-  let sel = { tier: 0, arch: 0 }; // what is selected: tier 1 to 3, arch 0 for the whole tier
-  let hov = { tier: 0, arch: 0 };
+  let sel = { r: 0, g: 0, b: 0 }; // what is selected, as a code with zeros for "any" (r 0 is nothing)
+  let hov = { r: 0, g: 0, b: 0 };
   let selSince = 0;
   const pointerAt = { x: -1, y: -1, pending: false };
-  const shimmering = () => !reduceMotion && (sel.tier > 0 || hov.tier > 0);
+  const shimmering = () => !reduceMotion && (sel.r > 0 || hov.r > 0);
 
   async function loadIds() {
     const tell = (ready) => document.dispatchEvent(new CustomEvent('pdg:ids', { detail: { ready } }));
     try {
       const img = new Image();
       img.decoding = 'async';
-      img.src = `${IMG}pdg-ids-${SIZE}.png`;
+      img.src = `${IMG}${world.ids}-${SIZE}.png`;
       await img.decode();
       const w = img.naturalWidth;
       const h = img.naturalHeight;
@@ -277,7 +285,7 @@ function start() {
       // Trust the map only if it still holds codes: some browsers add noise to what a canvas gives back.
       for (let k = 0; k < 4000; k++) {
         const i = ((k * 2654435761) % (w * h)) * 4;
-        if (top[i] > 3 || top[i + 1] > 3 || top[i + 2] > 35 || top[i + 3] !== 255) throw new Error('the ID map was changed on its way');
+        if (!isCode(top[i], top[i + 1], top[i + 2]) || top[i + 3] !== 255) throw new Error('the ID map was changed on its way');
       }
       const rgba = new Uint8Array(w * h * 4);
       const row = w * 4;
@@ -299,7 +307,7 @@ function start() {
     }
   }
 
-  /** The code under a point of the stage, in CSS pixels from its top left: { tier, kind, arch }, or null off the picture. */
+  /** The code under a point of the stage, in CSS pixels from its top left: { r, g, b }, or null off the picture. */
   function pickAt(px, py) {
     if (!ids) return null;
     const w = Math.max(1, stage.clientWidth);
@@ -319,13 +327,14 @@ function start() {
     const X = Math.min(ids.w - 1, Math.floor(u * ids.w));
     const Y = Math.min(ids.h - 1, Math.floor(v * ids.h));
     const i = (Y * ids.w + X) * 4;
-    return { tier: ids.rgba[i], kind: ids.rgba[i + 1], arch: ids.rgba[i + 2] };
+    return { r: ids.rgba[i], g: ids.rgba[i + 1], b: ids.rgba[i + 2] };
   }
 
-  /** How much of a selection the picture shows, and where its middle is: { n, yaw, pitch, hfov }, from the ID map. */
-  function statsOf(tier, arch) {
+  /** How much of a selection (a code, zeros for "any") the picture shows, and where its middle is: { n, yaw, pitch, hfov }, from the ID map. */
+  function statsOf(r, g, b) {
     if (!ids) return null;
-    const k = tier * 100 + arch;
+    const k = (r * 256 + g) * 256 + b;
+    const matches = (i) => rgba[i] === r && (!g || rgba[i + 1] === g) && (!b || rgba[i + 2] === b);
     if (ids.cache.has(k)) return ids.cache.get(k);
     const { w, h, rgba } = ids;
     const step = 2;
@@ -341,7 +350,7 @@ function start() {
       const sl = Math.sin(lat);
       for (let x = 0; x < w; x += step) {
         const i = (y * w + x) * 4;
-        if (rgba[i] !== tier || (arch && !(rgba[i + 1] >= 2 && rgba[i + 2] === arch))) continue;
+        if (!matches(i)) continue;
         const lon = ((x + 0.5) / w - 0.5) * 2 * Math.PI;
         sx += cl * Math.sin(lon);
         sy += sl;
@@ -349,7 +358,7 @@ function start() {
         n++;
       }
     }
-    let out = { n: 0 };
+    let out = { n: 0, area: 0 };
     if (n > 0) {
       const len = Math.hypot(sx, sy, sz);
       const lonC = Math.atan2(sx, -sz);
@@ -360,7 +369,7 @@ function start() {
         const lat = lat0 + ((y + 0.5) / h) * dlat;
         for (let x = 0; x < w; x += step * 2) {
           const i = (y * w + x) * 4;
-          if (rgba[i] !== tier || (arch && !(rgba[i + 1] >= 2 && rgba[i + 2] === arch))) continue;
+          if (!matches(i)) continue;
           const lon = ((x + 0.5) / w - 0.5) * 2 * Math.PI;
           dLon = Math.max(dLon, Math.abs(Math.atan2(Math.sin(lon - lonC), Math.cos(lon - lonC))));
           dLat = Math.max(dLat, Math.abs(lat - latC));
@@ -368,28 +377,26 @@ function start() {
       }
       // wide enough to show the selection with room round it, never wider than the start view or closer than the zoom limit
       const wide = Math.max(2 * dLon * 1.5, 2 * dLat * 1.5 * aspect);
-      out = { n, yaw: -lonC, pitch: latC, hfov: Math.max(LIMIT.fovLo, Math.min(START.hfov, wide)) };
+      out = { n, area: n * step * step * (FULL_WIDTH / w) ** 2, yaw: -lonC, pitch: latC, hfov: Math.max(LIMIT.fovLo, Math.min(START.hfov, wide)) };
     }
     ids.cache.set(k, out);
     return out;
   }
 
-  const codeOf = (s) => (s ? { tier: s.kind === 'channel' ? 3 : s.tier, arch: s.kind === 'arch' ? s.n : 0 } : { tier: 0, arch: 0 }); // the channel is inside the top tier
-
   function applySel(s) {
     sel = codeOf(s);
-    uniforms.uSel.value.set(sel.tier, sel.arch);
-    uniforms.uOn.value = sel.tier > 0 || hov.tier > 0 ? 1 : 0;
+    uniforms.uSel.value.set(sel.r, sel.g, sel.b);
+    uniforms.uOn.value = sel.r > 0 || hov.r > 0 ? 1 : 0;
     selSince = performance.now();
     invalidate();
   }
 
   function setHover(s) {
     const c = codeOf(s);
-    if (c.tier !== hov.tier || c.arch !== hov.arch) {
+    if (c.r !== hov.r || c.g !== hov.g || c.b !== hov.b) {
       hov = c;
-      uniforms.uHov.value.set(c.tier, c.arch);
-      uniforms.uOn.value = sel.tier > 0 || hov.tier > 0 ? 1 : 0;
+      uniforms.uHov.value.set(c.r, c.g, c.b);
+      uniforms.uOn.value = sel.r > 0 || hov.r > 0 ? 1 : 0;
       canvas.style.cursor = s ? 'pointer' : '';
       if (tip) {
         tip.hidden = !s;
@@ -407,12 +414,12 @@ function start() {
   function updateHover() {
     if (!ids || pointerAt.x < 0 || pointers.size > 0) { setHover(null); return; }
     const p = pickAt(pointerAt.x, pointerAt.y);
-    setHover(p && p.tier ? fromCode(p.tier, p.kind, p.arch) : null);
+    setHover(p && p.r ? fromCode(p.r, p.g, p.b) : null);
   }
 
   function pickAndReport(px, py, source) {
     const p = pickAt(px, py);
-    document.dispatchEvent(new CustomEvent('pdg:pick', { detail: { sel: p && p.tier ? fromCode(p.tier, p.kind, p.arch) : null, source } }));
+    document.dispatchEvent(new CustomEvent('pdg:pick', { detail: { sel: p && p.r ? fromCode(p.r, p.g, p.b) : null, source } }));
   }
 
   function flyTo(yaw, pitch, hfov) {
@@ -427,15 +434,16 @@ function start() {
   document.addEventListener('pdg:set', (e) => {
     const d = e.detail || {};
     let st = null;
-    if (d.sel && ids) {
-      const c = codeOf(d.sel);
-      st = statsOf(c.tier, c.arch);
-      document.dispatchEvent(new CustomEvent('pdg:seen', { detail: { key: key(d.sel), seen: st.n > 0 } }));
+    const c = d.sel ? codeOf(d.sel) : null;
+    if (c && c.r > 0 && ids) { // (a selection with red 0 is one the picture has no part for: it lights nothing and turns nowhere)
+      st = statsOf(c.r, c.g, c.b);
+      document.dispatchEvent(new CustomEvent('pdg:seen', { detail: { key: key(d.sel), seen: st.area >= MIN_SEEN } }));
     }
     // Light a part up only when the map says some of it is in the picture. A part that cannot be seen from here, or a
     // map that is not there (still loading, or not trusted), lights nothing up and must not dim the whole picture either.
-    applySel(st && st.n > 0 ? d.sel : null);
-    if (d.center && st && st.n > 0) flyTo(st.yaw, Math.max(LIMIT.pitchLo, Math.min(LIMIT.pitchHi, st.pitch)), st.hfov);
+    const inSight = Boolean(st && st.area >= MIN_SEEN);
+    applySel(inSight ? d.sel : null);
+    if (d.center && inSight) flyTo(st.yaw, Math.max(LIMIT.pitchLo, Math.min(LIMIT.pitchHi, st.pitch)), st.hfov);
   });
 
   function frame(now) {

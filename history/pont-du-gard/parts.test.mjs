@@ -138,8 +138,34 @@ test('the description still works while the model file has not loaded', () => {
   }
 });
 
+test('the picture code of a selection, and which chip it lights', () => {
+  assert.deepEqual(P.codeOf(null), { r: 0, g: 0, b: 0 });
+  assert.deepEqual(P.codeOf({ kind: 'tier', tier: 2 }), { r: 2, g: 0, b: 0 });                 // 0 means "any": every pixel of the tier
+  assert.deepEqual(P.codeOf({ kind: 'arch', tier: 3, n: 17 }), { r: 3, g: 0, b: 17 });
+  assert.deepEqual(P.codeOf({ kind: 'channel' }), { r: 3, g: 0, b: 0 });                       // the channel is inside the top tier
+  const t1 = { kind: 'tier', tier: 1 };
+  assert.ok(P.chipOn(t1, t1) && !P.chipOn(t1, { kind: 'arch', tier: 1, n: 3 }) && !P.chipOn(t1, null));
+  assert.ok(P.chipOn({ kind: 'channel' }, { kind: 'channel' }) && !P.chipOn({ kind: 'channel' }, t1));
+  assert.ok(P.chipParent(t1, { kind: 'arch', tier: 1, n: 3 }) && !P.chipParent(t1, { kind: 'arch', tier: 2, n: 3 }) && !P.chipParent(t1, t1));
+});
+
+test('the stepper goes round a tier’s arches and up to the tier', () => {
+  assert.equal(P.nav(null), null);
+  assert.equal(P.nav({ kind: 'channel' }), null);
+  const t = P.nav({ kind: 'tier', tier: 2 });
+  assert.equal(t.text, '11 arches');
+  assert.deepEqual([t.prev, t.next, t.up], [{ kind: 'arch', tier: 2, n: 11 }, { kind: 'arch', tier: 2, n: 1 }, null]);
+  const first = P.nav({ kind: 'arch', tier: 1, n: 1 });
+  assert.equal(first.text, 'Arch 1 of 6');
+  assert.deepEqual([first.prev, first.next, first.up], [{ kind: 'arch', tier: 1, n: 6 }, { kind: 'arch', tier: 1, n: 2 }, { kind: 'tier', tier: 1 }]);
+  const last = P.nav({ kind: 'arch', tier: 3, n: 35 });
+  assert.deepEqual([last.prev, last.next], [{ kind: 'arch', tier: 3, n: 34 }, { kind: 'arch', tier: 3, n: 1 }]);
+  assert.notEqual(P.foot('history'), P.foot('science'));
+  assert.equal(P.foot('anything else'), P.foot('history'));
+});
+
 test('the scripts fetch nothing from another host, and the lesson pages carry no analytics', () => {
-  for (const f of ['parts.js', 'sections.js', 'holo.js', 'viewer.js']) {
+  for (const f of ['parts.js', 'world.js', 'holo-shapes.js', '../../lesson3d/sections.js', '../../lesson3d/holo.js', '../../lesson3d/viewer.js', '../../lesson3d/lesson3d.css']) {
     assert.ok(!/https?:\/\//.test(text(f)), `${f} has no web address in it`);
     assert.ok(!/gtag|googletagmanager|google-analytics/i.test(text(f)), `${f} has no analytics`);
   }
