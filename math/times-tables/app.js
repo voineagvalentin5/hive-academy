@@ -598,7 +598,7 @@
         var saturation = Math.min(90, color.s + 10);
         function shade(light) { return "hsl(" + color.h + ", " + saturation + "%, " + light + "%)"; }
         cell.style.setProperty("--product-base", shade(Math.min(25, color.l)));
-        cell.style.setProperty("--product-cross", shade(Math.min(27, color.l)));
+        cell.style.setProperty("--product-cross", shade(Math.min(26, color.l)));
         cell.style.setProperty("--product-border", shade(43));
         cell.style.setProperty("--product-bright", shade(74));
         cell.style.setProperty("--product-glow", "hsla(" + color.h + ", " + saturation + "%, 64%, .60)");
