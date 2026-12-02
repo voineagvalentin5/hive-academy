@@ -304,6 +304,50 @@
     };
   }
 
+  /* ---- helpers every lab uses ---- */
+  function action(text, cls, fn) { // a button that stays focusable when it is not available (aria-disabled), so focus is never lost
+    var b = el('button', { type: 'button', class: 'btn-lab' + (cls ? ' ' + cls : ''), text: text });
+    b.addEventListener('click', function (e) { if (b.getAttribute('aria-disabled') === 'true') { e.preventDefault(); return; } fn(b); });
+    return b;
+  }
+  function off(b, yes) { b.setAttribute('aria-disabled', yes ? 'true' : 'false'); }
+  function strong(t) { return el('strong', { text: t }); }
+  function head(api, title, spoken) { // the coach panel's heading, with a Listen button when the device has a voice
+    api.coach.appendChild(el('h2', { text: title }));
+    var lb = listenButton(spoken);
+    if (lb) api.coach.appendChild(el('div', { class: 'coach__tools' }, [lb]));
+  }
+  /* the last step of every round: pick the sentence that says why. r.explain is [[id, sentence, reason], ...] and r.right is the id */
+  function explainStep(api, r, legend, recap) {
+    api.extra = legend;
+    head(api, 'Say why', function () { return recap + ' ' + legend + ' ' + r.explain.map(function (e) { return e[1]; }).join(' Or: '); });
+    if (recap) api.coach.appendChild(el('p', { class: 'guessline', text: recap }));
+    var check;
+    var group = choiceGroup({
+      legend: legend,
+      options: r.explain.map(function (e) { return { value: e[0], label: e[1] }; }),
+      onChange: function () { off(check, false); }
+    });
+    api.coach.appendChild(group.node);
+    var fb = feedback(api.coach);
+    var finished = false;
+    check = action('Check my answer', 'btn-lab--gold', function () {
+      if (finished) return;
+      var v = group.value();
+      if (!v) { fb.show('info', 'Pick one', 'Choose the sentence you think is best.'); return; }
+      var e = r.explain.filter(function (x) { return x[0] === v; })[0];
+      if (v === r.right) {
+        finished = true; group.lock(); group.mark(v); off(check, true);
+        fb.show('good', 'Yes', e[2]);
+        api.finish();
+      } else {
+        fb.show('try', 'Not quite', e[2] + ' Pick again.');
+      }
+    });
+    off(check, true);
+    api.coach.appendChild(el('div', { class: 'btn-row' }, [check]));
+  }
+
   function registerOffline() {
     if (!('serviceWorker' in root.navigator)) return;
     root.addEventListener('load', function () {
@@ -315,6 +359,7 @@
     store: store, el: el, svg: svg, clear: clear, fmt: fmt, rng: rng, reducedMotion: reducedMotion,
     announce: announce, speak: speak, stopSpeaking: stopSpeaking, listenButton: listenButton, speakable: speakable,
     choiceGroup: choiceGroup, feedback: feedback, stepper: stepper, Flow: Flow, registerOffline: registerOffline,
+    action: action, off: off, strong: strong, head: head, explainStep: explainStep,
     canSpeak: canSpeak
   };
 })(window);

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="googlebot" content="noindex, nofollow">
+<title>Balance the scale · Hive Academy</title>
+<meta name="description" content="A Hive Academy math lab on equations: a balance scale shows that equals means both sides weigh the same, and that a letter is a secret number. Progress stays on this device.">
+<meta name="theme-color" content="#111216">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/montserrat-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/math/labs/lab.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="lab">
+<a class="skip" href="#content">Skip to the lab</a>
+<!-- chl-bc -->
+<nav class="bc" aria-label="Breadcrumb">
+  <div class="bc__in">
+    <ol class="bc__list" id="bc">
+      <li class="bc__item bc__item--home"><a href="https://codex-hive.com" aria-label="Codex Hive Labs, codex-hive.com"><picture><source type="image/webp" srcset="/chl-assets/codex-hive-mark-1x.webp 1x, /chl-assets/codex-hive-mark-2x.webp 2x, /chl-assets/codex-hive-mark-3x.webp 3x"><img src="/chl-assets/codex-hive-mark-1x.png" srcset="/chl-assets/codex-hive-mark-1x.png 1x, /chl-assets/codex-hive-mark-2x.png 2x, /chl-assets/codex-hive-mark-3x.png 3x" width="26" height="32" alt="" decoding="async"></picture><span class="bc__t">Codex Hive <span class="bc__labs">Labs</span></span></a></li>
+      <li class="bc__item bc__item--academy"><a href="/" aria-label="Hive Academy"><span class="bc__t">Hive Academy</span><span class="bc__dots" aria-hidden="true">…</span></a></li>
+      <li class="bc__item bc__item--module"><a href="/math/">Math</a></li>
+      <li class="bc__item bc__item--extra"><span class="cur" aria-current="page">Balance</span></li>
+    </ol>
+    <span class="bc__badge">Preview</span>
+  </div>
+</nav>
+<!-- /chl-bc -->
+
+<main id="content" class="lab-shell">
+  <header class="lab-head">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Math lab<span class="gradepill">Grade 7</span></p>
+    <h1>Balance the <span class="gold">scale.</span></h1>
+    <p class="lede">A letter in an equation is a secret number, like the weights in a bag. An equals sign says both sides weigh the same. Guess first, test it, then say why it works.</p>
+  </header>
+  <noscript><p class="note">This lab needs JavaScript. Nothing is sent anywhere: it all runs in your browser.</p></noscript>
+  <div class="rounds" id="rounds" role="group"></div>
+  <ol class="rail" id="rail"></ol>
+  <div class="lab-grid">
+    <section class="lcard lstage" id="stage" aria-label="The picture for this round"></section>
+    <section class="lcard lcoach" id="coach" aria-label="Your turn"></section>
+  </div>
+  <details class="grownups">
+    <summary>For grown-ups</summary>
+    <div class="grownups__body">
+      <h3>What this lab is about</h3>
+      <p>In grade 7, letters start to stand for numbers and equations get solved. Two ideas trip many kids. One is that a letter is a label, like "x = apples", instead of a number. The other is that the equals sign means "the answer comes next" instead of "both sides are the same amount".</p>
+      <h3>The probe in round 1</h3>
+      <p>Round 1 asks <strong>8 + 4 = ? + 5</strong>. Many kids answer 12, or 17. The scale shows why 7 is the only number that keeps both sides level. Let them guess first and be wrong; the test is what teaches.</p>
+      <h3>Things to ask</h3>
+      <ul>
+        <li>What number is in the bag? How do you know?</li>
+        <li>Why can you take weights off both sides, but not off one side?</li>
+        <li>What happens to the scale if you put a different number in the bag?</li>
+      </ul>
+      <h3>How it works</h3>
+      <p>Every bag in one problem holds the same secret number. "Test a number in the bag" shows that only one number keeps the scale level. "Show me the next step" does one move at a time. Round 7 makes fresh equations at four levels, so there is no end to the practice. Nothing is scored or timed.</p>
+    </div>
+  </details>
+  <div class="lab-foot"><span>Your progress stays on this device. Nothing is sent to us.</span><button type="button" id="reset">Reset my progress in this lab</button></div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__inner">
+    <div class="foot__brand">
+      <img src="/assets/brand/academy-wordmark-dark-360.webp" width="240" height="35" alt="Hive Academy, a Codex Hive division" loading="eager">
+    </div>
+    <p>© 2026 Codex Hive Labs LLC · <a href="https://codex-hive.com">codex-hive.com</a></p>
+  </div>
+</footer>
+<script src="/math/labs/lab.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
