@@ -1,0 +1,143 @@
+{
+ "unit": "metres",
+ "axes": "x east, y up from the court's ground, z south",
+ "cubit": 0.4445,
+ "court": {
+  "length": 44.45,
+  "width": 22.225,
+  "height": 2.2225,
+  "gate_width": 8.89,
+  "pillars": 59,
+  "a": [
+   -22.225,
+   0.0,
+   0.0
+  ],
+  "b": [
+   22.225,
+   0.0,
+   0.0
+  ],
+  "gate": [
+   22.225,
+   0.0,
+   0.0
+  ]
+ },
+ "tent": {
+  "length": 13.335,
+  "width": 4.445,
+  "height": 4.445,
+  "board_width": 0.66675,
+  "boards": 48,
+  "sockets": 96,
+  "x0": -17.78,
+  "x1": -4.445,
+  "a": [
+   -17.78,
+   0.0,
+   0.0
+  ],
+  "b": [
+   -4.445,
+   0.0,
+   0.0
+  ],
+  "veil_x": -13.335
+ },
+ "altar": {
+  "c": [
+   8.001,
+   0.0,
+   -0.0
+  ],
+  "side": 2.223,
+  "h": 1.333
+ },
+ "laver": {
+  "c": [
+   -1.778,
+   0.0,
+   -0.0
+  ],
+  "r": 0.445,
+  "h": 0.667,
+  "size_given": false
+ },
+ "ark": {
+  "c": [
+   -15.558,
+   0.0,
+   -0.0
+  ],
+  "l": 1.111,
+  "w": 0.667,
+  "h": 0.667
+ },
+ "table": {
+  "c": [
+   -8.89,
+   0.0,
+   -1.333
+  ],
+  "l": 0.889,
+  "w": 0.445,
+  "h": 0.667
+ },
+ "lamp": {
+  "c": [
+   -8.89,
+   0.0,
+   1.333
+  ],
+  "h": 1.333,
+  "size_given": false
+ },
+ "incense": {
+  "c": [
+   -12.002,
+   0.0,
+   -0.0
+  ],
+  "s": 0.445,
+  "h": 0.889
+ },
+ "camp": {
+  "tents": 554,
+  "standards": 12,
+  "tribes": {
+   "1": {
+    "side": "east",
+    "names": [
+     "Judah",
+     "Issachar",
+     "Zebulun"
+    ]
+   },
+   "2": {
+    "side": "south",
+    "names": [
+     "Reuben",
+     "Simeon",
+     "Gad"
+    ]
+   },
+   "3": {
+    "side": "west",
+    "names": [
+     "Ephraim",
+     "Manasseh",
+     "Benjamin"
+    ]
+   },
+   "4": {
+    "side": "north",
+    "names": [
+     "Dan",
+     "Asher",
+     "Naphtali"
+    ]
+   }
+  }
+ }
+}
