@@ -180,3 +180,84 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
 
 /* the page footer's link must not rely on colour alone */
 .foot a{text-decoration:underline;text-underline-offset:3px}
+
+
+/* Academy visual alignment — shared charcoal, gold and illuminated interaction language. */
+body.tt{background:radial-gradient(ellipse at 55% 0%,#29251c55,transparent 42%),#111216;color:var(--text);--display:var(--head,Montserrat,system-ui,sans-serif);--line:#5e5039}
+body.tt::before,body.tt::after{display:none}
+body.tt .shell{max-width:1320px;padding:16px clamp(12px,3vw,30px) 54px}
+body.tt .hive-depth{--line:#6a5534}
+.trainer-nav{display:flex;flex-wrap:wrap;gap:7px;padding:0 0 16px;border-bottom:1px solid #3b3731;margin-bottom:22px}
+.trainer-nav a{font:600 12px/1.35 var(--head);color:#c8c7c3;text-decoration:none;padding:8px 13px;border:1px solid transparent;border-radius:7px;min-height:40px;display:inline-flex;align-items:center}
+.trainer-nav a[aria-current=page]{color:#f1d49a;background:#342a1e;border-color:#8b6e43}
+.trainer-nav a:hover,.trainer-nav a:focus-visible{color:#ffda91;border-color:#b59156}
+body.tt .brand{text-align:left;margin:0 0 18px}
+.brand__intro{display:flex;justify-content:space-between;align-items:center;gap:22px;margin-bottom:20px}
+.brand__intro .eyebrow,.sheet__copy .eyebrow{color:#d8b16c;font:700 11px/1.4 var(--head);letter-spacing:.16em;margin:0 0 9px}
+body.tt .brand__name{font:650 clamp(30px,4.7vw,54px)/1.1 var(--head);letter-spacing:-.035em;margin:0 0 10px;color:#f1eee7}
+.brand__intro .lede{font-size:clamp(14px,1.5vw,17px);max-width:720px;color:#c4c6cd;margin:0;line-height:1.65}
+.brand__intro .brand__badge{width:112px;flex:none;margin:0}
+.trainer-status{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px;padding:12px 14px;background:#1b1c22;border:1px solid #665638;border-radius:10px;color:#e5bc7c;font:600 12px/1.45 var(--head)}
+.trainer-status span:last-child{margin-left:auto;color:#c0c2ca;font-weight:500}
+.trainer-dot{width:7px;height:7px;border-radius:50%;background:#75d8ed;box-shadow:0 0 10px #75d8ed}
+body.tt .views{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:14px 0 0}
+body.tt .views button{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;min-height:68px;padding:12px 16px;border:1px solid #675638;background:#23232a;border-radius:9px;text-align:left;letter-spacing:normal;text-transform:none;color:#e4d9c3}
+.views button small{font:650 10px/1.35 var(--head);letter-spacing:.12em}
+.views button strong{font:700 17px/1.3 var(--head)}
+body.tt .views button[aria-current=page]{background:#e2b768;border-color:#ffe0a2;color:#111216;box-shadow:0 0 15px #e2b76865}
+body.tt .statbar{background:#1b1c22;border-radius:12px;box-shadow:none}
+body.tt .stat__v{color:#f1eee7}
+body.tt .panel{background:#1b1c22;border-radius:13px;box-shadow:0 10px 28px #0003,inset 0 1px 0 #ffffff09;border:1px solid #534937;min-width:0;padding:18px}
+body.tt .panel::after{display:none}
+body.tt .cols{grid-template-columns:minmax(215px,250px) minmax(0,1fr) minmax(215px,265px);gap:14px}
+body.tt .play{background:radial-gradient(ellipse at 50% 24%,#20313d70,transparent 66%),#151923}
+body.tt .eq{font:650 clamp(34px,4.8vw,70px)/1.15 var(--head);letter-spacing:-.05em;min-height:92px;align-content:center}
+body.tt .qmark{background:#101923;border:1px solid #8e744a;border-radius:9px;letter-spacing:normal}
+body.tt .ans input{background:#10151c;border-radius:8px;font-size:clamp(16px,2vw,21px)}
+body.tt .tiles button,body.tt .pad button,body.tt .bksp,body.tt .mode{background:#24262c;border-color:#67563b;border-radius:8px;transition:background .15s,border-color .15s,box-shadow .15s,color .15s}
+body.tt .tiles button[aria-pressed=true]{background:#e2b768;color:#111216;border-color:#ffe3a6;box-shadow:0 0 9px #e2b76845}
+body.tt .mode[aria-checked=true]{background:#3b3121;border-color:#e2b768;box-shadow:0 0 10px #e2b76835}
+body.tt .mode[aria-checked=true] .mode__ck{color:#ffe3a6}
+body.tt .bee{opacity:.65}
+body.tt .play.glow{box-shadow:inset 0 0 0 1px #e2b768,0 0 30px #e2b76655}
+body.tt .sheet{margin-top:20px;padding:clamp(14px,2.5vw,24px)}
+body.tt .sheet__in{display:grid;grid-template-columns:1fr;gap:16px}
+body.tt .sheet__copy{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(200px,1fr);gap:6px 24px;align-items:start}
+body.tt .sheet__copy .eyebrow,body.tt .sheet__copy h2,body.tt .sheet__copy .range,body.tt .sheet__copy .lead{grid-column:1}
+body.tt .sheet__copy h2{font:650 clamp(22px,3vw,30px)/1.2 var(--head);letter-spacing:-.025em;text-transform:none;color:#f1eee7;margin:0}
+body.tt .sheet__copy .range{justify-self:start;margin:0}
+body.tt .sheet__copy .lead{font-size:14px;line-height:1.55;margin:4px 0}
+.chart-inspector{grid-column:2;grid-row:1/4;padding:13px 16px;background:#0e1620;border:1px solid #6a583b;border-radius:9px;min-width:0}
+.chart-inspector__label{color:#e2b768;font:650 10px/1.4 var(--head);letter-spacing:.14em;margin:0 0 7px}
+body.tt .sheet__eq{font:650 clamp(19px,2.3vw,30px)/1.25 var(--head);font-variant-numeric:tabular-nums;margin:0;min-height:1.3em;color:#c8d2db;overflow-wrap:anywhere}
+body.tt .sheet__eq.is-on{color:#ffe0a2;text-shadow:0 0 18px #e2b7684d}
+.product-legend{grid-column:2;grid-row:4;min-width:0}
+.product-spectrum{height:8px;border-radius:4px;background:linear-gradient(90deg,#4cdbcf,#62da9d 22%,#b4d865 46%,#ffd064 68%,#ff8c7e);border:1px solid #ffffff30}
+.product-legend__labels{display:flex;justify-content:space-between;gap:8px;color:#c3c6cf;font:550 10px/1.4 var(--head);margin-top:5px}
+.chart-help{grid-column:1/-1;color:#b9c1cd;font-size:12px;margin:4px 0 0}
+body.tt .chart-scroll{padding:8px 5px 12px;overscroll-behavior-inline:contain;scrollbar-width:thin;scrollbar-color:#8a7049 #13161e}
+body.tt .mchart{min-width:652px;gap:5px}
+body.tt .mrow{grid-template-columns:44px repeat(12,minmax(44px,1fr));gap:5px}
+body.tt .mchart button{min-height:44px;border-radius:6px;border:1px solid #4a4c56;font:700 clamp(12px,1.25vw,16px)/1 var(--head);transition:background-color .14s,color .14s,border-color .14s,box-shadow .14s;position:relative}
+body.tt .mchart .head{background:#342b20;color:#f2d399;border-color:#8a7049}
+body.tt .mchart .rh{position:sticky;left:0;z-index:4;box-shadow:4px 0 8px #0b0e1666}
+body.tt .mchart .cell{background:var(--product-base,#21343a);color:#f5f1ea;border-color:var(--product-border,#52767b)}
+body.tt .mchart .head.hot{background:#e2b768;color:#111216;border-color:#ffe4aa;box-shadow:0 0 9px #e2b76865}
+body.tt .mchart .cell.on{background:var(--product-bright,#75d8ed);color:#111216;border-color:#f9e7bf;box-shadow:0 0 11px var(--product-glow,#75d8ed88);z-index:2}
+body.tt .mchart .cell.selected{outline:2px solid #fff0c2;outline-offset:1px;box-shadow:0 0 16px var(--product-glow,#75d8edaa);z-index:3}
+body.tt .mchart .cell.cross:not(.on){background:var(--product-cross,#344b50);border-color:var(--product-bright,#75d8ed)}
+body.tt dialog{background:#1b1c22;border-color:#665638}
+body.tt .heat{min-width:580px}
+body.tt button:focus-visible,body.tt a:focus-visible,body.tt input:focus-visible{outline:2px solid #87dff0;outline-offset:2px}
+@media(hover:hover) and (pointer:fine){
+body.tt .views button:hover,body.tt .tiles button:hover,body.tt .pad button:hover,body.tt .bksp:hover{background:#e2b768;color:#111216;border-color:#ffe3a6;box-shadow:0 0 14px #e2b76888}
+body.tt .mode:hover{border-color:#ffe3a6;background:#413522;box-shadow:0 0 12px #e2b76855}
+body.tt .mchart .cell:hover{background:var(--product-bright,#75d8ed);color:#111216;border-color:#fff2cf;box-shadow:0 0 16px var(--product-glow,#75d8edaa);z-index:3}
+}
+body.tt .mchart .cell:focus-visible{background:var(--product-bright,#75d8ed);color:#111216;z-index:3}
+@media(max-width:1050px){body.tt .cols{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}body.tt .cols .play{grid-column:1/-1;grid-row:1}body.tt .swipehint{display:block}}
+@media(max-width:650px){body.tt .cols{grid-template-columns:minmax(0,1fr)}body.tt .cols .play{grid-column:auto}body.tt .brand__intro{gap:10px}.brand__intro .brand__badge{width:68px}.trainer-status span:last-child{margin-left:0;width:100%}.trainer-nav{gap:3px;margin-bottom:16px}.trainer-nav a{padding:6px 8px;font-size:11px}body.tt .views button{padding:10px 8px;min-height:60px}.views button small{font-size:8px;letter-spacing:.03em}.views button strong{font-size:14px}body.tt .sheet__copy{grid-template-columns:1fr}body.tt .sheet__copy>*{grid-column:1!important;grid-row:auto!important}.chart-inspector{margin-top:5px}.product-legend{margin-top:4px}body.tt .eq{min-height:74px}body.tt .panel{padding:14px}body.tt .actions{flex-direction:row}body.tt .actions .btn{min-width:0;font-size:13px;padding:10px 6px}body.tt .stat__v{font-size:24px}}
+@media(prefers-reduced-motion:reduce){body.tt .mchart button,body.tt .tiles button,body.tt .pad button,body.tt .mode{transition:none}}
+
+/* Keep the shared Universal Learning typography independent of trainer headings. */
+body.tt .hive-depth h2{font:650 clamp(20px,3vw,30px)/1.25 system-ui,sans-serif;text-transform:none;letter-spacing:normal;color:#f1d49a;margin:0 0 10px}body.tt .hive-depth h3{font:650 clamp(19px,2.8vw,26px)/1.25 system-ui,sans-serif;text-transform:none;letter-spacing:normal;color:#f1d49a;margin:0 0 10px}

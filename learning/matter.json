@@ -1,0 +1,554 @@
+[
+  {
+    "id": "periodic",
+    "title": "Periodic table",
+    "url": "/science/matter/periodic/",
+    "subject": "Science",
+    "vocabulary": [
+      "element",
+      "proton",
+      "family",
+      "atomic number",
+      "configuration",
+      "isotope"
+    ],
+    "levels": [
+      {
+        "explanation": "Everything around us is made of tiny building pieces called atoms. Atoms come in different kinds called elements.",
+        "quest": "Find H and O. Are these the same kind of atom?",
+        "answer": "No. H is hydrogen and O is oxygen."
+      },
+      {
+        "explanation": "Each square is one element. The little number tells how many protons its atom has.",
+        "quest": "Find carbon and count its protons using its number.",
+        "answer": "Carbon has six protons."
+      },
+      {
+        "explanation": "Elements are ordered by proton count. Families often share chemical behavior. A neutral atom has as many electrons as protons.",
+        "quest": "Compare sodium and chlorine. How many electrons does each neutral atom have?",
+        "answer": "11 and 17 respectively."
+      },
+      {
+        "explanation": "Period and group organize electronic structure. Relative atomic weight is not the mass of a single isotope.",
+        "quest": "Inspect copper. Which group and period is it in?",
+        "answer": "Group 11, period 4."
+      },
+      {
+        "explanation": "Electron configurations describe occupied subshells, not paths. Copper has [Ar] 3d¹⁰ 4s¹; the table separates element weights from isotope masses.",
+        "quest": "Use the nuclear link for carbon. Why can carbon isotopes have different masses?",
+        "answer": "They have the same proton count but different neutron counts."
+      },
+      {
+        "explanation": "Evaluate periodic trends against the underlying data and conventional classifications. Configurations beyond uranium are not supplied; some standard atomic weights are intervals or unassigned.",
+        "quest": "Compare the copper shell populations to its configuration. Does their sum conserve electron count?",
+        "answer": "2 + 8 + 18 + 1 = 29. A shell-count diagram is not a many-electron wavefunction."
+      }
+    ]
+  },
+  {
+    "id": "materials",
+    "title": "Materials Atlas",
+    "url": "/science/matter/materials/",
+    "subject": "Science",
+    "vocabulary": [
+      "atom",
+      "pattern",
+      "crystal",
+      "lattice",
+      "coordination",
+      "phase"
+    ],
+    "levels": [
+      {
+        "explanation": "Tiny atoms can be arranged in patterns. Ice and water are made of the same kind of tiny molecule.",
+        "quest": "Look at ice and then water in the phase lab. Does the substance change its name?",
+        "answer": "Both are water, in different states."
+      },
+      {
+        "explanation": "Carbon atoms can make diamond or graphite. Their different arrangements help give them different properties.",
+        "quest": "Switch between diamond and graphite. Which one looks layered?",
+        "answer": "Graphite."
+      },
+      {
+        "explanation": "A crystal repeats an atomic pattern. Water can be solid, liquid or gas as temperature changes.",
+        "quest": "Turn a crystal and add repeated cells. What stays the same?",
+        "answer": "The local repeating pattern."
+      },
+      {
+        "explanation": "Compare diamond, graphite, copper, iron and rock salt. Nearest-neighbor patterns differ, and displayed metal links are not localized chemical bonds.",
+        "quest": "Compare copper and alpha iron. Do they have the same cubic lattice?",
+        "answer": "No. Copper is face-centered cubic; alpha iron is body-centered cubic."
+      },
+      {
+        "explanation": "The conventional cell is not always a primitive cell. Coordination describes the number of nearest neighbors. At about 1 atm water changes phase near 0°C and 100°C.",
+        "quest": "Change the displayed cell count. Does that change the coordination of a bulk interior atom?",
+        "answer": "No. It changes the illustrated specimen size, not the bulk structure."
+      },
+      {
+        "explanation": "Treat crystal geometry as an idealized periodic model, not a force-field or electronic-structure calculation. The water view is schematic, not molecular dynamics.",
+        "quest": "Design a comparison of diamond and graphite that separates geometry from a predicted mechanical property.",
+        "answer": "Compare coordination and layering first; hardness requires additional physical evidence or a model of bonding and deformation."
+      }
+    ]
+  },
+  {
+    "id": "thermodynamics",
+    "title": "Thermodynamics",
+    "url": "/science/matter/thermodynamics/",
+    "subject": "Science",
+    "vocabulary": [
+      "heat",
+      "temperature",
+      "pressure",
+      "work",
+      "latent heat",
+      "entropy"
+    ],
+    "levels": [
+      {
+        "explanation": "Heat can warm things up. Ice can turn into water, and water can turn into vapor.",
+        "quest": "Open the water lab and pick Ice, then Liquid. What changes?",
+        "answer": "The state of the water changes."
+      },
+      {
+        "explanation": "Air takes up room. Squeezing it can change its pressure. Warm things can pass energy to cooler things.",
+        "quest": "Run thermal exchange. Which body cools when A starts hotter than B?",
+        "answer": "A cools and B warms."
+      },
+      {
+        "explanation": "A gas has temperature, volume and pressure. Adding heat during melting can change ice into water without raising its temperature.",
+        "quest": "Choose Melting in the water lab. What temperature is shown?",
+        "answer": "0°C in this model at one atmosphere."
+      },
+      {
+        "explanation": "Compare isothermal, adiabatic, isochoric and isobaric changes. Heat and work transfer energy; latent heat changes phase fraction.",
+        "quest": "Compress adiabatically. Does the gas receive heat?",
+        "answer": "No. Work done on the gas increases internal energy."
+      },
+      {
+        "explanation": "For one mole of ideal monatomic gas, PV = RT and ΔU = Q − W, with W positive for work by the gas. Isothermal expansion has ΔU = 0.",
+        "quest": "Double the volume isothermally. What happens to pressure and Q − W?",
+        "answer": "Pressure halves and Q − W = 0."
+      },
+      {
+        "explanation": "Test the analytical models against their assumptions. The two-body exchange conserves energy and produces nonnegative total entropy; the water curve uses rounded heat capacities.",
+        "quest": "Set equal initial temperatures in thermal exchange. What is the predicted heat flow and entropy change?",
+        "answer": "Both are zero in the isolated lumped model."
+      }
+    ]
+  },
+  {
+    "id": "electromagnetism",
+    "title": "Electromagnetism",
+    "url": "/science/matter/electromagnetism/",
+    "subject": "Science",
+    "vocabulary": [
+      "charge",
+      "field",
+      "current",
+      "induction",
+      "resistance",
+      "superposition"
+    ],
+    "levels": [
+      {
+        "explanation": "Things with electric charge can push or pull without touching. Electricity can also make a magnetic field.",
+        "quest": "Switch between opposite and like charges. Do the arrows change?",
+        "answer": "Yes. The field pattern changes."
+      },
+      {
+        "explanation": "Electric fields show which way a tiny positive test charge would be pushed. A wire with current has a magnetic field around it.",
+        "quest": "Reverse a wire's current. What changes?",
+        "answer": "The magnetic field direction reverses."
+      },
+      {
+        "explanation": "Changing magnetic flux through a coil can make a voltage. Electric circuits carry current through resistors.",
+        "quest": "Set the generator rotation to zero. What happens to induced voltage?",
+        "answer": "It becomes zero."
+      },
+      {
+        "explanation": "Fields from multiple sources add as vectors. Series resistors share current; parallel branches share voltage.",
+        "quest": "Compare the two circuit types with the same resistors. Which has lower equivalent resistance?",
+        "answer": "Parallel."
+      },
+      {
+        "explanation": "Coulomb fields scale as 1/r², infinite-wire fields as 1/r, and induced EMF is −d(NΦ)/dt. Ohm's law is V = IR.",
+        "quest": "Double the source distance in the single-charge reference. How does field strength change?",
+        "answer": "It becomes one quarter."
+      },
+      {
+        "explanation": "The laboratory assumes point charges, infinite wires, prescribed rotation and ideal resistors. Motor torque is independent of generator loading.",
+        "quest": "Check power conservation in a parallel circuit using V, total current and both branch currents.",
+        "answer": "VI = VI₁ + VI₂ because I = I₁ + I₂; real losses and coupled motor dynamics are omitted."
+      }
+    ]
+  },
+  {
+    "id": "optics",
+    "title": "Optics & Light",
+    "url": "/science/matter/optics/",
+    "subject": "Science",
+    "vocabulary": [
+      "light",
+      "reflection",
+      "refraction",
+      "prism",
+      "diffraction",
+      "polarization"
+    ],
+    "levels": [
+      {
+        "explanation": "Light helps us see. It can bounce, bend and show many colors.",
+        "quest": "Open the prism. Can you find red and blue light?",
+        "answer": "Both appear in the separated spectrum."
+      },
+      {
+        "explanation": "A mirror bounces light. A clear material can bend a beam. A lens can make an image.",
+        "quest": "Switch between air to glass and glass to air. Does the bend change?",
+        "answer": "Yes, the bend depends on the two materials."
+      },
+      {
+        "explanation": "A prism separates wavelengths because different colors bend by different amounts. Narrow openings make light spread into patterns.",
+        "quest": "Change the wavelength in the double-slit experiment. What changes?",
+        "answer": "The spacing of the bright fringes changes."
+      },
+      {
+        "explanation": "Reflection and refraction angles are measured from the normal. Total internal reflection can occur from a higher to a lower refractive index.",
+        "quest": "Choose glass to air and increase the angle. When does the transmitted beam disappear?",
+        "answer": "Above the critical angle, about 41.8° for 1.5 to 1."
+      },
+      {
+        "explanation": "Use Snell's law, the thin-lens equation and the approximate fringe spacing λL/d. Photon energy is hc/λ.",
+        "quest": "Set a 10 cm converging lens and 30 cm object distance. Where is the image?",
+        "answer": "15 cm beyond the lens, inverted."
+      },
+      {
+        "explanation": "Compare geometric optics with the scalar Fraunhofer approximation and a classical plane wave. Display color is approximate; the prism uses a Cauchy model.",
+        "quest": "Double slit separation at fixed wavelength and screen distance. Compare predicted fringe spacing.",
+        "answer": "It halves in the small-angle approximation. The finite slit width still sets the envelope."
+      }
+    ]
+  },
+  {
+    "id": "fields",
+    "title": "Quantum Field Atlas",
+    "url": "/science/matter/quantum-fields/",
+    "subject": "Science",
+    "vocabulary": [
+      "field",
+      "wave",
+      "mode",
+      "quantum",
+      "vacuum",
+      "symmetry"
+    ],
+    "levels": [
+      {
+        "explanation": "A field is something we can describe at many places. A wave can carry a change from one place to another.",
+        "quest": "Play the field wave. Is the ribbon shape always the same?",
+        "answer": "No, the field changes as time passes."
+      },
+      {
+        "explanation": "A wave can carry energy. In quantum physics, some kinds of energy changes come in steps called quanta.",
+        "quest": "Open the quantum mode and choose the vacuum. How many quanta does it show?",
+        "answer": "Zero quanta in that mode."
+      },
+      {
+        "explanation": "A classical field value is different from a quantum probability. A vacuum state has zero quanta in the mode but still has uncertainty.",
+        "quest": "Compare vacuum and a number state with two quanta. Does the probability shape change?",
+        "answer": "Yes, but the graph is not a particle position map."
+      },
+      {
+        "explanation": "Massive and massless free-field modes have different dispersion. A quantum mode has discrete energy levels. A symmetric potential can have many equally low minima.",
+        "quest": "Change the mass parameter and compare group velocity. Which is faster at fixed positive momentum?",
+        "answer": "The massless mode travels at c; the massive mode is slower."
+      },
+      {
+        "explanation": "In natural units ω² = k² + m² and Eₙ = (n + ½)ω. Number states have fixed occupation; coherent states have a Poisson distribution.",
+        "quest": "For ω = 2 and n = 3, find the total and excitation energies.",
+        "answer": "Total energy is 7; excitation energy above vacuum is 6."
+      },
+      {
+        "explanation": "The finite Fourier solution conserves Klein–Gordon energy. The O(2) potential is a global-symmetry toy model, not the electroweak gauge theory.",
+        "quest": "Set a = −1 and b = 1; rotate the chosen vacuum. Does the potential minimum change?",
+        "answer": "No. Radius 1 and energy −0.25 are orientation-independent. Angular curvature vanishes in this toy model."
+      }
+    ]
+  },
+  {
+    "id": "mechanics",
+    "title": "Mechanics & Relativity",
+    "url": "/science/matter/mechanics/",
+    "subject": "Science",
+    "vocabulary": [
+      "motion",
+      "gravity",
+      "orbit",
+      "spacetime",
+      "proper time",
+      "redshift"
+    ],
+    "levels": [
+      {
+        "explanation": "Gravity pulls things toward Earth. A thrown ball follows a curved path. Clocks can also tick at different rates.",
+        "quest": "Try the Earth and Moon launch buttons. Where does the ball go farther?",
+        "answer": "The Moon, in the same no-air model."
+      },
+      {
+        "explanation": "A push changes motion. A spring pulls back when stretched. An orbit is motion around a massive object.",
+        "quest": "Watch an orbit. Does the object stay at the same distance in an oval orbit?",
+        "answer": "No, its distance changes."
+      },
+      {
+        "explanation": "Speed, direction and gravity determine trajectories. A spring trades motion energy with stored energy. A fast traveler can age less than a person at home.",
+        "quest": "Set the trip speed to 80% of light speed and home time to 10 years. How much does the ship age?",
+        "answer": "6 years in the idealized round trip."
+      },
+      {
+        "explanation": "An ellipse has a central mass at one focus. Orbit speed increases near periapsis. Proper time measures elapsed time along a worldline.",
+        "quest": "Compare periapsis and apoapsis speeds.",
+        "answer": "Speed is greater at periapsis."
+      },
+      {
+        "explanation": "Use F = −kx, orbital specific energy ε = −GM/(2a), and γ = 1/√(1−β²). Static gravitational clock rates depend on rₛ/r.",
+        "quest": "Set orbital eccentricity to zero. What happens to radius and speed?",
+        "answer": "Both become constant in the Newtonian circular orbit."
+      },
+      {
+        "explanation": "Distinguish Newtonian test-particle orbits, special relativistic worldlines and static Schwarzschild exterior clocks. The potential well is not a spacetime embedding; wormholes are hypothetical and not simulated.",
+        "quest": "At r = 4rₛ, calculate the static clock factor relative to infinity.",
+        "answer": "√(3/4) ≈ 0.866. The observer must remain outside the horizon and material surface."
+      }
+    ]
+  },
+  {
+    "id": "molecular",
+    "title": "Molecular Atlas",
+    "url": "/science/matter/molecular/Molecular_Atlas.html",
+    "subject": "Science",
+    "vocabulary": [
+      "molecule",
+      "bond",
+      "nucleus",
+      "orbital",
+      "overlap",
+      "node"
+    ],
+    "levels": [
+      {
+        "explanation": "Atoms can join to make molecules. Water is made of molecules.",
+        "quest": "Find water in the molecule library. How many atom markers are in one water molecule?",
+        "answer": "Three: two hydrogen and one oxygen."
+      },
+      {
+        "explanation": "A molecule has atoms arranged in a shape. A bond helps hold atoms together.",
+        "quest": "Compare water and carbon dioxide. Which model is bent?",
+        "answer": "Water."
+      },
+      {
+        "explanation": "The model of H₂⁺ has two protons and one electron. Its cloud shows where that electron may be detected.",
+        "quest": "Compare bonding and antibonding clouds. Which has a gap between the protons?",
+        "answer": "The antibonding state has a node between them."
+      },
+      {
+        "explanation": "Combining atomic wavefunctions can produce bonding and antibonding molecular states. Wavefunction sign is not electric charge.",
+        "quest": "Change the separation between the nuclei. Does orbital overlap change?",
+        "answer": "Yes, it generally decreases as separation grows."
+      },
+      {
+        "explanation": "For the minimal H₂⁺ basis, ψ± = (φA ± φB)/√[2(1±S)]. Density is ",
+        "quest": "ψ",
+        "answer": "²; geometry rods are not electron density."
+      },
+      {
+        "explanation": "Assess the fixed-nuclei minimal 1s LCAO approximation. The energy curve is approximate, and other library molecules supply geometry only.",
+        "quest": "Explain why the calculated bonding minimum cannot be treated as an exact molecular prediction.",
+        "answer": "The unoptimized basis and fixed nuclei approximate the electronic problem; further basis and nuclear-motion corrections are needed."
+      }
+    ]
+  },
+  {
+    "id": "atomic",
+    "title": "Quantum Atomic Atlas",
+    "url": "/science/matter/atomic/Quantum_Atomic_Explorer.html",
+    "subject": "Science",
+    "vocabulary": [
+      "atom",
+      "electron",
+      "nucleus",
+      "orbital",
+      "probability",
+      "wavefunction"
+    ],
+    "levels": [
+      {
+        "explanation": "An atom is very tiny. It has a center called a nucleus. An electron can be found around it.",
+        "quest": "Look at the glowing cloud. Is every dot a different electron?",
+        "answer": "No. The model shows possible places for one electron."
+      },
+      {
+        "explanation": "An electron does not move like a little planet on a fixed track. The cloud tells where it is more likely to be found.",
+        "quest": "Switch from 1s to a 2p state. Is the cloud still round?",
+        "answer": "No. A 2p real orbital has two lobes."
+      },
+      {
+        "explanation": "Hydrogen has one proton and one electron. Different quantum states have different energies and shapes.",
+        "quest": "Compare two hydrogen orbitals. What does a region with very little density mean?",
+        "answer": "The electron is less likely to be detected there."
+      },
+      {
+        "explanation": "Hydrogen states are labeled n, l and a magnetic-state basis. A node is a place where the wavefunction vanishes. Light can carry energy between states.",
+        "quest": "Choose a hydrogen emission transition. Does changing the pair of levels change the photon energy?",
+        "answer": "Yes, the energy difference determines photon energy."
+      },
+      {
+        "explanation": "Hydrogenic bound-state energies are approximately −13.6/n² eV. Position probability density is ",
+        "quest": "ψ",
+        "answer": "²; phase-sign colors are not charge."
+      },
+      {
+        "explanation": "Compare normalized Coulomb eigenfunctions, radial and angular nodes, and real basis states. Infinite nuclear mass and nonrelativistic approximations limit the spectrum.",
+        "quest": "Explain why changing display cutoff does not change the physical orbital.",
+        "answer": "It filters displayed probability samples only, not ψ or its normalization."
+      }
+    ]
+  },
+  {
+    "id": "nuclear",
+    "title": "Nuclear Atlas",
+    "url": "/science/matter/nuclear/Nuclear_Atlas.html",
+    "subject": "Science",
+    "vocabulary": [
+      "proton",
+      "neutron",
+      "isotope",
+      "decay",
+      "binding energy",
+      "fusion"
+    ],
+    "levels": [
+      {
+        "explanation": "Atoms have a tiny center. Many centers contain protons and neutrons.",
+        "quest": "Pick hydrogen and helium. Which has more protons?",
+        "answer": "Helium has two; hydrogen has one."
+      },
+      {
+        "explanation": "Atoms of the same element can have different numbers of neutrons. These are called isotopes.",
+        "quest": "Choose hydrogen isotopes. What stays the same?",
+        "answer": "One proton stays the same."
+      },
+      {
+        "explanation": "Some nuclei change over time. Fusion can join light nuclei into a heavier nucleus and release energy.",
+        "quest": "Watch the fusion storyboard. Which nucleus is made?",
+        "answer": "Helium-4, along with a neutron."
+      },
+      {
+        "explanation": "Binding energy measures the mass difference between a nucleus and separated constituents. Half-life describes how a large group of unstable nuclei decreases.",
+        "quest": "After one half-life, about what fraction remains?",
+        "answer": "About half on average, not exactly half in every random sample."
+      },
+      {
+        "explanation": "Use B ≈ Δm × 931.494 MeV/u, with atomic masses and approximate electron cancellation. The D–T reaction releases about 17.59 MeV.",
+        "quest": "What does B/A measure?",
+        "answer": "Binding energy per nucleon, not total energy."
+      },
+      {
+        "explanation": "Distinguish measured-mass calculations from schematic nucleon geometry, independent decay sampling and a fusion reaction storyboard. No reactor yield is computed.",
+        "quest": "At two half-lives, what is expected survival of 120 initial parents?",
+        "answer": "30 on average; statistical variation and branching limitations remain."
+      }
+    ]
+  },
+  {
+    "id": "particle",
+    "title": "Particle Atlas",
+    "url": "/science/matter/particle/Particle_Atlas.html",
+    "subject": "Science",
+    "vocabulary": [
+      "quark",
+      "proton",
+      "neutron",
+      "charge",
+      "Standard Model",
+      "confinement"
+    ],
+    "levels": [
+      {
+        "explanation": "Protons and neutrons have smaller ingredients called quarks. Scientists use models to learn about them.",
+        "quest": "Compare the proton and neutron. Are their quark labels the same?",
+        "answer": "No. They have different combinations."
+      },
+      {
+        "explanation": "A proton has two up quarks and one down quark in its valence description. A neutron has one up and two down.",
+        "quest": "Find the neutron model. How many down-quark labels are there?",
+        "answer": "Two."
+      },
+      {
+        "explanation": "The Standard Model describes known particle types and interactions other than gravity. Quarks are not little colored balls.",
+        "quest": "Change the color labels in a hadron. Does its electric charge change?",
+        "answer": "No. The color labels are not optical color or electric charge."
+      },
+      {
+        "explanation": "A proton has valence charge +1; a neutron has zero. In beta-minus decay, a neutron can become a proton, electron and electron antineutrino.",
+        "quest": "Count the total electric charge after neutron decay.",
+        "answer": "+1 − 1 + 0 = 0."
+      },
+      {
+        "explanation": "Valence bookkeeping is not the full QCD state. The weak beta-decay diagram includes a virtual W⁻. Color singlets describe physical hadrons.",
+        "quest": "Sum the proton valence charges in units of e.",
+        "answer": "2/3 + 2/3 − 1/3 = +1."
+      },
+      {
+        "explanation": "Distinguish valence flavor accounting, sea and gluon degrees of freedom, and physical singlet states. No parton distributions, QCD field dynamics or decay rates are solved.",
+        "quest": "Why can't exploded marker positions be used to infer a proton's radius?",
+        "answer": "Marker positions and sizes are schematic; a radius requires measured or calculated distributions."
+      }
+    ]
+  },
+  {
+    "id": "hl3",
+    "title": "HL-3 Fusion Laboratory",
+    "url": "/science/matter/research/HL3_Explorer.html",
+    "subject": "Science",
+    "vocabulary": [
+      "plasma",
+      "magnet",
+      "confinement",
+      "flux surface",
+      "equilibrium",
+      "synthetic data"
+    ],
+    "levels": [
+      {
+        "explanation": "Plasma is a very special kind of matter with charged pieces. Magnets can help guide it.",
+        "quest": "Look at the ring-shaped machine. Is the picture a live camera?",
+        "answer": "No. It is a science model."
+      },
+      {
+        "explanation": "A tokamak uses magnetic fields to help hold hot plasma away from the walls. This lesson shows computer reference pictures.",
+        "quest": "Turn the wall and flux surfaces on and off. Are they the same thing?",
+        "answer": "No. The wall is the vessel; flux surfaces describe magnetic geometry."
+      },
+      {
+        "explanation": "Scientists compare different magnetic configurations. The stored reference cases are not new measurements.",
+        "quest": "Switch between fixed-boundary and diverted cases. Do their shapes differ?",
+        "answer": "Yes. They are separate stored configurations."
+      },
+      {
+        "explanation": "Flux surfaces, separatrix, X-point and strike points describe distinct magnetic features. The synthetic timeline does not evolve the stored equilibrium geometry.",
+        "quest": "Turn on the separatrix and X-point in the diverted case. What do they identify?",
+        "answer": "A boundary between magnetic regions and a point where the poloidal field vanishes in that representation."
+      },
+      {
+        "explanation": "Fixed-boundary and diverted equilibria use different numerical setups; the viewer displays imported cases rather than solving equilibrium live.",
+        "quest": "Change the synthetic time index. Does it recompute the equilibrium?",
+        "answer": "No. The equilibrium remains a stored reference."
+      },
+      {
+        "explanation": "Audit provenance and distinguish equilibrium geometry, synthetic discharge telemetry and experimental shot reconstruction. No fusion yield or FTF validation is inferred.",
+        "quest": "What additional evidence would be needed to assess real confinement performance?",
+        "answer": "Calibrated shot data, uncertainties, matched model predictions and independent comparison; the displayed synthetic cases alone are insufficient."
+      }
+    ]
+  }
+]

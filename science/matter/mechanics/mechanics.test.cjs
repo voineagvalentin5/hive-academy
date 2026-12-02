@@ -1,0 +1,16 @@
+'use strict';const M=require('./mechanics-core.js'),assert=require('node:assert/strict');let n=0;const near=(a,b,t=1e-8)=>assert.ok(Math.abs(a-b)<=t*Math.max(1,Math.abs(b)),a+' != '+b),check=(s,f)=>{f();n++;console.log('PASS '+s)};
+check('projectile range',()=>near(M.projectile(20,45,9.81,0,99).range,400/9.81));
+check('projectile ground impact',()=>{let s=M.projectile(20,30,9.81,4,99);near(s.y,0);near(s.x,s.range)});
+check('projectile energy conservation',()=>{for(let t=0;t<5;t+=.1){let s=M.projectile(20,60,9.81,3,t,2);near(s.KE+s.PE,400+2*9.81*3)}});
+check('oscillator period',()=>near(M.oscillator(2,8,3,0).period,Math.PI));
+check('oscillator force and energy',()=>{for(let t=0;t<10;t+=.1){let s=M.oscillator(2,8,3,t);near(s.KE+s.PE,s.total);near(s.F,-8*s.x)}});
+check('circular orbit',()=>{let s=M.kepler(10,0,100,2);near(s.r,10);near(s.v,Math.sqrt(10))});
+check('Kepler equation and conservation',()=>{for(let e of [0,.4,.8])for(let t=0;t<100;t+=.5){let s=M.kepler(10,e,100,t);near(s.E-e*Math.sin(s.E),s.M);near(s.KE+s.PE,s.total);near(s.x*s.vy-s.y*s.vx,s.h);near(Math.hypot(s.x,s.y),s.r)}});
+check('periapsis and apoapsis',()=>{let s=M.kepler(10,.6,100,0);near(s.r,4);near(M.kepler(10,.6,100,s.period/2).r,16)});
+check('Kepler third law',()=>{let p=M.kepler(10,.2,100,0).period,q=M.kepler(20,.2,100,0).period;near(q/p,Math.sqrt(8))});
+check('Lorentz factor and trip',()=>{let s=M.relativity(.8,10);near(s.gamma,5/3);near(s.proper,6);near(s.distance,4);near(s.delta,4)});
+check('relativistic rest limit',()=>{let s=M.relativity(0,10);near(s.gamma,1);near(s.proper,10);near(s.KE,0)});
+check('energy momentum invariant',()=>{let s=M.relativity(.95,10);near(s.gamma*s.gamma-s.momentum*s.momentum,1)});
+check('static Schwarzschild clock',()=>{let m=M.EARTH,rs=2*M.G*m/M.C**2,s=M.schwarzschild(m,4*rs);near(s.f,Math.sqrt(.75));near(s.redshift,1/Math.sqrt(.75)-1);near(s.lossPerDay,86400*(1-s.f));assert.ok(M.schwarzschild(m,rs*.99)===null)});
+check('Earth surface weak-field clock',()=>{let s=M.schwarzschild(M.EARTH,M.RE);near(s.lossPerDay,60.1e-6,1e-7);assert.ok(s.f<1)});
+console.log(n+' tests passed');
