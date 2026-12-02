@@ -1,0 +1,16 @@
+'use strict';const F=require('./field-core.js'),assert=require('node:assert/strict');let n=0;const near=(a,b,t=1e-8)=>assert.ok(Math.abs(a-b)<=t*Math.max(1,Math.abs(b)),a+' != '+b),check=(s,f)=>{f();n++;console.log('PASS '+s)};
+check('massless dispersion',()=>{near(F.dispersion(2,0).w,2);near(F.dispersion(2,0).group,1)});
+check('massive group velocity and rest energy',()=>{let d=F.dispersion(3,4);near(d.w,5);near(d.group,.6);near(F.dispersion(0,4).w,4)});
+check('group derivative',()=>{let k=2,m=1,h=1e-5;near((F.omega(k+h,m)-F.omega(k-h,m))/(2*h),F.dispersion(k,m).group)});
+check('periodic field',()=>{let a=F.modes(1,2,.6,1);near(F.field(3,2,a).v,F.field(43,2,a).v)});
+check('initial amplitude',()=>{near(F.field(-10,0,F.modes(1,2,.6,2)).v,2)});
+check('Klein-Gordon residual',()=>{let a=F.modes(1,2,.4,1),x=2,t=3,h=1e-3,v=F.field(x,t,a).v,tt=(F.field(x,t+h,a).v+F.field(x,t-h,a).v-2*v)/h**2,xx=(F.field(x+h,t,a).v+F.field(x-h,t,a).v-2*v)/h**2;near(tt-xx+v,0,1e-5)});
+check('integrated classical energy conservation',()=>{let m=1.3,a=F.modes(m,2,.5,1);for(let t of [0,3,9]){let E=0;for(let j=0;j<1024;j++){let s=F.field(-20+40*j/1024,t,a);E+=.5*(s.dt**2+s.dx**2+m*m*s.v*s.v)*40/1024}near(E,F.energy(a))}});
+check('vacuum energy and variance',()=>{let s=F.oscillator(0,2);near(s.E,1);near(s.excitation,0);near(s.qVariance,.25)});
+check('equal quantum energy steps',()=>{near(F.oscillator(4,3).E-F.oscillator(3,3).E,3)});
+check('number probability normalization and moments',()=>{for(let n=0;n<=10;n++){let p=0,v=0;for(let j=0;j<4000;j++){let q=-10+(j+.5)*.005,d=F.numberDensity(q,n)*.005;p+=d;v+=d*q*q}near(p,1,1e-7);near(v,n+.5,1e-7)}});
+check('coherent density vacuum limit',()=>{near(F.coherent(.7,0,2),F.numberDensity(.7,0))});
+check('Poisson occupation statistics',()=>{let p=0,mean=0;for(let n=0;n<80;n++){let x=F.poisson(n,5);p+=x;mean+=n*x}near(p,1);near(mean,5)});
+check('symmetric potential',()=>{near(F.minima(2,1).r,0);near(F.minima(2,1).curvature,2)});
+check('broken potential and rotational symmetry',()=>{let s=F.minima(-2,.5);near(s.r,2);near(s.V,-2);near(s.curvature,4);near(s.angular,0);near(F.potential(0,2,-2,.5),s.V);near(F.potential(Math.sqrt(2),Math.sqrt(2),-2,.5),s.V)});
+console.log(n+' tests passed');
