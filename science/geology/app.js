@@ -9,6 +9,10 @@ const SURFACE = 1.42;
 const GAP = 1.15;
 const AZ0 = GAP / 2;
 const AZ1 = Math.PI * 2 - GAP / 2;
+// The wedge opens toward the camera's home side. Turning is limited to this arc so the cutaway never swings out of view.
+const THETA_MID = 0.72;
+const THETA_SPAN = 0.8;
+const clampTheta = (t) => Math.max(THETA_MID - THETA_SPAN, Math.min(THETA_MID + THETA_SPAN, t));
 const SUN = new THREE.Vector3(0.72, 0.22, -0.55).normalize();
 
 const LAYERS = [
@@ -454,7 +458,7 @@ function init3D() {
     },
     plates(on) { plates.visible = on; poke(); },
     drag(dx, dy) {
-      target.theta -= dx * 0.0055;
+      target.theta = clampTheta(target.theta - dx * 0.0055);
       target.phi = Math.max(0.35, Math.min(Math.PI - 0.35, target.phi - dy * 0.0055));
       view.theta = target.theta;
       view.phi = target.phi;
