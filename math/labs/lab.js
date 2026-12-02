@@ -93,6 +93,7 @@
       .replace(/\s*×\s*/g, ' times ')
       .replace(/\s*÷\s*/g, ' divided by ')
       .replace(/\s*[−–]\s*(?=\d|x\b)/g, ' minus ')
+      .replace(/\s*≠\s*/g, ' is not equal to ')
       .replace(/\s*=\s*/g, ' equals ')
       .replace(/\s*\+\s*/g, ' plus ')
       .replace(/\s+/g, ' ')

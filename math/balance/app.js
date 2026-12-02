@@ -299,8 +299,9 @@
       var v = E.solved(cur);
       var shown = xTry != null ? xTry : (v !== null ? v : null);
       scale.show(cur, { xTry: xTry, bagText: shown != null ? String(shown) : 'x' });
-      eq.textContent = E.equation(cur);
-      if (xTry != null) eq.appendChild(el('span', { class: 'eq-note', text: '(testing a number in the bag)' }));
+      eq.textContent = cur.broken ? E.equation(cur).replace(' = ', ' ≠ ') : E.equation(cur); // after a change to one side only, the sides are no longer equal
+      if (cur.broken) eq.appendChild(el('span', { class: 'eq-note', text: '(not equal any more: press Undo)' }));
+      else if (xTry != null) eq.appendChild(el('span', { class: 'eq-note', text: '(testing a number in the bag)' }));
       stateLine(line, E.diff(cur, xTry));
       contents.textContent = 'Left pan: ' + E.sideWords(cur.L) + '. Right pan: ' + E.sideWords(cur.R) + '.';
       off(undo, hist.length === 0);
