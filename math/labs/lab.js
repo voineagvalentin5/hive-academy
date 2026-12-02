@@ -246,6 +246,8 @@
       stopSpeaking();
       var round = rounds[idx];
       paint();
+      // the "Give us your feedback" form reads this to say where the learner was (nothing is sent anywhere by this)
+      els.coach.setAttribute('data-hfb-context', 'Round ' + (idx + 1) + ' of ' + rounds.length + ': ' + round.title + ' (' + STEPS[step] + ')');
       clear(els.coach);
       var api = {
         round: round, index: idx, step: step, steps: STEPS, coach: els.coach, stage: els.stage, scratch: scratch,

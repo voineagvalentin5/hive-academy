@@ -2,7 +2,7 @@
    Network first, so a new version shows up right away; if the network is slow (3 seconds) or gone, the copy kept on this
    device is used instead. Only same-origin GET requests are stored. Nothing from another host is ever cached or fetched.
    Change CACHE when the file list changes. */
-var CACHE = "hive-math-v1";
+var CACHE = "hive-math-v2";
 var CORE = [
   "/math/", "/math/math.css", "/math/landing.js", "/math/offline.js",
   "/math/labs/lab.css", "/math/labs/lab.js",
@@ -10,7 +10,7 @@ var CORE = [
   "/math/balance/", "/math/balance/app.css", "/math/balance/engine.js", "/math/balance/app.js",
   "/math/graphs/", "/math/graphs/app.css", "/math/graphs/engine.js", "/math/graphs/app.js",
   "/math/times-tables/", "/math/times-tables/app.css", "/math/times-tables/engine.js", "/math/times-tables/app.js",
-  "/styles.css", "/assets/fonts/montserrat-var.woff2",
+  "/styles.css", "/feedback.js", "/assets/fonts/montserrat-var.woff2",
   "/chl-assets/codex-hive-mark-1x.webp", "/chl-assets/codex-hive-mark-2x.webp", "/chl-assets/codex-hive-mark-1x.png",
   "/assets/brand/academy-wordmark-dark-360.webp", "/assets/badges/math-256.webp", "/assets/badges/math-512.webp",
   "/assets/badges/math-256.png", "/favicon.ico"
