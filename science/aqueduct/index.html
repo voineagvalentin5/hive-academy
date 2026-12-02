@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en" data-lesson="science" data-world="/history/pont-du-gard/world.js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="googlebot" content="noindex, nofollow">
+<title>Water that runs downhill · Science · Hive Academy</title>
+<meta name="description" content="A Science lesson about the Roman aqueduct at the Pont du Gard: no pumps, a very gentle slope, hard water that left limescale, and arches that carry their weight. Look around the bridge in 360°. The pictures are a 3D model made from its published dimensions.">
+<meta name="theme-color" content="#111216">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/montserrat-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="/tour/vendor/build/three.module.js">
+<link rel="modulepreload" href="/tour/vendor/build/three.core.js">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/lesson.css">
+<link rel="stylesheet" href="/lesson3d/lesson3d.css">
+<script type="importmap">{"imports":{"three":"/tour/vendor/build/three.module.js","three/addons/":"/tour/vendor/jsm/"}}</script>
+<noscript><style>.pano__boot{display:none}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the aqueduct lesson</a>
+<!-- chl-bc -->
+<nav class="bc bc--deep" aria-label="Breadcrumb">
+  <div class="bc__in">
+    <ol class="bc__list" id="bc">
+      <li class="bc__item bc__item--home"><a href="https://codex-hive.com" aria-label="Codex Hive Labs, codex-hive.com"><picture><source type="image/webp" srcset="/chl-assets/codex-hive-mark-1x.webp 1x, /chl-assets/codex-hive-mark-2x.webp 2x, /chl-assets/codex-hive-mark-3x.webp 3x"><img src="/chl-assets/codex-hive-mark-1x.png" srcset="/chl-assets/codex-hive-mark-1x.png 1x, /chl-assets/codex-hive-mark-2x.png 2x, /chl-assets/codex-hive-mark-3x.png 3x" width="26" height="32" alt="" decoding="async"></picture><span class="bc__t">Codex Hive <span class="bc__labs">Labs</span></span></a></li>
+      <li class="bc__item bc__item--academy"><a href="/" aria-label="Hive Academy"><span class="bc__t">Hive Academy</span><span class="bc__dots" aria-hidden="true">…</span></a></li>
+      <li class="bc__item bc__item--module"><a href="/science/">Science</a></li>
+      <li class="bc__item bc__item--extra"><span class="cur" aria-current="page">Aqueduct</span></li>
+    </ol>
+    <span class="bc__badge">Preview</span>
+  </div>
+</nav>
+<!-- /chl-bc -->
+
+<main id="content">
+  <header class="pagehead wrap">
+    <div class="pagehead__intro">
+      <div class="pagehead__copy">
+        <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Science</p>
+        <h1>Water that runs <span class="gold">downhill.</span></h1>
+        <p class="lede">A Roman aqueduct had no pumps. Its water ran 50 kilometres on a slope you would hardly notice. Look around the Pont du Gard, then see how gravity, hard water and arches did the work.</p>
+      </div>
+      <picture class="pagehead__badge"><source type="image/webp" srcset="/assets/badges/science-256.webp 1x, /assets/badges/science-512.webp 2x"><img src="/assets/badges/science-256.png" srcset="/assets/badges/science-256.png 1x, /assets/badges/science-512.png 2x" width="256" height="256" alt="Hive Academy Science badge" decoding="async"></picture>
+    </div>
+    <p class="note note--full">The pictures are renders of a 3D model, not photographs. The model follows the bridge’s published dimensions, but the stone pattern, the gorge, the plants and the light are the model’s own choices. Numbers on this page are approximate and cited, and where the sources disagree the table further down says so.</p>
+    <p class="note note--short">3D model, not photographs. Numbers are approximate and cited below.</p>
+  </header>
+
+  <div class="studio wrap">
+    <div class="pano" id="pano">
+      <img id="poster" class="pano__poster" src="/history/pont-du-gard/img/pdg-sunset-1280.webp" srcset="/history/pont-du-gard/img/pdg-sunset-640.webp 640w, /history/pont-du-gard/img/pdg-sunset-1280.webp 1280w" sizes="(max-width: 800px) 100vw, 760px" width="1280" height="720" alt="A rendering of the Pont du Gard: a Roman aqueduct bridge of three tiers of pale limestone arches over a river in a wooded gorge, lit by a low sun." fetchpriority="high" decoding="async">
+      <canvas id="scene" tabindex="0" role="application" aria-label="A 360-degree view around the Pont du Gard. Drag to look around, scroll or pinch to zoom. Arrow keys turn the view, plus and minus zoom, Home resets it. Tap or click a part of the bridge to select it, Enter selects the part in the middle of the view, Escape clears the selection."></canvas>
+      <p class="pano__tag">3D model · not a photograph</p>
+      <p class="pano__tip" id="tip" hidden></p>
+      <p class="pano__boot" id="boot">Loading the 360° view…</p>
+    </div>
+    <section class="holo" id="holo" hidden aria-labelledby="holo-title">
+      <div class="holo__head">
+        <div>
+          <p class="eyebrow holo__eyebrow">Hologram</p>
+          <h2 id="holo-title"></h2>
+        </div>
+        <button type="button" class="holo__close" id="holo-close" aria-label="Clear the selection">×</button>
+      </div>
+      <div class="holo__stage">
+        <canvas id="holo-canvas" tabindex="0" role="application" aria-label="A hologram of the selected part of the bridge. Drag to turn it, scroll or pinch to zoom. Arrow keys turn it, plus and minus zoom, Home resets it."></canvas>
+        <div class="holo__tags" id="holo-tags" aria-hidden="true"></div>
+        <p class="holo__status" id="holo-status">Building the hologram…</p>
+      </div>
+      <div class="holo__ctl" role="group" aria-label="Hologram">
+        <button type="button" class="chip" id="holo-context" aria-pressed="true">Show in context</button>
+        <button type="button" class="chip" id="holo-spin" aria-pressed="true">Turn</button>
+        <button type="button" class="chip" id="holo-reset">Reset</button>
+      </div>
+      <p class="holo__lead" id="holo-lead"></p>
+      <ul class="holo__facts" id="holo-facts"></ul>
+      <p class="holo__note" id="holo-note" hidden></p>
+      <p class="holo__foot" id="holo-foot"></p>
+    </section>
+    <div class="tools">
+      <div class="tools__top">
+        <div class="tools__nav" role="group" aria-label="View">
+          <button type="button" class="btn btn--ghost" data-view="in">Zoom in</button>
+          <button type="button" class="btn btn--ghost" data-view="out">Zoom out</button>
+          <button type="button" class="btn btn--ghost" data-view="turn">Turn around</button>
+          <button type="button" class="btn btn--ghost" data-view="reset">Reset view</button>
+        </div>
+        <div class="tools__row">
+          <span class="tools__label" id="light-label">Light</span>
+          <div class="chips" role="group" aria-labelledby="light-label">
+            <button type="button" class="chip" data-light="sunset" aria-pressed="true">Sunset</button>
+            <button type="button" class="chip" data-light="golden" aria-pressed="false">Golden hour</button>
+          </div>
+        </div>
+      </div>
+      <div class="tools__row parts">
+        <span class="tools__label" id="parts-label">Parts</span>
+        <div class="chips" role="group" aria-labelledby="parts-label">
+          <button type="button" class="chip" data-part="tier:1" aria-pressed="false">Lowest tier</button>
+          <button type="button" class="chip" data-part="tier:2" aria-pressed="false">Middle tier</button>
+          <button type="button" class="chip" data-part="tier:3" aria-pressed="false">Top tier</button>
+          <button type="button" class="chip" data-part="channel" aria-pressed="false">Water channel</button>
+        </div>
+      </div>
+      <div class="tools__row parts" id="arch-step" hidden>
+        <span class="tools__label" id="arch-label">Arch</span>
+        <div class="tools__nav" role="group" aria-labelledby="arch-label">
+          <button type="button" class="btn btn--ghost" id="arch-prev" aria-label="Previous arch">‹</button>
+          <span class="arch-now" id="arch-now" aria-live="polite"></span>
+          <button type="button" class="btn btn--ghost" id="arch-next" aria-label="Next arch">›</button>
+          <button type="button" class="btn btn--ghost" id="arch-up" hidden>Whole tier</button>
+        </div>
+      </div>
+      <p class="hint" id="hint">Drag to look around · scroll or pinch to zoom · arrow keys turn, + and − zoom<span class="hint__tap"> · tap a part of the bridge to select it<span class="hint__kb"> (Enter picks the middle of the view, Esc clears)</span></span></p>
+    </div>
+    <aside class="glass" aria-labelledby="glance-title">
+      <p class="eyebrow">At a glance</p>
+      <h2 id="glance-title">No pumps needed</h2>
+      <ul class="glance">
+        <li><strong>Power:</strong> gravity. The water ran downhill the whole way.</li>
+        <li><strong>Distance:</strong> about 50 km, from springs near Uzès to the city of Nîmes.</li>
+        <li><strong>Slope:</strong> a fall of about a quarter of a metre in every kilometre, on average.</li>
+        <li><strong>Hard water:</strong> dissolved limestone settled on the channel’s walls as limescale, and was scraped away.</li>
+        <li><strong>Arches:</strong> each wedge-shaped stone passes its weight to the next and down into the piers.</li>
+      </ul>
+      <p class="glance__cue"><span aria-hidden="true">▸</span> Tap a tier or an arch in the view, or choose a part under it: a hologram of it appears here.</p>
+    </aside>
+  </div>
+  <p id="live" class="sr-only" aria-live="polite"></p>
+
+  <div class="wrap prose">
+    <h2>How it worked</h2>
+
+    <section class="lesson">
+      <h3>Gravity does the pumping</h3>
+      <p>The aqueduct to Nîmes had no pumps. Its water ran about 50 kilometres under gravity, falling only about a quarter of a metre in every kilometre. That is an average: the slope was not the same everywhere along the route.</p>
+      <p>A quarter of a metre in a kilometre is a slope of 1 in 4,000. Tilt a 4-metre plank so that one end is 1 millimetre lower and you have the same slope. The surveyors had to level the route with great care, because on a slope that gentle the water would barely move if the channel were any flatter.</p>
+    </section>
+
+    <section class="lesson">
+      <h3>Hard water leaves a crust</h3>
+      <p>The water was hard: it carried dissolved limestone. Some of it settled on the channel’s walls as limescale, the same kind of crust that builds up inside a kettle where the tap water is hard. Over the years the crust narrowed the channel and reduced the flow, so it had to be scraped away.</p>
+    </section>
+
+    <section class="lesson">
+      <h3>An arch carries its weight</h3>
+      <p>At the Pont du Gard, each wedge-shaped stone of an arch, called a voussoir, passes its weight on to the next and down into the piers. The stone at the top, the keystone, locks the ring. Stone is strong when it is squeezed, and an arch turns the load into squeezing.</p>
+      <figure class="figure figure--svg figure--arch">
+<svg viewBox="0 0 420 312" role="img" aria-labelledby="arch-t arch-d" focusable="false">
+<title id="arch-t">How an arch passes weight down</title>
+<desc id="arch-d">A semicircular arch made of eleven wedge-shaped stones. The top stone, the keystone, is highlighted. Arrows show the weight pressing down through the stones and into the two piers below.</desc>
+<rect x="74.0" y="200.0" width="64.0" height="96.0" fill="#a98448"/>
+<line x1="74.0" y1="219.2" x2="138.0" y2="219.2" stroke="#111216" stroke-width="2"/>
+<line x1="74.0" y1="238.4" x2="138.0" y2="238.4" stroke="#111216" stroke-width="2"/>
+<line x1="74.0" y1="257.6" x2="138.0" y2="257.6" stroke="#111216" stroke-width="2"/>
+<line x1="74.0" y1="276.8" x2="138.0" y2="276.8" stroke="#111216" stroke-width="2"/>
+<rect x="282.0" y="200.0" width="64.0" height="96.0" fill="#a98448"/>
+<line x1="282.0" y1="219.2" x2="346.0" y2="219.2" stroke="#111216" stroke-width="2"/>
+<line x1="282.0" y1="238.4" x2="346.0" y2="238.4" stroke="#111216" stroke-width="2"/>
+<line x1="282.0" y1="257.6" x2="346.0" y2="257.6" stroke="#111216" stroke-width="2"/>
+<line x1="282.0" y1="276.8" x2="346.0" y2="276.8" stroke="#111216" stroke-width="2"/>
+<path d="M98.00,200.00 A112.0,112.0 0 0 1 102.54,168.45 L140.92,179.72 A72.0,72.0 0 0 0 138.00,200.00 Z" fill="#d6b174" stroke="#111216" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M102.54,168.45 A112.0,112.0 0 0 1 115.78,139.45 L149.43,161.07 A72.0,72.0 0 0 0 140.92,179.72 Z" fill="#d6b174" stroke="#111216" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M115.78,139.45 A112.0,112.0 0 0 1 136.66,115.36 L162.85,145.59 A72.0,72.0 0 0 0 149.43,161.07 Z" fill="#d6b174" stroke="#111216" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M136.66,115.36 A112.0,112.0 0 0 1 163.47,98.12 L180.09,134.51 A72.0,72.0 0 0 0 162.85,145.59 Z" fill="#d6b174" stroke="#111216" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M163.47,98.12 A112.0,112.0 0 0 1 194.06,89.14 L199.75,128.73 A72.0,72.0 0 0 0 180.09,134.51 Z" fill="#d6b174" stroke="#111216" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M194.06,89.14 A112.0,112.0 0 0 1 225.94,89.14 L220.25,128.73 A72.0,72.0 0 0 0 199.75,128.73 Z" fill="#ffd36b" stroke="#111216" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M225.94,89.14 A112.0,112.0 0 0 1 256.53,98.12 L239.91,134.51 A72.0,72.0 0 0 0 220.25,128.73 Z" fill="#d6b174" stroke="#111216" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M256.53,98.12 A112.0,112.0 0 0 1 283.34,115.36 L257.15,145.59 A72.0,72.0 0 0 0 239.91,134.51 Z" fill="#d6b174" stroke="#111216" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M283.34,115.36 A112.0,112.0 0 0 1 304.22,139.45 L270.57,161.07 A72.0,72.0 0 0 0 257.15,145.59 Z" fill="#d6b174" stroke="#111216" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M304.22,139.45 A112.0,112.0 0 0 1 317.46,168.45 L279.08,179.72 A72.0,72.0 0 0 0 270.57,161.07 Z" fill="#d6b174" stroke="#111216" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M317.46,168.45 A112.0,112.0 0 0 1 322.00,200.00 L282.00,200.00 A72.0,72.0 0 0 0 279.08,179.72 Z" fill="#d6b174" stroke="#111216" stroke-width="2.5" stroke-linejoin="round"/>
+<line x1="74.0" y1="200.0" x2="346.0" y2="200.0" stroke="#111216" stroke-width="2.5"/>
+<path d="M210.0,42.0 L210.0,77.0" stroke="#ffd36b" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M204.0,75.0 L210.0,84.0 L216.0,75.0" stroke="#ffd36b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M106.0,224.0 L106.0,277.0" stroke="#ffd36b" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M100.0,275.0 L106.0,284.0 L112.0,275.0" stroke="#ffd36b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M314.0,224.0 L314.0,277.0" stroke="#ffd36b" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M308.0,275.0 L314.0,284.0 L320.0,275.0" stroke="#ffd36b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="198" y="66" text-anchor="end" font-family="Montserrat,system-ui,sans-serif" font-weight="650" font-size="14" fill="#ece8e1">weight</text>
+<path d="M232.0,96.0 L274.0,68.0" stroke="#a7a29a" stroke-width="1.5" fill="none"/>
+<text x="278" y="70" font-family="Montserrat,system-ui,sans-serif" font-weight="650" font-size="14" fill="#ece8e1">keystone</text>
+<path d="M96,96 L136.5,135.8" stroke="#a7a29a" stroke-width="1.5" fill="none"/>
+<text x="6" y="70" text-anchor="start" font-family="Montserrat,system-ui,sans-serif" font-weight="650" font-size="14" fill="#ece8e1">wedge-shaped</text>
+<text x="6" y="87" text-anchor="start" font-family="Montserrat,system-ui,sans-serif" font-weight="650" font-size="14" fill="#ece8e1">stones</text>
+<text x="356" y="266" font-family="Montserrat,system-ui,sans-serif" font-weight="650" font-size="14" fill="#ece8e1">pier</text>
+</svg>
+        <figcaption>A simple round arch of eleven stones. The weight on top travels along the ring and down through the piers. A schematic drawing, not the shape of any arch on the Pont du Gard.</figcaption>
+      </figure>
+    </section>
+  </div>
+
+  <section class="check wrap" aria-labelledby="check-title">
+    <h2 id="check-title" class="section-title"><span class="hex" aria-hidden="true"></span>Check yourself</h2>
+    <div class="q" data-answer="0" data-right="About a quarter of a metre, on average: a slope of 1 in 4,000.">
+      <p class="q__text">About how far did the water fall in each kilometre?</p>
+      <div class="q__opts" role="group" aria-label="Answers">
+        <button type="button" class="chip">A quarter of a metre</button>
+        <button type="button" class="chip">Ten metres</button>
+        <button type="button" class="chip">Not at all</button>
+      </div>
+      <p class="q__fb" aria-live="polite"></p>
+    </div>
+    <div class="q" data-answer="0" data-right="Dissolved limestone settled on the walls as limescale and had to be scraped away.">
+      <p class="q__text">What built up on the channel’s walls because the water was hard?</p>
+      <div class="q__opts" role="group" aria-label="Answers">
+        <button type="button" class="chip">Limescale</button>
+        <button type="button" class="chip">Rust</button>
+        <button type="button" class="chip">Moss</button>
+      </div>
+      <p class="q__fb" aria-live="polite"></p>
+    </div>
+    <div class="q" data-answer="0" data-right="The keystone locks the ring of wedge-shaped stones.">
+      <p class="q__text">What is the stone at the top of an arch called?</p>
+      <div class="q__opts" role="group" aria-label="Answers">
+        <button type="button" class="chip">The keystone</button>
+        <button type="button" class="chip">The capstone</button>
+        <button type="button" class="chip">The cornerstone</button>
+      </div>
+      <p class="q__fb" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <a class="nextcard" href="/history/pont-du-gard/">
+      <p class="eyebrow eyebrow--muted">The same bridge · History</p>
+      <h3>The Pont du Gard</h3>
+      <p>Who built it, what it is made of, and what became of it after the Romans.</p>
+      <span class="btn btn--gold btn--sm">Open the History lesson <span aria-hidden="true">→</span></span>
+    </a>
+  </div>
+
+  <div class="wrap prose">
+    <details class="where">
+      <summary>Where the numbers come from, and where sources disagree</summary>
+      <table>
+        <thead><tr><th>Figure</th><th>Used here</th><th>Source</th><th>Where sources differ</th></tr></thead>
+        <tbody>
+          <tr><td>Slope</td><td>About 0.25 m in every km, on average (1 in 4,000)</td><td>pontdugard.fr (an average descent of 25 cm per km); romaq.org (0.25 m per km)</td><td>Wikipedia says the stretch before the bridge is steeper (0.67 m per km) and that the last 25 km fall only 6 m.</td></tr>
+          <tr><td>Total fall</td><td>Not used</td><td></td><td>Given as 11.2, 12 or 17 m over about 50 km, depending on the source.</td></tr>
+          <tr><td>Length of the aqueduct</td><td>About 50 km</td><td>Wikipedia; Connexion France</td><td>Livius gives 49 km. One source splits it into about 25 km of open channel and 25 km of tunnel and channel.</td></tr>
+          <tr><td>Limescale</td><td>It settled on the channel’s walls, reduced the flow, and was scraped away</td><td>Structurae; Wikipedia</td><td>No thickness for the deposits was found, so none is given.</td></tr>
+          <tr><td>Daily flow</td><td>Not used</td><td></td><td>30,000 to 40,000 cubic metres a day by the official site, 20,000 by Livius.</td></tr>
+          <tr><td>Arches</td><td>Each wedge-shaped stone passes its weight to the next and down into the piers</td><td>The general mechanics of the arch</td><td>Not specific to the Pont du Gard.</td></tr>
+        </tbody>
+      </table>
+      <p><strong>The 1 in 4,000 slope and the 4-metre plank</strong> are worked out from the quarter of a metre per kilometre: 0.25 m in 1,000 m is 1 in 4,000, and 4 m divided by 4,000 is 1 mm.</p>
+      <p><strong>What the 3D model chooses for itself.</strong> The stone-by-stone pattern, the shape of the gorge and the river’s width, the plants, and the light (a low sun, not a date and time). Nothing in the model was measured on site, and it is not a laser scan.</p>
+    </details>
+  </div>
+
+  <section class="sources wrap" aria-labelledby="sources-title">
+    <h2 id="sources-title" class="section-title"><span class="hex" aria-hidden="true"></span>Sources</h2>
+    <p>Figures are rounded for a classroom and can differ a little between sources. Where they disagree, both values are shown in the table above. The 360° pictures were rendered with Blender from a 3D model made for Hive Academy. They are not photographs.</p>
+    <ul>
+      <li><a href="https://www.pontdugard.fr/en/discover/history">Pont du Gard, the history</a> (official site). The average descent of 25 cm per kilometre.</li>
+      <li><a href="https://romaq.org/the-project/aqueducts/178-nemausus.html">romaq.org, the aqueduct of Nemausus (Nîmes)</a>. A fall of 0.25 m per kilometre.</li>
+      <li><a href="https://www.connexionfrance.com/practical/pont-du-gard-the-most-visited-roman-site-in-france/161674">Connexion France, the Pont du Gard</a>. The springs near Uzès.</li>
+      <li><a href="https://structurae.net/en/structures/pont-du-gard">Structurae, Pont du Gard</a> and <a href="https://en.wikipedia.org/wiki/Pont_du_Gard">Wikipedia</a>. The route, the limescale in the channel, and the steeper stretch before the bridge.</li>
+      <li><a href="https://livius.org/articles/place/pont-du-gard">Livius, Pont du Gard</a>. The length of the aqueduct and the daily flow.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__inner">
+    <div class="foot__brand">
+      <img src="/assets/brand/academy-wordmark-dark-360.webp" width="240" height="35" alt="Hive Academy, a Codex Hive division" loading="eager">
+    </div>
+    <p>© 2026 Codex Hive Labs LLC · <a href="https://codex-hive.com">codex-hive.com</a></p>
+  </div>
+</footer>
+<script type="module" src="/lesson3d/viewer.js"></script>
+<script type="module" src="/lesson3d/sections.js"></script>
+<script src="/lesson.js" defer></script>
+</body>
+</html>

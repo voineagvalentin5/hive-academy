@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en" data-lesson="history" data-world="/history/pont-du-gard/world.js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="googlebot" content="noindex, nofollow">
+<title>The Pont du Gard · History · Hive Academy</title>
+<meta name="description" content="A History lesson about the Pont du Gard, a Roman bridge for water in southern France. Look around it in 360° at sunset or in golden-hour light, then read how it was built. The pictures are a 3D model made from its published dimensions.">
+<meta name="theme-color" content="#111216">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/montserrat-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="/tour/vendor/build/three.module.js">
+<link rel="modulepreload" href="/tour/vendor/build/three.core.js">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/lesson.css">
+<link rel="stylesheet" href="/lesson3d/lesson3d.css">
+<script type="importmap">{"imports":{"three":"/tour/vendor/build/three.module.js","three/addons/":"/tour/vendor/jsm/"}}</script>
+<noscript><style>.pano__boot{display:none}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the Pont du Gard lesson</a>
+<!-- chl-bc -->
+<nav class="bc bc--deep" aria-label="Breadcrumb">
+  <div class="bc__in">
+    <ol class="bc__list" id="bc">
+      <li class="bc__item bc__item--home"><a href="https://codex-hive.com" aria-label="Codex Hive Labs, codex-hive.com"><picture><source type="image/webp" srcset="/chl-assets/codex-hive-mark-1x.webp 1x, /chl-assets/codex-hive-mark-2x.webp 2x, /chl-assets/codex-hive-mark-3x.webp 3x"><img src="/chl-assets/codex-hive-mark-1x.png" srcset="/chl-assets/codex-hive-mark-1x.png 1x, /chl-assets/codex-hive-mark-2x.png 2x, /chl-assets/codex-hive-mark-3x.png 3x" width="26" height="32" alt="" decoding="async"></picture><span class="bc__t">Codex Hive <span class="bc__labs">Labs</span></span></a></li>
+      <li class="bc__item bc__item--academy"><a href="/" aria-label="Hive Academy"><span class="bc__t">Hive Academy</span><span class="bc__dots" aria-hidden="true">…</span></a></li>
+      <li class="bc__item bc__item--module"><a href="/history/">History</a></li>
+      <li class="bc__item bc__item--extra"><span class="cur" aria-current="page">Pont du Gard</span></li>
+    </ol>
+    <span class="bc__badge">Preview</span>
+  </div>
+</nav>
+<!-- /chl-bc -->
+
+<main id="content">
+  <header class="pagehead wrap">
+    <div class="pagehead__intro">
+      <div class="pagehead__copy">
+        <p class="eyebrow"><span class="dot" aria-hidden="true"></span>History</p>
+        <h1>The <span class="gold">Pont du Gard.</span></h1>
+        <p class="lede">A Roman bridge for water: part of a 50-kilometre aqueduct that carried springwater to a city. Look around it in 360°, then read how it was built and what became of it.</p>
+      </div>
+      <picture class="pagehead__badge"><source type="image/webp" srcset="/assets/badges/history-256.webp 1x, /assets/badges/history-512.webp 2x"><img src="/assets/badges/history-256.png" srcset="/assets/badges/history-256.png 1x, /assets/badges/history-512.png 2x" width="256" height="256" alt="Hive Academy History badge" decoding="async"></picture>
+    </div>
+    <p class="note note--full">The pictures are renders of a 3D model, not photographs. The model follows the bridge’s published dimensions, but the stone pattern, the gorge, the plants and the light are the model’s own choices. Figures on this page are approximate and cited, and where the sources disagree the table further down says so.</p>
+    <p class="note note--short">3D model, not photographs. Figures are approximate and cited below.</p>
+  </header>
+
+  <div class="studio wrap">
+    <div class="pano" id="pano">
+      <img id="poster" class="pano__poster" src="img/pdg-sunset-1280.webp" srcset="img/pdg-sunset-640.webp 640w, img/pdg-sunset-1280.webp 1280w" sizes="(max-width: 800px) 100vw, 760px" width="1280" height="720" alt="A rendering of the Pont du Gard: a Roman aqueduct bridge of three tiers of pale limestone arches over a river in a wooded gorge, lit by a low sun." fetchpriority="high" decoding="async">
+      <canvas id="scene" tabindex="0" role="application" aria-label="A 360-degree view around the Pont du Gard. Drag to look around, scroll or pinch to zoom. Arrow keys turn the view, plus and minus zoom, Home resets it. Tap or click a part of the bridge to select it, Enter selects the part in the middle of the view, Escape clears the selection."></canvas>
+      <p class="pano__tag">3D model · not a photograph</p>
+      <p class="pano__tip" id="tip" hidden></p>
+      <p class="pano__boot" id="boot">Loading the 360° view…</p>
+    </div>
+    <section class="holo" id="holo" hidden aria-labelledby="holo-title">
+      <div class="holo__head">
+        <div>
+          <p class="eyebrow holo__eyebrow">Hologram</p>
+          <h2 id="holo-title"></h2>
+        </div>
+        <button type="button" class="holo__close" id="holo-close" aria-label="Clear the selection">×</button>
+      </div>
+      <div class="holo__stage">
+        <canvas id="holo-canvas" tabindex="0" role="application" aria-label="A hologram of the selected part of the bridge. Drag to turn it, scroll or pinch to zoom. Arrow keys turn it, plus and minus zoom, Home resets it."></canvas>
+        <div class="holo__tags" id="holo-tags" aria-hidden="true"></div>
+        <p class="holo__status" id="holo-status">Building the hologram…</p>
+      </div>
+      <div class="holo__ctl" role="group" aria-label="Hologram">
+        <button type="button" class="chip" id="holo-context" aria-pressed="true">Show in context</button>
+        <button type="button" class="chip" id="holo-spin" aria-pressed="true">Turn</button>
+        <button type="button" class="chip" id="holo-reset">Reset</button>
+      </div>
+      <p class="holo__lead" id="holo-lead"></p>
+      <ul class="holo__facts" id="holo-facts"></ul>
+      <p class="holo__note" id="holo-note" hidden></p>
+      <p class="holo__foot" id="holo-foot"></p>
+    </section>
+    <div class="tools">
+      <div class="tools__top">
+        <div class="tools__nav" role="group" aria-label="View">
+          <button type="button" class="btn btn--ghost" data-view="in">Zoom in</button>
+          <button type="button" class="btn btn--ghost" data-view="out">Zoom out</button>
+          <button type="button" class="btn btn--ghost" data-view="turn">Turn around</button>
+          <button type="button" class="btn btn--ghost" data-view="reset">Reset view</button>
+        </div>
+        <div class="tools__row">
+          <span class="tools__label" id="light-label">Light</span>
+          <div class="chips" role="group" aria-labelledby="light-label">
+            <button type="button" class="chip" data-light="sunset" aria-pressed="true">Sunset</button>
+            <button type="button" class="chip" data-light="golden" aria-pressed="false">Golden hour</button>
+          </div>
+        </div>
+      </div>
+      <div class="tools__row parts">
+        <span class="tools__label" id="parts-label">Parts</span>
+        <div class="chips" role="group" aria-labelledby="parts-label">
+          <button type="button" class="chip" data-part="tier:1" aria-pressed="false">Lowest tier</button>
+          <button type="button" class="chip" data-part="tier:2" aria-pressed="false">Middle tier</button>
+          <button type="button" class="chip" data-part="tier:3" aria-pressed="false">Top tier</button>
+          <button type="button" class="chip" data-part="channel" aria-pressed="false">Water channel</button>
+        </div>
+      </div>
+      <div class="tools__row parts" id="arch-step" hidden>
+        <span class="tools__label" id="arch-label">Arch</span>
+        <div class="tools__nav" role="group" aria-labelledby="arch-label">
+          <button type="button" class="btn btn--ghost" id="arch-prev" aria-label="Previous arch">‹</button>
+          <span class="arch-now" id="arch-now" aria-live="polite"></span>
+          <button type="button" class="btn btn--ghost" id="arch-next" aria-label="Next arch">›</button>
+          <button type="button" class="btn btn--ghost" id="arch-up" hidden>Whole tier</button>
+        </div>
+      </div>
+      <p class="hint" id="hint">Drag to look around · scroll or pinch to zoom · arrow keys turn, + and − zoom<span class="hint__tap"> · tap a part of the bridge to select it<span class="hint__kb"> (Enter picks the middle of the view, Esc clears)</span></span></p>
+    </div>
+    <aside class="glass" aria-labelledby="glance-title">
+      <p class="eyebrow">At a glance</p>
+      <h2 id="glance-title">A bridge for water</h2>
+      <ul class="glance">
+        <li><strong>Where:</strong> over the river Gardon, in the Gard, southern France.</li>
+        <li><strong>When:</strong> around AD 50. Historians still debate the date.</li>
+        <li><strong>What for:</strong> carrying an aqueduct about 50 km, from springs near Uzès to the Roman city of Nemausus, now Nîmes.</li>
+        <li><strong>How tall:</strong> about 49 m, in three tiers of arches. It is the highest of all Roman aqueduct bridges.</li>
+        <li><strong>Built of:</strong> limestone blocks, laid without mortar.</li>
+        <li><strong>Today:</strong> a UNESCO World Heritage Site since 1985.</li>
+      </ul>
+      <p class="glance__cue"><span aria-hidden="true">▸</span> Tap a tier or an arch in the view, or choose a part under it: a hologram of it appears here.</p>
+    </aside>
+  </div>
+  <p id="live" class="sr-only" aria-live="polite"></p>
+
+  <div class="wrap prose">
+    <h2>The story</h2>
+
+    <section class="lesson">
+      <h3>A bridge for a river</h3>
+      <p>The Romans brought water to the city of Nemausus, today’s Nîmes, from springs near Uzès, about 50 kilometres away. The route had to cross the valley of the river Gardon, and the engineers carried the channel over it on a bridge. That bridge is the Pont du Gard. At about 49 metres, it is the highest of all Roman aqueduct bridges.</p>
+    </section>
+
+    <section class="lesson">
+      <h3>Three tiers of arches</h3>
+      <p>The bridge stands in three tiers. Six large arches form the bottom tier, eleven the middle one, and thirty-five smaller arches run along the top, where the water channel was. Together the tiers rise about 49 metres above the river: about 22 metres for the lowest, 19.5 for the middle and 7.4 for the top.</p>
+      <figure class="figure figure--svg figure--tiers">
+        <div class="figure__art"><svg viewBox="0 0 520 289" role="img" aria-labelledby="tiers-t tiers-d" focusable="false">
+<title id="tiers-t">The three tiers of the Pont du Gard</title>
+<desc id="tiers-d">Three bands of arches stacked on top of each other. The lowest has 6 large arches and is 21.87 metres high, the middle has 11 arches and is 19.50 metres high, and the top has 35 small arches and is 7.40 metres high. Heights are to scale; arch widths and spacing are simplified.</desc>
+<rect x="74" y="14.0" width="436" height="40.0" fill="#b99354"/>
+<path d="M79.3,54.0 L79.3,33.5 A3.50,3.50 0 0 1 86.3,33.5 L86.3,54.0 Z M91.6,54.0 L91.6,33.5 A3.50,3.50 0 0 1 98.6,33.5 L98.6,54.0 Z M103.9,54.0 L103.9,33.5 A3.50,3.50 0 0 1 110.9,33.5 L110.9,54.0 Z M116.2,54.0 L116.2,33.5 A3.50,3.50 0 0 1 123.2,33.5 L123.2,54.0 Z M128.5,54.0 L128.5,33.5 A3.50,3.50 0 0 1 135.5,33.5 L135.5,54.0 Z M140.8,54.0 L140.8,33.5 A3.50,3.50 0 0 1 147.8,33.5 L147.8,54.0 Z M153.1,54.0 L153.1,33.5 A3.50,3.50 0 0 1 160.1,33.5 L160.1,54.0 Z M165.4,54.0 L165.4,33.5 A3.50,3.50 0 0 1 172.4,33.5 L172.4,54.0 Z M177.8,54.0 L177.8,33.5 A3.50,3.50 0 0 1 184.8,33.5 L184.8,54.0 Z M190.1,54.0 L190.1,33.5 A3.50,3.50 0 0 1 197.1,33.5 L197.1,54.0 Z M202.4,54.0 L202.4,33.5 A3.50,3.50 0 0 1 209.4,33.5 L209.4,54.0 Z M214.7,54.0 L214.7,33.5 A3.50,3.50 0 0 1 221.7,33.5 L221.7,54.0 Z M227.0,54.0 L227.0,33.5 A3.50,3.50 0 0 1 234.0,33.5 L234.0,54.0 Z M239.3,54.0 L239.3,33.5 A3.50,3.50 0 0 1 246.3,33.5 L246.3,54.0 Z M251.6,54.0 L251.6,33.5 A3.50,3.50 0 0 1 258.6,33.5 L258.6,54.0 Z M263.9,54.0 L263.9,33.5 A3.50,3.50 0 0 1 270.9,33.5 L270.9,54.0 Z M276.2,54.0 L276.2,33.5 A3.50,3.50 0 0 1 283.2,33.5 L283.2,54.0 Z M288.5,54.0 L288.5,33.5 A3.50,3.50 0 0 1 295.5,33.5 L295.5,54.0 Z M300.8,54.0 L300.8,33.5 A3.50,3.50 0 0 1 307.8,33.5 L307.8,54.0 Z M313.1,54.0 L313.1,33.5 A3.50,3.50 0 0 1 320.1,33.5 L320.1,54.0 Z M325.4,54.0 L325.4,33.5 A3.50,3.50 0 0 1 332.4,33.5 L332.4,54.0 Z M337.7,54.0 L337.7,33.5 A3.50,3.50 0 0 1 344.7,33.5 L344.7,54.0 Z M350.0,54.0 L350.0,33.5 A3.50,3.50 0 0 1 357.0,33.5 L357.0,54.0 Z M362.3,54.0 L362.3,33.5 A3.50,3.50 0 0 1 369.3,33.5 L369.3,54.0 Z M374.6,54.0 L374.6,33.5 A3.50,3.50 0 0 1 381.6,33.5 L381.6,54.0 Z M386.9,54.0 L386.9,33.5 A3.50,3.50 0 0 1 393.9,33.5 L393.9,54.0 Z M399.2,54.0 L399.2,33.5 A3.50,3.50 0 0 1 406.2,33.5 L406.2,54.0 Z M411.6,54.0 L411.6,33.5 A3.50,3.50 0 0 1 418.6,33.5 L418.6,54.0 Z M423.9,54.0 L423.9,33.5 A3.50,3.50 0 0 1 430.9,33.5 L430.9,54.0 Z M436.2,54.0 L436.2,33.5 A3.50,3.50 0 0 1 443.2,33.5 L443.2,54.0 Z M448.5,54.0 L448.5,33.5 A3.50,3.50 0 0 1 455.5,33.5 L455.5,54.0 Z M460.8,54.0 L460.8,33.5 A3.50,3.50 0 0 1 467.8,33.5 L467.8,54.0 Z M473.1,54.0 L473.1,33.5 A3.50,3.50 0 0 1 480.1,33.5 L480.1,54.0 Z M485.4,54.0 L485.4,33.5 A3.50,3.50 0 0 1 492.4,33.5 L492.4,54.0 Z M497.7,54.0 L497.7,33.5 A3.50,3.50 0 0 1 504.7,33.5 L504.7,54.0 Z" fill="#14151a"/>
+<rect x="74" y="14.0" width="436" height="1.5" fill="#111216" opacity=".55"/>
+<text x="62" y="42.0" text-anchor="end" font-family="Montserrat,system-ui,sans-serif" font-weight="700" font-size="22" fill="#e0b56a">35</text>
+<rect x="74" y="54.0" width="436" height="105.3" fill="#c9a265"/>
+<path d="M85.6,159.3 L85.6,90.6 A13.50,13.50 0 0 1 112.6,90.6 L112.6,159.3 Z M124.2,159.3 L124.2,90.6 A13.50,13.50 0 0 1 151.2,90.6 L151.2,159.3 Z M162.8,159.3 L162.8,90.6 A13.50,13.50 0 0 1 189.8,90.6 L189.8,159.3 Z M201.3,159.3 L201.3,90.6 A13.50,13.50 0 0 1 228.3,90.6 L228.3,159.3 Z M239.9,159.3 L239.9,90.6 A13.50,13.50 0 0 1 266.9,90.6 L266.9,159.3 Z M278.5,159.3 L278.5,90.6 A13.50,13.50 0 0 1 305.5,90.6 L305.5,159.3 Z M317.1,159.3 L317.1,90.6 A13.50,13.50 0 0 1 344.1,90.6 L344.1,159.3 Z M355.7,159.3 L355.7,90.6 A13.50,13.50 0 0 1 382.7,90.6 L382.7,159.3 Z M394.2,159.3 L394.2,90.6 A13.50,13.50 0 0 1 421.2,90.6 L421.2,159.3 Z M432.8,159.3 L432.8,90.6 A13.50,13.50 0 0 1 459.8,90.6 L459.8,159.3 Z M471.4,159.3 L471.4,90.6 A13.50,13.50 0 0 1 498.4,90.6 L498.4,159.3 Z" fill="#14151a"/>
+<rect x="74" y="54.0" width="436" height="1.5" fill="#111216" opacity=".55"/>
+<text x="62" y="114.6" text-anchor="end" font-family="Montserrat,system-ui,sans-serif" font-weight="700" font-size="22" fill="#e0b56a">11</text>
+<rect x="74" y="159.3" width="436" height="118.1" fill="#d6b174"/>
+<path d="M93.4,277.4 L93.4,200.8 A25.00,25.00 0 0 1 143.4,200.8 L143.4,277.4 Z M162.9,277.4 L162.9,200.8 A25.00,25.00 0 0 1 212.9,200.8 L212.9,277.4 Z M232.3,277.4 L232.3,200.8 A25.00,25.00 0 0 1 282.3,200.8 L282.3,277.4 Z M301.7,277.4 L301.7,200.8 A25.00,25.00 0 0 1 351.7,200.8 L351.7,277.4 Z M371.1,277.4 L371.1,200.8 A25.00,25.00 0 0 1 421.1,200.8 L421.1,277.4 Z M440.6,277.4 L440.6,200.8 A25.00,25.00 0 0 1 490.6,200.8 L490.6,277.4 Z" fill="#14151a"/>
+<rect x="74" y="159.3" width="436" height="1.5" fill="#111216" opacity=".55"/>
+<text x="62" y="226.3" text-anchor="end" font-family="Montserrat,system-ui,sans-serif" font-weight="700" font-size="22" fill="#e0b56a">6</text>
+<rect x="74" y="277.4" width="436" height="4" fill="#111216" opacity=".7"/>
+</svg></div>
+        <ul class="tiers">
+          <li><strong>Top tier:</strong> 35 small arches, about 7.4 m high. The water channel ran along it.</li>
+          <li><strong>Middle tier:</strong> 11 arches, about 19.5 m high.</li>
+          <li><strong>Lowest tier:</strong> 6 large arches, about 21.9 m high.</li>
+        </ul>
+        <figcaption>The three tiers, with the number of arches in each. Heights are to scale. The arches are drawn evenly spaced and all the same width within a tier, so lengths and spans are not to scale.</figcaption>
+      </figure>
+    </section>
+
+    <section class="lesson">
+      <h3>Stone, without mortar</h3>
+      <p>The bridge is built of limestone from nearby quarries. Many blocks weigh several tonnes, up to about 6, and they were laid without mortar. Some blocks still have uncut bumps, called bosses, which were kept so the stone could be lifted with ropes and pulleys. Ledges on the piers carried the wooden frames that held each arch up while it was built. At the base, the piers are flared and strengthened with triangular cutwaters against floods.</p>
+    </section>
+
+    <section class="lesson">
+      <h3>What happened next</h3>
+      <p>In the early 6th century, when the Franks and the Visigoths held the region, the aqueduct was given up. The bridge was not forgotten: it went on carrying travellers, and in the Middle Ages it was a toll bridge. A road bridge was added against its first tier in 1743–47. Since 1985 the Pont du Gard has been a UNESCO World Heritage Site.</p>
+    </section>
+
+    <div class="callout">
+      <p><strong>How sure are we of the date?</strong> “Around AD 50” is the date the monument’s official site gives, under the emperor Claudius or Nero. Other sources place the bridge in the late 1st century BC, under Augustus, and a 2025 study ties the aqueduct to Claudius, AD 40 to 60. Historians still debate it, which is why this page says “around”.</p>
+    </div>
+  </div>
+
+  <section class="check wrap" aria-labelledby="check-title">
+    <h2 id="check-title" class="section-title"><span class="hex" aria-hidden="true"></span>Check yourself</h2>
+    <div class="q" data-answer="0" data-right="It carried water to the city of Nemausus, now Nîmes.">
+      <p class="q__text">What was the Pont du Gard built to carry?</p>
+      <div class="q__opts" role="group" aria-label="Answers">
+        <button type="button" class="chip">Water to a city</button>
+        <button type="button" class="chip">Troops over a river</button>
+        <button type="button" class="chip">Grain to a port</button>
+      </div>
+      <p class="q__fb" aria-live="polite"></p>
+    </div>
+    <div class="q" data-answer="1" data-right="Six arches below, eleven in the middle and thirty-five above, in three tiers.">
+      <p class="q__text">How many tiers of arches does the bridge have?</p>
+      <div class="q__opts" role="group" aria-label="Answers">
+        <button type="button" class="chip">Two</button>
+        <button type="button" class="chip">Three</button>
+        <button type="button" class="chip">Five</button>
+      </div>
+      <p class="q__fb" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <a class="nextcard" href="/science/aqueduct/">
+      <p class="eyebrow eyebrow--muted">The same bridge · Science</p>
+      <h3>Water that runs downhill</h3>
+      <p>How did water travel 50 kilometres with no pumps? A very gentle slope, careful levelling, and arches that carry their weight.</p>
+      <span class="btn btn--gold btn--sm">Open the Science lesson <span aria-hidden="true">→</span></span>
+    </a>
+  </div>
+
+  <div class="wrap prose">
+    <details class="where">
+      <summary>Where the numbers come from, and where sources disagree</summary>
+      <table>
+        <thead><tr><th>Figure</th><th>Used here</th><th>Source</th><th>Where sources differ</th></tr></thead>
+        <tbody>
+          <tr><td>Height</td><td>About 49 m (the model uses 48.77 m)</td><td>pontdugard.fr</td><td>Wikipedia gives 49 m, Lonely Planet 48.8 m and Britannica 47 m.</td></tr>
+          <tr><td>The three tiers</td><td>6, 11 and 35 arches; 21.87, 19.50 and 7.40 m high</td><td>Structurae; Techno-science</td><td>Wikipedia’s list of architectural records gives 20.5, 19.5 and 7.4 m (47.4 m in all).</td></tr>
+          <tr><td>Lengths</td><td>About 142, 243 and 275 m (lowest, middle, top)</td><td>Techno-science; Structurae</td><td>The top tier is also given as 269 and 274 m. It is said to have had 47 arches and been about 360 m long when it was built.</td></tr>
+          <tr><td>Widest arch</td><td>About 24.5 m, over the river</td><td>romanaqueducts.info; Vikidia; historyofbridges.com</td><td>Britannica gives 15 to 24 m for the arches of the first two tiers.</td></tr>
+          <tr><td>Date</td><td>Around AD 50</td><td>pontdugard.fr (under Claudius or Nero)</td><td>Late 1st century BC, under Augustus (Lonely Planet: about 19 BC). A 2025 study ties the aqueduct to Claudius, AD 40 to 60.</td></tr>
+          <tr><td>Length of the aqueduct</td><td>About 50 km</td><td>Wikipedia</td><td>Livius gives 49 km.</td></tr>
+          <tr><td>Stone</td><td>Limestone blocks up to about 6 tonnes, laid without mortar</td><td>Several pages, including France.fr</td><td>The top, around the channel, is rubble set in mortar. One page says the joints were cut to fit on site, another that oak tenons held the stones.</td></tr>
+          <tr><td>End of the aqueduct</td><td>Given up in the early 6th century</td><td>pontdugard.fr</td><td>Other pages say “about the 6th century”.</td></tr>
+          <tr><td>World Heritage Site</td><td>1985</td><td>pontdugard.fr; worldheritagesite.org (6 December 1985)</td><td>None found.</td></tr>
+        </tbody>
+      </table>
+      <p><strong>What the 3D model chooses for itself.</strong> The stone-by-stone pattern, the shape of the gorge and the river’s width, the plants, where the middle tier’s five extra arches stand, and the light (a low sun, not a date and time). Nothing in the model was measured on site, and it is not a laser scan.</p>
+    </details>
+  </div>
+
+  <section class="sources wrap" aria-labelledby="sources-title">
+    <h2 id="sources-title" class="section-title"><span class="hex" aria-hidden="true"></span>Sources</h2>
+    <p>Figures are rounded for a classroom and can differ a little between sources. Where they disagree, both values are shown in the table above. The 360° pictures were rendered with Blender from a 3D model made for Hive Academy. They are not photographs.</p>
+    <ul>
+      <li><a href="https://pontdugard.fr/en/discover/monument">Pont du Gard, the monument</a> and <a href="https://www.pontdugard.fr/en/discover/history">the history</a> (official site). Height, the date around AD 50, the end of the aqueduct, the toll bridge and the World Heritage listing.</li>
+      <li><a href="https://structurae.net/en/structures/pont-du-gard">Structurae, Pont du Gard</a> (<a href="https://structurae.net/fr/ouvrages/pont-du-gard">French page</a>). Tiers, arches, lengths and the road bridge of 1743–47.</li>
+      <li><a href="https://www.techno-science.net/fr/definitions/pont-du-gard">Techno-science, Pont du Gard</a> (in French). Arches, lengths, thickness and heights of each tier.</li>
+      <li><a href="http://www.romanaqueducts.info/aquasite/nimes3/index.html">romanaqueducts.info, the Nîmes aqueduct: the bridge</a>. Spans of the first tier and the layout of the arches.</li>
+      <li><a href="https://en.wikipedia.org/wiki/Pont_du_Gard">Wikipedia</a>, <a href="https://www.britannica.com/topic/Pont-du-Gard">Britannica</a> and <a href="https://livius.org/articles/place/pont-du-gard">Livius</a>. Dating, length of the aqueduct and other figures.</li>
+      <li><a href="https://www.lonelyplanet.com/points-of-interest/pont-du-gard/1230157">Lonely Planet</a> and <a href="https://www.france.fr/fr/article/site-du-pont-du-gard/">France.fr</a> (in French). The date under Augustus and the laying of the stone.</li>
+      <li><a href="https://www.worldheritagesite.org/list/id/344">World Heritage Site: Pont du Gard</a>. The 1985 listing.</li>
+      <li><a href="https://www.objectifgard.com/a-la-une/histoires-de-ponts-linvisible-pont-pitot-445.php">Objectif Gard, on Pitot’s bridge</a> (in French).</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__inner">
+    <div class="foot__brand">
+      <img src="/assets/brand/academy-wordmark-dark-360.webp" width="240" height="35" alt="Hive Academy, a Codex Hive division" loading="eager">
+    </div>
+    <p>© 2026 Codex Hive Labs LLC · <a href="https://codex-hive.com">codex-hive.com</a></p>
+  </div>
+</footer>
+<script type="module" src="/lesson3d/viewer.js"></script>
+<script type="module" src="/lesson3d/sections.js"></script>
+<script src="/lesson.js" defer></script>
+</body>
+</html>
