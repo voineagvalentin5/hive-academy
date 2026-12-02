@@ -51,7 +51,9 @@
       <div class="globe">
         <canvas id="scene" tabindex="0" aria-label="Earth cut open to show the crust, mantle and core. Drag to turn, scroll or pinch to zoom, click or tap a layer."></canvas>
         <div class="labels" id="labels" aria-hidden="true"></div>
-        <p class="scale-badge">Crust drawn thicker · depths approximate</p>
+        <div class="plate-labels" id="plate-labels" aria-hidden="true" hidden></div>
+        <span id="hover-label" class="hover-label" hidden></span>
+        <p class="scale-badge" id="scale-badge">Crust drawn thicker · depths approximate</p>
         <p class="boot" id="boot">Loading the 3D view. If it does not appear, the text lesson further down lists every layer.</p>
       </div>
       <aside id="card" class="glass" aria-live="polite">
@@ -64,12 +66,12 @@
     <aside class="graphpanel" aria-labelledby="wave-title">
       <h2 id="wave-title">A note on earthquake waves</h2>
       <p id="seismic">S-waves are earthquake waves that shake rock from side to side. They travel through solid rock. They do not pass through liquid. They stop at the outer core, which is one reason scientists say that layer is liquid. P-waves, which push and pull, do pass through, but they bend.</p>
-      <p class="graphpanel__desc">The lines you can turn on are a simplified sketch of some major plate boundaries, not a survey map.</p>
+      <p class="graphpanel__desc">Explore the surface in Plate tectonics mode, then compare three ways plates meet below. The mantle flow and core shimmer are illustrations, sped up for visibility.</p>
     </aside>
   </div>
 
   <div class="tools wrap">
-    <p class="hint">Drag to turn · scroll or pinch to zoom · tap a layer · arrow keys move between layers</p>
+    <p class="hint" id="view-hint">Hover to preview · click or tap to select · drag to turn · scroll or pinch to zoom</p>
     <div class="tools__nav" role="group" aria-label="Guided layers">
       <button type="button" id="prev" class="btn btn--ghost">Previous layer</button>
       <button type="button" id="next" class="btn btn--gold">Next layer</button>
@@ -77,13 +79,39 @@
     </div>
     <div class="chips" id="chips" role="group" aria-label="Interior layers"></div>
     <div class="tools__nav" role="group" aria-label="View">
-      <button type="button" id="plates" class="btn btn--ghost" aria-pressed="false">Plate boundaries</button>
+      <button type="button" id="plates" class="btn btn--ghost" aria-pressed="false" aria-controls="tectonics">Plate tectonics</button>
       <button type="button" id="zoom-in" class="btn btn--ghost">Zoom in</button>
       <button type="button" id="zoom-out" class="btn btn--ghost">Zoom out</button>
       <button type="button" id="reset" class="btn btn--ghost">Reset view</button>
       <button type="button" id="motion" class="btn btn--ghost" aria-pressed="false">Reduce motion</button>
     </div>
   </div>
+
+  <section id="tectonics" class="tectonics wrap" aria-labelledby="tectonics-title">
+    <p class="eyebrow">A planet in motion</p>
+    <h2 id="tectonics-title" class="section-title"><span class="hex" aria-hidden="true"></span>Where plates meet.</h2>
+    <p class="tectonics__intro">Earth’s lithosphere is broken into moving plates: crust plus the stiff uppermost mantle. They creep over softer, mostly solid mantle. Continents travel with their plates.</p>
+    <div class="boundary-picker" role="group" aria-label="Compare plate boundaries">
+      <button class="boundary-button" type="button" data-boundary="divergent" aria-pressed="true" aria-controls="boundary-divergent">01 · Divergent</button>
+      <button class="boundary-button" type="button" data-boundary="convergent" aria-pressed="false" aria-controls="boundary-convergent">02 · Convergent</button>
+      <button class="boundary-button" type="button" data-boundary="transform" aria-pressed="false" aria-controls="boundary-transform">03 · Transform</button>
+    </div>
+    <div class="boundary-cards">
+      <article id="boundary-divergent" class="boundary-card" data-kind="divergent">
+        <div class="boundary-copy"><p class="eyebrow">Move apart</p><h3>New seafloor grows.</h3><p>At the Mid-Atlantic Ridge, plates separate. Hot mantle rises and some melts; magma cools into new oceanic crust.</p><p class="speed"><strong>About 2.5 cm / year</strong><span>Average spreading across the Mid-Atlantic Ridge.</span></p><a href="https://pubs.usgs.gov/gip/dynamic/understanding.html">USGS · Understanding plate motions</a></div>
+        <figure class="boundary-figure"><svg viewBox="0 0 520 230" role="img" aria-labelledby="divergent-title divergent-desc"><title id="divergent-title">Divergent boundary, side view</title><desc id="divergent-desc">Two oceanic plates move away from a central ridge. Hot material rises underneath and forms new crust.</desc><path class="mantle-fill" d="M15 130H505V210H15Z"/><path class="magma" d="M230 210L255 100H265L290 210Z"/><g class="spread-left"><path class="plate-ocean" d="M20 100H244L230 133H20Z"/><path class="motion-arrow" d="M220 77H80M80 77L94 67M80 77L94 87"/></g><g class="spread-right"><path class="plate-ocean" d="M276 100H500V133H290Z"/><path class="motion-arrow" d="M300 77H440M440 77L426 67M440 77L426 87"/></g><path class="rise-arrow motion-arrow" d="M260 195V146M260 146L250 160M260 146L270 160"/><text x="260" y="30" text-anchor="middle">Mid-Atlantic Ridge · side view</text><text x="28" y="182">Mantle</text></svg><figcaption>Arrows show direction. Distances and time are exaggerated.</figcaption></figure>
+      </article>
+      <article id="boundary-convergent" class="boundary-card" data-kind="convergent">
+        <div class="boundary-copy"><p class="eyebrow">Move together</p><h3>One plate dives below.</h3><p>At the Andes, the oceanic Nazca Plate sinks beneath South America. This is subduction. When two continents collide instead, the crust can crumple into mountains, as at the Himalaya.</p><p class="speed"><strong>About 7–9 cm / year</strong><span>Nazca–South America convergence; the rate varies along the boundary.</span></p><a href="https://academic.oup.com/gji/article/224/3/1553/5974279">Geophysical Journal International · Andean plate motion</a></div>
+        <figure class="boundary-figure"><svg viewBox="0 0 520 230" role="img" aria-labelledby="convergent-title convergent-desc"><title id="convergent-title">Subduction at a convergent boundary, side view</title><desc id="convergent-desc">An oceanic plate moves right and bends down beneath a thicker continental plate moving left.</desc><path class="mantle-fill" d="M15 130H505V210H15Z"/><path class="plate-land" d="M278 101L315 100L337 65L360 99L500 100V151H305Z"/><path class="plate-ocean" d="M20 101H235L356 185L343 204L225 131H20Z"/><path class="magma" d="M326 151L337 80L348 151Z"/><path class="motion-arrow converge-left" d="M65 78H187M187 78L173 68M187 78L173 88"/><path class="motion-arrow converge-right" d="M470 78H388M388 78L402 68M388 78L402 88"/><path class="slab-flow" d="M220 114L340 194"/><text x="260" y="30" text-anchor="middle">Andes · side view</text><text x="35" y="177">Oceanic plate</text><text x="369" y="177">Continent</text></svg><figcaption>Ocean–continent subduction is shown. Continental collisions differ.</figcaption></figure>
+      </article>
+      <article id="boundary-transform" class="boundary-card" data-kind="transform">
+        <div class="boundary-copy"><p class="eyebrow">Slide past</p><h3>A sideways meeting.</h3><p>The San Andreas Fault is part of the boundary between the Pacific and North American plates. The two sides slide past each other; crust is neither created nor consumed here.</p><p class="speed"><strong>About 3 cm / year</strong><span>A representative San Andreas slip rate; it varies by section and timescale.</span></p><a href="https://www.usgs.gov/publications/parkfield-prediction-experiment">USGS · The Parkfield prediction experiment</a></div>
+        <figure class="boundary-figure"><svg viewBox="0 0 520 230" role="img" aria-labelledby="transform-title transform-desc"><title id="transform-title">Transform boundary, viewed from above</title><desc id="transform-desc">Two plates separated by a fault move in opposite directions parallel to the fault. This diagram is a top view, unlike the side views of the other boundaries.</desc><g class="slide-left"><path class="plate-ocean" d="M30 58H252V203H30Z"/><path class="motion-arrow" d="M170 181V85M170 85L160 99M170 85L180 99"/></g><g class="slide-right"><path class="plate-land" d="M268 58H490V203H268Z"/><path class="motion-arrow" d="M350 85V181M350 181L340 167M350 181L360 167"/></g><path class="fault-line" d="M260 53V210"/><text x="260" y="27" text-anchor="middle">San Andreas Fault · top view</text><text x="74" y="126">Pacific</text><text x="374" y="126">N. America</text></svg><figcaption>Seen from above so the sideways motion is clear. Motion is exaggerated.</figcaption></figure>
+      </article>
+    </div>
+    <p class="note">Plate edges on the globe are a hand-simplified teaching map based on the <a href="https://www.usgs.gov/media/images/tectonic-plate-boundaries">public-domain USGS plate map</a>. Small plates, short transforms along ridges and broad deformation zones are simplified. The colors show the dominant boundary type; real boundaries can change type along their length. Turn the globe to find the labels.</p>
+  </section>
 
   <section class="sources wrap" aria-labelledby="sources-title">
     <h2 id="sources-title" class="section-title"><span class="hex" aria-hidden="true"></span>Sources</h2>
