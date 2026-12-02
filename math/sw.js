@@ -1,0 +1,56 @@
+/* Hive Academy Math: works offline after one visit.
+   Network first, so a new version shows up right away; if the network is slow (3 seconds) or gone, the copy kept on this
+   device is used instead. Only same-origin GET requests are stored. Nothing from another host is ever cached or fetched.
+   Change CACHE when the file list changes. */
+var CACHE = "hive-math-v1";
+var CORE = [
+  "/math/", "/math/math.css",
+  "/math/labs/lab.css", "/math/labs/lab.js",
+  "/math/ratios/", "/math/ratios/app.css", "/math/ratios/engine.js", "/math/ratios/app.js",
+  "/math/balance/", "/math/balance/app.css", "/math/balance/engine.js", "/math/balance/app.js",
+  "/math/graphs/", "/math/graphs/app.css", "/math/graphs/engine.js", "/math/graphs/app.js",
+  "/math/times-tables/", "/math/times-tables/app.css", "/math/times-tables/engine.js", "/math/times-tables/app.js",
+  "/styles.css", "/assets/fonts/montserrat-var.woff2",
+  "/chl-assets/codex-hive-mark-1x.webp", "/chl-assets/codex-hive-mark-2x.webp", "/chl-assets/codex-hive-mark-1x.png",
+  "/assets/brand/academy-wordmark-dark-360.webp", "/assets/badges/math-256.webp", "/assets/badges/math-512.webp",
+  "/assets/badges/math-256.png", "/favicon.ico"
+];
+
+self.addEventListener("install", function (e) {
+  e.waitUntil(caches.open(CACHE).then(function (c) {
+    return Promise.all(CORE.map(function (u) { return c.add(u).catch(function () {}); }));
+  }).then(function () { return self.skipWaiting(); }));
+});
+
+self.addEventListener("activate", function (e) {
+  e.waitUntil(caches.keys().then(function (ks) {
+    return Promise.all(ks.filter(function (k) { return k.indexOf("hive-math-") === 0 && k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+  }).then(function () { return self.clients.claim(); }));
+});
+
+self.addEventListener("fetch", function (e) {
+  var r = e.request;
+  var u = new URL(r.url);
+  if (r.method !== "GET" || u.origin !== location.origin) return;
+  e.respondWith(networkFirst(e, r));
+});
+
+function networkFirst(e, r) {
+  var fromNet = fetch(r).then(function (res) {
+    if (res && res.ok) {
+      var copy = res.clone();
+      caches.open(CACHE).then(function (c) { c.put(r, copy); });
+    }
+    return res;
+  });
+  e.waitUntil(fromNet.catch(function () {}));
+  return caches.open(CACHE).then(function (c) {
+    return c.match(r, { ignoreSearch: true }).then(function (cached) {
+      if (!cached) return fromNet.catch(function () { return r.mode === "navigate" ? c.match("/math/") : Response.error(); });
+      return Promise.race([
+        fromNet,
+        new Promise(function (resolve) { setTimeout(function () { resolve(cached); }, 3000); })
+      ]).catch(function () { return cached; });
+    });
+  });
+}
