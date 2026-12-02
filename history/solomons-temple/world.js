@@ -9,8 +9,8 @@ export default {
   // the pictures are img/<file>-<size>.webp (size 640, 1280, 3072, 6144), the ID maps img/<ids>-<size>.png (3072, 6144);
   // zenith and nadir are the colours the picture fades into above and below its band: the mean of its top and its bottom rows
   lights: {
-    morning: { name: 'Morning', file: 'temple-morning', zenith: '#27508f', nadir: '#6a5338' },
-    evening: { name: 'Evening', file: 'temple-evening', zenith: '#3a3470', nadir: '#4a4048' },
+    morning: { name: 'Morning', file: 'temple-morning', zenith: '#273a61', nadir: '#b29c70' },
+    evening: { name: 'Evening', file: 'temple-evening', zenith: '#354068', nadir: '#3b403a' },
   },
   defaultLight: 'morning',
   band: [-25, 65], // degrees below and above the horizon that the pictures cover
