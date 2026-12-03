@@ -136,6 +136,7 @@ export async function createHolo({ canvas, tags, glb, info, reduceMotion = false
   let lastRender = 0;
 
   const longShape0 = (size) => size.x > 2.2 * Math.max(size.y, size.z);
+  let minDist = 8; // how close the visitor can zoom: 8 m for a monument, less for a small thing framed close (a piece of furniture)
 
   function frame(box) {
     frameBox.copy(box);
@@ -154,6 +155,7 @@ export async function createHolo({ canvas, tags, glb, info, reduceMotion = false
       goal.dist = special.dist;
       sway = { c: special.yaw, a: special.amp };
     }
+    minDist = Math.min(8, goal.dist * 0.3);
   }
 
   // --- the projector base, the dimension lines ------------------------------------------------
@@ -360,7 +362,7 @@ export async function createHolo({ canvas, tags, glb, info, reduceMotion = false
     } else if (ptr.size === 2) {
       const [a, b] = [...ptr.values()];
       const s = Math.hypot(a.x - b.x, a.y - b.y);
-      if (pinch > 0 && s > 0) { goal.dist = Math.max(8, Math.min(goal.dist * 3, goal.dist * pinch / s)); }
+      if (pinch > 0 && s > 0) { goal.dist = Math.max(minDist, Math.min(goal.dist * 3, goal.dist * pinch / s)); }
       pinch = s;
     }
     userYawAt = performance.now();
@@ -369,13 +371,13 @@ export async function createHolo({ canvas, tags, glb, info, reduceMotion = false
   const up = (e) => { ptr.delete(e.pointerId); pinch = 0; dragging = ptr.size > 0; userYawAt = performance.now(); wake(); };
   canvas.addEventListener('pointerup', up);
   canvas.addEventListener('pointercancel', up);
-  canvas.addEventListener('wheel', (e) => { e.preventDefault(); goal.dist = Math.max(8, goal.dist * Math.exp(e.deltaY * 0.0012)); userYawAt = performance.now(); wake(); }, { passive: false });
+  canvas.addEventListener('wheel', (e) => { e.preventDefault(); goal.dist = Math.max(minDist, goal.dist * Math.exp(e.deltaY * 0.0012)); userYawAt = performance.now(); wake(); }, { passive: false });
   canvas.addEventListener('dblclick', reset);
   canvas.addEventListener('keydown', (e) => {
     const keys = {
       ArrowLeft: () => { orbit.yaw += 0.15; }, ArrowRight: () => { orbit.yaw -= 0.15; },
       ArrowUp: () => { orbit.pitch = Math.min(70 * DEG, orbit.pitch + 0.08); }, ArrowDown: () => { orbit.pitch = Math.max(-5 * DEG, orbit.pitch - 0.08); },
-      '+': () => { goal.dist *= 0.88; }, '=': () => { goal.dist *= 0.88; }, '-': () => { goal.dist /= 0.88; }, Home: reset,
+      '+': () => { goal.dist = Math.max(minDist, goal.dist * 0.88); }, '=': () => { goal.dist = Math.max(minDist, goal.dist * 0.88); }, '-': () => { goal.dist /= 0.88; }, Home: reset,
     };
     if (keys[e.key]) { e.preventDefault(); keys[e.key](); userYawAt = performance.now(); wake(); }
   });

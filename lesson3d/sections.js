@@ -10,6 +10,9 @@
 // is called and says, how the stepper moves between parts, where the model is, what the fact labels read.
 const world = (await import(document.documentElement.dataset.world)).default;
 const { key, same, parse, label, describe, nav, chipOn, chipParent } = world.parts;
+// Optional, for a world with several stations (places to look from, see viewer.js): which station a selection belongs to, given the
+// one the visitor is in (null: it can be shown from wherever they are).
+const stationOf = world.parts.stationOf || (() => null);
 
 const $ = (id) => document.getElementById(id);
 const panel = $('holo');
@@ -26,11 +29,13 @@ function init() {
     close: $('holo-close'), canvas: $('holo-canvas'), tags: $('holo-tags'), status: $('holo-status'),
     context: $('holo-context'), spin: $('holo-spin'), reset: $('holo-reset'),
     step: $('arch-step'), prev: $('arch-prev'), next: $('arch-next'), up: $('arch-up'), now: $('arch-now'),
-    glance: document.querySelector('.studio > .glass'), live: $('live'), scene: $('scene'),
+    glance: document.querySelector('.studio > .glass'), live: $('live'), scene: $('scene'), go: $('holo-go'),
   };
   const chips = Array.from(document.querySelectorAll('[data-part]'));
 
   let selection = null;
+  let station = world.stations ? (world.defaultStation || Object.keys(world.stations)[0]) : null; // where the visitor is looking from
+  let pending = null; // a selection that belongs to another station, waiting for the visitor to get there
   let info = null;
   let infoPromise = null;
   let holo = null;
@@ -75,8 +80,13 @@ function init() {
 
   function fillText() {
     if (!selection) return;
-    const d = describe(selection, info, lesson, seen.has(key(selection)) ? seen.get(key(selection)) : true);
+    const d = describe(selection, info, lesson, seen.has(key(selection)) ? seen.get(key(selection)) : true, station);
     el.title.textContent = d.title;
+    if (el.go) { // some parts have a place of their own to go to: a button in the panel takes the visitor there
+      el.go.hidden = !d.go;
+      el.go.textContent = d.go ? d.go.label : '';
+      el.go.dataset.station = d.go ? d.go.station : '';
+    }
     el.lead.textContent = d.lead;
     el.facts.textContent = '';
     for (const f of d.facts) {
@@ -98,7 +108,7 @@ function init() {
       c.setAttribute('aria-pressed', String(chipOn(s, selection)));
       c.classList.toggle('is-parent', chipParent(s, selection));
     }
-    const go = nav(selection);
+    const go = nav(selection, station);
     el.step.hidden = !go;
     if (go) {
       el.now.textContent = go.text;
@@ -106,7 +116,27 @@ function init() {
     }
   }
 
-  function setSelection(next, center = false) {
+  /** Show what is on the buttons for the place the visitor is in: a button with data-stations lists the stations it belongs to. */
+  function placeControls() {
+    for (const c of chips) {
+      const only = c.dataset.stations;
+      c.hidden = Boolean(only && station && !only.split(/\s+/).includes(station));
+    }
+    for (const g of document.querySelectorAll('[data-station-only]')) g.hidden = Boolean(station) && !g.dataset.stationOnly.split(/\s+/).includes(station);
+  }
+
+  function setSelection(next, center = false, quiet = false) {
+    const elsewhere = next && station ? stationOf(next, station) : null;
+    if (elsewhere && elsewhere !== station) { // it is somewhere else: go there first, and select it when we arrive
+      pending = { next, center };
+      selection = null;
+      panel.hidden = true;
+      if (el.glance) el.glance.hidden = false;
+      syncControls();
+      if (holo) holo.hide();
+      document.dispatchEvent(new CustomEvent('pdg:go', { detail: { station: elsewhere } }));
+      return;
+    }
     selection = next;
     lastCenter = center;
     panel.hidden = !next;
@@ -122,7 +152,7 @@ function init() {
       say(`${label(next)} selected. A hologram of it is shown ${stacked.matches ? 'below' : 'beside'} the view.`);
     } else {
       if (holo) holo.hide();
-      say('Selection cleared.');
+      if (!quiet) say('Selection cleared.');
     }
   }
 
@@ -138,6 +168,18 @@ function init() {
     seen.set(e.detail.key, e.detail.seen);
     if (selection && e.detail.key === key(selection)) fillText();
   });
+  document.addEventListener('pdg:stationed', (e) => { // the visitor has arrived somewhere (or has been put back where they were)
+    station = e.detail.station;
+    seen.clear(); // what can be seen depends on where the picture was taken
+    placeControls();
+    const want = pending;
+    pending = null;
+    // keyboard focus: if it was on the panel's button (which goes out of sight now), put it on the view, so that the keys still work
+    if (el.scene && (!document.activeElement || document.activeElement === document.body || document.activeElement === el.go)) el.scene.focus({ preventScroll: true });
+    if (want) setSelection(want.next, want.center);
+    else if (selection) setSelection(null, false, true);
+    else syncControls();
+  });
   document.addEventListener('pdg:ids', (e) => {
     document.documentElement.classList.toggle('no-ids', !e.detail.ready);
     if (e.detail.ready && selection) document.dispatchEvent(new CustomEvent('pdg:set', { detail: { sel: selection, center: lastCenter } }));
@@ -145,8 +187,10 @@ function init() {
 
   // from the buttons
   for (const c of chips) c.addEventListener('click', () => toggle(parse(c.dataset.part), true));
+  if (el.go) el.go.addEventListener('click', () => { if (el.go.dataset.station) document.dispatchEvent(new CustomEvent('pdg:go', { detail: { station: el.go.dataset.station } })); });
+  placeControls();
   const step = (which) => {
-    const go = nav(selection);
+    const go = nav(selection, station);
     if (go && go[which]) setSelection(go[which], true);
   };
   el.prev.addEventListener('click', () => step('prev'));
