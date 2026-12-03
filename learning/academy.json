@@ -683,9 +683,9 @@
         "answer": "Dated samples constrain human activity; they do not directly date every wall or prove a single founding event."
       },
       {
-        "explanation": "Evaluate archaeological dating, hydraulic engineering, landscape modification and competing interpretations separately. This schematic geometry has no survey coordinates or measured dimensions.",
-        "quest": "Design a validation of a future terrain and architecture reconstruction.",
-        "answer": "Use licensed terrain and survey data, record coordinate system and uncertainty, compare measured footprints and elevations, and label inferred features separately from observations."
+        "explanation": "Evaluate archaeological dating, hydraulic engineering, landscape modification and competing interpretations separately. The mountains in the model come from public elevation data, but the buildings are a reconstruction with no survey coordinates or measured dimensions.",
+        "quest": "Design a validation of a reconstruction of the buildings on real terrain.",
+        "answer": "Use licensed survey data for the buildings, record coordinate system and uncertainty, compare measured footprints and elevations, and label inferred features separately from observations."
       }
     ]
   }

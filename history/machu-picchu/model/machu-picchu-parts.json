@@ -1,0 +1,165 @@
+{
+ "unit": "metres",
+ "axes": "x east, y up from the main plaza (2,430 m above sea level), z south",
+ "site_asl": 2430.0,
+ "huayna_picchu_asl": 2693.0,
+ "buildings": 55,
+ "plaza": {
+  "c": [
+   0.0,
+   0.0,
+   -0.0
+  ],
+  "size": [
+   44.0,
+   110.0
+  ],
+  "upper_step": 1.3
+ },
+ "terraces": {
+  "step": 2.8,
+  "region": [
+   10.0,
+   210.0,
+   -340.0,
+   -100.0
+  ]
+ },
+ "sun": {
+  "torreon": [
+   -44.0,
+   10.0,
+   52.0
+  ],
+  "r_out": 4.6,
+  "r_in": 3.7,
+  "height": 5.8,
+  "windows": [
+   {
+    "bearing": 65.0,
+    "sill": 1.6,
+    "head": 3.2
+   },
+   {
+    "bearing": 132.0,
+    "sill": 1.6,
+    "head": 3.0
+   }
+  ],
+  "platform_z": 7.0
+ },
+ "sacred": {
+  "platform": [
+   -52.0,
+   2.5,
+   -32.0
+  ],
+  "windows": 3
+ },
+ "intihuatana": {
+  "stone": [
+   -52.0,
+   14.0,
+   -82.0
+  ],
+  "lean_degrees": 13.0,
+  "rings": [
+   {
+    "r": 20.0,
+    "z": 1.5
+   },
+   {
+    "r": 14.0,
+    "z": 7.5
+   },
+   {
+    "r": 7.0,
+    "z": 14.0
+   }
+  ]
+ },
+ "water": {
+  "fountains": 16,
+  "a": [
+   -24.0,
+   7.0,
+   62.0
+  ],
+  "b": [
+   28.0,
+   -13.0,
+   81.0
+  ],
+  "length": 55.4,
+  "fall": 20.0,
+  "slope": 0.361
+ },
+ "ridge": {
+  "huayna_picchu": [
+   40.0,
+   263.0,
+   -820.0
+  ],
+  "machu_picchu_mountain": [
+   390.0,
+   570.04,
+   1340.0
+  ],
+  "camera": [
+   -55.5,
+   15.7,
+   -78.0
+  ]
+ },
+ "residences": {
+  "royal": {
+   "c": [
+    -38.0,
+    1.0,
+    94.0
+   ]
+  },
+  "three_gates": {
+   "c": [
+    48.0,
+    -2.0,
+    -10.0
+   ]
+  },
+  "acllahuasi": {
+   "c": [
+    46.0,
+    -6.0,
+    -78.0
+   ]
+  },
+  "condor": {
+   "c": [
+    46.0,
+    -13.0,
+    98.0
+   ]
+  },
+  "industrial": {
+   "c": [
+    20.0,
+    -12.0,
+    -118.0
+   ]
+  },
+  "north": {
+   "c": [
+    -10.0,
+    -3.0,
+    -95.0
+   ]
+  },
+  "east_row": {
+   "c": [
+    85.0,
+    -8.0,
+    35.0
+   ]
+  }
+ }
+}
