@@ -55,7 +55,7 @@ export default {
       lights: { lamp: { name: 'Lamplight', file: 'tabernacle-most-lamp', zenith: '#3d1605', nadir: '#371705' } },
       defaultLight: 'lamp',
       band: [-58, 72],
-      start: { yaw: -45, pitch: -14, hfov: 74 },
+      start: { yaw: -45, pitch: -12, hfov: 86 },
       ids: 'tabernacle-most-ids',
       minSeen: 40,
       dive: { holy: { yaw: 180, pitch: 2 } },
