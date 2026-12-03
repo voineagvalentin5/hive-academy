@@ -26,6 +26,10 @@ const world = (await import(document.documentElement.dataset.world)).default;
 const { fromCode, label, key, codeOf } = world.parts;
 // which (red, green, blue) can occur in this world's ID map; a world that does not say gets the Pont du Gard's ranges
 const isCode = world.parts.isCode || ((r, g, b) => r <= 3 && g <= 3 && b <= 35);
+// Optional: where to turn when a selection is chosen from the controls and the middle of its own pixels is nowhere in particular (a
+// part that runs all round the picture, like a ring of mountains). Returns the code to turn to instead ({ r, g, b }, 0 for "any"),
+// false to stay where the view is, or null for the usual: the middle of the selection's own pixels.
+const turnCode = world.parts.turnCode || (() => null);
 
 const stage = document.getElementById('pano');
 const canvas = document.getElementById('scene');
@@ -443,7 +447,12 @@ function start() {
     // map that is not there (still loading, or not trusted), lights nothing up and must not dim the whole picture either.
     const inSight = Boolean(st && st.area >= MIN_SEEN);
     applySel(inSight ? d.sel : null);
-    if (d.center && inSight) flyTo(st.yaw, Math.max(LIMIT.pitchLo, Math.min(LIMIT.pitchHi, st.pitch)), st.hfov);
+    if (d.center && inSight) {
+      const t = turnCode(d.sel);
+      const aim = t ? statsOf(t.r, t.g, t.b) : st; // (statsOf is null until the map has loaded, which it has by here)
+      const goal = aim && aim.area >= MIN_SEEN ? aim : st;
+      if (t !== false) flyTo(goal.yaw, Math.max(LIMIT.pitchLo, Math.min(LIMIT.pitchHi, goal.pitch)), goal.hfov);
+    }
   });
 
   function frame(now) {

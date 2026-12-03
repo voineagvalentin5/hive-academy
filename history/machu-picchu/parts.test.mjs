@@ -78,6 +78,17 @@ test('what a selection lights up in the picture: its code, with 0 for "any"', ()
   }
 });
 
+test('where the look-around turns: to the middle of a part, except for the mountains, which run all round the picture', () => {
+  assert.deepEqual(P.turnCode({ kind: 'ridge' }), { r: 8, g: 1, b: 0 });              // the group turns to Huayna Picchu
+  assert.deepEqual(P.turnCode({ kind: 'ridge', n: 1 }), null);                         // a member turns to its own middle
+  assert.deepEqual(P.turnCode({ kind: 'ridge', n: 2 }), null);
+  assert.equal(P.turnCode({ kind: 'ridge', n: 3 }), false);                            // the slopes and forest are everywhere: the view stays
+  for (const s of ALL.filter((x) => x.kind !== 'ridge')) assert.equal(P.turnCode(s), null, P.key(s));
+  assert.equal(P.turnCode(null), null);
+  const c = P.turnCode({ kind: 'ridge' });
+  assert.ok(P.isCode(c.r, c.g, c.b) && P.fromCode(c.r, c.g, c.b).n === 1);            // and the code it names is one the map holds
+});
+
 test('the codes the viewer trusts are the ones the ID map holds, and noise is not one of them', () => {
   assert.ok(P.isCode(0, 0, 0));
   for (const c of [[1, 1, 0], [1, 2, 0], [2, 1, 1], [2, 1, 2], [3, 3, 1], [4, 4, 1], [5, 2, 3], [6, 2, 6], [6, 3, 2], [7, 2, 0], [8, 3, 0]]) assert.ok(P.isCode(...c), c.join());

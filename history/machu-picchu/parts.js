@@ -76,6 +76,18 @@ export function codeOf(s) {
 }
 
 /**
+ * Where the look-around turns when a part is chosen from the controls. Most parts turn to the middle of their own pixels in the map. The
+ * mountains run all the way round the picture, so their middle is nowhere in particular: the group turns to Huayna Picchu, the peak
+ * behind the town, and "the slopes and the forest" (which is everything else, all round) stays where the view is. The whole group
+ * and the slopes still light up wherever they are in view.
+ */
+export const turnCode = (s) => {
+  if (!s || s.kind !== 'ridge') return null;
+  if (!s.n) return { r: 8, g: 1, b: 0 };
+  return s.n === 3 ? false : null;
+};
+
+/**
  * The stepper under the view: null when there is nothing to step through, else the text to show, the selection before and
  * after this one, and the one "up" goes to. A group steps through its own members.
  */
