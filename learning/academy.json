@@ -734,5 +734,51 @@
         "answer": "For example, osmotic swelling requires water transport and variable compartment volume, or ion transport requires electrochemical gradients. A real enzyme experiment requires measured initial rates with defined conditions and uncertainty."
       }
     ]
+  },
+  {
+    "id": "genetics-atlas",
+    "title": "DNA and Genetics Laboratory",
+    "url": "/science/biology/genetics/",
+    "subject": "Science",
+    "vocabulary": [
+      "DNA",
+      "base pair",
+      "allele",
+      "codon",
+      "genotype",
+      "translation"
+    ],
+    "levels": [
+      {
+        "explanation": "DNA is a long molecule that carries instructions in living things. Its two strands twist together like a ladder.",
+        "quest": "Select a base pair with A. Which letter is its partner?",
+        "answer": "T. A pairs with T, and C pairs with G in the DNA model."
+      },
+      {
+        "explanation": "DNA has a sugar-phosphate backbone and complementary bases. Cells can copy information into RNA, and ribosomes use groups of three RNA bases to assemble amino acids.",
+        "quest": "Turn off the backbones in the DNA explorer. What remains?",
+        "answer": "The paired bases and hydrogen-bond markers remain visible if their switches are on."
+      },
+      {
+        "explanation": "A substitution changes one DNA base. In a coding fragment it may change a codon, the amino acid, or a start or stop signal; some substitutions leave the peptide unchanged.",
+        "quest": "Open the genetic information lab, reset the example, change position 6 from T to C, and compare the peptide.",
+        "answer": "GCT becomes GCC; both code for alanine in the standard genetic code. The displayed peptide is unchanged."
+      },
+      {
+        "explanation": "In a simple diploid single-locus model, each parent contributes one of its two alleles. A Punnett square enumerates equally likely combinations; genotype and phenotype are distinct.",
+        "quest": "Cross Aa with aa and calculate the genotype and phenotype proportions.",
+        "answer": "50% Aa and 50% aa; under complete dominance the expected dominant and recessive phenotypes are each 50%."
+      },
+      {
+        "explanation": "The idealized B-DNA model uses a 0.34 nm rise and about 10.5 base pairs per turn. The axial span between first and last base-pair centers is (N−1)×0.34 nm. Its pitch is about 3.57 nm.",
+        "quest": "Calculate the axial span of the 18 base pairs in the default example.",
+        "answer": "17×0.34 nm = 5.78 nm. This is the modeled center-to-center span, not the total physical end-to-end molecular length."
+      },
+      {
+        "explanation": "Uniform DNA geometry, first-AUG translation and complete-dominance inheritance are distinct approximations. Actual expression depends on regulatory context and RNA processing; traits can be polygenic or environment-dependent.",
+        "quest": "Identify two assumptions that prevent these models from predicting a real person's phenotype.",
+        "answer": "For example, the cross assumes a single autosomal locus and complete dominance, while actual traits may involve multiple loci, environment, penetrance and other effects. The short fictional sequence is not personal genetic data."
+      }
+    ]
   }
 ]
