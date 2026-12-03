@@ -614,7 +614,7 @@ function start() {
     if (moving || !STATIONS[target] || target === station) return;
     const from = station;
     const T = STATIONS[target];
-    const tLight = [lastLight[target], light].find((n) => n && T.lights[n]) || T.defaultLight;
+    const tLight = [light, lastLight[target]].find((n) => n && T.lights[n]) || T.defaultLight; // the light the visitor has now, if the other place has it, else the one they last had there
     moving = true;
     lastLight[from] = light;
     setHover(null);
@@ -670,7 +670,7 @@ function start() {
   stationButtons.forEach((b) => b.addEventListener('click', () => goTo(b.dataset.station)));
 
   lightButtons.forEach((b) => b.addEventListener('click', () => {
-    if (b.dataset.light === light) return;
+    if (b.dataset.light === light || moving) return;
     const before = light;
     light = b.dataset.light;
     markLight(light, true);

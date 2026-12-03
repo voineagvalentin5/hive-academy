@@ -42,7 +42,7 @@ export default {
     },
     holy: {
       name: 'Inside the tent: the Holy Place',
-      lights: { lamp: { name: 'Lamplight', file: 'tabernacle-holy-lamp', zenith: '#5b3c1b', nadir: '#2d2418' } },
+      lights: { lamp: { name: 'Lamplight', file: 'tabernacle-holy-lamp', zenith: '#733a11', nadir: '#431b06' } },
       defaultLight: 'lamp',
       band: [-58, 72],
       start: { yaw: 0, pitch: -4, hfov: 92 },
@@ -52,7 +52,7 @@ export default {
     },
     most: {
       name: 'Inside the tent: the Most Holy Place',
-      lights: { lamp: { name: 'Lamplight', file: 'tabernacle-most-lamp', zenith: '#5b3c1b', nadir: '#2d2418' } },
+      lights: { lamp: { name: 'Lamplight', file: 'tabernacle-most-lamp', zenith: '#3d1605', nadir: '#371705' } },
       defaultLight: 'lamp',
       band: [-58, 72],
       start: { yaw: -45, pitch: -14, hfov: 74 },

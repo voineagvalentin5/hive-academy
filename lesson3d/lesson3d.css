@@ -102,6 +102,7 @@
 .holo__dim[data-kind="model"]{border-color:rgba(255,205,100,.8);color:#ffe9b8}
 .holo__status{position:absolute;left:12px;right:12px;bottom:12px;margin:0;text-align:center;font:600 12px/1.4 var(--head);color:#9fe9ff}
 .holo__status[hidden]{display:none}
+.holo__go{margin:2px 0 10px}   /* a button that takes the visitor somewhere (inside the tent, back out) */
 .holo__ctl{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px}
 .holo__ctl .chip{padding:8px 12px}
 .holo__ctl .chip[aria-pressed="true"]{background:linear-gradient(180deg,#8ceeff,#3fcdec);color:#04222b;border-color:transparent}

@@ -174,6 +174,8 @@ function init() {
     placeControls();
     const want = pending;
     pending = null;
+    // keyboard focus: if it was on the panel's button (which goes out of sight now), put it on the view, so that the keys still work
+    if (el.scene && (!document.activeElement || document.activeElement === document.body || document.activeElement === el.go)) el.scene.focus({ preventScroll: true });
     if (want) setSelection(want.next, want.center);
     else if (selection) setSelection(null, false, true);
     else syncControls();

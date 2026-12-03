@@ -49,7 +49,7 @@ export const shapes = {
       case 'court': return p.group === 'court' ? 'sel' : p.group === 'gate' ? 'support' : 'ghost';
       case 'gate': return p.group === 'gate' ? 'sel' : p.group === 'court' ? 'support' : 'ghost';
       case 'tent': return p.group === 'tent' ? 'sel' : 'ghost';
-      case 'door': return p.role === 'door' ? 'sel' : frameOrDoor ? 'support' : 'ghost';
+      case 'door': return p.role === 'door' ? 'sel' : 'ghost';                   // the screen alone, the rest of the tent only as context
       case 'altar': return p.group === 'altar' ? 'sel' : 'ghost';
       case 'laver': return p.group === 'laver' ? 'sel' : 'ghost';
       case 'inside': return p.group === 'inside' ? 'sel' : frameOrDoor ? 'support' : 'ghost';
@@ -100,7 +100,7 @@ export const shapes = {
     }
     if (sel.kind === 'door') {
       const centre = box.getCenter(new THREE.Vector3());
-      return { clip: null, special: { target: centre, dist: 11, yaw: Math.PI / 2 - 0.2, amp: 0.55 }, base: true, pitch: 10 * DEG };
+      return { clip: null, special: { target: centre, dist: 11, yaw: Math.PI / 2 - 0.2, amp: 0.4 }, base: true, pitch: 10 * DEG };
     }
     if (sel.kind === 'camp') return { clip: null, special: null, base: false, pitch: 62 * DEG };
     if (sel.kind === 'levites' || sel.kind === 'levite') return { clip: null, special: null, base: false, pitch: 40 * DEG };
