@@ -38,17 +38,41 @@ const boot = document.getElementById('boot');
 const live = document.getElementById('live');
 const tip = document.getElementById('tip');
 const lightButtons = Array.from(document.querySelectorAll('[data-light]'));
+const stationButtons = Array.from(document.querySelectorAll('[data-station]'));
 
-const LIGHTS = world.lights; // { key: { name, file, zenith, nadir } }: the pictures are img/<file>-<size>.webp
-const BAND = world.band; // degrees below and above the horizon that the pictures cover
+// A world has one set of pictures, or several "stations": places to look from, each with its own pictures, its own ID map and its
+// own band. world.stations = { key: { name, lights, defaultLight, band, start, ids, minSeen, dive } } and world.defaultStation;
+// dive: { otherStation: { yaw, pitch } } is where the view turns toward before it goes to that other station. A world without
+// stations is one station, 'main', made of the world's own lights, band, start, ids and minSeen.
+const STATIONS = world.stations || { main: { name: 'View', lights: world.lights, defaultLight: world.defaultLight, band: world.band, start: world.start, ids: world.ids, minSeen: world.minSeen } };
+const FIRST = world.defaultStation || Object.keys(STATIONS)[0];
 const IMG = new URL('img/', world.dir).href;
 const DEG = Math.PI / 180;
-const START = { yaw: world.start.yaw * DEG, pitch: world.start.pitch * DEG, hfov: world.start.hfov * DEG };
+const FULL_WIDTH = 6144;
+let station = FIRST;
+let LIGHTS; // this station's lights: { key: { name, file, zenith, nadir } }; the pictures are img/<file>-<size>.webp
+let BAND; // degrees below and above the horizon that this station's pictures cover
+let START; // the view you first see from here
 // The smallest area, in pixels of the full-size (6144 wide) map, that makes a part "in sight". A world whose map has parts only
 // a few pixels across sets this above 1, so that they count as out of sight and light nothing up instead of showing a few
 // stray dots. (The half-size map gives the same answer: areas are worked out for the full size.)
-const MIN_SEEN = Math.max(1, Number(world.minSeen) || 1);
-const FULL_WIDTH = 6144;
+let MIN_SEEN;
+function useStation(key) {
+  const S = STATIONS[key];
+  station = key;
+  LIGHTS = S.lights;
+  BAND = S.band;
+  START = { yaw: S.start.yaw * DEG, pitch: S.start.pitch * DEG, hfov: S.start.hfov * DEG };
+  MIN_SEEN = Math.max(1, Number(S.minSeen) || 1);
+}
+// the place and the light the address asks for: #evening, #holy, #court-evening
+function fromHash() {
+  const out = { station: FIRST, light: null };
+  for (const t of location.hash.replace('#', '').split('-')) { if (STATIONS[t]) out.station = t; else if (t) out.light = t; }
+  return out;
+}
+const hashFor = (st, light) => '#' + [st === FIRST ? '' : st, Object.keys(STATIONS[st].lights).length > 1 ? light : ''].filter(Boolean).join('-');
+useStation(fromHash().station);
 
 function fallback(message) {
   stage.classList.add('no-webgl');
@@ -66,14 +90,22 @@ function setPoster(light) {
 }
 
 function chosenLight() {
-  const h = location.hash.replace('#', '');
-  return LIGHTS[h] ? h : world.defaultLight;
+  const h = fromHash();
+  return LIGHTS[h.light] ? h.light : STATIONS[station].defaultLight;
 }
 
 function markLight(light, announce) {
-  lightButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.light === light)));
+  lightButtons.forEach((b) => {
+    b.hidden = !LIGHTS[b.dataset.light]; // a place with a single light (inside the tent) has no light switch
+    b.setAttribute('aria-pressed', String(b.dataset.light === light));
+  });
+  for (const row of new Set(lightButtons.map((b) => b.closest('.tools__row')).filter(Boolean))) row.hidden = !Array.from(row.querySelectorAll('[data-light]')).some((b) => !b.hidden);
   if (announce) live.textContent = `Light: ${LIGHTS[light].name}`;
   setPoster(light);
+}
+
+function markStation(key) {
+  stationButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.station === key)));
 }
 
 let renderer = null;
@@ -84,9 +116,21 @@ try {
 }
 
 if (!renderer) {
-  const light = chosenLight();
+  let light = chosenLight();
   markLight(light);
-  lightButtons.forEach((b) => b.addEventListener('click', () => markLight(b.dataset.light, true)));
+  markStation(station);
+  lightButtons.forEach((b) => b.addEventListener('click', () => { light = b.dataset.light; markLight(light, true); }));
+  const plainGo = (key) => { // no WebGL: going somewhere else just changes the flat picture
+    if (!STATIONS[key] || key === station) return;
+    const from = station;
+    useStation(key);
+    light = LIGHTS[light] ? light : STATIONS[key].defaultLight;
+    markStation(key);
+    markLight(light);
+    document.dispatchEvent(new CustomEvent('pdg:stationed', { detail: { station: key, from, light } }));
+  };
+  stationButtons.forEach((b) => b.addEventListener('click', () => plainGo(b.dataset.station)));
+  document.addEventListener('pdg:go', (e) => plainGo(e.detail && e.detail.station));
   fallback('The 3D view is not available in this browser, so this is the picture instead.');
 } else {
   start();
@@ -95,6 +139,7 @@ if (!renderer) {
 function start() {
   let light = chosenLight();
   markLight(light);
+  markStation(station);
   const dpr = () => Math.min(window.devicePixelRatio || 1, 2);
   renderer.setPixelRatio(dpr());
   const maxTexture = renderer.capabilities.maxTextureSize;
@@ -112,7 +157,7 @@ function start() {
     uA: { value: blank }, uB: { value: blank }, uMix: { value: 0 },
     uTan: { value: new THREE.Vector2(1, 1) },
     uRot: { value: new THREE.Matrix3() },
-    uLat: { value: new THREE.Vector2(BAND[0] * DEG, BAND[1] * DEG) },
+    uLat: { value: new THREE.Vector2(BAND[0] * DEG, BAND[1] * DEG) }, uLatB: { value: new THREE.Vector2(BAND[0] * DEG, BAND[1] * DEG) },
     uZenA: { value: colour(LIGHTS[light].zenith) }, uZenB: { value: colour(LIGHTS[light].zenith) },
     uNadA: { value: colour(LIGHTS[light].nadir) }, uNadB: { value: colour(LIGHTS[light].nadir) },
     uId: { value: none }, uSel: { value: new THREE.Vector3(0, 0, 0) }, uHov: { value: new THREE.Vector3(0, 0, 0) },
@@ -127,7 +172,7 @@ function start() {
       void main() { vNdc = position.xy; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
     fragmentShader: `
       uniform sampler2D uA; uniform sampler2D uB; uniform float uMix;
-      uniform vec2 uTan; uniform mat3 uRot; uniform vec2 uLat;
+      uniform vec2 uTan; uniform mat3 uRot; uniform vec2 uLat; uniform vec2 uLatB;
       uniform vec3 uZenA; uniform vec3 uZenB; uniform vec3 uNadA; uniform vec3 uNadB;
       uniform sampler2D uId; uniform vec3 uSel; uniform vec3 uHov;
       uniform float uOn; uniform float uTime; uniform float uAge; uniform float uAnim;
@@ -166,6 +211,7 @@ function start() {
         vec3 d = normalize(uRot * vec3(vNdc.x * uTan.x, vNdc.y * uTan.y, -1.0));
         float lat = asin(clamp(d.y, -1.0, 1.0));
         float v = (lat - uLat.x) / (uLat.y - uLat.x);
+        float vB = (lat - uLatB.x) / (uLatB.y - uLatB.x); // the picture fading in may cover another band (another station)
         // Two readings of the same longitude, one with its seam at the back and one at the front,
         // so the texture's mip level does not jump where the picture wraps round.
         float ua = atan(d.x, -d.z) / (2.0 * PI) + 0.5;
@@ -177,7 +223,7 @@ function start() {
         vec2 gx = useA ? dxa : dxb;
         vec2 gy = useA ? dya : dyb;
         vec3 c = pic(uA, uZenA, uNadA, u, gx, gy, v);
-        if (uMix > 0.0) c = mix(c, pic(uB, uZenB, uNadB, u, gx, gy, v), uMix);
+        if (uMix > 0.0) c = mix(c, pic(uB, uZenB, uNadB, u, gx, gy, vB), uMix);
 
         // The parts. A selected part turns into a hologram of itself (cyan, scan lines, a glowing edge) and everything
         // else dims; a part under the pointer gets a lighter touch of the same.
@@ -239,9 +285,24 @@ function start() {
   let last = 0;
   let lastDraw = 0;
 
+  /** How far up and down the view may tilt (radians) at this field of view. In a room (a station with closed: true) the picture's own band is the limit,
+   *  so that the plain colour above and below it (a flat disc overhead, one underfoot) never comes into view; elsewhere it is LIMIT. */
+  function pitchRange(hfov) {
+    if (!STATIONS[station].closed) return [LIMIT.pitchLo, LIMIT.pitchHi];
+    const half = Math.atan(Math.tan(hfov / 2) / aspect); // half the vertical field of view
+    let lo = BAND[0] * DEG + half;
+    let hi = BAND[1] * DEG - half;
+    if (lo > hi) lo = hi = (lo + hi) / 2; // a very tall view cannot avoid it: split the difference
+    return [Math.max(LIMIT.pitchLo, lo), Math.min(LIMIT.pitchHi, hi)];
+  }
   function clampView() {
-    view.pitch = Math.max(LIMIT.pitchLo, Math.min(LIMIT.pitchHi, view.pitch));
     view.hfov = Math.max(LIMIT.fovLo, Math.min(LIMIT.fovHi, view.hfov));
+    if (STATIONS[station].closed) { // in a room, a tall screen must not see more than the picture holds: no wider than that
+      const span = (BAND[1] - BAND[0]) * DEG;
+      view.hfov = Math.max(LIMIT.fovLo, Math.min(view.hfov, 2 * Math.atan(Math.tan(span / 2) * aspect)));
+    }
+    const [pLo, pHi] = pitchRange(view.hfov);
+    view.pitch = Math.max(pLo, Math.min(pHi, view.pitch));
     view.yaw = ((view.yaw + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
   }
   function size() {
@@ -272,11 +333,12 @@ function start() {
   const shimmering = () => !reduceMotion && (sel.r > 0 || hov.r > 0);
 
   async function loadIds() {
-    const tell = (ready) => document.dispatchEvent(new CustomEvent('pdg:ids', { detail: { ready } }));
+    const forStation = station; // the map is this place's: if the visitor has gone elsewhere by the time it arrives, it is not wanted
+    const tell = (ready) => { if (forStation === station) document.dispatchEvent(new CustomEvent('pdg:ids', { detail: { ready } })); };
     try {
       const img = new Image();
       img.decoding = 'async';
-      img.src = `${IMG}${world.ids}-${SIZE}.png`;
+      img.src = `${IMG}${STATIONS[station].ids}-${SIZE}.png`;
       await img.decode();
       const w = img.naturalWidth;
       const h = img.naturalHeight;
@@ -289,8 +351,9 @@ function start() {
       // Trust the map only if it still holds codes: some browsers add noise to what a canvas gives back.
       for (let k = 0; k < 4000; k++) {
         const i = ((k * 2654435761) % (w * h)) * 4;
-        if (!isCode(top[i], top[i + 1], top[i + 2]) || top[i + 3] !== 255) throw new Error('the ID map was changed on its way');
+        if (!isCode(top[i], top[i + 1], top[i + 2], station) || top[i + 3] !== 255) throw new Error('the ID map was changed on its way');
       }
+      if (forStation !== station) return;
       const rgba = new Uint8Array(w * h * 4);
       const row = w * 4;
       for (let y = 0; y < h; y++) rgba.set(top.subarray(y * row, (y + 1) * row), (h - 1 - y) * row);
@@ -306,7 +369,7 @@ function start() {
       uniforms.uId.value = tex;
       tell(true);
     } catch (err) {
-      ids = null;
+      if (forStation === station) ids = null;
       tell(false);
     }
   }
@@ -388,7 +451,7 @@ function start() {
   }
 
   function applySel(s) {
-    sel = codeOf(s);
+    sel = codeOf(s, station);
     uniforms.uSel.value.set(sel.r, sel.g, sel.b);
     uniforms.uOn.value = sel.r > 0 || hov.r > 0 ? 1 : 0;
     selSince = performance.now();
@@ -396,7 +459,7 @@ function start() {
   }
 
   function setHover(s) {
-    const c = codeOf(s);
+    const c = codeOf(s, station);
     if (c.r !== hov.r || c.g !== hov.g || c.b !== hov.b) {
       hov = c;
       uniforms.uHov.value.set(c.r, c.g, c.b);
@@ -416,12 +479,13 @@ function start() {
   }
 
   function updateHover() {
-    if (!ids || pointerAt.x < 0 || pointers.size > 0) { setHover(null); return; }
+    if (!ids || moving || pointerAt.x < 0 || pointers.size > 0) { setHover(null); return; }
     const p = pickAt(pointerAt.x, pointerAt.y);
     setHover(p && p.r ? fromCode(p.r, p.g, p.b) : null);
   }
 
   function pickAndReport(px, py, source) {
+    if (moving) return;
     const p = pickAt(px, py);
     document.dispatchEvent(new CustomEvent('pdg:pick', { detail: { sel: p && p.r ? fromCode(p.r, p.g, p.b) : null, source } }));
   }
@@ -436,9 +500,10 @@ function start() {
   }
 
   document.addEventListener('pdg:set', (e) => {
+    if (moving) return; // the map is changing: whoever asked will ask again when the new place has arrived
     const d = e.detail || {};
     let st = null;
-    const c = d.sel ? codeOf(d.sel) : null;
+    const c = d.sel ? codeOf(d.sel, station) : null;
     if (c && c.r > 0 && ids) { // (a selection with red 0 is one the picture has no part for: it lights nothing and turns nowhere)
       st = statsOf(c.r, c.g, c.b);
       document.dispatchEvent(new CustomEvent('pdg:seen', { detail: { key: key(d.sel), seen: st.area >= MIN_SEEN } }));
@@ -447,11 +512,19 @@ function start() {
     // map that is not there (still loading, or not trusted), lights nothing up and must not dim the whole picture either.
     const inSight = Boolean(st && st.area >= MIN_SEEN);
     applySel(inSight ? d.sel : null);
-    if (d.center && inSight) {
-      const t = turnCode(d.sel);
+    // How the view turns to a selection made from a chip or the stepper (to its middle, unless the world says otherwise):
+    //   turnTo(sel, station)  false leaves the view alone; { yaw?, pitch?, hfov? } turns only as far as it says; undefined turns to the middle;
+    //   turnCode(sel)         a code to turn to instead of the whole selection (a ring-shaped part turns to one of its members), or false to leave the view alone.
+    const how = d.sel && world.parts.turnTo ? world.parts.turnTo(d.sel, station) : undefined;
+    const t = d.sel ? turnCode(d.sel) : null;
+    if (d.center && inSight && how !== false && t !== false) {
       const aim = t ? statsOf(t.r, t.g, t.b) : st; // (statsOf is null until the map has loaded, which it has by here)
       const goal = aim && aim.area >= MIN_SEEN ? aim : st;
-      if (t !== false) flyTo(goal.yaw, Math.max(LIMIT.pitchLo, Math.min(LIMIT.pitchHi, goal.pitch)), goal.hfov);
+      const to = how || {};
+      const hf = to.hfov !== undefined ? to.hfov * DEG : how ? view.hfov : goal.hfov;
+      const [pLo, pHi] = pitchRange(hf);
+      const pitch = to.pitch !== undefined ? to.pitch * DEG : how ? view.pitch : goal.pitch;
+      flyTo(to.yaw !== undefined ? to.yaw * DEG : how ? view.yaw : goal.yaw, Math.max(pLo, Math.min(pHi, pitch)), hf);
     }
   });
 
@@ -499,10 +572,11 @@ function start() {
   // --- the pictures -----------------------------------------------------------------------
   const loader = new THREE.TextureLoader();
   const cache = {};
-  function load(name) {
-    if (!cache[name]) {
-      cache[name] = new Promise((resolve, reject) => {
-        loader.load(`${IMG}${LIGHTS[name].file}-${SIZE}.webp`, (t) => {
+  function load(name, st = station) {
+    const ck = `${st}:${name}`;
+    if (!cache[ck]) {
+      cache[ck] = new Promise((resolve, reject) => {
+        loader.load(`${IMG}${STATIONS[st].lights[name].file}-${SIZE}.webp`, (t) => {
           t.colorSpace = THREE.NoColorSpace;
           t.wrapS = THREE.RepeatWrapping;
           t.wrapT = THREE.ClampToEdgeWrapping;
@@ -511,21 +585,24 @@ function start() {
           t.generateMipmaps = true;
           t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
           resolve(t);
-        }, undefined, () => { delete cache[name]; reject(new Error('picture did not load')); });
+        }, undefined, () => { delete cache[ck]; reject(new Error('picture did not load')); });
       });
     }
-    return cache[name];
+    return cache[ck];
   }
   function finishFade() {
     uniforms.uA.value = uniforms.uB.value;
     uniforms.uZenA.value.copy(uniforms.uZenB.value);
     uniforms.uNadA.value.copy(uniforms.uNadB.value);
+    uniforms.uLat.value.copy(uniforms.uLatB.value);
     uniforms.uMix.value = 0;
     fade = null;
   }
-  function setLooks(side, name) {
-    uniforms[`uZen${side}`].value.copy(colour(LIGHTS[name].zenith));
-    uniforms[`uNad${side}`].value.copy(colour(LIGHTS[name].nadir));
+  function setLooks(side, name, st = station) {
+    const L = STATIONS[st].lights[name];
+    uniforms[`uZen${side}`].value.copy(colour(L.zenith));
+    uniforms[`uNad${side}`].value.copy(colour(L.nadir));
+    if (side === 'B') uniforms.uLatB.value.set(STATIONS[st].band[0] * DEG, STATIONS[st].band[1] * DEG);
   }
   let shown = false; // has a picture been put on the screen yet?
   async function show(name, before) {
@@ -535,7 +612,7 @@ function start() {
       if (!shown) { fallback('The 360° picture did not load, so this is the flat picture instead.'); return; }
       light = before;
       markLight(light, true);
-      history.replaceState(null, '', `#${light}`);
+      history.replaceState(null, '', hashFor(station, light));
       boot.hidden = false;
       boot.textContent = 'That light did not load. Try again in a moment.';
       setTimeout(() => { if (boot.textContent.startsWith('That light')) boot.hidden = true; }, 4000);
@@ -561,13 +638,76 @@ function start() {
     invalidate();
   }
 
+  // --- going somewhere else: turn toward it, cross-fade to its picture, then open the view out ------------------------------------
+  let moving = false; // is a change of station under way?
+  const lastLight = {}; // the light the visitor last had in each station, so that coming back outside keeps the morning or the evening
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  async function goTo(target) {
+    if (moving || !STATIONS[target] || target === station) return;
+    const from = station;
+    const T = STATIONS[target];
+    const tLight = [light, lastLight[target]].find((n) => n && T.lights[n]) || T.defaultLight; // the light the visitor has now, if the other place has it, else the one they last had there
+    moving = true;
+    lastLight[from] = light;
+    setHover(null);
+    applySel(null); // the highlight belongs to this place's map
+    pointers.clear();
+    vx = vy = 0;
+    document.dispatchEvent(new CustomEvent('pdg:leaving', { detail: { station: from, to: target } }));
+    const loading = load(tLight, target); // starts at once, while the view turns toward where it is going
+    const dive = STATIONS[from].dive && STATIONS[from].dive[target];
+    if (dive && !reduceMotion) {
+      flyTo(dive.yaw * DEG, dive.pitch * DEG, Math.max(LIMIT.fovLo, view.hfov * 0.5));
+      await wait(850);
+    }
+    let texture;
+    try { texture = await loading; } catch (err) {
+      moving = false;
+      boot.hidden = false;
+      boot.textContent = 'That place did not load. Try again in a moment.';
+      setTimeout(() => { boot.hidden = true; }, 4000);
+      flyTo(view.yaw, view.pitch, START.hfov);
+      document.dispatchEvent(new CustomEvent('pdg:stationed', { detail: { station, from: target, light } }));
+      return;
+    }
+    renderer.initTexture(texture);
+    if (fade) finishFade();
+    uniforms.uB.value = texture;
+    setLooks('B', tLight, target);
+    useStation(target); // from here on the new place's band, start, map and lights are the ones in use
+    light = tLight;
+    markStation(target);
+    markLight(light);
+    history.replaceState(null, '', hashFor(target, light));
+    ids = null;
+    uniforms.uId.value = none;
+    Object.assign(view, { yaw: START.yaw, pitch: START.pitch, hfov: reduceMotion ? START.hfov : Math.max(LIMIT.fovLo, START.hfov * 0.55) });
+    if (reduceMotion) {
+      uniforms.uMix.value = 1;
+      finishFade();
+      draw();
+    } else {
+      fade = { from: performance.now(), ms: 650 };
+      invalidate();
+      await wait(700);
+      flyTo(START.yaw, START.pitch, START.hfov);
+    }
+    moving = false;
+    loadIds();
+    live.textContent = `${STATIONS[target].name}.`;
+    document.dispatchEvent(new CustomEvent('pdg:stationed', { detail: { station: target, from, light } }));
+    invalidate();
+  }
+  document.addEventListener('pdg:go', (e) => goTo(e.detail && e.detail.station));
+  stationButtons.forEach((b) => b.addEventListener('click', () => goTo(b.dataset.station)));
+
   lightButtons.forEach((b) => b.addEventListener('click', () => {
-    if (b.dataset.light === light) return;
+    if (b.dataset.light === light || moving) return;
     const before = light;
     light = b.dataset.light;
     markLight(light, true);
-    history.replaceState(null, '', `#${light}`);
-    if (!cache[light]) { boot.hidden = false; boot.textContent = 'Loading this light…'; }
+    history.replaceState(null, '', hashFor(station, light));
+    if (!cache[`${station}:${light}`]) { boot.hidden = false; boot.textContent = 'Loading this light…'; }
     show(light, before);
   }));
 
