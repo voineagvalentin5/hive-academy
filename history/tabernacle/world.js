@@ -30,7 +30,7 @@ export default {
     court: {
       name: 'In the court, near the tent',
       lights: {
-        morning: { name: 'Morning', file: 'tabernacle-court-morning', zenith: '#314876', nadir: '#49524f' },
+        morning: { name: 'Morning', file: 'tabernacle-court-morning', zenith: '#3a4f77', nadir: '#464f4a' },
         evening: { name: 'Evening', file: 'tabernacle-court-evening', zenith: '#495d8f', nadir: '#605d57' },
       },
       defaultLight: 'morning',
