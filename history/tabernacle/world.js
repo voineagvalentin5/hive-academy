@@ -42,7 +42,7 @@ export default {
     },
     holy: {
       name: 'Inside the tent: the Holy Place',
-      lights: { lamp: { name: 'Lamplight', file: 'tabernacle-holy-lamp', zenith: '#733a11', nadir: '#431b06' } },
+      lights: { lamp: { name: 'Lamplight', file: 'tabernacle-holy-lamp', zenith: '#723a11', nadir: '#431b06' } },
       defaultLight: 'lamp',
       band: [-58, 72],
       start: { yaw: 0, pitch: -4, hfov: 92 },
