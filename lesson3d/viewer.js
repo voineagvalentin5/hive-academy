@@ -26,6 +26,10 @@ const world = (await import(document.documentElement.dataset.world)).default;
 const { fromCode, label, key, codeOf } = world.parts;
 // which (red, green, blue) can occur in this world's ID map; a world that does not say gets the Pont du Gard's ranges
 const isCode = world.parts.isCode || ((r, g, b) => r <= 3 && g <= 3 && b <= 35);
+// Optional: where to turn when a selection is chosen from the controls and the middle of its own pixels is nowhere in particular (a
+// part that runs all round the picture, like a ring of mountains). Returns the code to turn to instead ({ r, g, b }, 0 for "any"),
+// false to stay where the view is, or null for the usual: the middle of the selection's own pixels.
+const turnCode = world.parts.turnCode || (() => null);
 
 const stage = document.getElementById('pano');
 const canvas = document.getElementById('scene');
@@ -508,14 +512,19 @@ function start() {
     // map that is not there (still loading, or not trusted), lights nothing up and must not dim the whole picture either.
     const inSight = Boolean(st && st.area >= MIN_SEEN);
     applySel(inSight ? d.sel : null);
-    // how the view turns: to the middle of the selection, unless the world says otherwise (turnTo: false, or only some of yaw, pitch and hfov)
+    // How the view turns to a selection made from a chip or the stepper (to its middle, unless the world says otherwise):
+    //   turnTo(sel, station)  false leaves the view alone; { yaw?, pitch?, hfov? } turns only as far as it says; undefined turns to the middle;
+    //   turnCode(sel)         a code to turn to instead of the whole selection (a ring-shaped part turns to one of its members), or false to leave the view alone.
     const how = d.sel && world.parts.turnTo ? world.parts.turnTo(d.sel, station) : undefined;
-    if (d.center && inSight && how !== false) {
+    const t = d.sel ? turnCode(d.sel) : null;
+    if (d.center && inSight && how !== false && t !== false) {
+      const aim = t ? statsOf(t.r, t.g, t.b) : st; // (statsOf is null until the map has loaded, which it has by here)
+      const goal = aim && aim.area >= MIN_SEEN ? aim : st;
       const to = how || {};
-      const hf = to.hfov !== undefined ? to.hfov * DEG : how ? view.hfov : st.hfov;
+      const hf = to.hfov !== undefined ? to.hfov * DEG : how ? view.hfov : goal.hfov;
       const [pLo, pHi] = pitchRange(hf);
-      const pitch = to.pitch !== undefined ? to.pitch * DEG : how ? view.pitch : st.pitch;
-      flyTo(to.yaw !== undefined ? to.yaw * DEG : how ? view.yaw : st.yaw, Math.max(pLo, Math.min(pHi, pitch)), hf);
+      const pitch = to.pitch !== undefined ? to.pitch * DEG : how ? view.pitch : goal.pitch;
+      flyTo(to.yaw !== undefined ? to.yaw * DEG : how ? view.yaw : goal.yaw, Math.max(pLo, Math.min(pHi, pitch)), hf);
     }
   });
 
