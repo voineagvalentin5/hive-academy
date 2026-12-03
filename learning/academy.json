@@ -688,5 +688,51 @@
         "answer": "Use licensed survey data for the buildings, record coordinate system and uncertainty, compare measured footprints and elevations, and label inferred features separately from observations."
       }
     ]
+  },
+  {
+    "id": "cellular-atlas",
+    "title": "Cellular Atlas and membrane transport",
+    "url": "/science/biology/",
+    "subject": "Science",
+    "vocabulary": [
+      "cell",
+      "membrane",
+      "organelle",
+      "diffusion",
+      "enzyme",
+      "concentration"
+    ],
+    "levels": [
+      {
+        "explanation": "Living things are made of cells. Cells have a thin boundary that helps keep their inside separate from the world around them.",
+        "quest": "Choose the animal cell and select the plasma membrane. What is it for?",
+        "answer": "The membrane separates the cell's inside from the outside and controls what can pass through."
+      },
+      {
+        "explanation": "Animal and plant cells have a nucleus. Bacteria have DNA but no membrane-bound nucleus. All three have membranes and ribosomes.",
+        "quest": "Compare the animal cell, plant cell and bacterium. Find a structure all three share.",
+        "answer": "All three have a plasma membrane, cytoplasm and ribosomes. They also contain genetic material."
+      },
+      {
+        "explanation": "Organelles divide many cellular functions into specialized places. Passive diffusion moves a permeable solute down its concentration gradient; enzyme activity can saturate as substrate increases.",
+        "quest": "In the diffusion lab, set both initial concentrations equal. What happens to the net flux?",
+        "answer": "Net flux is zero because there is no concentration difference. Individual molecules can still move in both directions."
+      },
+      {
+        "explanation": "A closed pair of well-mixed compartments exchanges solute while conserving total amount. Changing conductance changes how quickly concentrations approach equilibrium, not their equilibrium value.",
+        "quest": "Set concentrations to 12 and 2 mM, volumes to 2 and 4 mL. Compare the final concentration after increasing conductance.",
+        "answer": "The equilibrium concentration is (12×2 + 2×4)/(2+4) = 5.333 mM. Higher conductance gets the system there faster."
+      },
+      {
+        "explanation": "With exchange conductance K, the concentration difference decays as ΔC(t)=ΔC(0) exp[−K(1/V₁+1/V₂)t]. Initial-rate enzyme kinetics is described by v=Vmax[S]/(Km+[S]) under the model assumptions.",
+        "quest": "Set enzyme substrate concentration equal to Km, with Vmax=10 µmol/min. Predict the velocity.",
+        "answer": "At [S]=Km, v=Vmax/2=5 µmol/min. Both the curve and readout show this value."
+      },
+      {
+        "explanation": "The compartment model neglects spatial gradients, membrane potential, active pumps, volume change and metabolism. The kinetics model neglects substrate depletion and inhibition. Their predictions are conditional on the selected assumptions, not measured properties of a living cell.",
+        "quest": "Choose a biological question that cannot be answered by these experiments, then name a measurement or model extension needed.",
+        "answer": "For example, osmotic swelling requires water transport and variable compartment volume, or ion transport requires electrochemical gradients. A real enzyme experiment requires measured initial rates with defined conditions and uncertainty."
+      }
+    ]
   }
 ]
