@@ -4,14 +4,15 @@
    The surface map is the NASA Blue Marble already vendored for the atmosphere lesson. */
 
 import * as THREE from 'three';
+import { BOUNDARIES, PLATE_LABELS, BOUNDARY_COLORS, EXAMPLE_VIEWS } from './plates.js';
 
 const SURFACE = 1.42;
 const GAP = 1.15;
 const AZ0 = GAP / 2;
 const AZ1 = Math.PI * 2 - GAP / 2;
 // The wedge opens toward the camera's home side. Turning is limited to this arc so the cutaway never swings out of view.
-const THETA_MID = 0.72;
-const THETA_SPAN = 0.8;
+const THETA_MID = 0;
+const THETA_SPAN = 0.48;
 const clampTheta = (t) => Math.max(THETA_MID - THETA_SPAN, Math.min(THETA_MID + THETA_SPAN, t));
 const SUN = new THREE.Vector3(0.72, 0.22, -0.55).normalize();
 
@@ -35,6 +36,7 @@ const chipsEl = $('chips');
 const labelsEl = $('labels');
 const seismic = $('seismic');
 const wavePanel = seismic.closest('.graphpanel');
+const waveCopy = { title: $('wave-title').textContent, seismic: seismic.textContent, desc: wavePanel.querySelector('.graphpanel__desc').textContent };
 const canvas = $('scene');
 const globeEl = canvas.closest('.globe');
 const slots = {
@@ -45,11 +47,16 @@ const slots = {
 };
 const overview = { kicker: slots.kicker.textContent, title: slots.title.textContent, blurb: slots.blurb.textContent };
 let current = null;
+let hovered = null;
+let plateMode = false;
+let boundary = 'divergent';
 let reduce = motionPref();
 let sceneApi = null;
 let requestDraw = () => {};
 const stats = { calls: 0, triangles: 0 };
 $('motion').setAttribute('aria-pressed', reduce ? 'true' : 'false');
+document.body.classList.add('has-js');
+document.body.classList.toggle('is-reduced', reduce);
 
 function motionPref() {
   try {
@@ -124,11 +131,13 @@ function buildChips() {
 }
 
 function frameFor(id) {
-  if (!id) return { radius: 4.15, theta: 0.82, phi: 1.16 };
-  return { radius: 3.65, theta: 0.62, phi: 1.14 };
+  if (!id) return { radius: 5.35, theta: 0.12, phi: 1.24 };
+  return { radius: 5.05, theta: 0.05, phi: 1.26 };
 }
 
 function select(id, opts = {}) {
+  if (plateMode) setPlateMode(false);
+  setHover(null);
   if (id && !ORDER.includes(id)) id = null;
   current = id;
   showCard(id);
@@ -150,6 +159,46 @@ function select(id, opts = {}) {
     const url = location.pathname + location.search + (id ? `#${id}` : '');
     if (location.pathname + location.search + location.hash !== url) history.replaceState(null, '', url);
   }
+}
+function setHover(id, x, y) {
+  const changed = hovered !== id;
+  hovered = id;
+  const label = $('hover-label');
+  label.hidden = !id;
+  canvas.classList.toggle('is-hovering', !!id);
+  if (id) {
+    label.textContent = lesson(id).querySelector('h3').textContent + (id === current ? ' · selected' : ' · click to explore');
+    label.style.left = `${Math.max(8, Math.min(globeEl.clientWidth - label.offsetWidth - 8, x + 14))}px`;
+    label.style.top = `${Math.max(52, Math.min(globeEl.clientHeight - 40, y - 30))}px`;
+  }
+  labelsEl.querySelectorAll('.tag').forEach(el => el.classList.toggle('is-hovered', el.dataset.for === id));
+  if (changed && sceneApi) sceneApi.highlight(current);
+}
+function setPlateMode(on) {
+  plateMode = on;
+  setHover(null);
+  $('plates').setAttribute('aria-pressed', String(on));
+  labelsEl.hidden = on;
+  $('plate-labels').hidden = !on;
+  chipsEl.hidden = on;
+  document.body.classList.toggle('is-plates', on);
+  if (on) showPlateCard(); else showCard(current);
+  $('wave-title').textContent = on ? 'Continents ride on plates.' : waveCopy.title;
+  seismic.textContent = on ? 'A plate can carry ocean floor, continental crust, or both. The edges drawn on this globe are plate boundaries, rather than coastlines. Labels on the far side appear as you turn the globe.' : waveCopy.seismic;
+  wavePanel.querySelector('.graphpanel__desc').textContent = on ? 'Major plates shown: Pacific, North American, South American, Eurasian, African, Antarctic, Indian and Australian. Several smaller plates are labeled too. The diffuse India–Australia boundary is omitted at this scale.' : waveCopy.desc;
+  canvas.setAttribute('aria-label', on ? 'Earth with labeled tectonic plates and three colored boundary types. Drag to explore every side; compare the boundary types below.' : 'Earth cut open to show the crust, mantle and core. Drag to turn, scroll or pinch to zoom, click or tap a layer.');
+  $('scale-badge').textContent = on ? 'Plate boundaries · simplified USGS map' : 'Crust drawn thicker · depths approximate';
+  $('view-hint').textContent = on ? 'Drag to explore the whole globe · compare boundary types below · turn off Plate tectonics to return inside' : 'Hover to preview · click or tap to select · drag to turn · scroll or pinch to zoom';
+  if (sceneApi) sceneApi.plates(on);
+}
+function showPlateCard() {
+  const source = document.querySelector(`.boundary-card[data-kind="${boundary}"]`);
+  slots.kicker.textContent = `Plate tectonics · ${boundary}`;
+  slots.title.textContent = source.querySelector('h3').textContent;
+  slots.blurb.hidden = false;
+  slots.blurb.textContent = source.querySelector('.boundary-copy > p:not(.eyebrow):not(.speed)').textContent;
+  slots.facts.hidden = true;
+  card.removeAttribute('data-layer');
 }
 function step(dir) {
   const i = ORDER.indexOf(current);
@@ -213,11 +262,27 @@ function buildShell(r0, r1, nAz, nPhi, az0, az1) {
   g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   g.setIndex(idx);
+  // Morph closed shells into the cutaway; this changes no geometry or draw budget.
+  if (az0 === AZ0 && az1 === AZ1) {
+    const closed = [], normals = [];
+    for (let i = 0; i < pos.length; i += 3) {
+      let az = Math.atan2(pos[i + 2], pos[i]);
+      if (az < 0) az += Math.PI * 2;
+      const a = (az - AZ0) * Math.PI * 2 / (AZ1 - AZ0);
+      const r = Math.hypot(pos[i], pos[i + 2]);
+      closed.push(r * Math.cos(a), pos[i + 1], r * Math.sin(a));
+      const sign = pos[i] * nrm[i] + pos[i + 1] * nrm[i + 1] + pos[i + 2] * nrm[i + 2] < 0 ? -1 : 1;
+      const len = Math.hypot(...pos.slice(i, i + 3)) || 1;
+      normals.push(sign * r * Math.cos(a) / len, nrm[i + 1], sign * r * Math.sin(a) / len);
+    }
+    g.morphAttributes.position = [new THREE.Float32BufferAttribute(closed, 3)];
+    g.morphAttributes.normal = [new THREE.Float32BufferAttribute(normals, 3)];
+  }
   g.computeBoundingSphere();
   return g;
 }
 
-function rockMaterial({ color, emissive, intensity, opacity, metalness, roughness }) {
+function rockMaterial({ color, emissive, intensity, opacity = 1, metalness, roughness }) {
   return new THREE.MeshStandardMaterial({
     color, emissive, emissiveIntensity: intensity,
     metalness, roughness, transparent: true, opacity,
@@ -225,12 +290,7 @@ function rockMaterial({ color, emissive, intensity, opacity, metalness, roughnes
   });
 }
 
-function makePlates(radius) {
-  const pts = [];
-  const add = (line) => {
-    for (let i = 0; i < line.length - 1; i++) pts.push(line[i].x, line[i].y, line[i].z, line[i + 1].x, line[i + 1].y, line[i + 1].z);
-  };
-  const ll = (lat, lon) => {
+function latLon(lat, lon, radius) {
     const polar = (90 - lat) * Math.PI / 180;
     const az = -lon * Math.PI / 180;
     return new THREE.Vector3(
@@ -238,29 +298,27 @@ function makePlates(radius) {
       radius * Math.cos(polar),
       radius * Math.sin(polar) * Math.sin(az),
     );
-  };
-  const arc = (a, b, n) => {
-    const line = [];
-    for (let i = 0; i <= n; i++) {
-      const t = i / n;
-      line.push(ll(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t));
+}
+function makePlates(radius) {
+  const group = new THREE.Group();
+  for (const [kind, paths] of Object.entries(BOUNDARIES)) {
+    const pts = [];
+    for (const path of paths) for (let i = 1; i < path.length; i++) {
+      const a = latLon(...path[i - 1], radius), b = latLon(...path[i], radius);
+      const steps = Math.max(2, Math.ceil(a.angleTo(b) * 50));
+      let prev = a;
+      for (let j = 1; j <= steps; j++) {
+        const p = a.clone().lerp(b, j / steps).normalize().multiplyScalar(radius);
+        pts.push(...prev.toArray(), ...p.toArray()); prev = p;
+      }
     }
-    return line;
-  };
-  // Simplified major boundaries, not a survey. Real longitudes (east positive); the shell's azimuth runs the other way.
-  add(arc([70, -20], [-55, -15], 18));
-  add(arc([60, 140], [-50, 150], 16));
-  add(arc([55, 160], [30, 220], 12));
-  add(arc([30, -140], [-40, -110], 12));
-  add(arc([-40, -110], [-60, -150], 8));
-  add(arc([35, 20], [10, 95], 10));
-  add(arc([10, 95], [-10, 120], 8));
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-  const lines = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xffd36b, transparent: true, opacity: 0.85, depthTest: true }));
-  lines.visible = false;
-  lines.renderOrder = 6;
-  return lines;
+    const geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+    const lines = new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({ color: BOUNDARY_COLORS[kind], transparent: true, opacity: 0.95 }));
+    lines.userData.kind = kind;
+    group.add(lines);
+  }
+  group.visible = false;
+  return group;
 }
 
 function init3D() {
@@ -277,6 +335,8 @@ function init3D() {
   renderer.toneMappingExposure = 1.05;
 
   const scene = new THREE.Scene();
+  const cutaway = new THREE.Group();
+  scene.add(cutaway);
   const camera = new THREE.PerspectiveCamera(34, 1, 0.04, 40);
   const home = frameFor(null);
   const view = { ...home };
@@ -301,10 +361,10 @@ function init3D() {
 
   const skin = new THREE.Mesh(
     buildShell(SURFACE - 0.012, SURFACE, nAz, nPhi, AZ0, AZ1),
-    new THREE.MeshStandardMaterial({ map: day, roughness: 0.78, metalness: 0.04, side: THREE.DoubleSide, transparent: true, opacity: 1 }),
+    new THREE.MeshStandardMaterial({ map: day, emissive: 0x254b54, emissiveIntensity: 0, roughness: 0.78, metalness: 0.04, side: THREE.DoubleSide, transparent: true, opacity: 1 }),
   );
   skin.userData.layer = 'crust';
-  scene.add(skin);
+  cutaway.add(skin);
   pickables.push(skin);
 
   const specs = [
@@ -322,7 +382,7 @@ function init3D() {
     mesh.userData.baseOpacity = 1;
     mesh.userData.baseIntensity = spec.intensity;
     mesh.renderOrder = i;
-    scene.add(mesh);
+    cutaway.add(mesh);
     shells.push(mesh);
     pickables.push(mesh);
   });
@@ -332,12 +392,49 @@ function init3D() {
   inner.userData.layer = 'inner';
   inner.userData.baseOpacity = 1;
   inner.userData.baseIntensity = 1.15;
-  scene.add(inner);
+  cutaway.add(inner);
   shells.push(inner);
   pickables.push(inner);
 
   const plates = makePlates(SURFACE + 0.02);
   scene.add(plates);
+  const fullSkin = new THREE.Mesh(buildShell(SURFACE - 0.012, SURFACE, nAz * 2, nPhi, 0, Math.PI * 2), skin.material.clone());
+  fullSkin.visible = false;
+  scene.add(fullSkin);
+  const plateTags = PLATE_LABELS.map(([name, lat, lon]) => {
+    const el = document.createElement('span');
+    el.className = 'plate-tag'; el.textContent = name;
+    $('plate-labels').append(el);
+    return { el, point: latLon(lat, lon, SURFACE + 0.04) };
+  });
+
+  // Eight slow circulation hints on the two cut faces; not a fluid simulation.
+  const flowPaths = [];
+  for (const az of [AZ0 - 0.005, AZ1 + 0.005]) for (const polar of [0.6, 1.2, 1.9, 2.5]) {
+    const points = [];
+    for (let j = 0; j <= 32; j++) {
+      const a = j / 32 * Math.PI * 2;
+      const r = 0.83 + Math.cos(a) * 0.105;
+      const p = polar + Math.sin(a) * 0.19;
+      points.push(new THREE.Vector3(r * Math.sin(p) * Math.cos(az), r * Math.cos(p), r * Math.sin(p) * Math.sin(az)));
+    }
+    flowPaths.push(points);
+  }
+  const flowPos = [];
+  for (const path of flowPaths) for (let i = 1; i < path.length; i++) flowPos.push(...path[i - 1].toArray(), ...path[i].toArray());
+  const flowLines = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(flowPos, 3)), new THREE.LineBasicMaterial({ color: 0xffbd75, transparent: true, opacity: 0.38 }));
+  const flowDots = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(flowPaths.length * 3), 3)), new THREE.PointsMaterial({ color: 0xffde9f, size: small ? 2 : 3, sizeAttenuation: false, transparent: true, opacity: 0.8 }));
+  cutaway.add(flowLines, flowDots);
+  const morphing = [skin, ...shells].filter(m => m.morphTargetInfluences?.length);
+  let intro = reduce ? 2 : 0;
+  const visuals = [skin, ...shells];
+  visuals.forEach(mesh => {
+    mesh.userData.baseIntensity ??= mesh.material.emissiveIntensity;
+    mesh.userData.targetOpacity = 1;
+    mesh.userData.targetIntensity = mesh.userData.baseIntensity;
+  });
+  morphing.forEach(mesh => { mesh.morphTargetInfluences[0] = reduce ? 0 : 1; });
+  if (!reduce) view.theta = home.theta - 0.45;
 
   const starPos = [];
   const count = small ? 80 : 140;
@@ -374,6 +471,20 @@ function init3D() {
   }
   function placeLabels() {
     const w = globeEl.clientWidth, h = globeEl.clientHeight;
+    if (plateMode) {
+      const placed = [];
+      for (const { el, point } of plateTags) {
+        el.hidden = false;
+        const visible = point.dot(tmp.copy(camera.position).sub(point)) > 0;
+        tmp.copy(point).project(camera);
+        const x = (tmp.x * 0.5 + 0.5) * w, y = (-tmp.y * 0.5 + 0.5) * h;
+        const half = el.offsetWidth / 2;
+        const overlap = placed.some(p => Math.abs(p.y - y) < 23 && Math.abs(p.x - x) < p.half + half + 5);
+        el.hidden = !visible || tmp.z > 1 || x < half || x > w - half || y < 55 || y > h - 20 || overlap;
+        if (!el.hidden) { el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`; placed.push({ x, y, half }); }
+      }
+      return;
+    }
     const tags = [...labelsEl.children];
     const shown = [];
     tags.forEach((el, i) => {
@@ -409,9 +520,10 @@ function init3D() {
     camera.aspect = w / Math.max(1, hgt);
     camera.updateProjectionMatrix();
   }
-  let running = false, last = 0;
+  let running = false, last = 0, visible = true;
   function loop(now) {
     if (!running) return;
+    if (document.hidden || !visible) { running = false; last = 0; return; }
     const dt = Math.min(0.05, last ? (now - last) / 1000 : 0);
     last = now;
     const k = reduce ? 1 : 1 - Math.exp(-dt * 5.5);
@@ -421,15 +533,28 @@ function init3D() {
     view.theta += dT * k;
     view.phi += (target.phi - view.phi) * k;
     const settled = Math.abs(target.radius - view.radius) < 0.01 && Math.abs(dT) < 0.002 && Math.abs(target.phi - view.phi) < 0.002;
-    if (!reduce) {
-      outerPulse += dt;
-      const outer = shells.find((m) => m.userData.layer === 'outer');
-      if (outer && (!current || current === 'outer')) {
-        outer.material.emissiveIntensity = outer.userData.baseIntensity * (0.85 + 0.15 * Math.sin(outerPulse * 1.4));
-      }
+    intro = reduce ? 2 : Math.min(2, intro + dt);
+    const open = THREE.MathUtils.smoothstep(intro, 0.55, 1.85);
+    morphing.forEach(mesh => { mesh.morphTargetInfluences[0] = 1 - open; });
+    if (!reduce) outerPulse += dt;
+    let fading = false;
+    for (const mesh of visuals) {
+      const data = mesh.userData;
+      mesh.material.opacity += (data.targetOpacity - mesh.material.opacity) * k;
+      const shimmer = mesh.userData.layer === 'outer' && !reduce ? 0.93 + 0.07 * Math.sin(outerPulse * 1.4) : 1;
+      mesh.material.emissiveIntensity += (data.targetIntensity * shimmer - mesh.material.emissiveIntensity) * k;
+      if (Math.abs(mesh.material.opacity - data.targetOpacity) > 0.002) fading = true;
     }
+    const flowAttribute = flowDots.geometry.getAttribute('position');
+    flowPaths.forEach((path, i) => {
+      const t = ((outerPulse * 0.07 + i / flowPaths.length) % 1) * (path.length - 1);
+      tmp.copy(path[Math.floor(t)]).lerp(path[Math.floor(t) + 1], t % 1);
+      flowAttribute.setXYZ(i, tmp.x, tmp.y, tmp.z);
+    });
+    flowAttribute.needsUpdate = true;
+    flowDots.visible = flowLines.visible = open > 0.9 && (!current || ['astheno', 'upper', 'lower'].includes(current));
     render();
-    if (reduce && settled) { running = false; return; }
+    if ((reduce || plateMode) && settled && !fading && intro >= 2) { running = false; return; }
     requestAnimationFrame(loop);
   }
   function poke() {
@@ -437,14 +562,15 @@ function init3D() {
   }
   sceneApi = {
     highlight(id) {
-      for (const mesh of shells) {
-        const dim = !!id && mesh.userData.layer !== id;
-        mesh.material.opacity = dim ? 0.14 : mesh.userData.baseOpacity;
-        mesh.material.emissiveIntensity = dim ? mesh.userData.baseIntensity * 0.25 : mesh.userData.baseIntensity;
+      for (const mesh of visuals) {
+        const selected = mesh.userData.layer === id;
+        const preview = mesh.userData.layer === hovered;
+        const dim = !!id && !selected;
+        mesh.userData.targetOpacity = preview ? 0.92 : dim ? (mesh === skin ? 0.35 : 0.14) : 1;
+        mesh.userData.targetIntensity = mesh.userData.baseIntensity * (preview && !selected ? 2.1 : dim ? 0.25 : 1.15);
+        if (preview) mesh.userData.targetIntensity = Math.max(mesh.userData.targetIntensity, 0.45);
         mesh.material.depthWrite = !dim;
       }
-      skin.material.opacity = id && id !== 'crust' ? 0.55 : 1;
-      skin.material.transparent = true;
       poke();
     },
     frame(id) {
@@ -458,21 +584,34 @@ function init3D() {
       view.radius = target.radius;
       poke();
     },
-    plates(on) { plates.visible = on; poke(); },
+    plates(on) {
+      plates.visible = fullSkin.visible = on;
+      cutaway.visible = !on;
+      const f = on ? EXAMPLE_VIEWS[boundary] : frameFor(current);
+      Object.assign(target, f);
+      if (reduce) Object.assign(view, f);
+      poke();
+    },
+    boundary(kind) {
+      for (const line of plates.children) line.material.opacity = line.userData.kind === kind ? 1 : 0.4;
+      if (plateMode) { Object.assign(target, EXAMPLE_VIEWS[kind]); if (reduce) Object.assign(view, target); }
+      poke();
+    },
     drag(dx, dy) {
-      target.theta = clampTheta(target.theta - dx * 0.0055);
+      target.theta = plateMode ? target.theta - dx * 0.0055 : clampTheta(target.theta - dx * 0.0055);
       target.phi = Math.max(0.35, Math.min(Math.PI - 0.35, target.phi - dy * 0.0055));
       view.theta = target.theta;
       view.phi = target.phi;
       poke();
     },
-    pick(x, y) {
+    hit(x, y) {
+      if (plateMode || intro < 1.85) return null;
       const rect = canvas.getBoundingClientRect();
       ndc.x = ((x - rect.left) / rect.width) * 2 - 1;
       ndc.y = -((y - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(ndc, camera);
       const hits = raycaster.intersectObjects(pickables, false);
-      if (hits.length && hits[0].object.userData.layer) select(hits[0].object.userData.layer, { camera: false });
+      return hits[0]?.object.userData.layer || null;
     },
   };
   const pointers = new Map();
@@ -480,11 +619,18 @@ function init3D() {
   canvas.addEventListener('pointerdown', (e) => {
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     canvas.setPointerCapture(e.pointerId);
-    if (pointers.size === 1) drag = { x: e.clientX, y: e.clientY, moved: false };
+    setHover(null);
+    if (pointers.size === 1) drag = { x: e.clientX, y: e.clientY, startX: e.clientX, startY: e.clientY, moved: false };
     pinch = null;
   });
   canvas.addEventListener('pointermove', (e) => {
-    if (!pointers.has(e.pointerId)) return;
+    if (!pointers.has(e.pointerId)) {
+      if (e.pointerType !== 'touch') {
+        const rect = canvas.getBoundingClientRect();
+        setHover(sceneApi.hit(e.clientX, e.clientY), e.clientX - rect.left, e.clientY - rect.top);
+      }
+      return;
+    }
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     if (pointers.size >= 2) {
       const pts = [...pointers.values()];
@@ -496,50 +642,68 @@ function init3D() {
     }
     if (!drag) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-    if (dx * dx + dy * dy > 16) drag.moved = true;
+    if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 4) drag.moved = true;
     sceneApi.drag(dx, dy);
     drag.x = e.clientX; drag.y = e.clientY;
   });
   const end = (e) => {
     pointers.delete(e.pointerId);
     if (pointers.size < 2) pinch = null;
-    if (pointers.size === 0 && drag && !drag.moved) sceneApi.pick(e.clientX, e.clientY);
+    if (e.type === 'pointerup' && pointers.size === 0 && drag && !drag.moved) {
+      const id = sceneApi.hit(e.clientX, e.clientY);
+      if (id) select(id, { camera: true });
+      const rect = canvas.getBoundingClientRect();
+      if (e.pointerType === 'touch') setHover(id, e.clientX - rect.left, e.clientY - rect.top);
+    }
     if (pointers.size === 0) drag = null;
   };
   canvas.addEventListener('pointerup', end);
   canvas.addEventListener('pointercancel', end);
+  canvas.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') setHover(null); });
   canvas.addEventListener('wheel', (e) => { e.preventDefault(); sceneApi.zoom(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); running = false; fail('The 3D view stopped.'); });
   new ResizeObserver(() => { resize(); poke(); }).observe(globeEl);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) poke(); });
+  new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; if (visible) poke(); }).observe(globeEl);
   resize();
   requestDraw = poke;
   poke();
-  window.__atmoStats = () => ({ calls: stats.calls, triangles: stats.triangles, layer: current, reduce });
+  window.__geologyStats = () => ({ calls: stats.calls, triangles: stats.triangles, layer: current, hovered, plateMode, boundary, reduce, running, intro });
+  window.__atmoStats = window.__geologyStats;
 }
 
 function ignoreKey(el) {
   if (!el || !el.tagName) return false;
   const t = el.tagName;
-  return t === 'A' || t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT' || t === 'SUMMARY' || el.isContentEditable;
+  return t === 'A' || t === 'BUTTON' || t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT' || t === 'SUMMARY' || el.isContentEditable;
 }
 buildChips();
 $('next').addEventListener('click', () => step(1));
 $('prev').addEventListener('click', () => step(-1));
 $('zoom-in').addEventListener('click', () => sceneApi && sceneApi.zoom(0.82));
 $('zoom-out').addEventListener('click', () => sceneApi && sceneApi.zoom(1.22));
-$('reset').addEventListener('click', () => sceneApi && sceneApi.frame(current));
+$('reset').addEventListener('click', () => sceneApi && (plateMode ? sceneApi.boundary(boundary) : sceneApi.frame(current)));
 $('plates').addEventListener('click', () => {
-  const on = $('plates').getAttribute('aria-pressed') !== 'true';
-  $('plates').setAttribute('aria-pressed', on ? 'true' : 'false');
-  if (sceneApi) sceneApi.plates(on);
+  setPlateMode(!plateMode);
 });
-$('motion').addEventListener('click', () => {
-  reduce = !reduce;
+function setMotion(on) {
+  reduce = on;
   $('motion').setAttribute('aria-pressed', reduce ? 'true' : 'false');
-  persistMotion(reduce);
-  if (sceneApi) sceneApi.frame(current);
+  document.body.classList.toggle('is-reduced', reduce);
+  requestDraw();
+}
+$('motion').addEventListener('click', () => { setMotion(!reduce); persistMotion(reduce); });
+matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', () => setMotion(motionPref()));
+document.querySelectorAll('[data-boundary]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    boundary = btn.dataset.boundary;
+    document.querySelectorAll('[data-boundary]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    document.querySelectorAll('.boundary-card').forEach(c => { c.hidden = c.dataset.kind !== boundary; });
+    if (plateMode) showPlateCard();
+    if (sceneApi) sceneApi.boundary(boundary);
+  });
 });
+document.querySelectorAll('.boundary-card').forEach(c => { c.hidden = c.dataset.kind !== boundary; });
 window.addEventListener('keydown', (e) => {
   if (ignoreKey(e.target) || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); step(1); }
