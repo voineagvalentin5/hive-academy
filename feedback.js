@@ -16,6 +16,11 @@
    Options, as data- attributes on this script's own tag:
      data-hfb="float"   a small floating button, for full-screen pages that have no footer (tour, walkthrough)
      data-hfb="none"    no automatic button; the page supplies its own (see below)
+   Hive Phonics and Hive Kids Bible never show the button, even if a page
+   forgets data-hfb="none". The script checks the path (/modules/phonics/,
+   /modules/scripture-memory/, and the short aliases /phonics/ and /kids-bible/)
+   and stays silent on those pages and their subpages, so they carry no contact
+   prompt (the Nov 22 rule for kids pages).
    On any page:
      data-hfb-open      put this attribute on any button or link and it opens the form
      data-hfb-context   put this on any element, with a short sentence, to tell us where the person was
@@ -47,6 +52,24 @@
 
   var script = D.currentScript;
   var mode = (script && script.getAttribute("data-hfb")) || "auto";
+
+  /* Kids pages (Hive Phonics, Hive Kids Bible): no contact prompt. */
+  function kidsPage() {
+    var path = "";
+    try { path = (W.location && W.location.pathname) || ""; } catch (err) { path = ""; }
+    path = String(path).replace(/\/index\.html$/i, "");
+    if (path.length > 1 && path.charAt(path.length - 1) === "/") path = path.slice(0, -1);
+    var kids = ["/modules/phonics", "/modules/scripture-memory", "/phonics", "/kids-bible"];
+    var i;
+    for (i = 0; i < kids.length; i++) {
+      if (path === kids[i] || path.indexOf(kids[i] + "/") === 0) return true;
+    }
+    return false;
+  }
+  if (kidsPage()) {
+    W.HiveFeedback = { skipped: "kids" };
+    return;
+  }
 
   function address() { return CONFIG.user + "@" + CONFIG.host; }
 
