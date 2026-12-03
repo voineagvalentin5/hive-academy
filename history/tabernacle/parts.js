@@ -253,7 +253,7 @@ export function describe(s, info, lesson, seen = true, station = null) {
       P('Hung on five pillars of acacia wood covered with gold, with gold hooks, on five bronze bases (Exodus 26:37)');
       P('The tent is entered from the east, from the court: the altar and the basin stand in front of it (Exodus 40:6 to 7)');
       M('The pattern is the model’s: bands of blue, purple and scarlet with white, and a diamond lattice of gold thread; from inside you see the back of the screen');
-      M(`The five pillars stand 2 cubits apart, across the 10 cubits of the opening; the model gives the pillars and the bases sizes of its own, as the text gives none`);
+      M('The model stands the five pillars 2 cubits apart in the middle of the 10-cubit opening, with the screen reaching a cubit past the outer two to the frames; the sizes of the pillars and their bases are its own, as the text gives none');
       go = within ? { station: 'court', label: 'Step back outside' } : GO_IN;
       break;
     case 'altar':
@@ -335,7 +335,7 @@ export function describe(s, info, lesson, seen = true, station = null) {
           P('Twelve loaves of fine flour, two tenths of an ephah of flour in each (Leviticus 24:5)');
           P('Set in two piles, six in a pile, on the table of pure gold before the LORD (Leviticus 24:6)');
           P('Pure frankincense on each pile, as a memorial portion (Leviticus 24:7); the bread is set out afresh every sabbath, and Aaron and his sons eat it in a holy place (Leviticus 24:8 to 9)');
-          M('The Hebrew can be read as rows or as piles, and the text gives no shape for a loaf: the model draws two piles of six flat, rounded loaves, each about 30 cm by 16 cm, with a gold dish of frankincense on each pile');
+          M('The Hebrew can be read as rows or as piles, and the text gives no shape for a loaf: the model draws two piles of six flat, rounded loaves, each about 28 cm by 16 cm, with a gold dish of frankincense on each pile');
           break;
         case 8:
           P('The table’s plates, dishes, flagons and bowls for pouring drink offerings, all of pure gold (Exodus 25:29; 37:16)');
@@ -351,12 +351,12 @@ export function describe(s, info, lesson, seen = true, station = null) {
           P('Seven lamps, set up so that they give light on the space in front of the lampstand (Exodus 25:37)');
           P('Pure oil of beaten olives, kept burning “from evening to morning” by Aaron and his sons in the tent of meeting, outside the veil (Exodus 27:20 to 21; Leviticus 24:2 to 4)');
           P('Its tongs and trays are of pure gold (Exodus 25:38)');
-          M('The text does not describe a lamp: the model draws a shallow gold bowl with a lip for the wick, and a small flame. These seven flames are the only light the model gives the Holy Place');
+          M('The text does not describe a lamp: the model draws a shallow gold bowl with a lip for the wick, and a small flame. These seven flames are the light of the Holy Place in the model (a soft glow under the ceiling stands in for their light bouncing off the gold)');
           break;
         case 11:
           P('Boards of acacia wood covered with gold, each 10 cubits high and 1.5 cubits wide, 20 on each long side and 6 at the back, with two more at the corners (Exodus 26:15 to 25, 29)');
           P('Each stands on two silver bases (Exodus 26:19); five bars hold the boards on each side and the back, the middle bar running from end to end (Exodus 26:26 to 29)');
-          M('The thickness of a board (the model uses 1 cubit), the dark seams between the boards and the soft sheen of the gold are the model’s; the bars and the rings that hold them are behind the gold, so you cannot see them from inside');
+          M('The thickness of a board (the model uses 1 cubit), the dark seams between the boards and the soft sheen of the gold are the model’s; the crossbars run along the outside of the boards (the model draws no rings for them), so you cannot see them from inside');
           CUBIT();
           break;
         default:

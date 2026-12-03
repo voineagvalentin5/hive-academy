@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="googlebot" content="noindex, nofollow">
 <title>The Tabernacle · History · Hive Academy</title>
-<meta name="description" content="A History lesson about the Tabernacle, the tent of worship that the Book of Exodus says Israel built at Mount Sinai. Look around the camp in 360° in morning or evening light, select any part of it to see a hologram, then read what the text says about how it was made. The pictures are a 3D model made from the sizes the text gives.">
+<meta name="description" content="A History lesson about the Tabernacle, the tent of worship that the Book of Exodus says Israel built at Mount Sinai. Look around the camp in 360° in morning or evening light, come close in the court, step inside the tent and select the bread, the lamps, the ark or any other part to see a hologram, then read what the text says about how it was made. The pictures are a 3D model made from the sizes the text gives.">
 <meta name="theme-color" content="#111216">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png">
@@ -42,11 +42,11 @@
       <div class="pagehead__copy">
         <p class="eyebrow"><span class="dot" aria-hidden="true"></span>History</p>
         <h1>The <span class="gold">Tabernacle.</span></h1>
-        <p class="lede">A tent for worship that the Book of Exodus says the Israelites built at the foot of Mount Sinai and carried with them through the wilderness. Look around the camp in 360°, select any part of it, then read what the text says about how it was made.</p>
+        <p class="lede">A tent for worship that the Book of Exodus says the Israelites built at the foot of Mount Sinai and carried with them through the wilderness. Look around the camp in 360°, come close in the court, step inside the tent, select any part of it, then read what the text says about how it was made.</p>
       </div>
       <picture class="pagehead__badge"><source type="image/webp" srcset="/assets/badges/history-256.webp 1x, /assets/badges/history-512.webp 2x"><img src="/assets/badges/history-256.png" srcset="/assets/badges/history-256.png 1x, /assets/badges/history-512.png 2x" width="256" height="256" alt="Hive Academy History badge" decoding="async"></picture>
     </div>
-    <p class="note note--full">The pictures are renders of a 3D model, not photographs. The model follows the sizes the Bible gives, which are in cubits. The Bible does not say how long a cubit was, says nothing about many details, and nothing of the Tabernacle has been found, so the length of the cubit, the camp, the land and the details the text leaves open are the model’s own choices. In the panel, “Scripture” means the text gives a fact and “Model” means the model chose it; the table further down says where readers differ.</p>
+    <p class="note note--full">The pictures are renders of a 3D model, not photographs. The model follows the sizes the Bible gives, which are in cubits. The Bible does not say how long a cubit was, says nothing about many details, and nothing of the Tabernacle has been found, so the length of the cubit, the camp, the land, the light inside the tent and the details the text leaves open are the model’s own choices. In the panel, “Scripture” means the text gives a fact and “Model” means the model chose it; the table further down says where readers differ.</p>
     <p class="note note--short">3D model, not photographs. “Scripture” facts are from the text; “Model” facts are the model’s choices.</p>
   </header>
 
@@ -76,6 +76,7 @@
         <button type="button" class="chip" id="holo-spin" aria-pressed="true">Turn</button>
         <button type="button" class="chip" id="holo-reset">Reset</button>
       </div>
+      <button type="button" class="btn btn--gold btn--sm holo__go" id="holo-go" hidden></button>
       <p class="holo__lead" id="holo-lead"></p>
       <ul class="holo__facts" id="holo-facts"></ul>
       <p class="holo__note" id="holo-note" hidden></p>
@@ -97,18 +98,40 @@
           </div>
         </div>
       </div>
+      <div class="tools__row">
+        <span class="tools__label" id="place-label">Look from</span>
+        <div class="chips" role="group" aria-labelledby="place-label">
+          <button type="button" class="chip" data-station="camp" aria-pressed="true">The camp</button>
+          <button type="button" class="chip" data-station="court" aria-pressed="false">Closer: the court</button>
+          <button type="button" class="chip" data-station="holy" aria-pressed="false">Inside: the Holy Place</button>
+          <button type="button" class="chip" data-station="most" aria-pressed="false">Inside: the Most Holy Place</button>
+        </div>
+      </div>
       <div class="tools__row parts">
         <span class="tools__label" id="parts-label">Parts</span>
         <div class="chips" role="group" aria-labelledby="parts-label">
-          <button type="button" class="chip" data-part="camp" aria-pressed="false">The camp</button>
-          <button type="button" class="chip" data-part="court" aria-pressed="false">Court</button>
-          <button type="button" class="chip" data-part="gate" aria-pressed="false">Gate</button>
-          <button type="button" class="chip" data-part="altar" aria-pressed="false">Altar</button>
-          <button type="button" class="chip" data-part="laver" aria-pressed="false">Basin</button>
-          <button type="button" class="chip" data-part="tent" aria-pressed="false">Tent</button>
+          <button type="button" class="chip" data-part="camp" data-stations="camp" aria-pressed="false">The camp</button>
+          <button type="button" class="chip" data-part="court" data-stations="camp court" aria-pressed="false">Court</button>
+          <button type="button" class="chip" data-part="gate" data-stations="camp court" aria-pressed="false">Gate</button>
+          <button type="button" class="chip" data-part="altar" data-stations="camp court" aria-pressed="false">Altar</button>
+          <button type="button" class="chip" data-part="laver" data-stations="camp court" aria-pressed="false">Basin</button>
+          <button type="button" class="chip" data-part="tent" data-stations="camp court" aria-pressed="false">Tent</button>
+          <button type="button" class="chip" data-part="door" data-stations="court holy" aria-pressed="false">Door</button>
           <button type="button" class="chip" data-part="inside" aria-pressed="false">Inside the tent</button>
-          <button type="button" class="chip" data-part="levites" aria-pressed="false">Levites</button>
-          <button type="button" class="chip" data-part="tribes" aria-pressed="false">The tribes</button>
+          <button type="button" class="chip" data-part="item:6" data-stations="holy" aria-pressed="false">Table</button>
+          <button type="button" class="chip" data-part="item:7" data-stations="holy" aria-pressed="false">Bread</button>
+          <button type="button" class="chip" data-part="item:8" data-stations="holy" aria-pressed="false">Dishes and flagons</button>
+          <button type="button" class="chip" data-part="item:9" data-stations="holy" aria-pressed="false">Lampstand</button>
+          <button type="button" class="chip" data-part="item:10" data-stations="holy" aria-pressed="false">Lamps</button>
+          <button type="button" class="chip" data-part="item:5" data-stations="holy" aria-pressed="false">Altar of incense</button>
+          <button type="button" class="chip" data-part="item:1" data-stations="most" aria-pressed="false">Ark</button>
+          <button type="button" class="chip" data-part="item:2" data-stations="most" aria-pressed="false">Mercy seat</button>
+          <button type="button" class="chip" data-part="item:3" data-stations="most" aria-pressed="false">Cherubim</button>
+          <button type="button" class="chip" data-part="item:4" data-stations="holy most" aria-pressed="false">Veil</button>
+          <button type="button" class="chip" data-part="item:11" data-stations="holy most" aria-pressed="false">Golden walls</button>
+          <button type="button" class="chip" data-part="item:12" data-stations="holy most" aria-pressed="false">Ceiling</button>
+          <button type="button" class="chip" data-part="levites" data-stations="camp" aria-pressed="false">Levites</button>
+          <button type="button" class="chip" data-part="tribes" data-stations="camp" aria-pressed="false">The tribes</button>
         </div>
       </div>
       <div class="tools__row parts" id="arch-step" hidden>
@@ -120,7 +143,7 @@
           <button type="button" class="btn btn--ghost" id="arch-up" hidden>The whole group</button>
         </div>
       </div>
-      <p class="hint" id="hint">Drag to look around · scroll or pinch to zoom · arrow keys turn, + and − zoom<span class="hint__tap"> · tap a part of the court or the camp to select it<span class="hint__kb"> (Enter picks the middle of the view, Esc clears)</span></span></p>
+      <p class="hint" id="hint">Drag to look around · scroll or pinch to zoom · arrow keys turn, + and − zoom<span class="hint__tap"> · tap a part to select it, or the tent’s door to step inside<span class="hint__kb"> (Enter picks the middle of the view, Esc clears)</span></span></p>
     </div>
     <aside class="glass" aria-labelledby="glance-title">
       <p class="eyebrow">At a glance</p>
@@ -129,11 +152,12 @@
         <li><strong>What:</strong> a portable sanctuary: a tent inside a court of linen hangings, where the priests served.</li>
         <li><strong>Where and when:</strong> built at Mount Sinai, set up in the second year after the Exodus (Exodus 40:17), then carried through the wilderness.</li>
         <li><strong>Built by:</strong> the craftsmen Bezalel and Oholiab, from gifts the people brought (Exodus 31:1 to 6, 35:4 to 29).</li>
-        <li><strong>Size:</strong> a court 100 cubits by 50, a tent 30 cubits long and 10 wide and high.</li>
+        <li><strong>Size:</strong> a court 100 cubits by 50, a tent 30 cubits long and 10 wide and high, in two rooms: the Holy Place (20 cubits) and the Most Holy Place (10).</li>
+        <li><strong>Inside:</strong> a table with twelve loaves, a golden lampstand with seven lamps, an altar of incense, and behind the veil the ark of the covenant.</li>
         <li><strong>A cubit:</strong> not given in the text. About 45 to 52 cm, depending on which cubit is meant.</li>
         <li><strong>Today:</strong> nothing of it has been found.</li>
       </ul>
-      <p class="glance__cue"><span aria-hidden="true">▸</span> Tap the court, the tent, the altar or a camp in the view, or choose a part under it: a hologram of it appears here.</p>
+      <p class="glance__cue"><span aria-hidden="true">▸</span> Tap the court, the tent, the altar or a camp in the view, or choose a part under it: a hologram of it appears here. Choose “Closer: the court” to stand near the tent, and “Inside the tent” to go in.</p>
     </aside>
   </div>
   <p id="live" class="sr-only" aria-live="polite"></p>
@@ -165,7 +189,10 @@
 
     <section class="lesson">
       <h3>Inside the tent</h3>
-      <p>A veil of blue, purple and scarlet, with cherubim, hung on four pillars and divided the tent into two rooms (Exodus 26:31 to 33). In the first, the Holy Place, stood the table of the bread of the Presence on the north side, with twelve loaves on it; the golden lampstand with its seven lamps on the south side; and the golden altar of incense in front of the veil (Exodus 25:23 to 40, 30:1 to 10). Behind the veil was the Most Holy Place, with the ark of the covenant: a chest of gold-covered acacia wood 2.5 cubits long and 1.5 wide and high, whose gold lid, the mercy seat, had a golden cherub at each end facing the other, their wings spread over it (Exodus 25:10 to 22). Only the priests went into the Holy Place, and the high priest went behind the veil once a year (Leviticus 16). Choose “Inside the tent” under the view to see the rooms in the hologram.</p>
+      <p>A veil of blue, purple and scarlet, with cherubim, hung on four pillars and divided the tent into two rooms (Exodus 26:31 to 33). Choose “Inside the tent”, or tap the door, to step through the door and look around. From the Holy Place you can go on through the veil.</p>
+      <p><strong>The Holy Place</strong> was the first room, 20 cubits long and 10 wide and high, if the veil hung where the model puts it. On the north side, on your right as you come in, stood the table of the bread of the Presence, a small table of gold-covered acacia wood with a rim round it and rings at the corners for carrying. On it lay twelve loaves of fine flour in two piles of six, with pure frankincense on each pile; fresh loaves were set out every sabbath and the priests ate the old ones (Exodus 25:23 to 30; Leviticus 24:5 to 9). On the south side stood the lampstand, made of one piece of beaten pure gold: a shaft and six branches, with cups like almond blossoms along them and a lamp at the top of each of the seven, burning pure olive oil “from evening to morning” (Exodus 25:31 to 40, 27:20 to 21). In front of the veil stood a small golden altar where incense was burned every morning and at twilight (Exodus 30:1 to 10). The text names no window and no other light, and the walls are boards covered with gold: in the model, the seven lamps are all the light there is.</p>
+      <p><strong>The Most Holy Place</strong> was behind the veil. In it stood the ark of the covenant, a chest of gold-covered acacia wood 2.5 cubits long and 1.5 wide and high, with its carrying poles left in the rings, and on top the mercy seat, a slab of pure gold with a golden cherub at each end facing the other, their wings spread upward over it. God would speak with Moses “from above the mercy seat, from between the two cherubim” (Exodus 25:10 to 22). The ark held the tablets of the law; Hebrews 9:4 says it also held a jar of manna and Aaron’s rod, but 1 Kings 8:9 says there was nothing in it but the two tablets. Only the priests went into the Holy Place, and only the high priest went behind the veil, once a year (Leviticus 16). The text gives this room no light at all: the model adds a dim light of its own, so that it can be seen.</p>
+      <p>The text says what each piece was made of and how big it was, but not how it looked: the shape of the cherubim, the loaves, the lamps and the dishes, the pattern on the veil, and the place of each piece in its room are the model’s choices, and the hologram shows those parts in amber.</p>
     </section>
 
     <section class="lesson">
@@ -213,6 +240,24 @@
       </div>
       <p class="q__fb" aria-live="polite"></p>
     </div>
+    <div class="q" data-answer="2" data-right="Seven: one on the shaft and one at the end of each of its six branches (Exodus 25:31 to 37).">
+      <p class="q__text">How many lamps did the golden lampstand hold?</p>
+      <div class="q__opts" role="group" aria-label="Answers">
+        <button type="button" class="chip">Twelve</button>
+        <button type="button" class="chip">Ten</button>
+        <button type="button" class="chip">Seven</button>
+      </div>
+      <p class="q__fb" aria-live="polite"></p>
+    </div>
+    <div class="q" data-answer="1" data-right="The high priest, once a year, on the Day of Atonement (Leviticus 16:2, 34; Hebrews 9:7).">
+      <p class="q__text">Who could go behind the veil, and how often?</p>
+      <div class="q__opts" role="group" aria-label="Answers">
+        <button type="button" class="chip">Any priest, every day</button>
+        <button type="button" class="chip">The high priest, once a year</button>
+        <button type="button" class="chip">Any Israelite, at the festivals</button>
+      </div>
+      <p class="q__fb" aria-live="polite"></p>
+    </div>
   </section>
 
   <div class="wrap">
@@ -237,14 +282,17 @@
           <tr><td>The veil and the door screen</td><td>A veil of blue, purple, scarlet and linen with cherubim on four gold-covered pillars on silver bases; a door screen on five gold-covered pillars on bronze bases</td><td>Exodus 26:31 to 37</td><td>Where the veil hangs along the tent is not given: the model hangs it 10 cubits from the back.</td></tr>
           <tr><td>The altar of burnt offering</td><td>5 by 5 by 3 cubits, of acacia wood covered with bronze, with four horns, a ledge and a bronze grating</td><td>Exodus 27:1 to 8, 38:1 to 7</td><td>Readers differ on where the grating went; the model puts it inside the box, halfway down.</td></tr>
           <tr><td>The basin</td><td>Bronze, between the tent and the altar; made from the women’s mirrors; no size</td><td>Exodus 30:17 to 21, 38:8</td><td>The model draws it 2 cubits across and 1.5 high.</td></tr>
-          <tr><td>The ark and the mercy seat</td><td>2.5 by 1.5 by 1.5 cubits, of acacia wood covered with gold; a gold mercy seat 2.5 by 1.5 cubits with two golden cherubim</td><td>Exodus 25:10 to 22, 37:1 to 9</td><td>The cherubim are not described beyond their wings.</td></tr>
-          <tr><td>The table, the lampstand, the altar of incense</td><td>Table 2 by 1 by 1.5 cubits; lampstand of one talent of gold, a shaft and six branches, seven lamps; altar of incense 1 by 1 by 2 cubits</td><td>Exodus 25:23 to 40, 30:1 to 10, 37:10 to 29</td><td>The lampstand’s height is not given; the model draws it 3 cubits high.</td></tr>
+          <tr><td>The ark and the mercy seat</td><td>2.5 by 1.5 by 1.5 cubits, of acacia wood covered with gold inside and out, a gold moulding, four gold rings and two poles that stay in them; a gold mercy seat 2.5 by 1.5 cubits with two golden cherubim of one piece with it, facing each other, their wings spread upward</td><td>Exodus 25:10 to 22, 37:1 to 9</td><td>The cherubim are not described beyond their wings and faces. Hebrews 9:4 says the ark also held a gold jar of manna and Aaron’s rod; 1 Kings 8:9 says only the two tablets: the model’s ark is shut and shows neither. The height of the rings (“on its four feet”) is the model’s.</td></tr>
+          <tr><td>The table of the bread of the Presence</td><td>2 by 1 by 1.5 cubits, of acacia wood covered with gold, a rim a handbreadth wide with a gold moulding, four rings at the corners; on the north side; twelve loaves of fine flour in two piles of six, pure frankincense on each; dishes, spoons, flagons and bowls of pure gold</td><td>Exodus 25:23 to 30, 26:35, 37:10 to 16; Leviticus 24:5 to 9</td><td>Translations differ on whether the loaves lay in rows or piles, and on the vessels (dishes or plates, spoons or pans, flagons or jars, bowls or cups). No shape or size is given for a loaf: the model draws flat loaves about 28 cm by 16 cm.</td></tr>
+          <tr><td>The lampstand</td><td>One piece of beaten pure gold, one talent: a base and shaft, six branches (three on each side), three cups like almond blossoms with calyx and flower on each branch and four on the shaft; seven lamps; tongs and trays; on the south side; pure olive oil burning from evening to morning</td><td>Exodus 25:31 to 40, 26:35, 27:20 to 21, 37:17 to 24; Leviticus 24:2 to 4</td><td>No height is given: the model draws it 3 cubits high. The lamps are not described: the model draws shallow bowls with a lip for the wick.</td></tr>
+          <tr><td>The altar of incense</td><td>1 by 1 by 2 cubits, of acacia wood covered with gold, with horns of one piece, a gold moulding and two gold rings under it for poles; in front of the veil; incense every morning and at twilight</td><td>Exodus 30:1 to 10, 37:25 to 29</td><td>Hebrews 9:4 puts a golden altar of incense, or in some translations a censer, in the Most Holy Place; Exodus puts it before the veil, and so does the model.</td></tr>
+          <tr><td>Light, floor and walls inside</td><td>The only light is the lamps, tended from evening to morning; the walls are the gold-covered boards, the ceiling the inner linen curtains with cherubim; no window and no floor are named</td><td>Exodus 26:1 to 30, 27:20 to 21</td><td>The text names no window and no floor. The model lights the Holy Place with the lamps and a soft light under the ceiling for their glow bouncing about, lights the Most Holy Place dimly (the text gives it no light), and leaves the ground as sand.</td></tr>
           <tr><td>The camp</td><td>Four camps of three tribes; 603,550 men; the Levites (7,500, 8,600 and 6,200 by clan, 22,000 in all) camped round the tent</td><td>Numbers 1:46, 2:2 to 32, 3:21 to 39</td><td>The three clan numbers add up to 22,300, not 22,000; the text gives both. The size of the camp is not given.</td></tr>
           <tr><td>The metal</td><td>Gold 29 talents and 730 shekels; silver 100 talents and 1,775 shekels; bronze 70 talents and 2,400 shekels</td><td>Exodus 38:24 to 31</td><td>The weight of a talent is debated; it is often put at about 34 kg.</td></tr>
           <tr><td>The cubit</td><td>0.4445 m (17.5 inches): the “common” cubit</td><td>Eerdmans Dictionary of the Bible (common cubit, about 44.5 cm, within 42 to 48); Biblical Archaeology Review (a long cubit of about 52.5 cm)</td><td>Which cubit the Tabernacle texts mean is not settled; the sources differ on the exact lengths by a few millimetres.</td></tr>
         </tbody>
       </table>
-      <p><strong>What the 3D model chooses for itself.</strong> The length of the cubit; the land, the mountains and the light; the camp’s size, its tents, their places and the banners; the place of the tent in the court and of the altar and basin; the thickness of the boards, the pillars and the poles; the shape of the cherubim, the lampstand and the basin; the flat roof; and where each piece stands in its room. Nothing in the model was measured, and the text gives no drawing.</p>
+      <p><strong>What the 3D model chooses for itself.</strong> The length of the cubit; the land, the mountains and the light; the camp’s size, its tents, their places and the banners; the place of the tent in the court and of the altar and basin; the thickness of the boards, the pillars and the poles; the shape of the cherubim, the lampstand, the lamps, the loaves and the basin; the pattern woven on the veil and the curtains; the flat roof; the light and the sand floor inside; where each piece stands in its room; and the places the pictures are taken from (the lookout, a spot in the court, and a spot in each room). Nothing in the model was measured, and the text gives no drawing.</p>
     </details>
   </div>
 

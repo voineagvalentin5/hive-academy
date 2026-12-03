@@ -188,7 +188,7 @@ function init() {
   if (el.go) el.go.addEventListener('click', () => { if (el.go.dataset.station) document.dispatchEvent(new CustomEvent('pdg:go', { detail: { station: el.go.dataset.station } })); });
   placeControls();
   const step = (which) => {
-    const go = nav(selection);
+    const go = nav(selection, station);
     if (go && go[which]) setSelection(go[which], true);
   };
   el.prev.addEventListener('click', () => step('prev'));
