@@ -281,9 +281,24 @@ function start() {
   let last = 0;
   let lastDraw = 0;
 
+  /** How far up and down the view may tilt (radians) at this field of view. In a room (a station with closed: true) the picture's own band is the limit,
+   *  so that the plain colour above and below it (a flat disc overhead, one underfoot) never comes into view; elsewhere it is LIMIT. */
+  function pitchRange(hfov) {
+    if (!STATIONS[station].closed) return [LIMIT.pitchLo, LIMIT.pitchHi];
+    const half = Math.atan(Math.tan(hfov / 2) / aspect); // half the vertical field of view
+    let lo = BAND[0] * DEG + half;
+    let hi = BAND[1] * DEG - half;
+    if (lo > hi) lo = hi = (lo + hi) / 2; // a very tall view cannot avoid it: split the difference
+    return [Math.max(LIMIT.pitchLo, lo), Math.min(LIMIT.pitchHi, hi)];
+  }
   function clampView() {
-    view.pitch = Math.max(LIMIT.pitchLo, Math.min(LIMIT.pitchHi, view.pitch));
     view.hfov = Math.max(LIMIT.fovLo, Math.min(LIMIT.fovHi, view.hfov));
+    if (STATIONS[station].closed) { // in a room, a tall screen must not see more than the picture holds: no wider than that
+      const span = (BAND[1] - BAND[0]) * DEG;
+      view.hfov = Math.max(LIMIT.fovLo, Math.min(view.hfov, 2 * Math.atan(Math.tan(span / 2) * aspect)));
+    }
+    const [pLo, pHi] = pitchRange(view.hfov);
+    view.pitch = Math.max(pLo, Math.min(pHi, view.pitch));
     view.yaw = ((view.yaw + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
   }
   function size() {
@@ -493,7 +508,15 @@ function start() {
     // map that is not there (still loading, or not trusted), lights nothing up and must not dim the whole picture either.
     const inSight = Boolean(st && st.area >= MIN_SEEN);
     applySel(inSight ? d.sel : null);
-    if (d.center && inSight) flyTo(st.yaw, Math.max(LIMIT.pitchLo, Math.min(LIMIT.pitchHi, st.pitch)), st.hfov);
+    // how the view turns: to the middle of the selection, unless the world says otherwise (turnTo: false, or only some of yaw, pitch and hfov)
+    const how = d.sel && world.parts.turnTo ? world.parts.turnTo(d.sel, station) : undefined;
+    if (d.center && inSight && how !== false) {
+      const to = how || {};
+      const hf = to.hfov !== undefined ? to.hfov * DEG : how ? view.hfov : st.hfov;
+      const [pLo, pHi] = pitchRange(hf);
+      const pitch = to.pitch !== undefined ? to.pitch * DEG : how ? view.pitch : st.pitch;
+      flyTo(to.yaw !== undefined ? to.yaw * DEG : how ? view.yaw : st.yaw, Math.max(pLo, Math.min(pHi, pitch)), hf);
+    }
   });
 
   function frame(now) {

@@ -78,7 +78,7 @@ test('what a selection lights up in the picture of a station: its code, with 0 f
   assert.deepEqual(P.codeOf({ kind: 'door' }, 'court'), { r: 2, g: 2, b: 0 });
   assert.deepEqual(P.codeOf({ kind: 'door' }, 'holy'), { r: 7, g: 13, b: 0 });          // seen from inside, the door is another code
   assert.deepEqual(P.codeOf({ kind: 'inside' }, 'camp'), { r: 2, g: 0, b: 0 });         // from outside, the inside is the tent
-  assert.deepEqual(P.codeOf({ kind: 'inside' }, 'holy'), { r: 7, g: 0, b: 0 });         // from inside, everything in the tent
+  assert.deepEqual(P.codeOf({ kind: 'inside' }, 'holy'), { r: 0, g: 0, b: 0 });         // from inside, the whole picture is the inside: nothing is singled out, and the view does not turn
   assert.deepEqual(P.codeOf({ kind: 'item', n: 6 }, 'holy'), { r: 7, g: 6, b: 0 });
   assert.deepEqual(P.codeOf({ kind: 'levite', n: 2 }, 'camp'), { r: 5, g: 0, b: 2 });
   assert.deepEqual(P.codeOf({ kind: 'tribes' }, 'camp'), { r: 6, g: 0, b: 0 });
@@ -323,6 +323,17 @@ test('a selection goes to the place it belongs to', () => {
   assert.equal(at({ kind: 'altar' }, 'most'), 'court');
 });
 
+test('how the view turns to a selection: not at all to the whole room or the walls, up for the ceiling', () => {
+  assert.equal(P.turnTo({ kind: 'inside' }, 'holy'), false);
+  assert.equal(P.turnTo({ kind: 'inside' }, 'most'), false);
+  assert.equal(P.turnTo({ kind: 'item', n: 11 }, 'holy'), false);           // the walls are all round the visitor
+  assert.deepEqual(P.turnTo({ kind: 'item', n: 12 }, 'most'), { pitch: 60 }); // the ceiling: tilt up, and keep the rest of the view
+  for (const n of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) assert.equal(P.turnTo({ kind: 'item', n }, n <= 3 ? 'most' : 'holy'), undefined, `item ${n} turns to its middle`);
+  assert.equal(P.turnTo({ kind: 'door' }, 'holy'), undefined);
+  for (const st of ['camp', 'court']) for (const s of ALL) assert.equal(P.turnTo(s, st), undefined, `${P.key(s)} from ${st}`);   // outside, everything turns to its middle
+  assert.equal(P.turnTo(null, 'holy'), undefined);
+});
+
 test('which chip shows as pressed, and which as the parent of what is selected', () => {
   const inside = { kind: 'inside' }, ark = { kind: 'item', n: 1 };
   assert.ok(P.chipOn(inside, inside) && !P.chipOn(inside, ark) && !P.chipOn(inside, null));
@@ -413,6 +424,8 @@ test('the world has four places to look from, each with its pictures and its map
     assert.ok(st.ids && st.minSeen >= 1, key);
     for (const [to, v] of Object.entries(st.dive || {})) assert.ok(world.stations[to] && to !== key && Number.isFinite(v.yaw) && Number.isFinite(v.pitch), `${key} dives toward ${to}`);
   }
+  // the two rooms are closed (the view cannot tilt to the plain colour above and below the picture); the open places are not
+  assert.deepEqual(Object.entries(world.stations).filter(([, st]) => st.closed).map(([k]) => k), ['holy', 'most']);
   // outside, two lights; inside, the lamps
   assert.deepEqual(Object.keys(world.stations.camp.lights), ['morning', 'evening']);
   assert.deepEqual(Object.keys(world.stations.court.lights), ['morning', 'evening']);

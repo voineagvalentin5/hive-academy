@@ -45,6 +45,7 @@ export default {
       lights: { lamp: { name: 'Lamplight', file: 'tabernacle-holy-lamp', zenith: '#723a11', nadir: '#431b06' } },
       defaultLight: 'lamp',
       band: [-58, 72],
+      closed: true, // a room: the view cannot tilt so far that the plain colour above or below the picture shows
       start: { yaw: 0, pitch: -4, hfov: 92 },
       ids: 'tabernacle-holy-ids',
       minSeen: 40,
@@ -55,6 +56,7 @@ export default {
       lights: { lamp: { name: 'Lamplight', file: 'tabernacle-most-lamp', zenith: '#3d1605', nadir: '#371705' } },
       defaultLight: 'lamp',
       band: [-58, 72],
+      closed: true,
       start: { yaw: -45, pitch: -12, hfov: 86 },
       ids: 'tabernacle-most-ids',
       minSeen: 40,

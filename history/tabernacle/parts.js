@@ -81,6 +81,7 @@ export function fromCode(r, g, b) {
 /**
  * The code (red, green, blue of the ID map, 0 for "any") that a selection lights up in the picture of a station. Outside the tent, red 2 is the
  * tent and its door; inside it, red 7 is everything: the furniture (green 1 to 12), the walls and the ceiling, and the door seen from within (13).
+ * ("Inside the tent", seen from within, lights nothing: it is the whole picture.)
  */
 export function codeOf(s, station) {
   if (!s) return { r: 0, g: 0, b: 0 };
@@ -90,7 +91,7 @@ export function codeOf(s, station) {
     case 'gate': return { r: 1, g: 2, b: 0 };
     case 'tent': return { r: 2, g: 0, b: 0 };
     case 'door': return within ? { r: 7, g: 13, b: 0 } : { r: 2, g: 2, b: 0 };
-    case 'inside': return within ? { r: 7, g: 0, b: 0 } : { r: 2, g: 0, b: 0 };
+    case 'inside': return within ? { r: 0, g: 0, b: 0 } : { r: 2, g: 0, b: 0 };   // from within, the whole picture is the inside: nothing is singled out (the hologram shows the room)
     case 'item': return { r: 7, g: s.n, b: 0 };
     case 'altar': return { r: 3, g: 0, b: 0 };
     case 'laver': return { r: 4, g: 0, b: 0 };
@@ -160,6 +161,19 @@ export function stationOf(s, station) {
     case 'camp': case 'levites': case 'levite': case 'tribes': case 'tribe': return station === 'camp' ? null : 'camp';
     default: return within ? 'court' : null;
   }
+}
+
+/**
+ * How the view turns when a selection is made from a chip or the stepper (optional, see lesson3d/viewer.js): undefined turns to the middle of what is
+ * selected, as usual; false leaves the view where it is; { yaw?, pitch?, hfov? } (degrees, the look-around's own: a positive yaw turns left) turns only
+ * as far as it says and keeps the rest. Inside the tent, the walls are all round you and the ceiling is overhead, so they have no middle to turn to.
+ */
+export function turnTo(s, station) {
+  if (!INSIDE.includes(station) || !s) return undefined;
+  if (s.kind === 'inside') return false;                                  // the whole room
+  if (s.kind === 'item' && s.n === 11) return false;                      // the golden walls: all round the visitor
+  if (s.kind === 'item' && s.n === 12) return { pitch: 60 };              // the ceiling: tilt up (as far as the picture goes)
+  return undefined;
 }
 
 /** Does the button for chip (a selection) show as pressed when s is selected? And is s one of the members of what the chip stands for? */
