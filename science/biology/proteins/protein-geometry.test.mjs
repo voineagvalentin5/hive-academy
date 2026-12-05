@@ -1,0 +1,2 @@
+import assert from 'node:assert/strict';import {geometry,center,centered,normal} from './protein-geometry.mjs';
+assert.equal(geometry.length,7200);assert.equal(center.length,3);assert.ok(geometry.every(t=>t.v.length===3&&t.v.flat().every(Number.isFinite)&&t.n>=1&&t.n<=46));assert.ok(['helix','sheet','loop'].every(k=>geometry.some(t=>t.kind===k)));assert.ok(geometry.every(t=>Math.hypot(...normal(t.v))>.99));assert.ok(Math.hypot(...centered(center))<1e-12);console.log('6 geometry checks passed');
