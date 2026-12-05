@@ -826,5 +826,56 @@
         "answer": "For example, atoms and chemical bond lengths are not explicitly resolved, and the rotation is a presentation animation rather than time evolution from intermolecular forces."
       }
     ]
+  },
+  {
+    "id": "protein-architecture",
+    "title": "Protein Architecture — amino acids, folding, enzymes and binding",
+    "url": "/science/biology/proteins/",
+    "subject": "Science",
+    "vocabulary": [
+      "amino acid",
+      "peptide bond",
+      "alpha helix",
+      "beta sheet",
+      "tertiary structure",
+      "quaternary structure",
+      "hydrophobic core",
+      "enzyme",
+      "active site",
+      "hydrogen bond",
+      "dissociation constant"
+    ],
+    "levels": [
+      {
+        "explanation": "A protein is a long chain of tiny building blocks called amino acids. The chain folds up into a shape, and the shape lets the protein do a job.",
+        "quest": "Open Amino acids, pick tryptophan and find its side chain.",
+        "answer": "The side chain is the part that is different in each amino acid. The other atoms are the same in all of them."
+      },
+      {
+        "explanation": "There are twenty kinds of amino acid, joined by peptide bonds. The chain folds into helices, sheets and loops, and then into one shape. An enzyme is a protein with a pocket that does a chemical job.",
+        "quest": "In Structural layers, choose Secondary. Find a helix and a strand in the model.",
+        "answer": "The helix is the blue spiral and the strands are the gold arrows. Loops join them."
+      },
+      {
+        "explanation": "Proteins have four levels of structure: the sequence, local shapes (helices and sheets), the fold of one chain, and the way chains join. Oily side chains hide in the middle and charged ones stay on the surface. Enzymes use a pocket built by the fold.",
+        "quest": "In Protein folding, colour the enzyme by Burial. Where are the buried amino acids?",
+        "answer": "Mostly in the middle. About two thirds of the nonpolar amino acids are buried, against about two fifths of the charged ones."
+      },
+      {
+        "explanation": "Measured on the real 1PWC structure: peptide bonds average 1.33 Å, 68% of nonpolar amino acids are buried against 39% of charged ones, and penicillin G is bonded to serine 62 at 1.43 Å, with 11 enzyme residues within 4 Å of it.",
+        "quest": "In Enzymes, read the table of amino acids that touch the medicine. Which is closest, and why?",
+        "answer": "Serine 62, at 1.43 Å: it is the covalent bond. Hydrogen-bond and charge-pair partners follow at about 2.4 to 2.8 Å."
+      },
+      {
+        "explanation": "Fraction bound is θ = [L]/(Kd+[L]) and ΔG° = RT ln(Kd/1 M). Levinthal's count shows why folding cannot be a random search. HIV protease is a dimer that hides 3,618 Å² of surface when its two chains join, and its two Asp25 residues form one shared active site.",
+        "quest": "In Molecular binding, set free ligand and Kd both to 2 µM. What are the occupancy and the binding free energy?",
+        "answer": "50% occupied, and ΔG° = −7.8 kcal/mol (−32.5 kJ/mol) at 25 °C."
+      },
+      {
+        "explanation": "Every number is computed from deposited heavy-atom coordinates and checked against Biopython and freesasa. A crystal structure is one snapshot: nothing here simulates folding, catalysis or binding over time. Contacts are distance tests, hydrogens are absent, the dimer's secondary structure is assigned from backbone angles, and the binding model is generic.",
+        "quest": "Name two things the covalent bond in this structure cannot tell you about the reaction.",
+        "answer": "For example, which groups are protonated, the order and speed of the steps, and how tightly the free drug binds before it reacts."
+      }
+    ]
   }
 ]
