@@ -1,0 +1,64 @@
+/* Walk mode (lesson3d/walk.js): the 360°/Walk switch, the walk view's controls and the hologram floating in HUD space.
+   Charcoal and gold, like the hall walkthrough's HUD. No scripts here track anyone. */
+.walkui{position:absolute;z-index:8;left:12px;top:12px}
+.walkui__switch{display:inline-flex;padding:3px;border-radius:999px;background:rgba(14,14,15,.82);border:1px solid rgba(242,169,0,.55);backdrop-filter:blur(6px)}
+.walkui__opt{min-height:36px;min-width:64px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:#f4f2ee;font:650 13px/1 var(--head,Inter),system-ui,sans-serif;cursor:pointer}
+.walkui__opt[aria-pressed="true"]{background:linear-gradient(180deg,#F2A900,#C87600);color:#16130d}
+.walkui__opt:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+.walk{display:none}
+.pano.is-walk .walk{display:block}
+.pano.is-walk{aspect-ratio:auto;height:min(78vh,760px);background:#0b0c0f;border-color:rgba(242,169,0,.45)}
+.pano.is-walk:fullscreen{height:100%;border-radius:0}
+.pano.is-walk > #scene,.pano.is-walk > .pano__poster,.pano.is-walk > .pano__boot,.pano.is-walk > .pano__tip{visibility:hidden}
+.pano.is-walk > .pano__tag{top:auto;bottom:12px;right:12px;z-index:6}
+.walk__canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;cursor:grab;z-index:2}
+.walk__canvas:focus-visible{outline:2px solid #F2A900;outline-offset:-4px}
+.walk-locked .walk__canvas{cursor:none}
+.walk__reticle{display:none;position:absolute;z-index:3;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;border:2px solid rgba(242,169,0,.9);box-shadow:0 0 8px rgba(0,0,0,.6);pointer-events:none}
+.walk-locked .walk__reticle{display:block}
+.walk__msg{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;padding:10px 16px;border-radius:999px;background:rgba(14,14,15,.85);border:1px solid rgba(242,169,0,.5);color:#f4f2ee;font:600 13px/1.35 var(--head,Inter),system-ui,sans-serif;text-align:center;max-width:calc(100% - 32px)}
+.walk__msg:empty,.walk__msg[hidden]{display:none}
+.walk__tip{position:absolute;z-index:5;left:0;top:0;margin:0;pointer-events:none;white-space:nowrap;font:650 12px/1.3 var(--head,Inter),system-ui,sans-serif;color:#dffaff;background:rgba(7,26,34,.88);border:1px solid rgba(80,225,255,.6);border-radius:999px;padding:6px 11px}
+.walk-locked .walk__tip{left:50%;top:50%;transform:translate(-50%,18px) !important}
+.walk__tip[hidden]{display:none}
+.walk__hint{position:absolute;z-index:4;left:50%;top:60px;transform:translateX(-50%);margin:0;padding:8px 13px;border-radius:999px;background:rgba(14,14,15,.78);border:1px solid rgba(255,255,255,.08);color:#ddd8cf;font:500 12.5px/1.4 var(--head,Inter),system-ui,sans-serif;white-space:nowrap;pointer-events:none;transition:opacity .4s ease;max-width:calc(100% - 24px)}
+.walk__hint kbd{display:inline-block;min-width:1.5em;padding:0 4px;margin:0 1px;border-radius:5px;background:#242428;border:1px solid #3a3a40;font:600 11px/1.5 Inter,system-ui,sans-serif;color:#f4f2ee;text-align:center}
+.walk__hint--touch{display:none}
+.walk-touch .walk__hint--desk{display:none}
+.walk-touch .walk__hint--touch{display:block}
+.walk-moved .walk__hint{opacity:0}
+.walk-locked .walk__hint{opacity:.35}
+.walk__btns{position:absolute;z-index:6;right:12px;top:12px;display:flex;gap:8px}
+.walk__btn{min-height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(242,169,0,.55);background:rgba(14,14,15,.82);color:#f4f2ee;font:650 13px/1 var(--head,Inter),system-ui,sans-serif;cursor:pointer}
+.walk__btn--vr{border:0;background:linear-gradient(180deg,#F2A900,#C87600);color:#16130d}
+.walk__btn[hidden]{display:none}
+.walk__btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.walk__joy{display:none;position:absolute;z-index:6;left:16px;bottom:16px;width:112px;height:112px;border-radius:50%;background:rgba(14,14,15,.45);border:1.5px solid rgba(242,169,0,.55);touch-action:none}
+.walk-touch .walk__joy{display:block}
+.walk__knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffd36b,#F2A900 55%,#C87600);box-shadow:0 2px 10px rgba(0,0,0,.4);pointer-events:none}
+.pano.is-walk:has(.holo--hud:not([hidden])) .walk__hint{opacity:0}
+
+/* the hologram, floating in HUD space over the walk */
+.pano.is-walk .holo.holo--hud{position:absolute;z-index:7;top:56px;right:12px;width:min(340px,44%);max-height:calc(100% - 68px);overflow:auto;overscroll-behavior:contain;
+  background:linear-gradient(180deg,rgba(23,23,26,.94),rgba(14,14,15,.92));border:1px solid rgba(242,169,0,.6);box-shadow:0 18px 50px rgba(0,0,0,.55),inset 0 0 36px rgba(242,169,0,.05);backdrop-filter:blur(6px);touch-action:pan-y;user-select:text;-webkit-user-select:text}
+.pano.is-walk .holo.holo--hud::before{background:linear-gradient(90deg,transparent,#F2A900,transparent)}
+.pano.is-walk .holo--hud .holo__eyebrow{color:#F2A900}
+.pano.is-walk .holo--hud .holo__close{color:#F2A900}
+.pano.is-walk .holo--hud .holo__stage{height:210px}
+.pano.is-walk .holo--hud #holo-canvas{touch-action:none}
+.pano.is-walk .holo--hud .holo__facts li{font-size:13.5px}
+@media (max-width:800px){
+  .pano.is-walk{height:min(74svh,640px)}
+  .pano.is-walk .holo.holo--hud{left:8px;right:8px;top:52px;width:auto;max-height:52%;padding:10px 12px}
+  .pano.is-walk .holo--hud .holo__stage{height:150px}
+  .pano.is-walk .holo--hud h2{font-size:17px}
+  .walkui{left:8px;top:8px}
+  .walk__btns{right:8px;top:8px}
+  .walk__btn{padding:0 11px;font-size:12px}
+  .walkui__opt{min-width:54px;padding:0 11px}
+}
+@media (prefers-reduced-motion:reduce){.walk__hint{transition:none}}
+.pano.is-walk.walk-touch > .pano__tag{left:auto;right:8px;bottom:8px;max-width:52%;font-size:11px;padding:6px 10px}
+/* the lesson's own '3D model' tag sits top left on small screens: the switch goes top right there until Walk is on */
+@media (max-width:480px){.pano:not(.is-walk) .walkui{left:auto;right:8px}}
