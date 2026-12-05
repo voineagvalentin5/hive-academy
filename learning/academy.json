@@ -780,5 +780,51 @@
         "answer": "For example, the cross assumes a single autosomal locus and complete dominance, while actual traits may involve multiple loci, environment, penetrance and other effects. The short fictional sequence is not personal genetic data."
       }
     ]
+  },
+  {
+    "id": "dna-double-helix",
+    "title": "DNA Double Helix — immersive structure",
+    "url": "/science/biology/genetics/dna/",
+    "subject": "Science",
+    "vocabulary": [
+      "DNA",
+      "deoxyribose",
+      "phosphate",
+      "nitrogenous base",
+      "hydrogen bond",
+      "nucleotide"
+    ],
+    "levels": [
+      {
+        "explanation": "DNA is a molecule with two strands that twist like a ladder. The colored rungs represent paired bases.",
+        "quest": "Select a base pair that contains A. Find its partner.",
+        "answer": "T. The letters A and T pair in DNA."
+      },
+      {
+        "explanation": "Sugars and phosphates make the two backbones. Bases point inward toward the other strand.",
+        "quest": "Tap the sugar and phosphate labels. Which color marks each part in this model?",
+        "answer": "Blue pentagons represent sugars; gold spheres represent internal phosphate groups. These are model colors, not natural molecular colors."
+      },
+      {
+        "explanation": "A nucleotide contains a sugar, phosphate and base. Complementary bases meet through hydrogen bonds.",
+        "quest": "Select a nucleotide, isolate it, then compare it with a base pair.",
+        "answer": "A nucleotide is one sugar–phosphate–base unit on a strand; a base pair consists of complementary bases on opposite strands."
+      },
+      {
+        "explanation": "Canonical A–T pairs have two hydrogen bonds and G–C pairs have three. One white dotted row represents one bond, not four.",
+        "quest": "Choose an A–T pair and a G–C pair. Compare the number of bond rows.",
+        "answer": "A–T has two; G–C has three. Base stacking also contributes to stability."
+      },
+      {
+        "explanation": "The schematic B-DNA model uses a rise of 0.34 nm between neighboring pairs and about 10.5 pairs per turn. The original fragment has 18 pairs.",
+        "quest": "Calculate the axial distance between the centers of the first and last base pairs.",
+        "answer": "(18−1) × 0.34 nm = 5.78 nm. This is a modeled axial span, not the length along a curved backbone."
+      },
+      {
+        "explanation": "The model preserves base identities and an idealized helix, but colors, badges, connector thickness and the presentation spin are not measured molecular dynamics. Terminal phosphate markers are omitted.",
+        "quest": "Identify two differences between this teaching model and an atomistic molecular simulation.",
+        "answer": "For example, atoms and chemical bond lengths are not explicitly resolved, and the rotation is a presentation animation rather than time evolution from intermolecular forces."
+      }
+    ]
   }
 ]
