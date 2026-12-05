@@ -1,1 +1,97 @@
-.protein-stage .hero{width:43%}.protein-stage .hero h1{font-size:clamp(43px,6.5vw,100px)}.protein-stage .hero h1 span{font-size:.43em;letter-spacing:.07em}.pdb-tag{font-size:10px!important;color:#eccb84!important;letter-spacing:.11em}.protein-stage #software{touch-action:none;cursor:grab}.protein-legend{position:absolute;right:4%;bottom:13%;display:grid;gap:8px;font-size:12px;pointer-events:none;text-shadow:0 1px 5px #000}.protein-legend span{display:flex;align-items:center;gap:8px}.protein-legend i{display:inline-block;width:13px;height:13px;border-radius:4px}.protein-sequence{grid-template-columns:repeat(auto-fit,minmax(44px,1fr))}.protein-sequence button{min-height:44px}.protein-sequence button[data-kind=helix]{border-left:3px solid #4fc2f3}.protein-sequence button[data-kind=sheet]{border-left:3px solid #e5b45a}.protein-sequence button[data-kind=loop]{border-left:3px solid #ad9ee4}.protein-labs{grid-template-columns:1fr 1fr}.protein-labs input{width:100%;accent-color:#eac878;min-height:36px}.protein-labs output{float:right;color:#eac878}#contacts,#binding-chart{display:block;width:100%;max-width:500px;height:auto;margin:14px auto;background:#081522;border:1px solid #284656;border-radius:9px}.protein-stage canvas[hidden]{display:none}.protein-stage .callout[data-part=bridge]{left:auto;right:5%;top:29%}.protein-stage .callout[data-part=loop]{left:auto;right:5%;top:61%}@media(max-width:700px){.protein-stage .hero{width:88%;top:2%}.protein-stage .hero h1{font-size:clamp(36px,11vw,55px)}.protein-stage .hero p{max-width:280px}.protein-stage .callout[data-part=helix]{left:2%;top:35%}.protein-stage .callout[data-part=sheet]{left:2%;top:52%}.protein-stage .callout[data-part=bridge]{right:2%;top:28%}.protein-stage .callout[data-part=loop]{right:2%;top:57%}.protein-legend{bottom:19%;right:3%;font-size:10px}.protein-labs{grid-template-columns:1fr}.protein-stage .selection-card{top:4px;bottom:auto}.protein-stage{min-height:560px}}
+/* Hive Academy · Protein Architecture. Builds on ../genetics/dna/dna.css (stage, panels, buttons, metrics, quiz) and adds the chapter bar, the
+   amino-acid and sequence controls, plots, tables and the peptide builder. */
+.sr-only{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.protein-stage .hero{width:43%}.protein-stage .hero h1{font-size:clamp(43px,6.5vw,100px)}.protein-stage .hero h1 span{font-size:.43em;letter-spacing:.07em}
+.pdb-tag{font-size:10px!important;color:#eccb84!important;letter-spacing:.11em;max-width:340px}
+.protein-stage #software{touch-action:none;cursor:grab}.protein-stage canvas[hidden]{display:none}
+.protein-stage canvas#software,.protein-stage canvas#model{filter:drop-shadow(0 0 13px #26bcf34d)}
+.stage-bottom .gold{background:linear-gradient(180deg,#f3c35c,#d9952a);color:#1b1406;border-color:#f6d58b;font-weight:700}
+
+/* callouts are placed in named slots so each view can bring its own labels */
+.protein-stage .callout{left:auto;top:auto;right:auto}
+.protein-stage .callout[data-slot^=l]{left:3.4%}
+.protein-stage .callout[data-slot^=r]{right:3.4%;text-align:right}
+.protein-stage .callout[data-slot=l1]{top:42%}.protein-stage .callout[data-slot=l2]{top:51%}.protein-stage .callout[data-slot=l3]{top:60%}
+.protein-stage .callout[data-slot=r1]{top:22%}.protein-stage .callout[data-slot=r2]{top:33%}.protein-stage .callout[data-slot=r3]{top:44%}
+
+.protein-legend{position:absolute;right:3.4%;bottom:14%;display:grid;gap:7px;font-size:12px;pointer-events:none;text-shadow:0 1px 5px #000;text-align:right}
+.protein-legend span{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.protein-legend i{display:inline-block;width:13px;height:13px;border-radius:4px;flex:none}
+.protein-legend .ramp i{width:90px;height:10px;border-radius:5px;background:linear-gradient(90deg,#3f78e0,#e8eef2,#f0a31e)}
+
+/* chapter bar */
+.chapters{display:flex;gap:8px;margin:14px auto 0;padding:0 3.4%;max-width:1600px;overflow-x:auto;scrollbar-width:thin}
+.chapter-tab{display:flex;align-items:center;gap:10px;flex:1 0 auto;min-width:0;text-align:left;padding:10px 16px;border-radius:12px;background:#0d1d2b;border:1px solid #2f4f63;white-space:nowrap}
+.chapter-tab b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#16384b;color:#9fe0f4;font-size:14px}
+.chapter-tab span{font-weight:600;letter-spacing:.01em}
+.chapter-tab[aria-selected=true]{background:linear-gradient(180deg,#183f52,#102c3b);border-color:#85d8ef;box-shadow:0 0 22px #5ecaf033}
+.chapter-tab[aria-selected=true] b{background:#f1ca78;color:#1b1406}
+.protein-below{align-items:start}
+.chapter-host>.panel[hidden]{display:none}
+.chapter-host>.panel{min-width:0}
+.protein-below .inspector{position:sticky;top:8px}
+.panel h3{display:flex;align-items:baseline;gap:8px}
+.panel input[type=range]{display:block;width:100%;accent-color:#eac878;min-height:36px;margin:2px 0 10px}
+.panel label[for]{display:block;margin-top:10px}
+.panel output{float:right;color:#eac878}
+.switches label{min-height:40px}
+.check{display:inline-flex;align-items:center;gap:9px;min-height:44px}
+.check input{width:20px;height:20px;accent-color:#79cde6}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:2px}
+.fact a{color:#9fe0f4}
+.layer-metrics{margin-top:16px}
+
+/* amino-acid grid, sequence strip, filters */
+.aa-filter{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.aa-filter button{min-height:38px;padding:5px 11px;font-size:13px;border-radius:999px;border-left:5px solid var(--c,#38566a)}
+.aa-filter button:first-child{border-left-width:1px}
+.aa-grid,.pep-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px;margin:10px 0}
+.aa{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:52px;padding:4px 2px;border-top:4px solid var(--c);line-height:1.1}
+.aa b{font-size:18px}.aa small{font-size:10px;color:#a9c3d2}
+.aa.faded{opacity:.28}
+.aa[aria-pressed=true]{outline:2px solid #f1ca78;outline-offset:1px}
+.aa-card{border-left:2px solid #6ec7e9;background:#0a1928;padding:4px 12px 8px;margin:8px 0}
+.aa-card h3{margin:8px 0 4px}.aa-card p{margin:4px 0}
+.seq-strip{display:flex;flex-wrap:wrap;gap:2px;align-items:flex-end;max-height:300px;overflow:auto;padding:8px;background:#081522;border:1px solid #284656;border-radius:9px}
+.seq-num{flex-basis:100%;height:0}
+.seq-num{display:none}
+.res{min-width:25px;min-height:30px;padding:0;font:600 13px ui-monospace,SFMono-Regular,Menlo,monospace;border-radius:5px;border:0;border-top:3px solid var(--c);background:#10283a}
+.res[aria-pressed=true]{background:#f1ca78;color:#1b1406}
+@media(pointer:coarse){.res{min-width:30px;min-height:40px}}
+
+/* plots and tables */
+#rama,#contacts,#burial-chart,#binding-chart{display:block;width:100%;max-width:540px;height:auto;margin:12px auto;background:#081522;border:1px solid #284656;border-radius:9px}
+#rama,#contacts{cursor:crosshair;touch-action:manipulation}
+.rama-key{display:flex;flex-wrap:wrap;gap:6px 16px;justify-content:center;font-size:12px;color:#c9e1ec}
+.rama-key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px}
+.table-wrap{overflow-x:auto;margin:8px 0}
+table.data{width:100%;border-collapse:collapse;font-size:13px}
+table.data th,table.data td{text-align:left;padding:6px 10px;border-bottom:1px solid #223d4e;white-space:nowrap}
+table.data thead th{color:#a9c3d2;font-weight:600;font-size:12px}
+table.data tbody th{color:#e5f2f9;font-weight:600}
+.metrics b{overflow-wrap:anywhere}
+.metrics.lev{margin-top:10px}
+
+/* peptide builder */
+.pep-seq{display:flex;flex-wrap:wrap;gap:4px;min-height:48px;align-items:center;padding:8px;margin:8px 0;background:#081522;border:1px solid #284656;border-radius:9px}
+.pep-res{display:grid;place-items:center;width:34px;height:38px;font-weight:800;border-radius:6px;color:#06121f;background:var(--c)}
+.challenges{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.challenges li{padding:8px 10px;border:1px solid #284656;border-radius:8px;background:#0a1928;color:#c9e1ec;font-size:13px}
+.challenges li.done{border-color:#74c7a6;background:#12342b;color:#d5f5e6}
+.activities{grid-template-columns:1fr 1.25fr}
+.pep{min-width:0}
+
+@media(max-width:900px){.protein-below{grid-template-columns:1fr}.protein-below .inspector{position:static}.activities{grid-template-columns:1fr}}
+@media(max-width:700px){
+  .protein-stage{min-height:600px}
+  .protein-stage .hero{width:90%;top:2%}.protein-stage .hero h1{font-size:clamp(36px,11vw,55px)}.protein-stage .hero p{max-width:290px}
+  .protein-stage .callout[data-slot^=l]{left:2%}.protein-stage .callout[data-slot^=r]{right:2%}
+  .protein-stage .callout[data-slot=l1]{top:30%}.protein-stage .callout[data-slot=l2]{top:38%}.protein-stage .callout[data-slot=l3]{top:46%}
+  .protein-stage .callout[data-slot=r1]{top:30%}.protein-stage .callout[data-slot=r2]{top:38%}.protein-stage .callout[data-slot=r3]{top:46%}
+  .protein-legend{bottom:19%;right:3%;font-size:10px}
+  .protein-stage .selection-card{top:4px;bottom:auto}
+  .chapters{padding:0 10px}.chapter-tab{padding:8px 12px}.chapter-tab span{font-size:13px}
+  .aa-grid,.pep-grid{grid-template-columns:repeat(auto-fill,minmax(46px,1fr))}
+  .metrics b{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.chapter-tab{transition:none}}

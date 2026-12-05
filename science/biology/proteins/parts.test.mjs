@@ -138,14 +138,14 @@ test('quiz answers agree with the data', () => {
   assert.equal(derived.dimer.identicalSequences, true);
 });
 
-test('tour: nine stops, each with a known chapter, a valid part and a heading', () => {
-  assert.equal(P.TOUR.length, 9);
+test('tour: ten stops, each with a known chapter, a valid part and a heading, visiting all five chapters', () => {
+  assert.equal(P.TOUR.length, 10);
   const chapters = new Set(['amino', 'layers', 'fold', 'enzyme', 'binding']);
   for (const stop of P.TOUR) {
     assert.ok(chapters.has(stop.chapter)); assert.ok(P.KINDS.includes(stop.sel.kind)); assert.ok(stop.heading.length > 3);
     assert.ok(P.explain(stop.sel, 1).length > 40);
   }
-  assert.ok(new Set(P.TOUR.map((s) => s.chapter)).size >= 4, 'the tour visits most chapters');
+  assert.equal(new Set(P.TOUR.map((s) => s.chapter)).size, 5, 'the tour visits every chapter');
 });
 
 test('sources: https links only, no duplicates, and the paper cited for 1PWC is the one in the deposited file', () => {

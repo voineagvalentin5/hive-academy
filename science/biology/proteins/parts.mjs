@@ -334,7 +334,7 @@ export function title(sel) {
 /** A compact string for a selection, for the address bar or for tests. */
 export const key = (sel) => (isSel(sel) ? [sel.kind, sel.aa ?? '', sel.n ?? '', sel.chain ?? ''].join(':') : '');
 
-/* ----- guided tour: nine stops across the five chapters ----- */
+/* ----- guided tour: ten stops across the five chapters ----- */
 export const TOUR = [
   { chapter: 'amino', view: { aa: 'W' }, sel: { kind: 'amino', aa: 'W' }, heading: 'An amino acid' },
   { chapter: 'amino', view: { aa: 'W' }, sel: { kind: 'side_chain', aa: 'W' }, heading: 'What makes each one different' },
@@ -344,7 +344,8 @@ export const TOUR = [
   { chapter: 'fold', view: { mode: 'burial' }, sel: { kind: 'core' }, heading: 'Folding hides the oily parts' },
   { chapter: 'enzyme', view: { site: true }, sel: { kind: 'active_site' }, heading: 'The pocket' },
   { chapter: 'enzyme', view: { site: true }, sel: { kind: 'acyl_link' }, heading: 'A covalent catch' },
-  { chapter: 'layers', view: { layer: 'quaternary' }, sel: { kind: 'quaternary' }, heading: 'Two chains, one enzyme' },
+  { chapter: 'binding', view: { bind: 'drug' }, sel: { kind: 'hbond' }, heading: 'Weak contacts that hold on' },
+  { chapter: 'binding', view: { bind: 'dimer' }, sel: { kind: 'interface' }, heading: 'Two chains, one enzyme' },
 ];
 
 /* ----- knowledge check ----- */

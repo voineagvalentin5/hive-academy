@@ -19,14 +19,16 @@ import { derived } from './data/derived.mjs';
 import * as A from './analysis.mjs';
 import * as G from './mol-geometry.mjs';
 
+const VIEW_TILT = { yaw: -0.5, pitch: 0.25 };
+
 // ---------------------------------------------------------------------------------------------------------------------------------
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 export const COLORS = {
-  helix: hex('#4fc2f3'), sheet: hex('#e5b45a'), loop: hex('#ad9ee4'),
+  helix: hex('#4fc2f3'), sheet: hex('#f6b84e'), loop: hex('#b3a4ee'),
   C: hex('#c3cfd8'), N: hex('#4f86f7'), O: hex('#f0604d'), S: hex('#f2d04a'),
-  aliphatic: hex('#8fd0f0'), aromatic: hex('#b79cf2'), polar: hex('#6fd6a6'), positive: hex('#5f8dff'), negative: hex('#ff8a73'),
+  aliphatic: hex('#7cc6ee'), aromatic: hex('#b79cf2'), polar: hex('#6fd6a6'), positive: hex('#5f8dff'), negative: hex('#ff8a73'),
   A: hex('#56d3c9'), B: hex('#f2a65e'),
-  gold: hex('#f1ca78'), hot: hex('#ffe38a'), bg: hex('#04111e'),
+  gold: hex('#f1ca78'), hot: hex('#ffe38a'), bg: hex('#04111e'), steel: hex('#a7bfce'), glow: hex('#9fe9ff'),
   plane: hex('#7fd8f0'), hbond: hex('#8fe3ff'), ionic: hex('#ff8fd0'), hydrophobic: hex('#f1ca78'), link: hex('#ffd35c'),
 };
 export const CLASS_LABEL = { aliphatic: 'Nonpolar, aliphatic', aromatic: 'Aromatic', polar: 'Polar, uncharged', positive: 'Positively charged', negative: 'Negatively charged' };
@@ -36,7 +38,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 const scl = (a, k) => a.map((v) => v * k);
 export const hydropathyColor = (kd) => { const t = clamp((kd + 4.5) / 9, 0, 1); return t < 0.5 ? mix(hex('#3f78e0'), hex('#e8eef2'), t * 2) : mix(hex('#e8eef2'), hex('#f0a31e'), (t - 0.5) * 2); };
-export const burialColor = (rsa, cut) => mix(hex('#f1b24a'), hex('#58b8ea'), clamp((rsa - cut) / 0.12 + 0.5, 0, 1));
+export const burialColor = (rsa, cut) => mix(hex('#ffb13b'), hex('#58b8ea'), clamp((rsa - cut) / 0.12 + 0.5, 0, 1));
 export function rainbow(t) {
   const h = (1 - clamp(t, 0, 1)) * 0.72, s = 0.6, v = 0.95, i = Math.floor(h * 6), f = h * 6 - i;
   const p = v * (1 - s), q = v * (1 - f * s), u = v * (1 - (1 - f) * s);
@@ -89,7 +91,7 @@ export function aminoScene(code) {
     },
     picks: atoms.map((a, i) => ({ key: `atom:${a.role}`, p: a.p, i })),
     atoms,
-    defaultCam: { yaw: -0.55, pitch: 0.3, zoom: 1 },
+    defaultCam: { ...G.viewFromNormal(G.flattestAxis(pos), VIEW_TILT), zoom: 1 },
     ...b.pack(),
   };
   sceneOut.cylBase = Array.from({ length: sceneOut.cylinders.n }, (_, j) => Array.from(sceneOut.cylinders.color.subarray(j * 3, j * 3 + 3)));
@@ -153,7 +155,7 @@ export function peptideScene(from = 62, count = 4) {
       side: centroid(atoms.filter((a) => a.n === from + 3 && SIDE(a.name)).map((a) => a.p)),
     },
     picks: atoms.map((a, i) => ({ key: `atom:${roleOf(a)}`, p: a.p, i })),
-    defaultCam: { yaw: -0.35, pitch: 0.5, zoom: 1 },
+    defaultCam: { ...G.viewFromNormal(G.flattestAxis(pos), { yaw: -0.3, pitch: 0.3 }), zoom: 1 },
     ...b.pack(),
   };
 }
@@ -184,7 +186,7 @@ export function proteinScene(kind = 'enzyme', quality = 'high') {
     ribbons.push({ id: ch.id, mesh: G.chainRibbon(rr, quality), colors: new Float32Array(rr.length * 3), opacity: 1, on: true, residues: ch.residues.map((r) => `${ch.id}:${r.n}`) });
     ch.residues.forEach((r, ri) => {
       const key = `${ch.id}:${r.n}`;
-      const info = { chain: ch.id, n: r.n, aa: r.aa, ss: r.ss || 'loop', ca: r.ca, ri, sph: [], cyl: [], atoms: [] };
+      const info = { chain: ch.id, n: r.n, aa: r.aa, ss: r.ss || 'loop', ca: r.ca, ri, sph: [], cyl: [], atoms: [], dimer: kind === 'dimer' };
       res.set(key, info);
       picks.push({ key, p: r.ca });
     });
@@ -214,7 +216,7 @@ export function proteinScene(kind = 'enzyme', quality = 'high') {
     });
   }
   const caAll = [...res.values()].map((x) => x.ca);
-  const whole = G.bounds(caAll);
+  const whole = G.framing(caAll, 2);
   const anchors = {};
   let site = null;
   const polys = [];
@@ -246,7 +248,7 @@ export function proteinScene(kind = 'enzyme', quality = 'high') {
     }
     const pocketAtoms = derived.ligand.pocket.flatMap((x) => res.get(`A:${x.n}`).atoms.map((a) => a.p));
     const sb = G.bounds([...lig.map((a) => a.p), ...pocketAtoms]);
-    site = { center: sb.center, radius: sb.radius + 2.2 };
+    site = { center: sb.center, radius: sb.radius + 4.5 };
     const near = (key, name) => patom(key, name);
     Object.assign(anchors, {
       ligand: centroid(lig.map((a) => a.p)), ser62: og, oxyanion: latom('O8'), arg285: patom(285, 'NH2'), pocketF120: patom(120, 'CZ'),
@@ -279,7 +281,7 @@ export function proteinScene(kind = 'enzyme', quality = 'high') {
   const packed = b.pack();
   return {
     id: kind, kind, ribbons, polys, groups: b.groups, res, picks, anchors, meta, quality,
-    focus: { whole: { center: whole.center, radius: whole.radius + 4 }, site },
+    focus: { whole: { center: whole.center, radius: whole.radius }, site },
     defaultCam: { yaw: -0.45, pitch: 0.2, zoom: 1 },
     chains: chains.map((c) => c.id),
     ...packed,
@@ -298,11 +300,11 @@ export function traceScene() {
     res.set(key, { chain: 'A', n: r.n, aa: r.aa, ss: r.ss, ca: r.ca, ri, sph: [i], cyl: [], atoms: [] });
     picks.push({ key, p: r.ca });
   });
-  list.forEach((r, ri) => { const q = list[ri + 1]; if (q) { const c = b.cylinder({ a: r.ca, b: q.ca, r: 0.2, color: scl(COLORS.C, 0.8) }, []); res.get(`A:${r.n}`).cyl.push(c); } });
-  const f = G.bounds(list.map((r) => r.ca));
+  list.forEach((r, ri) => { const q = list[ri + 1]; if (q) { const c = b.cylinder({ a: r.ca, b: q.ca, r: 0.16, color: scl(COLORS.C, 0.5) }, []); res.get(`A:${r.n}`).cyl.push(c); } });
+  const f = G.framing(list.map((r) => r.ca), 2);
   return {
     id: 'trace', kind: 'trace', ribbons: [], polys: [], groups: b.groups, res, picks,
-    focus: { whole: { center: f.center, radius: f.radius + 4 } },
+    focus: { whole: { center: f.center, radius: f.radius } },
     anchors: { nterm: list[0].ca, cterm: list.at(-1).ca, mid: list[Math.floor(list.length / 2)].ca },
     defaultCam: { yaw: -0.45, pitch: 0.2, zoom: 1 },
     ...b.pack(),
@@ -314,7 +316,7 @@ export function paintTrace(scene, { focus = new Set(), dim = true } = {}) {
     const base = COLORS[AMINO[info.aa].cls], on = !focus.size || focus.has(key);
     spheres.color.set(on ? (focus.size ? mix(base, COLORS.hot, 0.5) : base) : scl(base, dim ? 0.3 : 1), info.sph[0] * 3);
     spheres.r[info.sph[0]] = focus.has(key) ? 1.0 : 0.62;
-    for (const c of info.cyl) cylinders.color.set(scl(COLORS.C, on ? 0.8 : 0.3), c * 3);
+    for (const c of info.cyl) cylinders.color.set(scl(COLORS.C, on ? 0.5 : 0.2), c * 3);
   }
 }
 
@@ -330,6 +332,7 @@ export function paintTrace(scene, { focus = new Set(), dim = true } = {}) {
  *   show     { ligand, link, hbond, ionic, hydrophobic, oxyanion, asp } switches for the groups of the scene
  *   ribbon   false hides the ribbons
  */
+const carbon = (info, emph) => { const base = info.chain === 'B' ? COLORS.B : info.chain === 'A' && info.dimer ? COLORS.A : COLORS.steel; return emph ? mix(base, [1, 1, 1], 0.45) : base; };
 export function paintProtein(scene, st = {}) {
   const { mode = 'ss', cut = 0.2, opacity = 1, focus = new Set(), dim = false, sticks = new Set(), show = {}, ribbon = true } = st;
   const enzymeRsa = scene.kind === 'enzyme' ? derived.enzyme.rsa : null;
@@ -357,7 +360,7 @@ export function paintProtein(scene, st = {}) {
     info.sph.forEach((i, k) => {
       spheres.on[i] = on;
       const a = info.atoms[k];
-      if (a) spheres.color.set(a.el === 'C' ? (emph ? COLORS.hot : COLORS[AMINO[info.aa].cls]) : elementColor(a.el), i * 3);
+      if (a) spheres.color.set(a.el === 'C' ? carbon(info, emph) : elementColor(a.el), i * 3);
     });
     for (const j of info.cyl) cylinders.on[j] = on;
   }

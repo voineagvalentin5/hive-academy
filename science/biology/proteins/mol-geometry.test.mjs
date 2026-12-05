@@ -5,7 +5,8 @@ import { enzyme } from './data/enzyme-1pwc.mjs';
 import { dimer } from './data/hivpr-1qbs.mjs';
 import { derived } from './data/derived.mjs';
 import { sub, dot, len, dist } from './analysis.mjs';
-import { ribbonResidues, chainSamples, ribbonMesh, chainRibbon, guides, bounds, halfBonds, dashes, polygonFan, peptidePlane, ARROW_WIDTH, QUALITY } from './mol-geometry.mjs';
+import { ribbonResidues, chainSamples, ribbonMesh, chainRibbon, guides, bounds, halfBonds, dashes, polygonFan, peptidePlane, framing, flattestAxis, viewFromNormal, ARROW_WIDTH, QUALITY } from './mol-geometry.mjs';
+import { rotate } from './mol-view.mjs';
 
 let passed = 0;
 const test = (name, fn) => { fn(); passed++; console.log('ok', name); };
@@ -148,6 +149,24 @@ test('bounds of a unit cube corner set', () => {
   const b = bounds([[0, 0, 0], [2, 2, 2]]);
   assert.deepEqual(b.center, [1, 1, 1]);
   near(b.radius, Math.sqrt(3), 1e-12);
+});
+
+test('framing ignores a few far-flung points; flattestAxis finds the normal of a plane and viewFromNormal turns it toward the viewer', () => {
+  const blob = Array.from({ length: 100 }, (_, i) => [Math.cos(i) * 10, Math.sin(i * 1.3) * 10, Math.sin(i * 0.7) * 10]);
+  const far = framing([...blob, [80, 0, 0]]), tight = framing(blob);
+  assert.ok(far.radius < 40 && far.radius < bounds([...blob, [80, 0, 0]]).radius, `robust radius ${far.radius}`);
+  assert.ok(Math.abs(far.radius - tight.radius) < 4);
+  const plane = Array.from({ length: 60 }, (_, i) => [Math.cos(i * 0.9) * 5 + i * 0.1, Math.sin(i * 1.7) * 3, 0.01 * Math.sin(i)]);
+  const tilt = (p) => [p[0], p[1] * Math.cos(0.7) - p[2] * Math.sin(0.7), p[1] * Math.sin(0.7) + p[2] * Math.cos(0.7)]; // the same plane, turned about x
+  const n = flattestAxis(plane.map(tilt));
+  near(Math.abs(dot(n, [0, -Math.sin(0.7), Math.cos(0.7)])), 1, 0.02, 'normal of the tilted plane');
+  for (const v of [[0, 0, 1], [0, 0, -1], [1, 0, 0], [0.3, 0.8, -0.5].map((x) => x / Math.hypot(0.3, 0.8, 0.5))]) {
+    const { yaw, pitch } = viewFromNormal(v);
+    const r = rotate(v, yaw, pitch);
+    near(Math.abs(r[2]), 1, 1e-9, `normal ${v} faces the viewer`); near(r[0], 0, 1e-9); near(r[1], 0, 1e-9);
+  }
+  const res62 = flattestAxis(enzyme.residues.filter((r) => r.n >= 62 && r.n <= 65).flatMap((r) => r.atoms.map((a) => [a[1], a[2], a[3]])));
+  near(len(res62), 1, 1e-9);
 });
 
 console.log(`\n${passed} geometry checks passed`);

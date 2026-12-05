@@ -186,3 +186,37 @@ export function peptidePlane(res, i) {
   const off = Math.max(...pts.map((p) => Math.abs(dot(sub(p, centroid), normal))));
   return { points: ordered, normal, centroid, maxOffPlane: off };
 }
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+/** Framing for a camera: the centroid and a radius that holds 95% of the points (so a few far-flung loop ends do not shrink the picture), plus a margin. */
+export function framing(points, margin = 3) {
+  const n = points.length;
+  const center = points.reduce((a, p) => add(a, p), [0, 0, 0]).map((v) => v / n);
+  const d = points.map((p) => len(sub(p, center))).sort((a, b) => a - b);
+  return { center, radius: d[Math.min(n - 1, Math.floor(0.95 * n))] * 1.1 + margin };
+}
+
+const matVec = (M, v) => [dot(M[0], v), dot(M[1], v), dot(M[2], v)];
+function dominant(M, start = [0.57, 0.62, 0.54]) {
+  let v = norm(start), lambda = 0;
+  for (let i = 0; i < 80; i++) { const w = matVec(M, v); lambda = len(w); if (lambda < 1e-12) break; v = mul(w, 1 / lambda); }
+  return { v, lambda };
+}
+/**
+ * The direction in which a set of points is flattest (the smallest principal axis), as a unit vector. Looking along it shows the molecule
+ * with the most spread, so an amino acid or a peptide opens out instead of piling its atoms along the line of sight.
+ */
+export function flattestAxis(points) {
+  const n = points.length, c = points.reduce((a, p) => add(a, p), [0, 0, 0]).map((v) => v / n);
+  const M = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+  for (const p of points) { const q = sub(p, c); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) M[i][j] += q[i] * q[j]; }
+  const a = dominant(M);
+  const M2 = M.map((row, i) => row.map((v, j) => v - a.lambda * a.v[i] * a.v[j]));
+  const b = dominant(M2, [0.3, -0.8, 0.5]);
+  const w = cross(a.v, b.v);
+  return len(w) < 1e-9 ? [0, 0, 1] : norm(w);
+}
+/** The camera angles (yaw, pitch) that turn the vector n toward the viewer, plus a small tilt so depth stays visible. */
+export function viewFromNormal(n, { yaw = 0, pitch = 0 } = {}) {
+  return { yaw: Math.atan2(-n[0], n[2]) + yaw, pitch: Math.atan2(n[1], Math.hypot(n[0], n[2])) + pitch };
+}

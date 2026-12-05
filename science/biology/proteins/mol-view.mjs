@@ -141,8 +141,8 @@ export async function webglView(canvas, onLoss) {
   r.localClippingEnabled = true;
   const world = new THREE.Scene();
   world.fog = new THREE.Fog(0x04111e, 250, 400);
-  world.add(new THREE.HemisphereLight(0xd7efff, 0x1c283f, 1.5));
-  for (const [p, c, i] of [[[-20, 25, 35], 0xffe7bf, 3], [[20, 8, -20], 0x48c7ff, 2.6], [[10, -25, 25], 0x969afa, 1.1]]) { const l = new THREE.DirectionalLight(c, i); l.position.set(...p); world.add(l); }
+  world.add(new THREE.HemisphereLight(0xf2f7ff, 0x26324a, 1.45));
+  for (const [p, c, i] of [[[-20, 25, 35], 0xfff0d8, 3.1], [[20, 8, -20], 0x5fcfff, 2.1], [[10, -25, 25], 0xb4a8ff, 0.9]]) { const l = new THREE.DirectionalLight(c, i); l.position.set(...p); world.add(l); }
   const pivot = new THREE.Group(), root = new THREE.Group();
   pivot.add(root); world.add(pivot);
   const camera = new THREE.OrthographicCamera(-20, 20, 20, -20, 0.1, 1000);
