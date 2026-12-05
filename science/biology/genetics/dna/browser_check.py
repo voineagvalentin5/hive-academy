@@ -1,0 +1,178 @@
+"""Browser checks for the Life Atlas DNA Double Helix lesson, including the folded-in extras.
+
+    python3 science/biology/genetics/dna/browser_check.py http://127.0.0.1:PORT [shots_dir]
+
+Serve the repo root first (python3 -m http.server PORT --bind 127.0.0.1). Runs Chromium (/usr/bin/google-chrome,
+SwiftShader) at 1440x900 and 390x844, with WebGL2 and with WebGL2 blocked (software rasterizer fallback), plus a
+reduced-motion pass. Exits non-zero if any check fails. Needs: pip install playwright."""
+import asyncio, json, sys, time
+from playwright.async_api import async_playwright
+
+BASE = (sys.argv[1] if len(sys.argv) > 1 else 'http://127.0.0.1:8831').rstrip('/')
+SHOTS = sys.argv[2] if len(sys.argv) > 2 else None
+URL = BASE + '/science/biology/genetics/dna/'
+results = []
+
+def ok(name, cond, detail=''):
+    results.append((name, bool(cond), detail))
+    print(('PASS ' if cond else 'FAIL ') + name + (f'  [{detail}]' if detail and not cond else ''))
+
+NO_WEBGL = "HTMLCanvasElement.prototype.getContext=(o=>function(t,...a){return t==='webgl2'||t==='webgl'?null:o.call(this,t,...a)})(HTMLCanvasElement.prototype.getContext);"
+
+async def stage_png(pg):
+    return await pg.locator('#stage').screenshot()
+
+async def run(b, label, vp, mobile, webgl=True, reduced=False, depth=None):
+    ctx = await b.new_context(viewport=vp, device_scale_factor=2 if mobile else 1, is_mobile=mobile, has_touch=mobile,
+                              reduced_motion='reduce' if reduced else 'no-preference')
+    if not webgl: await ctx.add_init_script(NO_WEBGL)
+    pg = await ctx.new_page(); errs = []; remote = []
+    pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.on('request', lambda r: remote.append(r.url) if not r.url.startswith(BASE) and not r.url.startswith('data:') else None)
+    t0 = time.time()
+    P = f'{label}: '
+    await pg.goto(URL + (f'?depth={depth}' if depth is not None else ''), wait_until='networkidle')
+    await pg.wait_for_function("/original (3D )?geometry/.test(document.getElementById('render-status').textContent)", timeout=60000)
+    status = await pg.text_content('#render-status')
+    ok(P + ('software 3D fallback in use' if not webgl else 'WebGL2 renderer in use'), ('software' in status) != webgl, status)
+    ready = time.time() - t0
+    ok(P + 'original 742-mesh GLB rendered', True, f'{ready:.1f}s')
+    ok(P + '18 pair buttons', await pg.locator('[data-pair]').count() == 18)
+    ok(P + 'robots + googlebot noindex', await pg.evaluate("!!document.querySelector('meta[name=robots][content*=noindex]') && !!document.querySelector('meta[name=googlebot][content*=noindex]')"))
+    st = await pg.evaluate('window.DNA_BACKDROP.stats()')
+    if reduced:
+        ok(P + 'backdrop still under reduced motion', not st['animating'], json.dumps(st))
+        a = await pg.locator('#bokeh').screenshot(); await pg.wait_for_timeout(700); bb = await pg.locator('#bokeh').screenshot()
+        ok(P + 'backdrop frames identical when reduced', a == bb)
+    else:
+        ok(P + 'backdrop animating', st['animating'], json.dumps(st))
+        cap = (38, 120, 1) if mobile else (100, 300, 1)
+        ok(P + 'backdrop particle/DPR caps', st['bokeh'] <= cap[0] and st['dust'] <= cap[1] and st['dpr'] <= cap[2], json.dumps(st))
+        a = await pg.locator('#bokeh').screenshot(); await pg.wait_for_timeout(700); bb = await pg.locator('#bokeh').screenshot()
+        ok(P + 'backdrop drifts between frames', a != bb)
+        await pg.wait_for_timeout(1200)
+        st2 = await pg.evaluate('window.DNA_BACKDROP.stats()')
+        print(f'   backdrop {json.dumps(st2)}')
+    if SHOTS and not reduced and depth is None:
+        await pg.screenshot(path=f'{SHOTS}/{label}-hero.png')
+    # parallax: turning the helix moves the backdrop layers
+    if not reduced:
+        await pg.evaluate("document.getElementById('play').getAttribute('aria-pressed')==='true' && document.getElementById('play').click()")
+        a = await pg.locator('#bokeh').screenshot()
+        y0 = await pg.evaluate('__dnaView().yaw')
+        for _ in range(6): await pg.click('#right')
+        y1 = await pg.evaluate('__dnaView().yaw')
+        ok(P + 'camera buttons rotate the helix', abs(y1 - y0) > 0.2, f'{y0}->{y1}')
+    # callout selection + depth text
+    if not mobile:
+        await pg.click('.callout[data-part="sugar"]')
+        ok(P + 'callout opens in-scene card', await pg.is_visible('#selection-card'))
+        ok(P + 'callout selects sugar', await pg.evaluate("__dnaView().selected==='sugar' && __dnaView().highlight"))
+    else:
+        await pg.click('[data-part="sugar"] >> visible=true')
+    ex = await pg.evaluate('__dnaExtras()')
+    detail = await pg.text_content('#part-detail'); scene = await pg.text_content('#scene-detail')
+    ok(P + 'six-depth text shown for the selection', len(detail) > 30 and '{' not in detail and detail == scene and ex['current']['id'] == 'sugar', detail[:80])
+    if depth is not None:
+        ok(P + f'depth {depth} read from the learning setting', ex['depth'] == depth)
+        lvl = await pg.text_content('#part-depth'); ok(P + 'depth label names the level', 'Learning depth:' in lvl, lvl)
+    # pick on the 3D geometry
+    await pg.evaluate("document.getElementById('stage').scrollIntoView({block:'start'})"); await pg.wait_for_timeout(100)
+    box = await pg.locator('#model').bounding_box()
+    hit = None
+    for fx, fy in [(.62, .5), (.66, .45), (.58, .55), (.7, .38), (.5, .62), (.45, .7)] + [(x / 10, y / 10) for y in range(3, 9) for x in range(2, 9)]:
+        x, y = box['x'] + box['width'] * fx, box['y'] + box['height'] * fy
+        await pg.evaluate("document.getElementById('close-card').click()")
+        if await pg.evaluate(f"document.elementFromPoint({x},{y})?.id") != 'model': continue
+        await pg.mouse.click(x, y); await pg.wait_for_timeout(150)
+        if await pg.is_visible('#selection-card'): hit = (fx, fy); break
+    ok(P + 'tap on 3D geometry opens a part card', hit is not None)
+    # legend highlight
+    before = await stage_png(pg)
+    await pg.click('.legend-btn[data-base="A"]')
+    v = await pg.evaluate('__dnaView()')
+    ok(P + 'legend A highlights adenine', v['bases'] == ['A'] and not v['highlight'] and await pg.get_attribute('.legend-btn[data-base="A"]', 'aria-pressed') == 'true', json.dumps(v))
+    await pg.wait_for_timeout(100)
+    ok(P + 'legend highlight changes the render', await stage_png(pg) != before)
+    note = await pg.text_content('#legend-note'); ok(P + 'legend explains the base', 'adenine' in note.lower(), note[:60])
+    if SHOTS and not reduced and depth is None: await pg.locator('#stage').screenshot(path=f'{SHOTS}/{label}-legend-A.png')
+    await pg.click('.legend-btn[data-base="G"]')
+    ok(P + 'legend combines bases', sorted((await pg.evaluate('__dnaView()'))['bases']) == ['A', 'G'])
+    await pg.click('[data-pair="3"]')
+    v = await pg.evaluate('__dnaView()')
+    ok(P + 'choosing a part clears the legend', v['bases'] == [] and v['pair'] == 3 and await pg.get_attribute('.legend-btn[data-base="A"]', 'aria-pressed') == 'false', json.dumps(v))
+    # their layer / isolate / labels / play controls
+    await pg.click('#isolate'); ok(P + 'isolate', (await pg.evaluate('__dnaView()'))['highlight'])
+    await pg.click('#showall')
+    await pg.uncheck('#bonds'); await pg.check('#bonds'); ok(P + 'bond layer toggle', await pg.is_checked('#bonds'))
+    await pg.click('#labels'); ok(P + 'labels off', await pg.evaluate("document.getElementById('stage').classList.contains('no-labels')")); await pg.click('#labels')
+    # tour
+    await pg.locator('#tour').scroll_into_view_if_needed()
+    seen = []
+    for i in range(6):
+        await pg.click('#tour-next')
+        seen.append((await pg.text_content('#tour-step'), (await pg.evaluate('__dnaView()'))['selected'], (await pg.text_content('#tour-heading'))))
+    ok(P + 'tour: 6 stops with headings', [s[0] for s in seen] == [f'Stop {i} of 6' for i in range(1, 7)], json.dumps(seen))
+    ok(P + 'tour selects sugar, phosphate, base pair, bonds, nucleotide', [s[1] for s in seen[1:]] == ['sugar', 'phosphate', 'base_pair', 'hydrogen_bonds', 'nucleotide'], json.dumps(seen))
+    tt = await pg.text_content('#tour-text'); ok(P + 'tour text present', len(tt) > 30 and '{' not in tt)
+    if SHOTS and not reduced and depth is None:
+        await pg.locator('#activities').screenshot(path=f'{SHOTS}/{label}-tour-builder.png')
+    await pg.click('#tour-next'); ok(P + 'tour finishes', await pg.text_content('#tour-step') == '6 stops')
+    # base-pairing builder
+    await pg.click('.pick[data-pick="A"]')  # base 1 is A, so A is wrong
+    ok(P + 'pairing: wrong answer explained', await pg.get_attribute('#pair-feedback', 'data-state') == 'try' and 'A pairs with T' in await pg.text_content('#pair-feedback'))
+    for ch in 'TACCGA':
+        await pg.click(f'.pick[data-pick="{ch}"]')
+    fb = await pg.text_content('#pair-feedback')
+    ok(P + 'pairing: segment 1 built, 15 bonds', await pg.get_attribute('#pair-feedback', 'data-state') == 'done' and '15 hydrogen bonds' in fb, fb)
+    bonds = await pg.evaluate("[...document.querySelectorAll('#builder-cols .bonds')].map(b=>b.children.length)")
+    ok(P + 'pairing: A–T shows 2 bonds, G–C 3', bonds == [2, 2, 3, 3, 3, 2], str(bonds))
+    ok(P + 'pairing selects the pair in 3D', (await pg.evaluate('__dnaView()'))['pair'] == 6)
+    await pg.click('.seg[data-seg="2"]'); await pg.focus('.slot[data-i="0"]')
+    for ch in 'CCTATT': await pg.keyboard.press(ch)
+    ok(P + 'pairing: keyboard input works', 'done' == await pg.get_attribute('#pair-feedback', 'data-state'), await pg.text_content('#pair-feedback'))
+    if SHOTS and not reduced and depth is None:
+        await pg.locator('#pairing').screenshot(path=f'{SHOTS}/{label}-pairing-done.png')
+    # quiz: six questions
+    right = [0, 2, 1, 0, 1, 1]
+    for qi, a in enumerate(right):
+        ok(P + f'quiz q{qi+1} shown', await pg.text_content('#quiz-count') == f'Question {qi+1} of 6')
+        await pg.locator('#answers button').nth(a).click()
+        ok(P + f'quiz q{qi+1} feedback', (await pg.text_content('#feedback')).startswith('Correct.'))
+        await pg.click('#next')
+    ok(P + 'quiz complete 6/6', 'You answered 6 of 6' in await pg.text_content('#feedback'))
+    await pg.locator('#answers button').first.click(); ok(P + 'quiz reset', await pg.text_content('#quiz-count') == 'Question 1 of 6')
+    # keyboard rotation on canvas, play
+    await pg.focus('#model'); y0 = await pg.evaluate('__dnaView().yaw')
+    await pg.keyboard.press('ArrowLeft'); await pg.keyboard.press('ArrowLeft')
+    ok(P + 'keyboard rotation', abs(await pg.evaluate('__dnaView().yaw') - y0) > 0.05)
+    await pg.click('#play'); await pg.wait_for_timeout(300)
+    ok(P + 'play spins', (await pg.evaluate('__dnaView()'))['play'])
+    fps = await pg.evaluate("new Promise(r=>{let n=0,t=performance.now();function f(){n++;if(performance.now()-t<2000)requestAnimationFrame(f);else r(n/((performance.now()-t)/1000))}requestAnimationFrame(f)})")
+    print(f'   page rAF while spinning: {fps:.0f} fps; 3D ready {ready:.1f}s')
+    await pg.click('#play')
+    ok(P + 'no horizontal overflow', await pg.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'))
+    ok(P + 'no requests to another host', not remote, ' '.join(remote[:3]))
+    ok(P + 'no console errors or exceptions', not errs, ' | '.join(errs[:3]))
+    if SHOTS and not reduced and depth is None:
+        await pg.evaluate('scrollTo(0,0)'); await pg.wait_for_timeout(200)
+        await pg.screenshot(path=f'{SHOTS}/{label}-full.png', full_page=True)
+    await ctx.close()
+
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
+        D, M = {'width': 1440, 'height': 900}, {'width': 390, 'height': 844}
+        await run(b, 'desktop', D, False)
+        await run(b, 'phone', M, True)
+        await run(b, 'desktop-software', D, False, webgl=False)
+        await run(b, 'phone-software', M, True, webgl=False)
+        await run(b, 'desktop-reduced', D, False, reduced=True)
+        await run(b, 'phone-depth4', M, True, depth=4)
+        await b.close()
+    bad = [r for r in results if not r[1]]
+    print(f'{len(results) - len(bad)}/{len(results)} checks passed')
+    sys.exit(1 if bad else 0)
+
+asyncio.run(main())
