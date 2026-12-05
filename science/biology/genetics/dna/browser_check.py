@@ -108,7 +108,35 @@ async def run(b, label, vp, mobile, webgl=True, reduced=False, depth=None):
     await pg.click('#isolate'); ok(P + 'isolate', (await pg.evaluate('__dnaView()'))['highlight'])
     await pg.click('#showall')
     await pg.uncheck('#bonds'); await pg.check('#bonds'); ok(P + 'bond layer toggle', await pg.is_checked('#bonds'))
-    await pg.click('#labels'); ok(P + 'labels off', await pg.evaluate("document.getElementById('stage').classList.contains('no-labels')")); await pg.click('#labels')
+    # Labels on/off must be visible, including on a phone (the old CSS hid the five callouts under 701px)
+    await pg.locator('#stage').scroll_into_view_if_needed()
+    async def label_state():
+        return await pg.evaluate("""() => {
+          const lab=document.getElementById('labels'), st=document.getElementById('stage');
+          const visible=[...document.querySelectorAll('.callout')].filter(b=>{
+            const s=getComputedStyle(b), r=b.getBoundingClientRect();
+            return s.display!=='none' && s.visibility!=='hidden' && r.width>0 && r.height>0;
+          }).map(b=>b.dataset.part);
+          return {text:lab.textContent, pressed:lab.getAttribute('aria-pressed'), noLabels:st.classList.contains('no-labels'),
+            visible, lines:document.querySelectorAll('#leaders polyline').length};
+        }""")
+    want={'base_pair','sugar','phosphate','hydrogen_bonds','nucleotide'}
+    on=await label_state()
+    ok(P + 'labels default on (five callouts and leader lines)', on['text']=='Labels on' and on['pressed']=='true' and not on['noLabels'] and set(on['visible'])==want and on['lines']==5, str(on))
+    if mobile: await pg.locator('#labels').tap()
+    else: await pg.locator('#labels').click()
+    await pg.wait_for_timeout(200)
+    off=await label_state()
+    ok(P + 'labels hide when toggled off', off['text']=='Labels off' and off['pressed']=='false' and off['noLabels'] and off['visible']==[] and off['lines']==0, str(off))
+    if SHOTS and not reduced and depth is None:
+        await pg.locator('#stage').screenshot(path=f'{SHOTS}/{label}-labels-off.png')
+    if mobile: await pg.locator('#labels').tap()
+    else: await pg.locator('#labels').click()
+    await pg.wait_for_timeout(200)
+    back=await label_state()
+    ok(P + 'labels return when toggled on', back['text']=='Labels on' and back['pressed']=='true' and not back['noLabels'] and set(back['visible'])==want and back['lines']==5, str(back))
+    if SHOTS and not reduced and depth is None:
+        await pg.locator('#stage').screenshot(path=f'{SHOTS}/{label}-labels-on.png')
     # tour
     await pg.locator('#tour').scroll_into_view_if_needed()
     seen = []

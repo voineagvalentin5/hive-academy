@@ -173,6 +173,16 @@ test('dna.js: sequence agrees, six-question quiz matches parts.js, hooks for the
   assert.ok(/else if\(baseSel\.size\)\{let lit=role===3/.test(dnaJs));
 });
 
+test('Labels can show the five callouts on a phone-width stage', () => {
+  const css = text('dna.css');
+  assert.ok(!css.includes('.callout,#leaders{display:none!important}'));
+  assert.ok(!dnaJs.includes('if(!labels||w<701||!initialized)return'));
+  assert.ok(dnaJs.includes('if(!labels||!initialized)return'));
+  assert.match(css, /\.stage\.no-labels \.callout,\.stage\.no-labels #leaders\{display:none\}/);
+  assert.match(html, /id="labels"/);
+  assert.equal((html.match(/class="callout[^"]*"/g) || []).length, 5);
+});
+
 test('legend toggles, tour and builder are wired in the page', () => {
   assert.equal((html.match(/class="legend-btn" data-base="[ATGC]"/g) || []).length, 4);
   for (const id of ['tour-prev', 'tour-next', 'tour-step', 'tour-heading', 'tour-text', 'pairing', 'builder-cols', 'pair-feedback', 'pair-reset', 'part-detail', 'part-depth', 'scene-detail', 'legend-note']) assert.ok(html.includes(`id="${id}"`), id);
