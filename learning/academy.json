@@ -921,5 +921,53 @@
         "answer": "Measure membrane potential, pH gradient, oxygen consumption, substrate and nucleotide concentrations, coupling stoichiometry, transport and proton leak, then use a calibrated kinetic model with uncertainty. A positive energy margin is insufficient to determine a production rate."
       }
     ]
+  },
+  {
+    "id": "cellular-development",
+    "title": "Cellular Development — replication, mitosis and meiosis",
+    "url": "/science/biology/development/",
+    "subject": "Science",
+    "vocabulary": [
+      "chromosome",
+      "chromatid",
+      "centromere",
+      "mitosis",
+      "meiosis",
+      "haploid",
+      "diploid",
+      "replication"
+    ],
+    "levels": [
+      {
+        "explanation": "Cells can make new cells. Before dividing, a cell copies its DNA so its new cells can receive genetic information.",
+        "quest": "Play the mitosis stages. How many cells are there at the end?",
+        "answer": "Two daughter cells."
+      },
+      {
+        "explanation": "Chromosomes hold DNA. A copied chromosome contains two sister chromatids that are still joined. Mitosis separates the sisters.",
+        "quest": "Compare G1 and S phase complete with two homologous pairs.",
+        "answer": "Both have four chromosomes; DNA molecules increase from four to eight."
+      },
+      {
+        "explanation": "Meiosis separates homologous chromosomes first and sister chromatids second. A diploid cell produces haploid products in this idealized model.",
+        "quest": "At the end of meiosis I, how many chromosome sets does each cell have?",
+        "answer": "One set (n). Each chromosome still has two chromatids, giving 2C DNA."
+      },
+      {
+        "explanation": "DNA replication is semiconservative: each new duplex receives an old template strand and a newly synthesized strand. Chromosome number counts joined centromeres, not the number of DNA duplexes.",
+        "quest": "Start with one duplex and choose three ideal replication rounds. Count total duplexes and the fraction of original strands.",
+        "answer": "Eight duplexes and sixteen strands, of which two are original: 12.5%."
+      },
+      {
+        "explanation": "Independent assortment gives 2^n possible whole-chromosome origin combinations across meioses before considering crossing over. Reciprocal crossover between nonsister chromatids produces exchanged segments.",
+        "quest": "Set n=23 in the assortment experiment. How many combinations are possible, ignoring recombination?",
+        "answer": "2^23 = 8,388,608. This is a count across possible meioses, not a count of products from one division."
+      },
+      {
+        "explanation": "The discrete stage model conserves chromatid DNA after replication and models ideal segregation. It excludes replication timing, spindle dynamics, nondisjunction, mutation, gene conversion and unequal cytokinesis. A transient chromosome count in an undivided anaphase cell is not a stable ploidy designation.",
+        "quest": "Explain why anaphase chromosome count can double without additional DNA synthesis.",
+        "answer": "Once sister chromatids separate, they are counted as individual chromosomes; DNA content is unchanged until it is distributed between cells. A real study would require appropriate microscopy and DNA-content measurements."
+      }
+    ]
   }
 ]
