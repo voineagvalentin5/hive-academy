@@ -913,7 +913,7 @@
       {
         "explanation": "The downhill proton energy per mole is FΔψ+RT ln(10)ΔpH, with Δψ=ψ outside−ψ matrix and ΔpH=pH matrix−pH outside. Multiplying by the effective proton-to-ATP ratio and subtracting the selected synthesis demand gives the energy margin.",
         "quest": "At 310 K, Δψ=150 mV, ΔpH=0.5, ratio 3, and demand 50 kJ/mol, decide whether ideal forward coupling is favorable.",
-        "answer": "Available proton energy is about 17.45 kJ/mol H⁺, or 52.34 kJ/mol ATP at ratio 3. The margin is about +2.34 kJ/mol. This permits ideal forward synthesis thermodynamically; it does not predict rate."
+        "answer": "Available proton energy is about 17.44 kJ/mol H⁺, or 52.32 kJ/mol ATP at ratio 3. The margin is about +2.32 kJ/mol. This permits ideal forward synthesis thermodynamically; it does not predict rate."
       },
       {
         "explanation": "The membrane scene, ATP-equivalent bookkeeping, transformed Gibbs-energy approximation, and ideal coupling calculation are separate models. They omit dynamic respiration, proton leaks, membrane transport costs, pH/Mg-dependent speciation and kinetic constraints.",
