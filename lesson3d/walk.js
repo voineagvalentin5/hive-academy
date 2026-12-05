@@ -13,13 +13,19 @@
 // walk mode adds no lesson text. It talks to the rest of the page only through the events viewer.js and sections.js already use
 // (pdg:pick, pdg:set, pdg:go, pdg:stationed).
 //
+// Two looks (the switch over the view, V on a keyboard, Y on the left controller or the wrist panel in VR): Solid, the model
+// shaded and lit with a colour per part (lesson3d/walk-solid.js), and Hologram, the model drawn as light. The choice is kept for
+// the browser tab only (sessionStorage). Hurrying: Shift on a keyboard, the Run button or a double push on the stick on a phone,
+// and in VR holding the left trigger while the left stick walks; all ease up to about 3.5 times walking pace.
+//
 // Three.js is the copy vendored in /tour/vendor. Nothing is sent anywhere.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { createSolid } from './walk-solid.js?v=20261205v2';
 
 const world = (await import(document.documentElement.dataset.world)).default;
 let config = null;
-try { config = (await import(new URL('walk-config.js?v=20261204walk', world.dir).href)).default; } catch { config = null; }
+try { config = (await import(new URL('walk-config.js?v=20261205v2', world.dir).href)).default; } catch { config = null; }
 const host = document.getElementById('pano');
 if (config && host && window.WebGLRenderingContext) setup();
 
@@ -88,12 +94,18 @@ function setup() {
     <div class="walk__reticle" aria-hidden="true"></div>
     <p class="walk__tip" hidden></p>
     <p class="walk__msg" role="status">Building the walk…</p>
-    <p class="walk__hint walk__hint--desk">Click to look · <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk · <kbd>E</kbd> select · double-click to jump · <kbd>Esc</kbd> let go</p>
-    <p class="walk__hint walk__hint--touch">Drag to look · stick to walk · double-tap to jump</p>
+    <div class="walk__look" role="group" aria-label="Look">
+      <button type="button" class="walk__lookopt" data-look="solid" aria-pressed="true">Solid</button>
+      <button type="button" class="walk__lookopt" data-look="holo" aria-pressed="false">Hologram</button>
+    </div>
+    <label class="walk__go" hidden><span>Go to</span><select class="walk__goto"></select></label>
+    <p class="walk__hint walk__hint--desk">Click to look · <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk · <kbd>Shift</kbd> run · <kbd>E</kbd> select · <kbd>V</kbd> look · double-click to jump · <kbd>Esc</kbd> let go</p>
+    <p class="walk__hint walk__hint--touch">Drag to look · stick to walk · double-push the stick or Run to run · double-tap to jump</p>
     <div class="walk__btns">
       <button type="button" class="walk__btn walk__btn--full" aria-label="Full screen">Full screen</button>
       <button type="button" class="walk__btn walk__btn--vr" hidden>Enter VR</button>
     </div>
+    <button type="button" class="walk__run" aria-pressed="false">Run</button>
     <div class="walk__joy" aria-hidden="true"><div class="walk__knob"></div></div>`;
   host.appendChild(layer);
   if (touch) host.classList.add('walk-touch');
@@ -160,7 +172,27 @@ function setup() {
       parts.push(p);
       if (config.floors.test(o.name)) floors.push(p.fill);
       if (!config.passable.test(o.name)) solids.push(p);
+      for (const g of config.ghosts || []) if (g.re.test(o.name)) p.ghostAbove = g.above; // walked through by a walker standing this high (e.g. inside a channel cut in it)
     });
+    // the Solid look, and the switch between it and the Hologram
+    const solid = createSolid({ parts, config, scene, camera });
+    const LOOK_KEY = 'ha-walk-look';
+    let look = 'solid';
+    try { look = sessionStorage.getItem(LOOK_KEY) === 'holo' ? 'holo' : 'solid'; } catch { /* storage off: Solid */ }
+    const lookBtns = Array.from(layer.querySelectorAll('[data-look]'));
+    function setLook(next) {
+      look = next === 'holo' ? 'holo' : 'solid';
+      try { sessionStorage.setItem(LOOK_KEY, look); } catch { /* storage off */ }
+      solid.set(look === 'solid');
+      renderer.setClearColor(look === 'solid' ? 0x9fb3c8 : 0x0b0c0f, 1);
+      if (gridRef.grid) gridRef.grid.visible = look === 'holo';
+      for (const b of lookBtns) b.setAttribute('aria-pressed', String(b.dataset.look === look));
+      host.classList.toggle('walk-solid', look === 'solid');
+      paint();
+      vr.drawWrist();
+    }
+    lookBtns.forEach((b) => b.addEventListener('click', () => setLook(b.dataset.look)));
+    const gridRef = { grid: null };
     function baseWeights(p) {
       if (p.role === 'ground') return { f: 0, l: 0.13 };
       if (p.role === 'relief') return { f: 0, l: 0.1 };
@@ -185,6 +217,7 @@ function setup() {
       grid.frustumCulled = false;
       grid.onBeforeRender = () => { grid.position.set(Math.round(pos.x), (config.grid.y ?? pos.y) + 0.005, Math.round(pos.z)); };
       scene.add(grid);
+      gridRef.grid = grid;
     }
     const feet = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0xF2A900, transparent: true, opacity: 0.35, depthWrite: false }));
     rig.add(feet);
@@ -249,6 +282,7 @@ function setup() {
       let best = null;
       for (const { y: h, ny } of heightsAt(x, z)) if (ny >= (config.minLevel ?? 0.6) && h <= ref + up && (best === null || h > best)) best = h;
       if (best === null || ref - best > config.maxDrop) return null;
+      if (config.minFloorY !== undefined && best < config.minFloorY) return null; // e.g. a riverbed under the water
       return best;
     }
     const dirV = new THREE.Vector3();
@@ -256,9 +290,13 @@ function setup() {
     function blocked(x, z, y, dx, dz) { // the wall in the way of a step, as { d, n } (distance, flat normal), or null
       const len = Math.hypot(dx, dz);
       if (len < 1e-6) return null;
+      for (const d of config.doors || []) { // a doorway the model draws closed: a walker passes through it
+        const nx = x + dx, nz = z + dz;
+        if (nx >= d.x[0] && nx <= d.x[1] && nz >= d.z[0] && nz <= d.z[1]) return null;
+      }
       dirV.set(dx / len, 0, dz / len);
       const reach = len + config.radius;
-      const near = solids.filter((p) => x > p.box.min.x - reach - 1 && x < p.box.max.x + reach + 1 && z > p.box.min.z - reach - 1 && z < p.box.max.z + reach + 1 && y + 1.4 > p.box.min.y && y + 0.4 < p.box.max.y).map((p) => p.fill);
+      const near = solids.filter((p) => !(p.ghostAbove !== undefined && y >= p.ghostAbove) && x > p.box.min.x - reach - 1 && x < p.box.max.x + reach + 1 && z > p.box.min.z - reach - 1 && z < p.box.max.z + reach + 1 && y + 1.4 > p.box.min.y && y + 0.4 < p.box.max.y).map((p) => p.fill);
       if (!near.length) return null;
       let hit = null;
       for (const hgt of [0.45, 1.3]) {
@@ -292,11 +330,19 @@ function setup() {
     }
     function place(spot) {
       if (!spot) return;
-      const top = heightsAt(spot.x, spot.z);
-      pos.set(spot.x, top.length ? Math.max(...top.map((h) => h.y)) : 0, spot.z);
+      const top = heightsAt(spot.x, spot.z).map((h) => h.y).filter((y) => spot.y === undefined || y <= spot.y + 0.3); // spot.y: a floor under others
+      pos.set(spot.x, top.length ? Math.max(...top) : 0, spot.z);
       if (spot.look) yaw = Math.atan2(-(spot.look[0] - spot.x), -(spot.look[1] - spot.z));
       pitch = 0;
       cellCache.clear();
+    }
+    // lessons without "Look from" places of their own: a small Go to list of the walk's places
+    const go = $('.walk__go'); const goSel = $('.walk__goto');
+    const named = Object.entries(config.spots).filter(([, v]) => v.label);
+    if (!world.stations && named.length > 1) {
+      goSel.innerHTML = named.map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('');
+      go.hidden = false;
+      goSel.addEventListener('change', () => { place(config.spots[goSel.value]); goSel.blur(); });
     }
     const region = () => (config.region ? config.region(pos.x, pos.z) : null);
     const here = () => region() || station; // the place the walker is in, which the rest of the page learns a moment later
@@ -340,8 +386,14 @@ function setup() {
           f = Math.max(f, p.wire ? 0 : 0.32); l = 1;
           color = safe(() => world.shapes.color && world.shapes.color(sel, p, 'sel')) === 'amber' ? AMBER : CYAN;
         } else if (hov && hov.has(p)) { f = Math.max(f, p.wire ? 0 : 0.2); l = Math.max(l, 0.85); }
+        if (look === 'solid') { // shaded parts; the light lines only on what is selected or under the pointer
+          const on = (lit && lit.has(p)) || (hov && hov.has(p));
+          f = on && !p.wire ? 0.18 : 0;
+          l = on ? (lit && lit.has(p) ? 1 : 0.8) : 0;
+        }
         p.fill.material.uniforms.uAlpha.value = f;
         p.lines.material.uniforms.uAlpha.value = l;
+        p.lines.visible = l > 0;
         p.fill.material.uniforms.uColor.value.copy(color);
         p.lines.material.uniforms.uColor.value.copy(color);
         p.fill.visible = f > 0;
@@ -394,11 +446,12 @@ function setup() {
     window.addEventListener('keydown', (e) => {
       if (!active || typing() || e.ctrlKey || e.metaKey || e.altKey) return;
       const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-      const mine = ['w', 'a', 's', 'd', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Shift', 'e'];
+      const mine = ['w', 'a', 's', 'd', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Shift', 'e', 'v'];
       if (!mine.includes(k)) return;
       if (!locked && document.activeElement !== canvas && !host.contains(document.activeElement)) return;
       if (k.startsWith('Arrow') || k === 'e') e.preventDefault();
       if (k === 'e') { interact(); return; }
+      if (k === 'v') { if (!e.repeat) setLook(look === 'solid' ? 'holo' : 'solid'); return; }
       keys.add(k);
     });
     window.addEventListener('keyup', (e) => keys.delete(e.key.length === 1 ? e.key.toLowerCase() : e.key));
@@ -482,9 +535,25 @@ function setup() {
     const joy = $('.walk__joy');
     const knob = $('.walk__knob');
     const stick = { x: 0, y: 0, id: null };
-    joy.addEventListener('pointerdown', (e) => { stick.id = e.pointerId; joy.setPointerCapture(e.pointerId); moveStick(e); e.preventDefault(); });
+    let stickUpAt = 0;
+    joy.addEventListener('pointerdown', (e) => {
+      stick.id = e.pointerId; joy.setPointerCapture(e.pointerId);
+      stick.run = performance.now() - stickUpAt < 350; // a second push straight after the first: run while it is held
+      host.classList.toggle('walk-running', stick.run || runBtn.getAttribute('aria-pressed') === 'true');
+      moveStick(e); e.preventDefault();
+    });
+    const runBtn = $('.walk__run');
+    runBtn.addEventListener('click', () => {
+      const on = runBtn.getAttribute('aria-pressed') !== 'true';
+      runBtn.setAttribute('aria-pressed', String(on));
+      host.classList.toggle('walk-running', on);
+    });
     joy.addEventListener('pointermove', (e) => { if (e.pointerId === stick.id) moveStick(e); });
-    const release = (e) => { if (e.pointerId !== stick.id) return; stick.id = null; stick.x = stick.y = 0; knob.style.transform = ''; };
+    const release = (e) => {
+      if (e.pointerId !== stick.id) return;
+      stick.id = null; stick.x = stick.y = 0; stick.run = false; knob.style.transform = ''; stickUpAt = performance.now();
+      host.classList.toggle('walk-running', runBtn.getAttribute('aria-pressed') === 'true');
+    };
     joy.addEventListener('pointerup', release);
     joy.addEventListener('pointercancel', release);
     function moveStick(e) {
@@ -531,6 +600,32 @@ function setup() {
       marker.visible = false;
       scene.add(marker);
       let landing = null;
+
+      // the wrist panel on the left controller: Solid | Hologram, chosen with the right trigger (or Y on the left controller)
+      const wc = document.createElement('canvas');
+      wc.width = 512; wc.height = 192;
+      const wtex = new THREE.CanvasTexture(wc);
+      wtex.colorSpace = THREE.SRGBColorSpace;
+      const wrist = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.06), new THREE.MeshBasicMaterial({ map: wtex, transparent: true, fog: false }));
+      wrist.position.set(0, 0.06, 0.05);
+      wrist.rotation.x = -0.9;
+      wrist.visible = false;
+      function drawWrist() {
+        const x = wc.getContext('2d');
+        x.clearRect(0, 0, 512, 192);
+        x.fillStyle = 'rgba(16,16,19,0.94)'; rounded(x, 4, 4, 504, 184, 40); x.fill();
+        x.lineWidth = 6; x.strokeStyle = '#F2A900'; x.stroke();
+        ['solid', 'holo'].forEach((k, i) => {
+          const on = look === k;
+          if (on) { x.fillStyle = '#F2A900'; rounded(x, 20 + i * 240, 24, 232, 144, 30); x.fill(); }
+          x.fillStyle = on ? '#16130d' : '#f4f2ee';
+          x.font = '600 44px Inter, Montserrat, system-ui, sans-serif';
+          x.textAlign = 'center'; x.textBaseline = 'middle';
+          x.fillText(k === 'solid' ? 'Solid' : 'Hologram', 136 + i * 240, 98);
+        });
+        x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+        wtex.needsUpdate = true;
+      }
 
       // the floating HUD: a charcoal-and-gold panel with the lesson's own title and words, and the object's hologram above it
       const hud = new THREE.Group();
@@ -598,7 +693,7 @@ function setup() {
         for (const li of facts) { if (y > H2 - 70) break; y = wrap(x, li.textContent.trim(), 44, y + 14, W2 - 88, 34, 2); }
         x.fillStyle = '#a7a29a';
         x.font = '400 22px Inter, Montserrat, system-ui, sans-serif';
-        x.fillText('Grip: turn it · Trigger elsewhere: close', 44, H2 - 34);
+        x.fillText('Grip: turn it · A or X: close · Y: Solid or Hologram', 44, H2 - 34);
         tex.needsUpdate = true;
       }
       function rounded(x, a, b, w, h, r) { x.beginPath(); x.moveTo(a + r, b); x.arcTo(a + w, b, a + w, b + h, r); x.arcTo(a + w, b + h, a, b + h, r); x.arcTo(a, b + h, a, b, r); x.arcTo(a, b, a + w, b, r); x.closePath(); }
@@ -638,8 +733,14 @@ function setup() {
       }
       function triggered(h) {
         if (!h.c.visible) return;
+        if (h.source && h.source.handedness === 'left' && h.source.gamepad) return; // the left trigger is for running
         const o = new THREE.Vector3(); const d = new THREE.Vector3(0, 0, -1);
         h.c.getWorldPosition(o); d.applyQuaternion(h.c.getWorldQuaternion(new THREE.Quaternion()));
+        if (wrist.visible) {
+          const r = new THREE.Raycaster(o, d, 0, 2);
+          const w = r.intersectObject(wrist, false)[0];
+          if (w && w.uv) { setLook(w.uv.x < 0.5 ? 'solid' : 'holo'); return; }
+        }
         const p = partAt(o, d);
         const s = p ? selFor(p) : null;
         pick(s); auto.key = null;
@@ -704,9 +805,19 @@ function setup() {
         landing = null;
       }
       let last = 0;
+      let yWas = false;
       function update(dt, t) {
         if (!session) return;
         camera.getWorldPosition(head);
+        const left = hands.find((h) => h.source && h.source.handedness === 'left');
+        if (left && wrist.parent !== left.c) { left.c.add(wrist); wrist.visible = true; drawWrist(); }
+        const lgp = left && left.source.gamepad;
+        // running: the left trigger held while the left stick walks
+        const lmove = lgp ? Math.hypot(lgp.axes.length >= 4 ? lgp.axes[2] : lgp.axes[0] || 0, lgp.axes.length >= 4 ? lgp.axes[3] : lgp.axes[1] || 0) > 0.15 : false;
+        ease(dt, Boolean(lgp && lgp.buttons[0] && lgp.buttons[0].value > 0.5 && lmove));
+        const yNow = Boolean(lgp && lgp.buttons[5] && lgp.buttons[5].pressed); // Y on the left controller
+        if (yNow && !yWas) setLook(look === 'solid' ? 'holo' : 'solid');
+        yWas = yNow;
         for (const h of hands) {
           const src = h.source;
           const gp = src && src.gamepad;
@@ -719,7 +830,7 @@ function setup() {
               camera.getWorldQuaternion(headQ);
               fwd.set(0, 0, -1).applyQuaternion(headQ); fwd.y = 0; fwd.normalize();
               const right = new THREE.Vector3(-fwd.z, 0, fwd.x);
-              const sp = config.speed * dt;
+              const sp = config.speed * boost * dt;
               move((fwd.x * -ay + right.x * ax) * sp, (fwd.z * -ay + right.z * ax) * sp);
             }
           } else { // snap turn, and the teleport arc
@@ -745,8 +856,10 @@ function setup() {
           if (!reduceMotion && !hands.some((h) => h.grab)) spin.rotation.y += dt * 0.5;
         }
       }
-      return { refresh, update, get on() { return Boolean(session); }, start, button: btn, get hud() { return hud.visible; }, get title() { return hud.visible ? (document.getElementById('holo-title')?.textContent || '') : ''; } };
+      return { refresh, update, drawWrist, get wrist() { return wrist.visible; }, get on() { return Boolean(session); }, start, button: btn, get hud() { return hud.visible; }, get title() { return hud.visible ? (document.getElementById('holo-title')?.textContent || '') : ''; } };
     }
+
+    setLook(look);
 
     // --- every frame ----------------------------------------------------------------------------------------------------
     function size() {
@@ -758,6 +871,10 @@ function setup() {
     }
     new ResizeObserver(size).observe(host);
     let lastT = performance.now();
+    // running eases in and out (about a third of a second) up to config.sprint times walking pace, so it is comfortable in a headset
+    let boost = 1;
+    const SPRINT = config.sprint || 3.5;
+    function ease(dt, on) { boost += ((on ? SPRINT : 1) - boost) * (1 - Math.exp(-dt / 0.3)); }
     let tick = 0;
     let frames = 0;
     let fpsT = performance.now();
@@ -779,9 +896,10 @@ function setup() {
         if (keys.has('ArrowLeft')) yaw += 1.8 * dt;
         if (keys.has('ArrowRight')) yaw -= 1.8 * dt;
         fx += stick.x; fz += stick.y;
+        ease(dt, keys.has('Shift') || stick.run || runBtn.getAttribute('aria-pressed') === 'true');
         const m = Math.hypot(fx, fz);
         if (m > 0.08) {
-          const sp = (keys.has('Shift') ? config.run : config.speed) * dt * Math.min(1, m) / m;
+          const sp = config.speed * boost * dt * Math.min(1, m) / m;
           const s = Math.sin(yaw); const c = Math.cos(yaw);
           move((fx * c + fz * s) * sp, (-fx * s + fz * c) * sp);
           host.classList.add('walk-moved');
@@ -801,7 +919,7 @@ function setup() {
       get pos() { return { x: +pos.x.toFixed(2), y: +pos.y.toFixed(2), z: +pos.z.toFixed(2) }; },
       get region() { return region(); }, get station() { return station; }, get sel() { return sel ? P.key(sel) : null; },
       get fps() { return fps; }, tris: Math.round(tris), get drawn() { return renderer.info.render; }, place: (x, z, look) => place({ x, z, look }),
-      objects: objects.map((o) => o.key), floors: (x, z) => heightsAt(x, z), blocked: (dx, dz) => blocked(pos.x, pos.z, pos.y, dx, dz), get xr() { return vr.on; }, hop: (x, y) => hop(x, y), get vrHud() { return vr.hud; }, get yaw() { return +(vr.on ? rig.rotation.y : yaw).toFixed(3); }, get vrButton() { return !vr.button.hidden; },
+      objects: objects.map((o) => o.key), floors: (x, z) => heightsAt(x, z), blocked: (dx, dz) => blocked(pos.x, pos.z, pos.y, dx, dz), get xr() { return vr.on; }, get look() { return look; }, get boost() { return +boost.toFixed(2); }, setLook: (k) => setLook(k), get wrist() { return vr.wrist; }, solidTris: solid.tris, hop: (x, y) => hop(x, y), get vrHud() { return vr.hud; }, get yaw() { return +(vr.on ? rig.rotation.y : yaw).toFixed(3); }, get vrButton() { return !vr.button.hidden; },
     };
     msg.textContent = '';
     msg.hidden = true;

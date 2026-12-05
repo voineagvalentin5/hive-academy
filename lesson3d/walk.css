@@ -11,7 +11,7 @@
 .pano.is-walk{aspect-ratio:auto;height:min(78vh,760px);background:#0b0c0f;border-color:rgba(242,169,0,.45)}
 .pano.is-walk:fullscreen{height:100%;border-radius:0}
 .pano.is-walk > #scene,.pano.is-walk > .pano__poster,.pano.is-walk > .pano__boot,.pano.is-walk > .pano__tip{visibility:hidden}
-.pano.is-walk > .pano__tag{top:auto;bottom:12px;right:12px;z-index:6}
+.pano.is-walk > .pano__tag{top:56px;bottom:auto;right:12px;z-index:6}
 .walk__canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;cursor:grab;z-index:2}
 .walk__canvas:focus-visible{outline:2px solid #F2A900;outline-offset:-4px}
 .walk-locked .walk__canvas{cursor:none}
@@ -22,7 +22,7 @@
 .walk__tip{position:absolute;z-index:5;left:0;top:0;margin:0;pointer-events:none;white-space:nowrap;font:650 12px/1.3 var(--head,Inter),system-ui,sans-serif;color:#dffaff;background:rgba(7,26,34,.88);border:1px solid rgba(80,225,255,.6);border-radius:999px;padding:6px 11px}
 .walk-locked .walk__tip{left:50%;top:50%;transform:translate(-50%,18px) !important}
 .walk__tip[hidden]{display:none}
-.walk__hint{position:absolute;z-index:4;left:50%;top:60px;transform:translateX(-50%);margin:0;padding:8px 13px;border-radius:999px;background:rgba(14,14,15,.78);border:1px solid rgba(255,255,255,.08);color:#ddd8cf;font:500 12.5px/1.4 var(--head,Inter),system-ui,sans-serif;white-space:nowrap;pointer-events:none;transition:opacity .4s ease;max-width:calc(100% - 24px)}
+.walk__hint{position:absolute;z-index:4;left:50%;top:auto;bottom:14px;white-space:normal;text-align:center;width:max-content;transform:translateX(-50%);margin:0;padding:8px 13px;border-radius:16px;background:rgba(14,14,15,.78);border:1px solid rgba(255,255,255,.08);color:#ddd8cf;font:500 12.5px/1.4 var(--head,Inter),system-ui,sans-serif;pointer-events:none;transition:opacity .4s ease;max-width:calc(100% - 24px)}
 .walk__hint kbd{display:inline-block;min-width:1.5em;padding:0 4px;margin:0 1px;border-radius:5px;background:#242428;border:1px solid #3a3a40;font:600 11px/1.5 Inter,system-ui,sans-serif;color:#f4f2ee;text-align:center}
 .walk__hint--touch{display:none}
 .walk-touch .walk__hint--desk{display:none}
@@ -50,7 +50,7 @@
 .pano.is-walk .holo--hud .holo__facts li{font-size:13.5px}
 @media (max-width:800px){
   .pano.is-walk{height:min(74svh,640px)}
-  .pano.is-walk .holo.holo--hud{left:8px;right:8px;top:52px;width:auto;max-height:52%;padding:10px 12px}
+  .pano.is-walk .holo.holo--hud{left:8px;right:8px;top:96px;width:auto;max-height:calc(100% - 96px - 128px);padding:10px 12px}
   .pano.is-walk .holo--hud .holo__stage{height:150px}
   .pano.is-walk .holo--hud h2{font-size:17px}
   .walkui{left:8px;top:8px}
@@ -59,6 +59,28 @@
   .walkui__opt{min-width:54px;padding:0 11px}
 }
 @media (prefers-reduced-motion:reduce){.walk__hint{transition:none}}
-.pano.is-walk.walk-touch > .pano__tag{left:auto;right:8px;bottom:8px;max-width:52%;font-size:11px;padding:6px 10px}
+.pano.is-walk.walk-touch > .pano__tag{left:auto;right:8px;top:auto;bottom:8px;max-width:44%;font-size:11px;padding:6px 10px}
 /* the lesson's own '3D model' tag sits top left on small screens: the switch goes top right there until Walk is on */
 @media (max-width:480px){.pano:not(.is-walk) .walkui{left:auto;right:8px}}
+
+/* Solid | Hologram, under the 360°/Walk switch */
+.walk__look{position:absolute;z-index:8;left:12px;top:58px;display:inline-flex;padding:3px;border-radius:999px;background:rgba(14,14,15,.82);border:1px solid rgba(242,169,0,.55);backdrop-filter:blur(6px)}
+.walk__lookopt{min-height:32px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:#f4f2ee;font:650 12.5px/1 var(--head,Inter),system-ui,sans-serif;cursor:pointer}
+.walk__lookopt[aria-pressed="true"]{background:linear-gradient(180deg,#F2A900,#C87600);color:#16130d}
+.walk__lookopt:focus-visible{outline:2px solid #fff;outline-offset:2px}
+/* Run, above the stick on touch screens */
+.walk__run{display:none;position:absolute;z-index:6;left:140px;bottom:56px;min-width:72px;min-height:40px;border-radius:999px;border:1px solid rgba(242,169,0,.6);background:rgba(14,14,15,.78);color:#f4f2ee;font:650 13px/1 var(--head,Inter),system-ui,sans-serif;touch-action:manipulation}
+.walk__run[aria-pressed="true"]{background:linear-gradient(180deg,#F2A900,#C87600);color:#16130d;border-color:transparent}
+.walk-touch .walk__run{display:block}
+.walk-running .walk__joy{border-color:#ffd36b;box-shadow:0 0 0 3px rgba(242,169,0,.35)}
+.walk-touch .walk__hint{top:100px;bottom:auto;max-width:calc(100% - 24px)}
+.pano.is-walk.walk-solid .walk__hint{background:rgba(14,14,15,.82)}
+@media (max-width:800px){.walk__look{left:8px;top:52px}.walk__lookopt{padding:0 10px;font-size:12px}}
+.walk__go{position:absolute;z-index:8;left:12px;top:104px;display:inline-flex;align-items:center;gap:6px;padding:4px 6px 4px 12px;border-radius:999px;background:rgba(14,14,15,.82);border:1px solid rgba(242,169,0,.55);color:#f4f2ee;font:600 12px/1 var(--head,Inter),system-ui,sans-serif}
+.walk__go[hidden]{display:none}
+.walk__goto{min-height:28px;max-width:190px;border:0;border-radius:999px;background:#1d1b17;color:#f4f2ee;font:inherit;padding:0 8px}
+@media (max-width:800px){
+  .walk__go{left:8px;top:94px}
+  .pano.is-walk:has(.walk__go:not([hidden])) .walk__hint{top:140px}
+  .pano.is-walk:has(.walk__go:not([hidden])) .holo.holo--hud{top:134px;max-height:calc(100% - 134px - 128px)}
+}
