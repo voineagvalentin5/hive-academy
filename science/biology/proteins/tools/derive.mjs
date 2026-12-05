@@ -9,6 +9,7 @@ import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import * as A from '../analysis.mjs';
+import { peptidePlane } from '../mol-geometry.mjs';
 import { enzyme } from '../data/enzyme-1pwc.mjs';
 import { dimer } from '../data/hivpr-1qbs.mjs';
 import { AMINO } from '../data/aminoacids.mjs';
@@ -61,6 +62,7 @@ export function derive() {
   const cn = A.stats(bonds.map((b) => b.cn));
   const cis = bonds.filter((b) => Math.abs(b.omega) < 30).map((b) => ({ from: b.from, to: b.to, aa: `${res.find((q) => q.n === b.from).aa}${res.find((q) => q.n === b.to).aa}`, omega: r(b.omega, 1) }));
   const trans = A.stats(bonds.filter((b) => Math.abs(b.omega) > 150).map((b) => Math.abs(b.omega)));
+  const planes = res.slice(0, -1).map((q, i) => (res[i + 1].n - q.n === 1 ? peptidePlane(res, i)?.maxOffPlane : null)).filter((x) => x != null);
 
   // ----- the ligand in the pocket (the enzyme and binding chapters) ----------------------------------------------
   const lig = enzyme.ligand.atoms.map((a) => ({ el: a[1], name: a[0], p: [a[2], a[3], a[4]], n: 0, aa: 'LIG', chain: 'L' }));
@@ -123,7 +125,7 @@ export function derive() {
       contour: r((res.length - 1) * meanCaCa, 1),
       span: r(span, 1),
       rama,
-      peptide: { n: bonds.length, meanCN: r(cn.mean, 4), sdCN: r(cn.sd, 4), minCN: r(cn.min, 3), maxCN: r(cn.max, 3), meanTransOmega: r(trans.mean, 2), sdTransOmega: r(trans.sd, 2), nTrans: trans.n, cis },
+      peptide: { n: bonds.length, meanCN: r(cn.mean, 4), sdCN: r(cn.sd, 4), minCN: r(cn.min, 3), maxCN: r(cn.max, 3), meanTransOmega: r(trans.mean, 2), sdTransOmega: r(trans.sd, 2), nTrans: trans.n, cis, planeOffMean: r(planes.reduce((a, b) => a + b, 0) / planes.length, 3), planeOffMax: r(Math.max(...planes), 3) },
     },
     ligand: {
       id: enzyme.ligand.id,

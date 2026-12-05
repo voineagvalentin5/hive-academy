@@ -223,6 +223,19 @@ test('1QBS: the two catalytic Asp25 carboxylates lie close together across the i
   assert.ok(Math.min(...d.map((x) => x.d)) < 3.5);
   assert.equal(d.length, 4);
 });
+test('assignSS: from backbone angles alone it agrees with the deposited 1PWC annotation for most residues', () => {
+  const mine = A.assignSS(res);
+  const agree = res.filter((r, i) => mine[i] === r.ss).length / res.length;
+  const sheetHit = res.filter((r, i) => r.ss === 'sheet' && mine[i] === 'sheet').length / res.filter((r) => r.ss === 'sheet').length;
+  const helixHit = res.filter((r, i) => r.ss === 'helix' && mine[i] === 'helix').length / res.filter((r) => r.ss === 'helix').length;
+  console.log('   three-state agreement', (100 * agree).toFixed(1) + '%; helix residues found', (100 * helixHit).toFixed(1) + '%; strand residues found', (100 * sheetHit).toFixed(1) + '%');
+  assert.ok(agree > 0.83, `agreement ${agree}`);
+  assert.ok(helixHit > 0.85 && sheetHit > 0.85);
+  assert.equal(mine.length, res.length);
+  // too-short runs are loops
+  const fake = Array.from({ length: 6 }, (_, i) => ({ n: i + 1, atoms: [] }));
+  assert.ok(A.assignSS(fake).every((x) => x === 'loop'));
+});
 test('amino-acid templates: twenty residues, with the textbook atom counts and the same bonds as the formulas imply', () => {
   assert.equal(ORDER.length, 20); assert.equal(new Set(ORDER).size, 20);
   const heavy = { G: 5, A: 6, V: 8, L: 9, I: 9, M: 9, P: 8, F: 12, W: 15, Y: 13, S: 7, T: 8, C: 7, N: 9, Q: 10, K: 10, R: 12, H: 11, D: 9, E: 10 }; // non-hydrogen atoms of the free amino acid

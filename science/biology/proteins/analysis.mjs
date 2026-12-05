@@ -133,6 +133,41 @@ export function residueSasa(atoms, areas) {
   return out;
 }
 
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+/**
+ * A simple secondary-structure label for each residue from its backbone angles alone: 'helix' where phi and psi fall in the
+ * alpha-helix window for at least four residues in a row (and the run is extended by one residue at each end where phi still looks
+ * helical), 'sheet' where they fall in the extended window for at least three in a row, 'loop' otherwise. This is far simpler than DSSP,
+ * which also uses hydrogen bonds. The window limits were fitted to the deposited annotation of 1PWC, so the agreement measured in
+ * analysis.test.mjs (about 86%) is a fit, not an independent test. It is used only for the 1QBS dimer, whose file has no HELIX or SHEET records.
+ */
+export function assignSS(residues) {
+  const ang = backboneAngles(residues);
+  const raw = ang.map((x) => {
+    if (x.phi == null || x.psi == null) return 'loop';
+    if (x.phi > -110 && x.phi < -25 && x.psi > -90 && x.psi < 0) return 'helix';
+    if (x.phi < -70 && (x.psi > 90 || x.psi < -150)) return 'sheet';
+    return 'loop';
+  });
+  const min = { helix: 4, sheet: 3 };
+  const out = raw.slice();
+  let start = 0;
+  for (let i = 1; i <= raw.length; i++) {
+    if (i === raw.length || raw[i] !== raw[start]) {
+      const kind = raw[start];
+      if (kind !== 'loop' && i - start < min[kind]) for (let k = start; k < i; k++) out[k] = 'loop';
+      start = i;
+    }
+  }
+  const grown = out.slice();
+  for (let i = 0; i < out.length; i++) {
+    if (out[i] !== 'loop' || ang[i].phi == null || !(ang[i].phi < -30 && ang[i].phi > -140)) continue;
+    if (out[i - 1] === 'helix' && out[i + 1] !== 'sheet') grown[i] = 'helix';
+  }
+  return grown;
+}
+
 // ---------------------------------------------------------------------------------------------------------------------------------
 /** The root-mean-square deviation between two equal-length lists of points after the best rotation and shift (Horn's quaternion method). */
 export function rmsd(P, Q) {
