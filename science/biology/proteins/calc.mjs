@@ -20,12 +20,15 @@ export function levinthal(n, states = 3, perSecond = 1e13) {
   const log10Years = log10Seconds - Math.log10(SECONDS_PER_YEAR);
   return { log10Conformations, log10Seconds, log10Years, log10Universes: log10Years - Math.log10(AGE_UNIVERSE_YEARS) };
 }
-/** Writes 10^x as "m × 10^e" with m rounded to two decimals (values below 1000 are written plainly). */
+const SUP = { '-': '⁻', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+/** An integer written in superscript digits (for exponents). */
+export const sup = (n) => [...String(n)].map((c) => SUP[c]).join('');
+/** Writes 10^x as "m × 10ᵉ" with m rounded to two decimals (values below 1000 are written plainly). */
 export function sci(log10) {
   if (log10 < 3) return String(Math.round(10 ** log10 * 100) / 100);
   let e = Math.floor(log10), m = Math.round(10 ** (log10 - e) * 100) / 100;
   if (m >= 10) { m = 1; e += 1; }
-  return `${m.toFixed(2)} × 10^${e}`;
+  return `${m.toFixed(2)} × 10${sup(e)}`;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------

@@ -57,7 +57,8 @@ test('radius of gyration, centroid distances and contacts', () => {
   const a = [{ el: 'N', p: [0, 0, 0] }, { el: 'C', p: [0, 0, 5] }], b = [{ el: 'O', p: [2.9, 0, 0] }, { el: 'O', p: [9, 0, 0] }];
   assert.equal(A.atomContacts(a, b, 4).length, 1);
   assert.equal(A.hbondCandidates(a, b).length, 1); // N···O at 2.9 A; the carbon is not a hydrogen-bond partner
-  assert.equal(A.hbondCandidates([{ el: 'N', p: [0, 0, 0] }], [{ el: 'O', p: [2.0, 0, 0] }]).length, 0, 'closer than 2.5 A is not counted');
+  assert.equal(A.hbondCandidates([{ el: 'N', p: [0, 0, 0] }], [{ el: 'O', p: [2.0, 0, 0] }]).length, 0, 'closer than 2.3 A is not counted');
+  assert.equal(A.hbondCandidates([{ el: 'O', p: [0, 0, 0] }], [{ el: 'O', p: [2.42, 0, 0] }]).length, 1, 'a very short carboxylate-hydroxyl pair still counts');
 });
 test('bond guessing reproduces the bonds of all twenty amino-acid templates', () => {
   for (const a of ORDER) {
@@ -170,7 +171,8 @@ test('1PWC: the oxyanion hole (backbone N-H of Ser62 and Thr301 beside the carbo
   const find = (n, atom, lig) => h.find((x) => x.n === n && x.atom === atom && x.ligAtom === lig);
   near(find(62, 'N', 'O8').d, 2.84, 0.005); near(find(301, 'N', 'O8').d, 2.83, 0.005);
   near(derived.ligand.ionic[0].d, 2.641, 0.001); assert.equal(derived.ligand.ionic[0].n, 285); assert.equal(derived.ligand.ionic[0].aa, 'R');
-  assert.equal(h.length, 11);
+  assert.equal(h.length, 12);
+  near(find(299, 'OG1', 'O13').d, 2.42, 0.005); // threonine 299 of the H-T-G motif to the carboxylate: a short, strong candidate
   assert.equal(derived.ligand.pocket.length, 11);
   assert.deepEqual(derived.ligand.hydrophobic.residues.map((r) => r.n).sort((a, b) => a - b), [120, 159, 233]);
 });
@@ -235,6 +237,16 @@ test('assignSS: from backbone angles alone it agrees with the deposited 1PWC ann
   // too-short runs are loops
   const fake = Array.from({ length: 6 }, (_, i) => ({ n: i + 1, atoms: [] }));
   assert.ok(A.assignSS(fake).every((x) => x === 'loop'));
+});
+test('caContacts: crambin has the 114 nonlocal pairs within 8 A that the first draft of this lesson counted; widening the cut-off never loses a pair', () => {
+  const ca = crambin1CRN.residues.map((r) => r.xyz);
+  assert.equal(A.caContacts(ca, 8, 3).length, 114);
+  assert.ok(A.caContacts(ca, 8, 4).length < 114);
+  assert.ok(A.caContacts(ca, 12, 3).length > 114 && A.caContacts(ca, 6, 3).length < 114);
+  assert.ok(A.caContacts(ca, 8, 3).every(([i, j, d]) => j - i >= 3 && d <= 8));
+  assert.throws(() => A.caContacts(ca, 0));
+  const big = A.caContacts(res.map((r) => r.ca), 8, 4).length;
+  assert.ok(big > 800 && big < 1500, `${big} contacts in the enzyme at 8 A`);
 });
 test('amino-acid templates: twenty residues, with the textbook atom counts and the same bonds as the formulas imply', () => {
   assert.equal(ORDER.length, 20); assert.equal(new Set(ORDER).size, 20);

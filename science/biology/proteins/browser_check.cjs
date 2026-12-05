@@ -179,9 +179,9 @@ const NO_WEBGL = "HTMLCanvasElement.prototype.getContext=(o=>function(t,...a){re
     await page.fill('#slice', '0'); await page.dispatchEvent('#slice', 'input'); await page.uncheck('#show-core');
     const lev = await page.textContent('#lev-conf');
     await page.fill('#lev-n', '300'); await page.dispatchEvent('#lev-n', 'input');
-    ok(P + 'Levinthal numbers update', lev !== (await page.textContent('#lev-conf')) && /10\^/.test(await page.textContent('#lev-years')));
+    ok(P + 'Levinthal numbers update', lev !== (await page.textContent('#lev-conf')) && /10[⁰¹²³⁴⁵⁶⁷⁸⁹]/.test(await page.textContent('#lev-years')));
     await page.fill('#lev-n', '100'); await page.dispatchEvent('#lev-n', 'input');
-    ok(P + 'Levinthal default matches the stated 5.15 × 10^47', /5\.15 × 10\^47/.test(await page.textContent('#lev-conf')), await page.textContent('#lev-conf'));
+    ok(P + 'Levinthal default matches the stated 5.15 × 10⁴⁷', /5\.15 × 10⁴⁷/.test(await page.textContent('#lev-conf')), await page.textContent('#lev-conf'));
 
     // enzymes and binding
     await page.click('#tab-enzyme'); await settle(page, 600);
@@ -192,7 +192,7 @@ const NO_WEBGL = "HTMLCanvasElement.prototype.getContext=(o=>function(t,...a){re
     ok(P + 'whole-enzyme view works', (await modelPixels(page)) > 8000);
     await page.click('#view-site');
     await page.click('#tab-binding'); await settle(page, 500);
-    ok(P + 'binding: contact table lists 11 candidates', await page.locator('#contact-table tbody tr').count() === 11);
+    ok(P + 'binding: contact table lists 12 candidates', await page.locator('#contact-table tbody tr').count() === 12);
     await page.uncheck('#t-hbond'); await page.uncheck('#t-ionic'); await page.uncheck('#t-hyd'); await settle(page, 200);
     await page.check('#t-hbond'); await page.check('#t-ionic'); await page.check('#t-hyd');
     await page.click('#bind-mode [data-bind=dimer]'); await settle(page, 600);

@@ -13,7 +13,7 @@ test('Levinthal: 100 residues, 3 states each, 10^13 conformations per second', (
   near(r.log10Seconds, 34.712, 0.001);
   near(r.log10Years, 27.213, 0.001); // 1.6e27 years
   near(r.log10Universes, 17.07, 0.01); // about 10^17 ages of the universe
-  assert.equal(C.sci(r.log10Conformations), '5.15 × 10^47');
+  assert.equal(C.sci(r.log10Conformations), '5.15 × 10⁴⁷');
 });
 test('Levinthal: small chains are quick, and bad input is refused', () => {
   const r = C.levinthal(10, 3, 1e13); // 3^10 = 59049 conformations: milliseconds
@@ -21,9 +21,10 @@ test('Levinthal: small chains are quick, and bad input is refused', () => {
   assert.throws(() => C.levinthal(0)); assert.throws(() => C.levinthal(10, 1)); assert.throws(() => C.levinthal(10, 3, 0));
 });
 test('sci formatting rounds up across a power of ten and writes small numbers plainly', () => {
-  assert.equal(C.sci(Math.log10(9.999e12)), '1.00 × 10^13');
+  assert.equal(C.sci(Math.log10(9.999e12)), '1.00 × 10¹³');
   assert.equal(C.sci(Math.log10(42)), '42');
-  assert.equal(C.sci(3), '1.00 × 10^3');
+  assert.equal(C.sci(3), '1.00 × 10³');
+  assert.equal(C.sup(-12), '⁻¹²');
 });
 
 test('occupancy: half at [L] = Kd, nine tenths at nine Kd, and a check on bad input', () => {

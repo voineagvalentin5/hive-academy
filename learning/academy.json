@@ -829,48 +829,52 @@
   },
   {
     "id": "protein-architecture",
-    "title": "Protein Architecture and Molecular Binding",
+    "title": "Protein Architecture — amino acids, folding, enzymes and binding",
     "url": "/science/biology/proteins/",
     "subject": "Science",
     "vocabulary": [
       "amino acid",
-      "protein",
+      "peptide bond",
       "alpha helix",
       "beta sheet",
-      "disulfide bridge",
-      "ligand",
+      "tertiary structure",
+      "quaternary structure",
+      "hydrophobic core",
+      "enzyme",
+      "active site",
+      "hydrogen bond",
       "dissociation constant"
     ],
     "levels": [
       {
-        "explanation": "Proteins are made from chains of smaller pieces called amino acids. A chain can bend into a special shape.",
-        "quest": "Find the blue helical region in the protein. Select an amino acid.",
-        "answer": "The blue region is a helix. Each selected residue represents one amino acid in the chain; these colors are teaching colors."
+        "explanation": "A protein is a long chain of tiny building blocks called amino acids. The chain folds up into a shape, and the shape lets the protein do a job.",
+        "quest": "Open Amino acids, pick tryptophan and find its side chain.",
+        "answer": "The side chain is the part that is different in each amino acid. The other atoms are the same in all of them."
       },
       {
-        "explanation": "The amino-acid sequence is primary structure. Helices and sheets describe local patterns, while tertiary structure is the overall three-dimensional arrangement of one chain.",
-        "quest": "Switch off the helical regions. What remains?",
-        "answer": "The beta strands and other backbone regions remain when their switches are on. The original protein has not physically changed."
+        "explanation": "There are twenty kinds of amino acid, joined by peptide bonds. The chain folds into helices, sheets and loops, and then into one shape. An enzyme is a protein with a pocket that does a chemical job.",
+        "quest": "In Structural layers, choose Secondary. Find a helix and a strand in the model.",
+        "answer": "The helix is the blue spiral and the strands are the gold arrows. Loops join them."
       },
       {
-        "explanation": "Crambin has two annotated helical regions, two strands of a beta sheet and three covalent disulfide bridges connecting cysteine sulfur atoms. The structure is based on a published X-ray model.",
-        "quest": "Open the Cys 3–40 bridge. What makes it different from a contact between Cα atoms?",
-        "answer": "The bridge is a recorded covalent sulfur–sulfur bond; a short Cα distance alone does not establish a bond."
+        "explanation": "Proteins have four levels of structure: the sequence, local shapes (helices and sheets), the fold of one chain, and the way chains join. Oily side chains hide in the middle and charged ones stay on the surface. Enzymes use a pocket built by the fold.",
+        "quest": "In Protein folding, colour the enzyme by Burial. Where are the buried amino acids?",
+        "answer": "Mostly in the middle. About two thirds of the nonpolar amino acids are buried, against about two fifths of the charged ones."
       },
       {
-        "explanation": "A residue contact map displays distances between positions that may be far apart in sequence but close in three-dimensional space.",
-        "quest": "Increase the contact cutoff from 4 to 8 Å. Does the number of qualifying pairs increase or decrease?",
-        "answer": "It can only increase or stay the same, because a larger cutoff retains all previously qualifying pairs. The protein coordinates do not change."
+        "explanation": "Measured on the real 1PWC structure: peptide bonds average 1.33 Å, 68% of nonpolar amino acids are buried against 39% of charged ones, and penicillin G is bonded to serine 62 at 1.43 Å, with 11 enzyme residues within 4 Å of it.",
+        "quest": "In Enzymes, read the table of amino acids that touch the medicine. Which is closest, and why?",
+        "answer": "Serine 62, at 1.43 Å: it is the covalent bond. Hydrogen-bond and charge-pair partners follow at about 2.4 to 2.8 Å."
       },
       {
-        "explanation": "A generic reversible one-site binding model has fractional occupancy θ=[L]/(Kd+[L]) at equilibrium, with free ligand concentration specified.",
-        "quest": "Set free ligand concentration to 10 µM and Kd to 5 µM. Predict the occupancy.",
-        "answer": "10/(5+10)=2/3, about 66.7%. This is a generic model, not a measurement of crambin or its biological activity."
+        "explanation": "Fraction bound is θ = [L]/(Kd+[L]) and ΔG° = RT ln(Kd/1 M). Levinthal's count shows why folding cannot be a random search. HIV protease is a dimer that hides 3,618 Å² of surface when its two chains join, and its two Asp25 residues form one shared active site.",
+        "quest": "In Molecular binding, set free ligand and Kd both to 2 µM. What are the occupancy and the binding free energy?",
+        "answer": "50% occupied, and ΔG° = −7.8 kcal/mol (−32.5 kJ/mol) at 25 °C."
       },
       {
-        "explanation": "PDB 1CRN is a static experimental structure at 1.50 Å resolution. The ribbon is interpolated from deposited alpha-carbon coordinates; side-chain geometry, solvent and dynamics are omitted except for six deposited sulfur positions. Binding uses unrelated illustrative parameters.",
-        "quest": "What evidence would be needed to study folding or determine a real ligand affinity?",
-        "answer": "Folding studies need time-dependent experimental or appropriately validated simulation evidence; affinity requires measurements under specified conditions, model selection and uncertainty. Neither follows from a static ribbon."
+        "explanation": "Every number is computed from deposited heavy-atom coordinates and checked against Biopython and freesasa. A crystal structure is one snapshot: nothing here simulates folding, catalysis or binding over time. Contacts are distance tests, hydrogens are absent, the dimer's secondary structure is assigned from backbone angles, and the binding model is generic.",
+        "quest": "Name two things the covalent bond in this structure cannot tell you about the reaction.",
+        "answer": "For example, which groups are protonated, the order and speed of the steps, and how tightly the free drug binds before it reacts."
       }
     ]
   }

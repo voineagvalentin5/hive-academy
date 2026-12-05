@@ -7,6 +7,7 @@ import { enzyme } from './data/enzyme-1pwc.mjs';
 import { derived } from './data/derived.mjs';
 import * as P from './parts.mjs';
 import * as C from './calc.mjs';
+import * as A from './analysis.mjs';
 import * as S from './scenes.mjs';
 import { softwareView, webglView, DEFAULT_CAM } from './mol-view.mjs';
 
@@ -537,7 +538,6 @@ function renderRamaSummary() {
 
 // ----- contact map
 const CA = enzyme.residues.map((r) => r.ca);
-const DM = (() => { const n = CA.length, d = new Float32Array(n * n); for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const v = Math.hypot(CA[i][0] - CA[j][0], CA[i][1] - CA[j][1], CA[i][2] - CA[j][2]); d[i * n + j] = v; d[j * n + i] = v; } return d; })();
 const CM = { off: 40, size: 470 };
 function drawContacts() {
   const c = $('contacts');
@@ -547,15 +547,16 @@ function drawContacts() {
   const x = c.getContext('2d');
   x.fillStyle = '#081522'; x.fillRect(0, 0, 520, 520);
   x.fillStyle = '#12303f'; for (let i = 0; i < n; i++) x.fillRect(CM.off + i * cell, CM.off + i * cell, Math.max(1, cell), Math.max(1, cell));
-  let count = 0, longRange = 0;
+  const pairs = A.caContacts(CA, k, 4);
+  const count = pairs.length, longRange = pairs.filter(([i, j]) => j - i >= 12).length;
   x.fillStyle = '#69d1df';
-  for (let i = 0; i < n; i++) for (let j = i + 4; j < n; j++) if (DM[i * n + j] <= k) { count++; if (j - i >= 12) longRange++; x.fillRect(CM.off + i * cell, CM.off + j * cell, Math.max(1, cell), Math.max(1, cell)); x.fillRect(CM.off + j * cell, CM.off + i * cell, Math.max(1, cell), Math.max(1, cell)); }
+  for (const [i, j] of pairs) { x.fillRect(CM.off + i * cell, CM.off + j * cell, Math.max(1, cell), Math.max(1, cell)); x.fillRect(CM.off + j * cell, CM.off + i * cell, Math.max(1, cell), Math.max(1, cell)); }
   enzyme.residues.forEach((r, i) => { x.fillStyle = hexOf(S.COLORS[r.ss]); x.fillRect(CM.off + i * cell, 26, Math.max(1, cell), 8); x.fillRect(26, CM.off + i * cell, 8, Math.max(1, cell)); });
   x.strokeStyle = '#274454'; x.strokeRect(CM.off, CM.off, CM.size, CM.size);
   x.fillStyle = '#b4c7d4'; x.font = '11px system-ui'; x.textAlign = 'center';
   for (const t of [3, 50, 100, 150, 200, 250, 300, 347]) { const i = t - 3; x.fillText(t, CM.off + (i + 0.5) * cell, 18); x.save(); x.translate(14, CM.off + (i + 0.5) * cell); x.rotate(-Math.PI / 2); x.fillText(t, 0, 0); x.restore(); }
   if (st.pair) { x.strokeStyle = '#ffe38a'; x.lineWidth = 1.5; const [a, b] = st.pair; for (const [p, q] of [[a, b], [b, a]]) x.strokeRect(CM.off + (p - 3) * cell - 3, CM.off + (q - 3) * cell - 3, cell + 6, cell + 6); }
-  $('contact-summary').textContent = st.pair ? `Residues ${st.pair[0]} (${name3(by.get(st.pair[0]).aa)}) and ${st.pair[1]} (${name3(by.get(st.pair[1]).aa)}): Cα atoms ${DM[(st.pair[0] - 3) * n + (st.pair[1] - 3)].toFixed(1)} Å apart, ${Math.abs(st.pair[1] - st.pair[0])} places apart in the sequence.` : `${count} pairs of amino acids are within ${k.toFixed(1)} Å (Cα to Cα, at least 4 places apart in the sequence); ${longRange} of them are 12 or more places apart, which is what folding brings together. Bands along the diagonal are helices; lines parallel to it are strands side by side. A contact is a distance test, not a bond.`;
+  $('contact-summary').textContent = st.pair ? `Residues ${st.pair[0]} (${name3(by.get(st.pair[0]).aa)}) and ${st.pair[1]} (${name3(by.get(st.pair[1]).aa)}): Cα atoms ${A.dist(CA[st.pair[0] - 3], CA[st.pair[1] - 3]).toFixed(1)} Å apart, ${Math.abs(st.pair[1] - st.pair[0])} places apart in the sequence.` : `${count} pairs of amino acids are within ${k.toFixed(1)} Å (Cα to Cα, at least 4 places apart in the sequence); ${longRange} of them are 12 or more places apart, which is what folding brings together. Bands along the diagonal are helices; lines parallel to it are strands side by side. A contact is a distance test, not a bond.`;
   c.dataset.ready = '1';
 }
 $('cutoff').oninput = () => { st.pair = null; drawContacts(); };
@@ -598,7 +599,7 @@ function renderBurial() {
 }
 function renderLevinthal() {
   const n = +$('lev-n').value, s = +$('lev-s').value, e = +$('lev-r').value;
-  $('lev-n-v').textContent = n; $('lev-s-v').textContent = s; $('lev-r-v').textContent = `10^${e}`;
+  $('lev-n-v').textContent = n; $('lev-s-v').textContent = s; $('lev-r-v').textContent = `10${C.sup(e)}`;
   const r = C.levinthal(n, s, 10 ** e);
   $('lev-conf').textContent = C.sci(r.log10Conformations);
   $('lev-years').textContent = r.log10Years < 0 ? `${C.sci(r.log10Seconds)} s` : `${C.sci(r.log10Years)} years`;
@@ -658,7 +659,12 @@ function renderContactTable() {
 // Guided tour.
 let tourAt = -1;
 const COUNT_WORD = { 8: 'Eight', 9: 'Nine', 10: 'Ten', 11: 'Eleven', 12: 'Twelve' };
+function buildTourList() {
+  const ol = $('tour-list');
+  P.TOUR.forEach((stop, i) => { const li = el('li'); const b = el('button', { type: 'button' }, `${i + 1} · ${stop.heading}`); b.onclick = () => goTour(i); li.append(b); ol.append(li); });
+}
 function syncTour() {
+  [...$('tour-list').querySelectorAll('button')].forEach((b, i) => { if (i === tourAt) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
   $('tour-prev').disabled = tourAt <= 0;
   if (tourAt < 0) { $('tour-next').textContent = 'Start the tour'; $('tour-step').textContent = `${P.TOUR.length} stops`; $('tour-heading').textContent = `${COUNT_WORD[P.TOUR.length] || P.TOUR.length} stops, from one atom to two chains`; $('tour-text').textContent = 'Each stop moves the model to the right place and explains it at your learning depth.'; return; }
   const stop = P.TOUR[tourAt];
@@ -744,7 +750,7 @@ window.addEventListener('storage', (e) => { if (e.key === DEPTH_KEY) recheckDept
 // ---------------------------------------------------------------------------------------------------------------------------------
 // Start.
 $('source-list').innerHTML = `Sources: ${P.SOURCES.map((s) => `<a href="${s.url}">${s.label}</a>`).join(' · ')}. ${P.SOURCE_NOTES}`;
-buildAminoGrid(); buildSequence(); buildPepGrid(); renderAmino(); renderLayers(); renderRamaSummary(); renderEnzyme(); renderContactTable(); renderBinding(); renderPep(); question(); syncTour();
+buildTourList(); buildAminoGrid(); buildSequence(); buildPepGrid(); renderAmino(); renderLayers(); renderRamaSummary(); renderEnzyme(); renderContactTable(); renderBinding(); renderPep(); question(); syncTour();
 $('burial-cut').value = Math.round(st.cut * 100);
 
 async function fallback() {

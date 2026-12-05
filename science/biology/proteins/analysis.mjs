@@ -237,5 +237,16 @@ export function atomContacts(A, B, cutoff) {
   return out;
 }
 
-/** A pair of nitrogen/oxygen atoms close enough to share a hydrogen bond (distance only: 2.5 to 3.5 angstroms), which is a hint, not a proof. */
-export const hbondCandidates = (A, B, max = 3.5) => atomContacts(A, B, max).filter(({ a, b, d }) => d >= 2.5 && 'NO'.includes(A[a].el) && 'NO'.includes(B[b].el));
+/** Pairs of residues whose C-alpha atoms are within `cutoff` angstroms and at least `minSep` places apart in the sequence: [[i, j, d]] with i < j (indices into the list). */
+export function caContacts(points, cutoff, minSep = 3) {
+  if (!Number.isFinite(cutoff) || cutoff <= 0) throw new RangeError('Invalid distance cutoff');
+  const out = [];
+  for (let i = 0; i < points.length; i++) for (let j = i + minSep; j < points.length; j++) {
+    const d = dist(points[i], points[j]);
+    if (d <= cutoff) out.push([i, j, d]);
+  }
+  return out;
+}
+
+/** A pair of nitrogen/oxygen atoms close enough to share a hydrogen bond (distance only: 2.3 to 3.5 angstroms; the short end admits the very short bonds between carboxylates and hydroxyls), which is a hint, not a proof. */
+export const hbondCandidates = (A, B, max = 3.5, min = 2.3) => atomContacts(A, B, max).filter(({ a, b, d }) => d >= min && 'NO'.includes(A[a].el) && 'NO'.includes(B[b].el));

@@ -8,6 +8,7 @@ import { AMINO, ORDER } from './data/aminoacids.mjs';
 import { enzyme } from './data/enzyme-1pwc.mjs';
 import { derived } from './data/derived.mjs';
 import * as P from './parts.mjs';
+import * as C from './calc.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const ref = JSON.parse(readFileSync(join(here, 'tools', 'reference-values.json'), 'utf8'));
@@ -79,8 +80,9 @@ test('Investigator text carries numbers taken from the data (and only numbers th
   assert.match(inv({ kind: 'active_site' }), /Gly61, Ser62, Phe120, Tyr159, Asn161, Trp233, Arg285, His298, Thr299, Gly300, Thr301/);
   assert.match(inv({ kind: 'primary' }), /SVTK at 62–65, YSN at 159–161 and HTG at 298–300/);
   assert.match(inv({ kind: 'kd' }), /1\.36 kcal\/mol/);
-  assert.match(inv({ kind: 'folding' }), /5\.15 × 10\^47/);
-  assert.match(inv({ kind: 'hbond' }), /Arg285 NH2···O12 2\.64 Å/);
+  assert.match(inv({ kind: 'folding' }), /5\.15 × 10⁴⁷/);
+  assert.match(inv({ kind: 'folding' }), /3³⁴⁵ ≈/);
+  assert.match(inv({ kind: 'hbond' }), /Thr299 OG1···O13 2\.42 Å; Arg285 NH2···O12 2\.64 Å; Ser62 OG···N4 2\.73 Å/);
 });
 test('numbers quoted by hand in the text agree with the independent reference values', () => {
   const quoted = P.allDepths({ kind: 'interface' })[5];
@@ -146,6 +148,21 @@ test('tour: ten stops, each with a known chapter, a valid part and a heading, vi
     assert.ok(P.explain(stop.sel, 1).length > 40);
   }
   assert.equal(new Set(P.TOUR.map((s) => s.chapter)).size, 5, 'the tour visits every chapter');
+});
+
+test('learning guide: the Protein Architecture entry has six depths, and the numbers it states match the data', () => {
+  const guides = JSON.parse(readFileSync(join(here, '..', '..', '..', 'learning', 'academy.json'), 'utf8'));
+  const g = guides.find((x) => x.id === 'protein-architecture');
+  assert.ok(g); assert.equal(g.url, '/science/biology/proteins/'); assert.equal(g.levels.length, 6); assert.ok(g.vocabulary.length >= 8);
+  assert.equal(new Set(guides.map((x) => x.id)).size, guides.length);
+  for (const l of g.levels) assert.ok(l.explanation.length > 40 && l.quest.length > 20 && l.answer.length > 20);
+  const lv = g.levels;
+  assert.match(lv[3].explanation, new RegExp(`${P.V.cn} Å`)); assert.match(lv[3].explanation, new RegExp(`${P.V.buriedNP}% of nonpolar`)); assert.match(lv[3].explanation, new RegExp(`${P.V.buriedCharged}% of charged`));
+  assert.match(lv[3].explanation, new RegExp(`${P.V.link} Å`)); assert.match(lv[3].explanation, new RegExp(`${P.V.pocketN} enzyme residues`));
+  assert.match(lv[4].explanation, new RegExp(`${P.V.ifaceTotal} Å²`));
+  const dg = C.bindingEnergy(2e-6);
+  assert.match(lv[4].answer, new RegExp(`${dg.kcal.toFixed(1).replace('-', '−')} kcal/mol \\(${dg.kJ.toFixed(1).replace('-', '−')} kJ/mol\\)`));
+  assert.equal(C.occupancy(2, 2), 0.5);
 });
 
 test('sources: https links only, no duplicates, and the paper cited for 1PWC is the one in the deposited file', () => {
