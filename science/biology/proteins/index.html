@@ -7,7 +7,7 @@
 <svg id="leaders" aria-hidden="true"></svg>
 <div class="hero"><div class="kicker">HIVE ACADEMY · LIFE ATLAS · 01</div><h1>PROTEIN<span>ARCHITECTURE</span></h1><p>From a chain of amino acids to the machines of life.</p><p class="pdb-tag" id="pdb-tag">LOADING THE STRUCTURE…</p></div>
 <div id="callouts"></div>
-<aside class="selection-card" id="scene-card" hidden aria-live="polite"><button id="close-card" aria-label="Close component information">×</button><div class="kicker">COMPONENT INSPECTOR</div><h2 id="scene-title"></h2><p id="scene-detail"></p><a href="#part-info" id="more-detail">More details ↓</a></aside>
+<div class="selection-card" id="scene-card" role="group" aria-label="Component information" hidden aria-live="polite"><button id="close-card" aria-label="Close component information">×</button><div class="kicker">COMPONENT INSPECTOR</div><h2 id="scene-title"></h2><p id="scene-detail"></p><a href="#part-info" id="more-detail">More details ↓</a></div>
 <div class="protein-legend" id="legend" aria-label="Colour key"></div>
 <div class="stage-bottom"><button id="play" aria-pressed="false">▶ Rotate</button><button id="labels" aria-pressed="true">Labels on</button><button id="fullscreen">⛶ Fullscreen</button><button id="tour-start" class="gold">Start the tour</button><span id="render-status" role="status">Loading coordinate model…</span></div>
 <p class="sr-only" id="scene-alt" role="status"></p>
@@ -96,14 +96,14 @@
 
 </div>
 
-<aside class="panel inspector">
+<section class="panel inspector" aria-label="Component inspector">
 <div class="kicker">COMPONENT INSPECTOR</div>
 <div class="part-buttons buttons" id="part-buttons" aria-label="Parts to inspect"></div>
 <div id="part-info" aria-live="polite"><h2 id="part-title">Choose a part</h2><p class="kicker" id="part-depth">Learning depth: Discoverer</p><p id="part-detail">Tap a label on the model, a bead or a button above to read about it at your learning depth.</p><p id="part-fact" class="fact" hidden></p></div>
 <h3>Knowledge check</h3><p id="question"></p><div id="answers" class="answers"></div><p id="feedback" role="status"></p><button id="next" hidden>Next question →</button><p id="quiz-count" class="muted"></p>
 <h3>Camera</h3>
 <div class="buttons" aria-label="Camera controls"><button id="left">↶ Left</button><button id="right">Right ↷</button><button id="up">↑ Tilt</button><button id="down">↓ Tilt</button><button id="plus">+ Zoom</button><button id="minus">− Zoom</button><button id="reset">Reset view</button><button id="clear">Show all</button></div>
-</aside>
+</section>
 </section>
 
 <section id="activities" class="below activities" aria-label="Guided tour and peptide builder">
