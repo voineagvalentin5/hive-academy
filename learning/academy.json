@@ -826,5 +826,52 @@
         "answer": "For example, atoms and chemical bond lengths are not explicitly resolved, and the rotation is a presentation animation rather than time evolution from intermolecular forces."
       }
     ]
+  },
+  {
+    "id": "protein-architecture",
+    "title": "Protein Architecture and Molecular Binding",
+    "url": "/science/biology/proteins/",
+    "subject": "Science",
+    "vocabulary": [
+      "amino acid",
+      "protein",
+      "alpha helix",
+      "beta sheet",
+      "disulfide bridge",
+      "ligand",
+      "dissociation constant"
+    ],
+    "levels": [
+      {
+        "explanation": "Proteins are made from chains of smaller pieces called amino acids. A chain can bend into a special shape.",
+        "quest": "Find the blue helical region in the protein. Select an amino acid.",
+        "answer": "The blue region is a helix. Each selected residue represents one amino acid in the chain; these colors are teaching colors."
+      },
+      {
+        "explanation": "The amino-acid sequence is primary structure. Helices and sheets describe local patterns, while tertiary structure is the overall three-dimensional arrangement of one chain.",
+        "quest": "Switch off the helical regions. What remains?",
+        "answer": "The beta strands and other backbone regions remain when their switches are on. The original protein has not physically changed."
+      },
+      {
+        "explanation": "Crambin has two annotated helical regions, two strands of a beta sheet and three covalent disulfide bridges connecting cysteine sulfur atoms. The structure is based on a published X-ray model.",
+        "quest": "Open the Cys 3–40 bridge. What makes it different from a contact between Cα atoms?",
+        "answer": "The bridge is a recorded covalent sulfur–sulfur bond; a short Cα distance alone does not establish a bond."
+      },
+      {
+        "explanation": "A residue contact map displays distances between positions that may be far apart in sequence but close in three-dimensional space.",
+        "quest": "Increase the contact cutoff from 4 to 8 Å. Does the number of qualifying pairs increase or decrease?",
+        "answer": "It can only increase or stay the same, because a larger cutoff retains all previously qualifying pairs. The protein coordinates do not change."
+      },
+      {
+        "explanation": "A generic reversible one-site binding model has fractional occupancy θ=[L]/(Kd+[L]) at equilibrium, with free ligand concentration specified.",
+        "quest": "Set free ligand concentration to 10 µM and Kd to 5 µM. Predict the occupancy.",
+        "answer": "10/(5+10)=2/3, about 66.7%. This is a generic model, not a measurement of crambin or its biological activity."
+      },
+      {
+        "explanation": "PDB 1CRN is a static experimental structure at 1.50 Å resolution. The ribbon is interpolated from deposited alpha-carbon coordinates; side-chain geometry, solvent and dynamics are omitted except for six deposited sulfur positions. Binding uses unrelated illustrative parameters.",
+        "quest": "What evidence would be needed to study folding or determine a real ligand affinity?",
+        "answer": "Folding studies need time-dependent experimental or appropriately validated simulation evidence; affinity requires measurements under specified conditions, model selection and uncertainty. Neither follows from a static ribbon."
+      }
+    ]
   }
 ]
