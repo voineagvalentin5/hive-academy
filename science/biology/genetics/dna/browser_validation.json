@@ -1,0 +1,25 @@
+{
+  "tests": [
+    "original 742 mesh GLB loaded",
+    "18 pair buttons",
+    "callout selection",
+    "pair inspection",
+    "isolation",
+    "show all",
+    "bond layer toggle",
+    "labels off",
+    "play",
+    "manual rotation pauses",
+    "quiz feedback",
+    "quiz completed",
+    "quiz reset",
+    "mobile no horizontal overflow",
+    "no JavaScript exceptions",
+    "Compressed asset decompressed and decoded using browser APIs with fetch stub",
+    "Pixel-based selection on original 3D geometry opens in-scene component card",
+    "Dismiss component card",
+    "Keyboard rotation without script errors"
+  ],
+  "passed": 19,
+  "method": "Chromium, actual software 3D rasterization of original GLB, standalone and compressed asset fetch stub; WebGL unavailable. No Blender or physical-device testing."
+}
