@@ -1,0 +1,36 @@
+{
+  "core_assertions": 146,
+  "geometry_assertions": 6,
+  "simulated_interface_checks": 19,
+  "triangles": 7200,
+  "residues": 46,
+  "method": "Read-back committed JS modules; equivalent core and geometry tests executed in JavaScript authoring runtime; simulated DOM and mock Canvas 2D with forced software renderer. No rendered pixels, real-browser, WebGL or device testing.",
+  "interface": [
+    "software renderer initialized",
+    "mesh drawing calls issued",
+    "46 residue controls",
+    "three bridge controls",
+    "114 contact pairs at 8 Å",
+    "50% default occupancy",
+    "residue inspection",
+    "isolate",
+    "reset",
+    "sheet inspection",
+    "bridge distance",
+    "layer visibility",
+    "label toggle",
+    "rotation control",
+    "cutoff updates",
+    "binding calculation",
+    "quiz feedback",
+    "quiz progression",
+    "quiz reset"
+  ],
+  "release_gates": [
+    "real browser desktop and mobile",
+    "GPU and fallback visual quality",
+    "keyboard and assistive technology",
+    "physical Quest performance",
+    "offline and context loss behavior"
+  ]
+}
