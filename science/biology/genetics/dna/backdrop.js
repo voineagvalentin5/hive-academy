@@ -5,8 +5,8 @@
    fewer particles and a 1× backdrop resolution (0.8× on larger screens); the loop is capped at ~24 fps and pauses when hidden or off-screen. */
 (function () {
   'use strict';
-  const canvas = document.getElementById('bokeh');
-  const stage = document.getElementById('stage');
+  const stage = document.querySelector('[data-dna-preview]') || document.getElementById('stage');
+  const canvas = (stage && stage.querySelector('#bokeh')) || document.getElementById('bokeh');
   if (!canvas || !stage) return;
   const ctx = canvas.getContext('2d');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');

@@ -1,6 +1,8 @@
-"""Browser checks for the Life Atlas DNA Double Helix lesson, including the folded-in extras.
+"""Browser checks for the Life Atlas DNA Double Helix lesson and the Genetics Laboratory preview of the same helix.
 
     python3 science/biology/genetics/dna/browser_check.py http://127.0.0.1:PORT [shots_dir]
+
+Also covers /science/biology/genetics/ at 1440x900 and 390x844 (WebGL2, software fallback, reduced motion).
 
 Serve the repo root first (python3 -m http.server PORT --bind 127.0.0.1). Runs Chromium (/usr/bin/google-chrome,
 SwiftShader) at 1440x900 and 390x844, with WebGL2 and with WebGL2 blocked (software rasterizer fallback), plus a
@@ -160,6 +162,79 @@ async def run(b, label, vp, mobile, webgl=True, reduced=False, depth=None):
         await pg.screenshot(path=f'{SHOTS}/{label}-full.png', full_page=True)
     await ctx.close()
 
+
+GENETICS = BASE + '/science/biology/genetics/'
+
+async def run_genetics(b, label, vp, mobile, webgl=True, reduced=False):
+    ctx = await b.new_context(viewport=vp, device_scale_factor=2 if mobile else 1, is_mobile=mobile, has_touch=mobile,
+                              reduced_motion='reduce' if reduced else 'no-preference')
+    if not webgl: await ctx.add_init_script(NO_WEBGL)
+    pg = await ctx.new_page(); errs = []; remote = []
+    pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.on('request', lambda r: remote.append(r.url) if not r.url.startswith(BASE) and not r.url.startswith('data:') else None)
+    await pg.goto(GENETICS, wait_until='networkidle')
+    await pg.wait_for_function("document.getElementById('helix-status') && /original (3D )?geometry/.test(document.getElementById('helix-status').textContent)", timeout=60000)
+    await pg.locator('#dna-preview').scroll_into_view_if_needed()
+    await pg.wait_for_timeout(200)
+    await pg.evaluate("window.__dnaPreview && !matchMedia('(prefers-reduced-motion: reduce)').matches && __dnaPreview.setPlay(true)")
+    P = f'{label}: '
+    status = await pg.text_content('#helix-status')
+    ok(P + 'Genetics preview rendered the lesson helix', True, status)
+    ok(P + ('software 3D fallback in use' if not webgl else 'WebGL2 renderer in use'), ('software' in status) != webgl, status)
+    ok(P + 'robots + googlebot noindex', await pg.evaluate("!!document.querySelector('meta[name=robots][content*=noindex]') && !!document.querySelector('meta[name=googlebot][content*=noindex]')"))
+    ok(P + 'preview hook present', await pg.evaluate("!!document.querySelector('[data-dna-preview]') && !!window.__dnaPreview"))
+    ok(P + 'no lesson tour/quiz/pairing UI', await pg.evaluate("!document.getElementById('tour-next') && !document.getElementById('question') && !document.getElementById('pairing')"))
+    v = await pg.evaluate('__dnaPreview.view()')
+    if reduced:
+        ok(P + 'preview still under reduced motion', not v['play'], str(v))
+    else:
+        ok(P + 'preview autorotates', v['play'] and v['preview'], str(v))
+        y0 = v['yaw']
+        try:
+            await pg.wait_for_function(f"Math.abs((__dnaPreview.view().yaw) - {y0}) > 0.01", timeout=6000)
+        except Exception:
+            pass
+        y1 = (await pg.evaluate('__dnaPreview.view()'))['yaw']
+        ok(P + 'preview yaw advances while autorotating', abs(y1 - y0) > 0.01, f'{y0}->{y1}')
+    st = await pg.evaluate('window.DNA_BACKDROP && DNA_BACKDROP.stats()')
+    ok(P + 'bokeh backdrop present', bool(st), str(st))
+    if st and not reduced:
+        cap = (38, 120, 1) if mobile else (100, 300, 1)
+        ok(P + 'backdrop particle/DPR caps', st['bokeh'] <= cap[0] and st['dust'] <= cap[1] and st['dpr'] <= cap[2], str(st))
+        ok(P + 'backdrop animating', st['animating'])
+    elif st and reduced:
+        ok(P + 'backdrop still under reduced motion', not st['animating'], str(st))
+    # layers
+    await pg.uncheck('#bonds'); await pg.wait_for_timeout(50)
+    ok(P + 'bond layer toggle still works', not await pg.is_checked('#bonds'))
+    await pg.check('#bonds')
+    # rotate button
+    y0 = (await pg.evaluate('__dnaPreview.view()'))['yaw']
+    await pg.click('#right')
+    y1 = (await pg.evaluate('__dnaPreview.view()'))['yaw']
+    ok(P + 'rotate button turns the preview', abs(y1 - y0) > 0.1, f'{y0}->{y1}')
+    # click opens the lesson
+    await pg.evaluate("document.getElementById('model').scrollIntoView({block:'center'})")
+    async with pg.expect_navigation(timeout=15000):
+        box = await pg.locator('#model').bounding_box()
+        await pg.mouse.click(box['x'] + box['width'] * .5, box['y'] + box['height'] * .5)
+    ok(P + 'clicking the preview opens the DNA lesson', '/science/biology/genetics/dna' in pg.url, pg.url)
+    await pg.go_back(wait_until='networkidle')
+    await pg.wait_for_function("window.__dnaPreview && /original (3D )?geometry/.test(document.getElementById('helix-status').textContent)", timeout=60000)
+    # visible link too
+    href = await pg.get_attribute('.dna-preview-open', 'href')
+    ok(P + 'visible open-lesson link', href and href.endswith('/science/biology/genetics/dna/'), href)
+    ok(P + 'no horizontal overflow', await pg.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'))
+    foreign = [u for u in remote if not u.startswith(BASE) and not u.startswith('blob:') and 'google-chrome' not in u]
+    ok(P + 'no requests to another host', not foreign, ' '.join(foreign[:3]))
+    ok(P + 'no console errors or exceptions', not errs, ' | '.join(errs[:3]))
+    if SHOTS and not reduced:
+        await pg.evaluate('scrollTo(0,0)'); await pg.wait_for_timeout(200)
+        await pg.screenshot(path=f'{SHOTS}/genetics-{label}.png')
+        await pg.locator('#dna-preview').screenshot(path=f'{SHOTS}/genetics-{label}-stage.png')
+    await ctx.close()
+
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
@@ -170,6 +245,12 @@ async def main():
         await run(b, 'phone-software', M, True, webgl=False)
         await run(b, 'desktop-reduced', D, False, reduced=True)
         await run(b, 'phone-depth4', M, True, depth=4)
+        await run_genetics(b, 'desktop', D, False)
+        await run_genetics(b, 'phone', M, True)
+        await run_genetics(b, 'desktop-software', D, False, webgl=False)
+        await run_genetics(b, 'phone-software', M, True, webgl=False)
+        await run_genetics(b, 'desktop-reduced', D, False, reduced=True)
+        await run_genetics(b, 'phone-reduced', M, True, reduced=True)
         await b.close()
     bad = [r for r in results if not r[1]]
     print(f'{len(results) - len(bad)}/{len(results)} checks passed')
