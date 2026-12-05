@@ -873,5 +873,53 @@
         "answer": "Folding studies need time-dependent experimental or appropriately validated simulation evidence; affinity requires measurements under specified conditions, model selection and uncertainty. Neither follows from a static ribbon."
       }
     ]
+  },
+  {
+    "id": "cellular-metabolism",
+    "title": "Cellular Metabolism and ATP",
+    "url": "/science/biology/metabolism/",
+    "subject": "Science",
+    "vocabulary": [
+      "ATP",
+      "ADP",
+      "mitochondrion",
+      "proton",
+      "gradient",
+      "ATP synthase",
+      "glycolysis",
+      "oxidative phosphorylation"
+    ],
+    "levels": [
+      {
+        "explanation": "Living cells use ATP to help do work. In many cells, tiny machines in mitochondria help make ATP again after it is used.",
+        "quest": "Find ATP synthase in the membrane picture and select it.",
+        "answer": "ATP synthase is the machine with a membrane-embedded region and a head facing the matrix. Its shape and colors are illustrative."
+      },
+      {
+        "explanation": "ATP contains adenine, ribose and three phosphate groups. When ATP is hydrolyzed to ADP and inorganic phosphate, the reaction can be coupled to cellular work.",
+        "quest": "Use the molecule controls to show hydrolysis. What changes?",
+        "answer": "The terminal phosphate is shown separated as inorganic phosphate. ADP has two phosphate groups; the diagram is not a molecular reaction mechanism."
+      },
+      {
+        "explanation": "Electron transport pumps protons across the inner mitochondrial membrane at complexes I, III and IV. Complex II supplies electrons but does not pump protons. The electrochemical gradient can drive ATP synthase as protons return to the matrix.",
+        "quest": "Toggle the proton flow demonstration. Which way do the protons return through ATP synthase?",
+        "answer": "From the intermembrane-space side toward the matrix. The animation shows the direction, not measured trajectories or rates."
+      },
+      {
+        "explanation": "Complete glucose oxidation produces ATP equivalents directly and via electron carriers. Different ways of transferring cytosolic NADH electrons can change conventional ATP yield estimates; actual cells vary.",
+        "quest": "Compare the two shuttles in the aerobic scenario and then select glycolysis with lactate fermentation.",
+        "answer": "The model gives 32 or 30 ATP equivalents per glucose for the two aerobic shuttles, and 2 for glycolysis with lactate fermentation. Fermentation regenerates NAD⁺ without extra ATP."
+      },
+      {
+        "explanation": "The downhill proton energy per mole is FΔψ+RT ln(10)ΔpH, with Δψ=ψ outside−ψ matrix and ΔpH=pH matrix−pH outside. Multiplying by the effective proton-to-ATP ratio and subtracting the selected synthesis demand gives the energy margin.",
+        "quest": "At 310 K, Δψ=150 mV, ΔpH=0.5, ratio 3, and demand 50 kJ/mol, decide whether ideal forward coupling is favorable.",
+        "answer": "Available proton energy is about 17.45 kJ/mol H⁺, or 52.34 kJ/mol ATP at ratio 3. The margin is about +2.34 kJ/mol. This permits ideal forward synthesis thermodynamically; it does not predict rate."
+      },
+      {
+        "explanation": "The membrane scene, ATP-equivalent bookkeeping, transformed Gibbs-energy approximation, and ideal coupling calculation are separate models. They omit dynamic respiration, proton leaks, membrane transport costs, pH/Mg-dependent speciation and kinetic constraints.",
+        "quest": "What additional measurements and model terms would be required to predict ATP production in a particular mitochondrion?",
+        "answer": "Measure membrane potential, pH gradient, oxygen consumption, substrate and nucleotide concentrations, coupling stoichiometry, transport and proton leak, then use a calibrated kinetic model with uncertainty. A positive energy margin is insufficient to determine a production rate."
+      }
+    ]
   }
 ]
