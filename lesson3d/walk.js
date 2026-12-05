@@ -21,11 +21,11 @@
 // Three.js is the copy vendored in /tour/vendor. Nothing is sent anywhere.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { createSolid } from './walk-solid.js?v=20261205v2';
+import { createSolid } from './walk-solid.js?v=20261205pub';
 
 const world = (await import(document.documentElement.dataset.world)).default;
 let config = null;
-try { config = (await import(new URL('walk-config.js?v=20261205v2', world.dir).href)).default; } catch { config = null; }
+try { config = (await import(new URL('walk-config.js?v=20261205pub', world.dir).href)).default; } catch { config = null; }
 const host = document.getElementById('pano');
 if (config && host && window.WebGLRenderingContext) setup();
 
