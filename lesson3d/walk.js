@@ -19,7 +19,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const world = (await import(document.documentElement.dataset.world)).default;
 let config = null;
-try { config = (await import(new URL('walk-config.js', world.dir).href)).default; } catch { config = null; }
+try { config = (await import(new URL('walk-config.js?v=20261204walk', world.dir).href)).default; } catch { config = null; }
 const host = document.getElementById('pano');
 if (config && host && window.WebGLRenderingContext) setup();
 
