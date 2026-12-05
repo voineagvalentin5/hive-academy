@@ -1,0 +1,23 @@
+{
+  "core_assertions": 4723,
+  "method": "Equivalent JavaScript core test executed twice, including read-back; module syntax parsed and static DOM ids matched. Simulated DOM with mock Canvas executed 18 scripted interaction checks; no real browser pixels. Two controls were exercised without a strong independent visual assertion.",
+  "simulated_checks": 18,
+  "scope": [
+    "mitosis stage counts",
+    "meiosis stage counts",
+    "orientation",
+    "chromosome selection",
+    "replication accounting",
+    "assortment",
+    "quiz"
+  ],
+  "pending": [
+    "real browser rendering and touch interaction",
+    "mobile layout",
+    "visual comparison against DNA lesson",
+    "keyboard and assistive technology",
+    "physical Quest",
+    "offline hosting",
+    "Blender"
+  ]
+}
