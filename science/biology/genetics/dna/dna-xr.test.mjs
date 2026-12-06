@@ -23,25 +23,31 @@ function load() {
 const { data, count } = load();
 ok(count === 149760, 'model vertex count matches the lesson');
 
-// 1. Layout: life-size, chest height, about a metre ahead
-let lo = Infinity, hi = -Infinity, wide = 0;
+// 1. Layout: bigger default (1.2–1.5 m tall), chest height, 1–1.3 m ahead
+ok(Math.abs(X.heightOf(X.SCALE.min) - 0.3) < 1e-3 && Math.abs(X.heightOf(X.SCALE.max) - 3) < 1e-3, 'scale range is 0.3–3 m tall');
+ok(X.heightOf(X.SCALE.default) >= 1.2 && X.heightOf(X.SCALE.default) <= 1.5, `default height is 1.2–1.5 m (${X.heightOf(X.SCALE.default).toFixed(2)} m)`);
+ok(X.LAYOUT.scale === X.SCALE.default, 'LAYOUT.scale is the default');
+let lo = Infinity, hi = -Infinity;
 const M = X.modelMatrix(0, 0);
-for (let i = 0; i < data.length; i += 14 * 97) { const w = X.applyPoint(M, [data[i], data[i + 1], data[i + 2]]); lo = Math.min(lo, w[1]); hi = Math.max(hi, w[1]); wide = Math.max(wide, Math.hypot(w[0], w[2] + 1)); }
-ok(hi - lo > 0.5 && hi - lo < 0.75, `helix is ~0.6 m tall in VR (${(hi - lo).toFixed(2)} m)`);
-ok(lo > 0.85 && hi < 1.65, 'helix sits around chest height on a local-floor space');
-ok(wide < 0.15 && Math.abs(X.LAYOUT.center[2] + 1) < 0.01, 'helix is ~1 m in front of the user and ~0.22 m wide');
+for (let i = 0; i < data.length; i += 14 * 97) { const w = X.applyPoint(M, [data[i], data[i + 1], data[i + 2]]); lo = Math.min(lo, w[1]); hi = Math.max(hi, w[1]); }
+ok(Math.abs((hi - lo) - X.heightOf(X.SCALE.default)) < 0.02, `placed helix matches the default height (${(hi - lo).toFixed(2)} m)`);
+ok(lo > 0.45 && hi < 2.15 && Math.abs((lo + hi) / 2 - 1.25) < 0.03, 'helix is centred at chest height and does not force a crane of the neck');
+ok(Math.abs(X.LAYOUT.center[2]) >= 1 && Math.abs(X.LAYOUT.center[2]) <= 1.3, 'helix centre is 1–1.3 m in front of the user');
 
 // 2. rayToModel inverts modelMatrix
 for (const [yaw, pitch] of [[0, 0], [0.7, -0.4], [2.5, 1.1]]) {
-  const Mm = X.modelMatrix(yaw, pitch), p = [0.3, -1.2, 0.8], w = X.applyPoint(Mm, p), r = X.rayToModel(w, [0, 0, -1], yaw, pitch);
-  ok(r.o.every((v, k) => Math.abs(v - p[k]) < 1e-5), `model inverse round-trips at yaw ${yaw}, pitch ${pitch}`);
+  for (const sc of [X.SCALE.min, X.SCALE.default, X.SCALE.max]) {
+    const Mm = X.modelMatrix(yaw, pitch, X.LAYOUT.center, sc), p = [0.3, -1.2, 0.8], w = X.applyPoint(Mm, p), r = X.rayToModel(w, [0, 0, -1], yaw, pitch, X.LAYOUT.center, sc);
+    ok(r.o.every((v, k) => Math.abs(v - p[k]) < 1e-5), `model inverse round-trips at yaw ${yaw}, pitch ${pitch}, scale ${sc.toFixed(3)}`);
+  }
 }
 
 // 3. Picking on the real geometry
 const head = [0, 1.25, 0];
-let r = X.rayToModel(head, [0, 0, -1], 0, 0), hit = X.pickTriangle(data, 7, r.o, r.d);
-ok(hit && hit.part && hit.pair >= 1 && hit.pair <= 18, `a straight-ahead ray hits a part (${hit && hit.part} pair ${hit && hit.pair})`);
-ok(hit.t * X.LAYOUT.scale > 0.85 && hit.t * X.LAYOUT.scale < 1.15, 'hit distance is about one metre');
+const ahead = [0.16, 0, -1], an = Math.hypot(...ahead);
+let r = X.rayToModel(head, ahead.map((v) => v / an), 0, 0), hit = X.pickTriangle(data, 7, r.o, r.d);
+ok(hit && hit.part && hit.pair >= 1 && hit.pair <= 18, `a ray toward the helix hits a part (${hit && hit.part} pair ${hit && hit.pair})`);
+ok(hit.t * X.SCALE.default > 0.7 && hit.t * X.SCALE.default < 1.3, `hit distance at the default size is about a metre (${(hit.t * X.SCALE.default).toFixed(2)} m)`);
 ok(X.pickTriangle(data, 0, r.o, r.d) === null, 'hidden layers are not pickable');
 const noBases = X.pickTriangle(data, 1, r.o, r.d);
 ok(!noBases || noBases.role === 1 || noBases.role === 2 || noBases.role === 5, 'with only the backbone shown, only backbone parts are picked');
@@ -59,6 +65,10 @@ for (const role of [1, 2, 3, 4, 5]) {
   }
 }
 ok(['sugar', 'phosphate', 'base_pair', 'hydrogen_bonds', 'nucleotide'].every((p) => seen.has(p)), `all five part kinds are pickable in VR (${[...seen].join(', ')})`);
+for (const sc of [X.SCALE.min, X.SCALE.default, X.SCALE.max]) {
+  const rr = X.rayToModel(head, [0, 0, -1], 0, 0, X.LAYOUT.center, sc), h = X.pickTriangle(data, 7, rr.o, rr.d);
+  ok(h && h.part && h.pair >= 1, `picking stays accurate at ${X.heightOf(sc).toFixed(2)} m (${h && h.part})`);
+}
 
 // 4. Panel buttons: every button is hit by a ray aimed at its centre, and big enough to pinch
 const eye = [0, 1.6, 0];
@@ -68,8 +78,8 @@ for (const b of X.PANEL_BUTTONS) {
   const hM = (b.h / X.LAYOUT.panel.px[1]) * X.LAYOUT.panel.h, wM = (b.w / X.LAYOUT.panel.px[0]) * X.LAYOUT.panel.w;
   ok(hM >= 0.05 && wM >= 0.05, `panel button ${b.id} is at least 5 cm square (${(wM * 100).toFixed(1)}×${(hM * 100).toFixed(1)} cm)`);
 }
-ok(X.PANEL_BUTTONS.map((b) => b.id).join() === 'A,T,G,C,labels,exit', 'panel has A, T, G, C, Labels and Exit VR');
-ok(X.rayQuad(X.panelQuad(), [0.62, 1.25, -2], [0, 0, 1]) === null, 'panel only answers from the front');
+ok(X.PANEL_BUTTONS.map((b) => b.id).join() === 'smaller,larger,reset-size,A,T,G,C,labels,exit', 'panel has −, +, Reset size, A, T, G, C, Labels and Exit VR');
+const qFront = X.panelQuad(); ok(X.rayQuad(qFront, [qFront.pos[0] - qFront.f[0], qFront.pos[1], qFront.pos[2] - qFront.f[2]], qFront.f) === null, 'panel only answers from the front');
 
 // 5. Depth text on the floating panel comes from parts.js at the chosen depth
 const st = { highlight: true, selected: 'sugar', pair: 8, strand: 0, bases: [] };
@@ -106,4 +116,26 @@ ok(dna.includes('window.__dnaData={data:data.data,count:data.count}'), 'lesson s
 for (const [name, html] of [['lesson', lesson], ['genetics', gen]]) ok(/<meta name="robots" content="noindex,nofollow">/.test(html) && !/googletagmanager|gtag\(|analytics/i.test(html), name + ' stays noindex with no trackers');
 ok(lesson.includes('id="hive-depth"') && gen.includes('id="hive-depth"'), 'compact depth banner host kept on both pages');
 ok(/html\.is-quest[^{]*\.legend \.legend-btn[^{]*\{min-height:44px;min-width:44px\}/.test(read('dna.css')), 'Quest 2D: legend and controls get 44px targets');
+
+// 10. Scale: default, clamp, two-hand pinch, buttons, labels, panel placement, face clearance
+ok(X.clampScale(0, X.SCALE.default) === X.SCALE.min && X.clampScale(99, X.SCALE.default) === X.SCALE.max, 'scale clamps to 0.3 m and 3 m');
+ok(Math.abs(X.scaleFromPinch(0.3, X.SCALE.default, 0.3 * X.SCALE.step) - X.SCALE.default * X.SCALE.step) < 1e-9, 'two-hand pull-apart scales by the change in hand distance');
+ok(Math.abs(X.scaleFromPinch(0.4, X.SCALE.default, 0.4 / X.SCALE.step) - X.SCALE.default / X.SCALE.step) < 1e-9, 'two-hand pinch-together shrinks by the same rule');
+const far = X.scaleFromPinch(0.2, X.SCALE.default, 8);
+ok(Math.abs(far - X.SCALE.max) < 1e-9, 'two-hand scaling cannot pass the 3 m cap');
+const tiny = X.scaleFromPinch(0.8, X.SCALE.default, 0.01);
+ok(Math.abs(tiny - X.SCALE.min) < 1e-9, 'two-hand scaling cannot pass the 0.3 m floor');
+const close = [0, 1.6, -0.55], c0 = X.LAYOUT.center, grown = X.clampScale(X.SCALE.max, X.SCALE.default, close, c0);
+ok(X.radiusOf(grown) + X.SCALE.faceClearance <= Math.hypot(close[0] - c0[0], close[2] - c0[2]) + 1e-6 && grown < X.SCALE.max, 'scale-up stops before the helix grows into the viewer\'s face');
+const inside = [0.12, 1.6, c0[2]], held = X.clampScale(X.SCALE.min, X.SCALE.max, inside, c0);
+ok(X.radiusOf(held) >= Math.hypot(inside[0] - c0[0], inside[2] - c0[2]) + X.SCALE.faceClearance - 1e-6 && held > X.SCALE.min, 'scale-down stops before the inner wall shrinks onto a viewer standing inside');
+const lsMin = X.labelSize(X.SCALE.min), lsDef = X.labelSize(X.SCALE.default), lsMax = X.labelSize(X.SCALE.max);
+ok(lsMin.w < lsDef.w && lsDef.w < lsMax.w && lsMin.w >= 0.14 && lsMax.w <= 0.4, 'labels scale softly and stay in a readable range');
+const atMax = X.panelPlacement(X.SCALE.max), rMax = X.radiusOf(X.SCALE.max);
+ok(Math.hypot(atMax[0] - c0[0], atMax[2] - c0[2]) >= rMax + X.LAYOUT.panel.w / 2, 'at 3 m the panel sits clear of the grown helix');
+ok(atMax[0] > X.panelPlacement(X.SCALE.default)[0], 'the panel moves aside as the helix grows');
+ok(/Reset size|both hands/.test(X.panelCopy({ highlight: false, bases: [] }, 1).body), 'idle panel explains two-hand resize and Reset size');
+ok(xrSrc.includes('scaleFromPinch') && xrSrc.includes("setScale(scaleFromPinch(") && xrSrc.includes("'hands'"), 'two-hand pinch/grip drives scale in the session');
+ok(xrSrc.includes("id === 'smaller'") && xrSrc.includes("id === 'larger'") && xrSrc.includes("id === 'reset-size'"), 'panel −, + and Reset size buttons change the scale');
+ok(xrSrc.includes('scale: S.scale') && xrSrc.includes("st.scale != null"), 'scale is carried out of VR and restored on re-enter');
 console.log(`${n} VR checks passed`);

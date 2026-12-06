@@ -77,6 +77,70 @@ async def lesson(b, iw):
     check(stereo['w'] > 100 and stereo['h'] > 100, f"lesson: XR canvas is presented by the runtime ({stereo['w']}x{stereo['h']})")
     center = await pg.evaluate("__dnaXR.helixCenter()")
     if SHOTS: await pg.screenshot(path=f'{SHOTS}/vr-emulated-enter.png')
+    if SHOTS: await pg.screenshot(path=f'{SHOTS}/vr-scale-default.png')
+    h0 = (await pg.evaluate(STATE))['height']
+    check(1.2 <= h0 <= 1.5, f'lesson VR: default helix is 1.2–1.5 m tall ({h0:.2f} m)')
+
+    # panel buttons: −, +, Reset size
+    await tap(pg, 'controller', [0.2, 1.4, -0.2], await pg.evaluate("__dnaXR.panelButtonWorld('larger')"))
+    h1 = (await pg.evaluate(STATE))['height']
+    check(h1 > h0 * 1.1 and (await pg.evaluate(STATE))['lastButton'] == 'larger', f'lesson VR: + button grows the helix ({h0:.2f} → {h1:.2f} m)')
+    await tap(pg, 'controller', [0.2, 1.4, -0.2], await pg.evaluate("__dnaXR.panelButtonWorld('smaller')"))
+    h2 = (await pg.evaluate(STATE))['height']
+    check(abs(h2 - h0) < 0.05, f'lesson VR: − button shrinks it back ({h1:.2f} → {h2:.2f} m)')
+    # two-hand pinch/grip: hold both triggers and pull the controllers apart
+    async def place(hand, pos):
+        await pg.evaluate("([hand, pos]) => { const c = window.__xrDevice.controllers[hand]; c.position.set(pos[0], pos[1], pos[2]); }", [hand, pos])
+    await place('left', [-0.15, 1.3, -0.45]); await place('right', [0.15, 1.3, -0.45]); await frames(pg, 3)
+    await pg.evaluate("() => { const d = window.__xrDevice; d.controllers.left.updateButtonValue('trigger', 1); d.controllers.right.updateButtonValue('trigger', 1); }")
+    await frames(pg, 4)
+    sHands = await pg.evaluate(STATE)
+    await place('left', [-0.40, 1.3, -0.45]); await place('right', [0.40, 1.3, -0.45]); await frames(pg, 8)
+    sApart = await pg.evaluate(STATE)
+    check(sApart['height'] > sHands['height'] * 1.4, f"lesson VR: two-hand pull-apart grows the helix ({sHands['height']:.2f} → {sApart['height']:.2f} m)")
+    await place('left', [-0.18, 1.3, -0.45]); await place('right', [0.18, 1.3, -0.45]); await frames(pg, 8)
+    sTogether = await pg.evaluate(STATE)
+    check(sTogether['height'] < sApart['height'] * 0.85, f"lesson VR: two-hand pinch-together shrinks it ({sApart['height']:.2f} → {sTogether['height']:.2f} m)")
+    await pg.evaluate("() => { const d = window.__xrDevice; d.controllers.left.updateButtonValue('trigger', 0); d.controllers.right.updateButtonValue('trigger', 0); }")
+    await frames(pg, 3)
+    await tap(pg, 'controller', [0.2, 1.4, -0.2], await pg.evaluate("__dnaXR.panelButtonWorld('reset-size')"))
+    hR = (await pg.evaluate(STATE))['height']
+    check(abs(hR - h0) < 0.03, f'lesson VR: Reset size returns to the default ({hR:.2f} m)')
+
+    # clamp at both ends, with screenshots
+    await pg.evaluate("__dnaXR.setScale(0.001)"); await frames(pg, 6)
+    hMin = (await pg.evaluate(STATE))['height']
+    check(abs(hMin - 0.3) < 0.02, f'lesson VR: scale clamps at 0.3 m ({hMin:.2f} m)')
+    if SHOTS:
+        await pg.evaluate(AIM, ['controller', [0.15, 1.3, -0.3], await pg.evaluate("__dnaXR.panelButtonWorld('reset-size')")])
+        await frames(pg, 4)
+        await pg.screenshot(path=f'{SHOTS}/vr-scale-min.png')
+    await pg.evaluate("__dnaXR.setScale(99)"); await frames(pg, 6)
+    hMax = (await pg.evaluate(STATE))['height']
+    check(abs(hMax - 3.0) < 0.05, f'lesson VR: scale clamps at 3 m ({hMax:.2f} m)')
+    # picking still works at max size (aim off the hollow core; the 3 m helix is a much larger target)
+    center = await pg.evaluate("__dnaXR.helixCenter()")
+    before = (await pg.evaluate(STATE))['picks']
+    picked = False
+    for dx, dy in ((0.35, 0.0), (-0.35, 0.0), (0.25, 0.2), (0.45, -0.15), (0.0, 0.4)):
+        await tap(pg, 'controller', [0.02, 1.3, -0.2], [center[0] + dx, center[1] + dy, center[2]])
+        if (await pg.evaluate(STATE))['picks'] > before:
+            picked = True
+            break
+    check(picked, 'lesson VR: picking still works at the 3 m size')
+    if SHOTS:
+        await pg.evaluate(AIM, ['controller', [0.2, 1.4, -0.2], await pg.evaluate("__dnaXR.panelButtonWorld('reset-size')")])
+        await frames(pg, 4)
+        await pg.screenshot(path=f'{SHOTS}/vr-scale-max.png')
+    # carry the scale through Exit and re-enter
+    await pg.evaluate("__dnaXR.exit()")
+    await pg.wait_for_function("!__dnaXR.state().presenting", timeout=10000)
+    await pg.click('#enter-vr')
+    await pg.wait_for_function("window.__dnaXR && __dnaXR.state().presenting && __dnaXR.state().frames > 2", timeout=20000)
+    hBack = (await pg.evaluate(STATE))['height']
+    check(abs(hBack - hMax) < 0.05, f'lesson VR: the 3 m scale is kept after Exit and re-enter ({hBack:.2f} m)')
+    await tap(pg, 'controller', [0.2, 1.4, -0.2], await pg.evaluate("__dnaXR.panelButtonWorld('reset-size')"))
+    check(abs((await pg.evaluate(STATE))['height'] - h0) < 0.03, 'lesson VR: Reset size after re-enter restores the default')
 
     # pick with a controller trigger: aim from just in front of the user at the helix
     frm = [0.02, 1.3, -0.35]
@@ -137,7 +201,7 @@ async def lesson(b, iw):
     if SHOTS: await pg.screenshot(path=f'{SHOTS}/after-exit-lesson.png')
     # re-enter works
     await pg.click('#enter-vr')
-    await pg.wait_for_function("__dnaXR.state().presenting && __dnaXR.state().entered === 2", timeout=20000)
+    await pg.wait_for_function("__dnaXR.state().presenting && __dnaXR.state().entered >= 2", timeout=20000)
     await pg.evaluate("__dnaXR.exit()"); await pg.wait_for_function("!__dnaXR.state().presenting", timeout=10000)
     check(True, 'lesson VR: can enter a second time and exit again')
     fps = (await pg.evaluate(STATE))['fps']
@@ -169,6 +233,12 @@ async def genetics(b, iw):
         s = await pg.evaluate(STATE)
         if s['picks'] > before: got = s; break
     check(got is not None and pg.url == url, f"genetics VR: picking a part shows it on the panel instead of leaving the page ({got and got['lastPick']})")
+    gh0 = (await pg.evaluate(STATE))['height']
+    check(1.2 <= gh0 <= 1.5, f'genetics VR: default helix is 1.2–1.5 m tall ({gh0:.2f} m)')
+    await tap(pg, 'controller', [0.2, 1.4, -0.2], await pg.evaluate("__dnaXR.panelButtonWorld('larger')"))
+    check((await pg.evaluate(STATE))['height'] > gh0 * 1.1, 'genetics VR: + button grows the helix')
+    await tap(pg, 'controller', [0.2, 1.4, -0.2], await pg.evaluate("__dnaXR.panelButtonWorld('reset-size')"))
+    check(abs((await pg.evaluate(STATE))['height'] - gh0) < 0.03, 'genetics VR: Reset size restores the default')
     await tap(pg, 'controller', [0.2, 1.4, -0.2], await pg.evaluate("__dnaXR.panelButtonWorld('G')"))
     check((await pg.evaluate("__dnaPreview.view().bases")) == ['G'], 'genetics VR: panel G highlights guanine on the shared viewer')
     if SHOTS: await pg.screenshot(path=f'{SHOTS}/vr-emulated-genetics.png')

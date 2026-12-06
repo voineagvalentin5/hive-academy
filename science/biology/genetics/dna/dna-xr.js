@@ -2,9 +2,10 @@
    Used by the DNA lesson and the Genetics preview. Shown only when navigator.xr reports immersive-vr
    (Meta Quest browser, other WebXR headsets). Raw WebGL2, no libraries, no network requests:
    the geometry is the same parsed model.glb the 2D viewer already loaded (passed in by getData()).
-   Comfort: the helix stands still at chest height about 1 m ahead; nothing moves the camera.
-   Input: pinch (hands) or trigger (controllers) on a part = pick; pinch/trigger/grip and move = turn.
-   The floating panel shows the part and the depth text from parts.js, plus A/T/G/C, Labels and Exit VR. */
+   Comfort: the helix stands still at chest height about 1.15 m ahead, 1.35 m tall by default (scalable 0.3–3 m); nothing moves the camera.
+   Input: pinch (hands) or trigger (controllers) on a part = pick; pinch/trigger/grip and move = turn;
+   two-hand pinch or grip, pulling apart or together, resizes it (also −, + and Reset size on the panel).
+   The floating panel shows the part and the depth text from parts.js, plus A/T/G/C, size controls, Labels and Exit VR. */
 import * as P from './parts.js';
 
 const DEPTH_KEY = 'hive-academy-learning-depth-v1';
@@ -13,17 +14,29 @@ export const PART_ROLE = { sugar: 1, phosphate: 2, base_pair: 3, hydrogen_bonds:
 export const DEFAULTS = { base_pair: [13, -1], sugar: [8, 0], phosphate: [5, 0], hydrogen_bonds: [9, -1], nucleotide: [7, 1] };
 /* World layout in metres, local-floor space (y = 0 is the floor). Model units are ~nm; the helix is
    ~6.1 units tall, so 0.1 m/unit makes it ~0.61 m tall and ~0.22 m wide: arm's-length, life-size feel. */
+/* Model-space extents of the 18-pair helix (metres once multiplied by scale). */
+export const MODEL_SPAN_Y = 6.13942;
+export const MODEL_RADIUS = 1.09195;
+export const SCALE = {
+  default: 1.35 / 6.13942, // ~1.35 m tall, in the 1.2–1.5 m range
+  min: 0.30 / 6.13942,     // 0.30 m: a compact table-top size
+  max: 3.00 / 6.13942,     // 3.00 m: walk around and inside
+  step: 1.25,              // − / + button factor
+  faceClearance: 0.18,     // metres of space kept between the surface and the viewer's head
+};
 export const LAYOUT = {
-  scale: 0.1,
-  center: [0, 1.25, -1.0],
-  panel: { center: [0.62, 1.25, -0.82], w: 0.6, h: 0.45, px: [1024, 768] },
-  label: { w: 0.2, h: 0.05, px: [512, 128] },
+  scale: 1.35 / 6.13942,
+  center: [0, 1.25, -1.15], // chest height, 1.15 m in front (still in the 1–1.3 m range)
+  panel: { center: [0.78, 1.25, -0.70], w: 0.62, h: 0.54, px: [1024, 900] },
+  label: { w: 0.22, h: 0.055, px: [512, 128] },
   noFloorDrop: 1.55, // with a plain 'local' space (origin at the head) the whole scene moves down by this
 };
 export const PANEL_BUTTONS = [
-  { id: 'A', x: 32, y: 620, w: 104, h: 112 }, { id: 'T', x: 148, y: 620, w: 104, h: 112 },
-  { id: 'G', x: 264, y: 620, w: 104, h: 112 }, { id: 'C', x: 380, y: 620, w: 104, h: 112 },
-  { id: 'labels', x: 508, y: 620, w: 230, h: 112 }, { id: 'exit', x: 762, y: 620, w: 230, h: 112 },
+  { id: 'smaller', x: 32, y: 548, w: 140, h: 108 }, { id: 'larger', x: 184, y: 548, w: 140, h: 108 },
+  { id: 'reset-size', x: 336, y: 548, w: 300, h: 108 },
+  { id: 'A', x: 32, y: 672, w: 104, h: 108 }, { id: 'T', x: 148, y: 672, w: 104, h: 108 },
+  { id: 'G', x: 264, y: 672, w: 104, h: 108 }, { id: 'C', x: 380, y: 672, w: 104, h: 108 },
+  { id: 'labels', x: 508, y: 672, w: 230, h: 108 }, { id: 'exit', x: 762, y: 672, w: 230, h: 108 },
 ];
 export const QUEST_CAPS = { bokeh: 34, dust: 120 }; // same caps backdrop.js uses on small screens and Quest
 const GRAB_GAIN = 5.0, MOVE_EPS = 0.02, STICK_SPEED = 1.6;
@@ -42,6 +55,47 @@ export function baseMasks(bases) {
   for (let i = 0; i < P.SEQ.length; i++) { if (set.has(P.SEQ[i])) m[0] |= 1 << i; if (set.has(P.PAIR[P.SEQ[i]])) m[1] |= 1 << i; }
   return m;
 }
+export function heightOf(scale) { return scale * MODEL_SPAN_Y; }
+export function radiusOf(scale) { return scale * MODEL_RADIUS; }
+/* Clamp a requested scale to [min, max] and keep the helix from growing or shrinking through the viewer's face. */
+export function clampScale(requested, scale0, head = [0, 1.6, 0], center = LAYOUT.center) {
+  let s = Math.max(SCALE.min, Math.min(SCALE.max, requested));
+  const dist = Math.hypot((head[0] || 0) - center[0], (head[2] || 0) - center[2]);
+  const r0 = radiusOf(scale0);
+  if (requested > scale0 && dist >= r0) {
+    const maxR = dist - SCALE.faceClearance;
+    if (maxR <= r0) return scale0;
+    s = Math.min(s, maxR / MODEL_RADIUS);
+  } else if (requested < scale0 && dist < r0) {
+    const minR = dist + SCALE.faceClearance;
+    if (minR >= r0) return scale0;
+    s = Math.max(s, minR / MODEL_RADIUS);
+  }
+  return Math.max(SCALE.min, Math.min(SCALE.max, s));
+}
+/* Two-hand pinch/grip: scale is the start scale times the change in hand distance, then clamped. */
+export function scaleFromPinch(startDist, startScale, currentDist, head, center) {
+  return clampScale(startScale * (currentDist / Math.max(1e-4, startDist)), startScale, head, center);
+}
+/* Labels grow and shrink softly with the helix so they stay readable without covering it. */
+export function labelSize(scale) {
+  const k = Math.min(1.7, Math.max(0.7, Math.pow(scale / SCALE.default, 0.55)));
+  return { w: LAYOUT.label.w * k, h: LAYOUT.label.h * k };
+}
+export function labelOffset(scale) {
+  const { w } = labelSize(scale);
+  return { side: 0.12 + w * 0.5, lift: 0.02 + heightOf(scale) * 0.008 };
+}
+/* Keep the panel at arm's reach to the right, pushed aside so a grown helix does not bury it. */
+export function panelPlacement(scale, drop = 0) {
+  const c = LAYOUT.center, r = radiusOf(scale), halfW = LAYOUT.panel.w / 2, gap = 0.14;
+  const x = Math.max(LAYOUT.panel.center[0], r + halfW + gap);
+  const front = c[2] + r;
+  // stay at arm's reach, but come forward if the helix front would overtake the panel; never closer than 0.45 m
+  const z = Math.min(-0.45, Math.max(LAYOUT.panel.center[2], front + 0.08));
+  return [x, c[1] - drop, z];
+}
+
 /* Column-major model matrix: translate(center) · scale · Rx(pitch) · Ry(yaw). Yaw matches the 2D viewer. */
 export function modelMatrix(yaw, pitch, center = LAYOUT.center, s = LAYOUT.scale) {
   const cy = Math.cos(yaw), sy = Math.sin(yaw), cx = Math.cos(pitch), sx = Math.sin(pitch);
@@ -109,13 +163,13 @@ export function panelButtonAt(u, v, px = LAYOUT.panel.px) {
   const b = PANEL_BUTTONS.find((k) => x >= k.x && x <= k.x + k.w && y >= k.y && y <= k.y + k.h);
   return b ? b.id : null;
 }
-export function panelQuad(drop = 0) {
-  const c = LAYOUT.panel.center, pos = [c[0], c[1] - drop, c[2]];
+export function panelQuad(scale = SCALE.default, drop = 0) {
+  const pos = panelPlacement(scale, drop);
   return facingQuad(pos, [0, pos[1], 0], LAYOUT.panel.w / 2, LAYOUT.panel.h / 2);
 }
 /* World point of a panel button's centre (used by tests to aim an emulated controller). */
-export function panelButtonWorld(id, drop = 0) {
-  const b = PANEL_BUTTONS.find((k) => k.id === id), q = panelQuad(drop), [W, H] = LAYOUT.panel.px;
+export function panelButtonWorld(id, scale = SCALE.default, drop = 0) {
+  const b = PANEL_BUTTONS.find((k) => k.id === id), q = panelQuad(scale, drop), [W, H] = LAYOUT.panel.px;
   const lx = ((b.x + b.w / 2) / W) * 2 - 1, ly = 1 - ((b.y + b.h / 2) / H) * 2;
   return [0, 1, 2].map((k) => q.pos[k] + q.r[k] * lx * q.hw + q.u[k] * ly * q.hh);
 }
@@ -128,7 +182,7 @@ export function panelCopy(state, depth) {
     const names = state.bases.map((b) => P.BASE_NAMES[b].toLowerCase()).join(' and ');
     return { title: `Highlighting ${names}`, body: P.explain({ kind: 'base', strand: 0, pair: P.SEQ.indexOf(state.bases[0]) + 1 }, depth) };
   }
-  return { title: 'DNA double helix', body: 'Pinch (or pull the trigger) on a part to name it and read about it at your learning depth. Pinch and move your hand to turn the helix. Thumbsticks turn it too.' };
+  return { title: 'DNA double helix', body: 'Pinch (or pull the trigger) on a part to name it and read about it at your learning depth. Pinch and move one hand to turn the helix. Pinch or grip with both hands and pull apart or together to resize it, or use −, + and Reset size. Thumbsticks turn it too.' };
 }
 
 /* ---------------- WebGL2 programs ---------------- */
@@ -185,8 +239,8 @@ export async function setupDnaXR(opts = {}) {
 
   let session = null, gl = null, refSpace = null, drop = 0, layerFov = null;
   let helix = null, flat = null, tex = null, sky = null, lines = null, quad = null, panelTex = null, labelTex = [], data = null, count = 0;
-  const S = { yaw: Math.PI / 5, pitch: 0, selected: 'base_pair', pair: 13, strand: -1, highlight: false, bases: [], labels: true, hover: null, frames: 0, picks: 0, lastPick: null, lastButton: null, selects: 0, handSelects: 0, actions: 0, lastSource: null, fps: 0, floor: true, error: null, entered: 0 };
-  const held = new Map(); let frameTimes = [], lastT = 0, panelDirty = true, panelQ = panelQuad(0);
+  const S = { yaw: Math.PI / 5, pitch: 0, scale: SCALE.default, selected: 'base_pair', pair: 13, strand: -1, highlight: false, bases: [], labels: true, hover: null, frames: 0, picks: 0, lastPick: null, lastButton: null, selects: 0, handSelects: 0, actions: 0, lastSource: null, fps: 0, floor: true, error: null, entered: 0 };
+  const held = new Map(); let frameTimes = [], lastT = 0, lastHead = null, scalePair = null, panelDirty = true, panelQ = panelQuad();
   const say = (t) => { if (status) status.textContent = t; };
   const label = (on) => { button.textContent = on ? 'Exit VR' : 'Enter VR'; button.setAttribute('aria-pressed', String(on)); };
   label(false);
@@ -240,15 +294,19 @@ export async function setupDnaXR(opts = {}) {
     c.fillStyle = '#f3c35c'; c.font = '600 22px system-ui, sans-serif'; c.textAlign = 'right'; c.fillText(`Learning depth: ${P.LEVEL_NAMES[depth]}`, W - 36, 58); c.textAlign = 'left';
     c.fillStyle = '#ffffff'; c.font = '700 44px system-ui, sans-serif'; c.fillText(copy.title, 36, 116, W - 72);
     c.fillStyle = '#d7eef8'; c.font = '400 29px system-ui, sans-serif';
-    const ls = wrap(c, copy.body, W - 72); const max = 13; ls.slice(0, max).forEach((l, i) => c.fillText(i === max - 1 && ls.length > max ? l.replace(/\s*\S*$/, ' …') : l, 36, 164 + i * 34));
-    c.fillStyle = '#8fb3c6'; c.font = '500 20px system-ui, sans-serif'; c.fillText('SCHEMATIC B-DNA · NOT ATOMISTIC', 36, 606);
+    const ls = wrap(c, copy.body, W - 72); const max = 10; ls.slice(0, max).forEach((l, i) => c.fillText(i === max - 1 && ls.length > max ? l.replace(/\s*\S*$/, ' …') : l, 36, 150 + i * 32));
+    c.fillStyle = '#8fb3c6'; c.font = '500 20px system-ui, sans-serif'; c.fillText('SCHEMATIC B-DNA · NOT ATOMISTIC', 36, 524);
+    c.fillStyle = '#e8f7ff'; c.font = '600 22px system-ui, sans-serif'; c.textAlign = 'right'; c.fillText(`${heightOf(S.scale).toFixed(2)} m tall`, W - 36, 524); c.textAlign = 'left';
+    const btnLabel = { smaller: '−', larger: '+', 'reset-size': 'Reset size', exit: 'Exit VR', labels: S.labels ? 'Labels on' : 'Labels off' };
     for (const b of PANEL_BUTTONS) {
-      const on = (b.id === 'labels' && S.labels) || (b.id.length === 1 && S.bases.includes(b.id)), hov = S.hover === b.id;
+      const on = (b.id === 'labels' && S.labels) || (b.id.length === 1 && S.bases.includes(b.id)) || (b.id === 'reset-size' && Math.abs(S.scale - SCALE.default) < 1e-6);
+      const dim = (b.id === 'smaller' && S.scale <= SCALE.min + 1e-6) || (b.id === 'larger' && S.scale >= SCALE.max - 1e-6);
+      const hov = S.hover === b.id;
       c.fillStyle = on ? '#183f52' : hov ? '#123247' : '#0c2133'; c.strokeStyle = on || hov ? '#85d8ef' : '#42627a'; c.lineWidth = on ? 6 : 4;
-      c.beginPath(); c.roundRect ? c.roundRect(b.x, b.y, b.w, b.h, 18) : c.rect(b.x, b.y, b.w, b.h); c.fill(); c.stroke();
+      c.globalAlpha = dim ? 0.45 : 1; c.beginPath(); c.roundRect ? c.roundRect(b.x, b.y, b.w, b.h, 18) : c.rect(b.x, b.y, b.w, b.h); c.fill(); c.stroke(); c.globalAlpha = 1;
       c.textAlign = 'center'; c.textBaseline = 'middle';
       if (b.id.length === 1) { c.fillStyle = P.BASE_COLORS[b.id]; c.font = '800 54px system-ui, sans-serif'; c.fillText(b.id, b.x + b.w / 2, b.y + b.h / 2 - 12); c.fillStyle = '#cfe6f2'; c.font = '500 17px system-ui, sans-serif'; c.fillText(P.BASE_NAMES[b.id].toUpperCase(), b.x + b.w / 2, b.y + b.h - 20); }
-      else { c.fillStyle = b.id === 'exit' ? '#ffd9a0' : '#e8f7ff'; c.font = '700 34px system-ui, sans-serif'; c.fillText(b.id === 'exit' ? 'Exit VR' : S.labels ? 'Labels on' : 'Labels off', b.x + b.w / 2, b.y + b.h / 2); }
+      else { c.fillStyle = b.id === 'exit' ? '#ffd9a0' : '#e8f7ff'; c.font = (b.id === 'smaller' || b.id === 'larger') ? '700 64px system-ui, sans-serif' : '700 34px system-ui, sans-serif'; c.fillText(btnLabel[b.id], b.x + b.w / 2, b.y + b.h / 2); }
       c.textAlign = 'left'; c.textBaseline = 'alphabetic';
     }
     refresh(panelTex); panelDirty = false;
@@ -264,19 +322,28 @@ export async function setupDnaXR(opts = {}) {
     if (opts.onBases) try { opts.onBases(S.bases.slice()); } catch (e) { console.warn(e); }
   }
   function setLabels(v) { S.labels = !!v; panelDirty = true; if (opts.onLabels) try { opts.onLabels(S.labels); } catch (e) { console.warn(e); } }
+  function setScale(v, from = 'api') {
+    const next = clampScale(v, S.scale, lastHead || [0, 1.6, 0], center());
+    if (Math.abs(next - S.scale) < 1e-9) { S.lastScaleFrom = from; return S.scale; }
+    S.scale = next; S.lastScaleFrom = from; panelDirty = true; panelQ = panelQuad(S.scale, drop);
+    return S.scale;
+  }
   function pressButton(id) {
     S.lastButton = id;
     if (id === 'exit') { if (session) session.end(); return; }
     if (id === 'labels') return setLabels(!S.labels);
+    if (id === 'smaller') return setScale(S.scale / SCALE.step, 'button');
+    if (id === 'larger') return setScale(S.scale * SCALE.step, 'button');
+    if (id === 'reset-size') return setScale(SCALE.default, 'button');
     toggleBase(id);
   }
 
   function center() { const c = LAYOUT.center; return [c[0], c[1] - drop, c[2]]; }
   function labelQuads(head) {
-    const M = modelMatrix(S.yaw, S.pitch, center());
+    const M = modelMatrix(S.yaw, S.pitch, center(), S.scale), sz = labelSize(S.scale), off = labelOffset(S.scale);
     return P.CALLOUTS.map((c, i) => {
-      const a = applyPoint(M, c.anchor), pos = [a[0] + c.side * 0.2, a[1] + 0.02, a[2] + 0.05];
-      return { i, id: c.id, anchor: a, q: facingQuad(pos, head || [0, pos[1], 0], LAYOUT.label.w / 2, LAYOUT.label.h / 2) };
+      const a = applyPoint(M, c.anchor), pos = [a[0] + c.side * off.side, a[1] + off.lift, a[2] + 0.05];
+      return { i, id: c.id, anchor: a, q: facingQuad(pos, head || [0, pos[1], 0], sz.w / 2, sz.h / 2) };
     });
   }
   function rayFrom(pose) { const m = pose.transform.matrix, o = [m[12], m[13], m[14]]; let d = [-m[8], -m[9], -m[10]]; const n = Math.hypot(...d) || 1; return { o, d: d.map((x) => x / n) }; }
@@ -285,9 +352,9 @@ export async function setupDnaXR(opts = {}) {
     const ph = rayQuad(panelQ, ray.o, ray.d);
     if (ph) return { kind: 'panel', t: ph.t, button: panelButtonAt(ph.u, ph.v) };
     if (S.labels) for (const L of labelQuads(head)) { const h = rayQuad(L.q, ray.o, ray.d); if (h) return { kind: 'label', t: h.t, id: L.id }; }
-    const m = rayToModel(ray.o, ray.d, S.yaw, S.pitch, center());
+    const m = rayToModel(ray.o, ray.d, S.yaw, S.pitch, center(), S.scale);
     const hit = pickTriangle(data, layers(), m.o, m.d);
-    if (hit) return { kind: 'helix', t: hit.t * LAYOUT.scale, hit };
+    if (hit) return { kind: 'helix', t: hit.t * S.scale, hit };
     return null;
   }
 
@@ -310,16 +377,39 @@ export async function setupDnaXR(opts = {}) {
     else if (t.kind === 'helix') setPart(t.hit.part, t.hit.pair, t.hit.strand, 'helix');
     try { const act = src.gamepad && src.gamepad.hapticActuators && src.gamepad.hapticActuators[0]; if (act && act.pulse) act.pulse(0.3, 25); } catch (er) { /* optional */ }
   }
-  let lastHead = null;
+  function holdPoint(frame, src, h) {
+    const pose = frame.getPose(h.grip && src.gripSpace ? src.gripSpace : src.targetRaySpace, refSpace);
+    if (!pose) return null;
+    const p = pose.transform.position;
+    return [p.x, p.y, p.z];
+  }
   function updateInputs(frame, dt) {
-    for (const [src, h] of held) {
-      if (h.target && h.target.kind === 'panel') continue; // pressing a panel button never turns the helix
-      const pose = frame.getPose(h.grip ? src.gripSpace : src.targetRaySpace, refSpace); if (!pose) continue;
-      let dx, dy;
-      if (h.grip) { const p = pose.transform.position; dx = p.x - h.start.x; dy = p.y - h.start.y; }
-      else { const d = rayFrom(pose).d; dx = (Math.atan2(d[0], -d[2]) - Math.atan2(h.startDir[0], -h.startDir[2])) * 0.5; dy = (d[1] - h.startDir[1]) * 0.5; }
-      if (!h.moved && Math.hypot(dx, dy) > MOVE_EPS) h.moved = true;
-      if (h.moved) { S.yaw = h.yaw0 + dx * GRAB_GAIN; S.pitch = Math.max(-1.3, Math.min(1.3, h.pitch0 - dy * GRAB_GAIN)); }
+    const scaling = [...held.entries()].filter(([, h]) => !(h.target && h.target.kind === 'panel'));
+    if (scaling.length >= 2) {
+      const pts = scaling.map(([src, h]) => holdPoint(frame, src, h)).filter(Boolean);
+      if (pts.length >= 2) {
+        const dist = Math.hypot(pts[0][0] - pts[1][0], pts[0][1] - pts[1][1], pts[0][2] - pts[1][2]);
+        if (!scalePair) scalePair = { dist: Math.max(0.04, dist), scale: S.scale };
+        if (Math.abs(dist - scalePair.dist) > 0.012) scaling.forEach(([, h]) => { h.moved = true; });
+        setScale(scaleFromPinch(scalePair.dist, scalePair.scale, dist, lastHead || [0, 1.6, 0], center()), 'hands');
+      }
+    } else {
+      if (scalePair) {
+        for (const [src, h] of held) {
+          const pose = frame.getPose(h.grip && src.gripSpace ? src.gripSpace : src.targetRaySpace, refSpace); if (!pose) continue;
+          h.start = pose.transform.position; h.startDir = rayFrom(pose).d; h.yaw0 = S.yaw; h.pitch0 = S.pitch;
+        }
+        scalePair = null;
+      }
+      for (const [src, h] of held) {
+        if (h.target && h.target.kind === 'panel') continue; // pressing a panel button never turns the helix
+        const pose = frame.getPose(h.grip ? src.gripSpace : src.targetRaySpace, refSpace); if (!pose) continue;
+        let dx, dy;
+        if (h.grip) { const p = pose.transform.position; dx = p.x - h.start.x; dy = p.y - h.start.y; }
+        else { const d = rayFrom(pose).d; dx = (Math.atan2(d[0], -d[2]) - Math.atan2(h.startDir[0], -h.startDir[2])) * 0.5; dy = (d[1] - h.startDir[1]) * 0.5; }
+        if (!h.moved && Math.hypot(dx, dy) > MOVE_EPS) h.moved = true;
+        if (h.moved) { S.yaw = h.yaw0 + dx * GRAB_GAIN; S.pitch = Math.max(-1.3, Math.min(1.3, h.pitch0 - dy * GRAB_GAIN)); }
+      }
     }
     for (const src of session.inputSources) {
       const gp = src.gamepad; if (!gp || gp.axes.length < 4) continue;
@@ -345,7 +435,7 @@ export async function setupDnaXR(opts = {}) {
     gl.depthMask(true); gl.disable(gl.BLEND);
     // 2. helix
     gl.useProgram(helix.p); gl.uniformMatrix4fv(helix.loc.uProj, false, proj); gl.uniformMatrix4fv(helix.loc.uView, false, view);
-    gl.uniformMatrix4fv(helix.loc.uModel, false, modelMatrix(S.yaw, S.pitch, center()));
+    gl.uniformMatrix4fv(helix.loc.uModel, false, modelMatrix(S.yaw, S.pitch, center(), S.scale));
     gl.uniform1i(helix.loc.uMask, layers()); gl.uniform1i(helix.loc.uRole, PART_ROLE[S.selected] || 3); gl.uniform1i(helix.loc.uPair, S.pair); gl.uniform1i(helix.loc.uStrand, S.strand);
     gl.uniform1i(helix.loc.uHighlight, S.highlight ? 1 : 0); const bm = baseMasks(S.bases); gl.uniform1i(helix.loc.uBase0, bm[0]); gl.uniform1i(helix.loc.uBase1, bm[1]);
     gl.bindVertexArray(helix.vao); gl.drawArrays(gl.TRIANGLES, 0, count);
@@ -412,12 +502,12 @@ export async function setupDnaXR(opts = {}) {
       s.updateRenderState({ baseLayer: layer });
       try { refSpace = await s.requestReferenceSpace('local-floor'); S.floor = true; drop = 0; }
       catch (e) { refSpace = await s.requestReferenceSpace('local'); S.floor = false; drop = LAYOUT.noFloorDrop; }
-      panelQ = panelQuad(drop);
+      panelQ = panelQuad(S.scale, drop);
       if (s.updateTargetFrameRate && s.supportedFrameRates && [...s.supportedFrameRates].includes(72)) s.updateTargetFrameRate(72).catch(() => {});
     } catch (e) { S.error = String(e && e.message || e); say('VR could not start: ' + S.error); try { await s.end(); } catch (er) { /* ended */ } return; }
     session = s; S.entered++; held.clear(); frameTimes = []; lastT = 0;
     const st = opts.getState ? opts.getState() : null;
-    if (st) { S.yaw = st.yaw != null ? st.yaw : S.yaw; S.pitch = 0; S.selected = st.selected || S.selected; S.pair = st.pair || S.pair; S.strand = st.strand != null ? st.strand : S.strand; S.highlight = !!st.highlight; S.bases = (st.bases || []).slice(); if (st.labels != null) S.labels = !!st.labels; }
+    if (st) { S.yaw = st.yaw != null ? st.yaw : S.yaw; S.pitch = 0; S.selected = st.selected || S.selected; S.pair = st.pair || S.pair; S.strand = st.strand != null ? st.strand : S.strand; S.highlight = !!st.highlight; S.bases = (st.bases || []).slice(); if (st.labels != null) S.labels = !!st.labels; if (st.scale != null) setScale(st.scale, 'state'); } panelQ = panelQuad(S.scale, drop);
     panelDirty = true;
     s.addEventListener('selectstart', onSelectStart); s.addEventListener('selectend', onEnd);
     s.addEventListener('squeezestart', onSqueezeStart); s.addEventListener('squeezeend', onEnd);
@@ -428,15 +518,16 @@ export async function setupDnaXR(opts = {}) {
   }
   function ended() {
     session = null; held.clear(); document.documentElement.classList.remove('xr-presenting'); label(false); say('Back from VR');
-    if (opts.onExit) try { opts.onExit({ yaw: S.yaw, selected: S.selected, pair: S.pair, strand: S.strand, highlight: S.highlight, bases: S.bases.slice(), labels: S.labels }); } catch (e) { console.warn(e); }
+    if (opts.onExit) try { opts.onExit({ yaw: S.yaw, scale: S.scale, selected: S.selected, pair: S.pair, strand: S.strand, highlight: S.highlight, bases: S.bases.slice(), labels: S.labels }); } catch (e) { console.warn(e); }
   }
   button.addEventListener('click', () => { if (session) session.end(); else enter(); });
 
   const api = {
     enter, exit: () => (session ? session.end() : Promise.resolve()),
     presenting: () => !!session,
-    state: () => ({ ...S, bases: S.bases.slice(), presenting: !!session, canvas: gl ? gl.canvas.id : null }),
-    panelButtonWorld: (id) => panelButtonWorld(id, drop),
+    state: () => ({ ...S, bases: S.bases.slice(), presenting: !!session, canvas: gl ? gl.canvas.id : null, height: heightOf(S.scale) }),
+    setScale: (v) => setScale(v, 'api'),
+    panelButtonWorld: (id) => panelButtonWorld(id, S.scale, drop),
     helixCenter: () => center(),
   };
   window.__dnaXR = api;
