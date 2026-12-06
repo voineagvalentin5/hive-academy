@@ -38,6 +38,7 @@ export const PANEL_BUTTONS = [
   { id: 'G', x: 264, y: 672, w: 104, h: 108 }, { id: 'C', x: 380, y: 672, w: 104, h: 108 },
   { id: 'labels', x: 508, y: 672, w: 230, h: 108 }, { id: 'exit', x: 762, y: 672, w: 230, h: 108 },
 ];
+export const HIGHLIGHT = { dim: 0.30, sat: 0.28, pop: 1.10, shell: 0.05, pulseHz: 1.25, reducedPulse: 0.85 };
 export const QUEST_CAPS = { bokeh: 34, dust: 120 }; // same caps backdrop.js uses on small screens and Quest
 const GRAB_GAIN = 5.0, MOVE_EPS = 0.02, STICK_SPEED = 1.6;
 
@@ -52,8 +53,11 @@ export function toSel(id, pair, strand) {
 }
 export function baseMasks(bases) {
   const set = bases instanceof Set ? bases : new Set(bases || []), m = [0, 0];
-  for (let i = 0; i < P.SEQ.length; i++) { if (set.has(P.SEQ[i])) m[0] |= 1 << i; if (set.has(P.PAIR[P.SEQ[i]])) m[1] |= 1 << i; }
-  return m;
+  let bonds = 0;
+  for (let i = 0; i < P.SEQ.length; i++) {
+    if (set.has(P.SEQ[i]) || set.has(P.PAIR[P.SEQ[i]])) { m[0] |= 1 << i; m[1] |= 1 << i; bonds |= 1 << i; }
+  }
+  return [m[0], m[1], bonds];
 }
 export function heightOf(scale) { return scale * MODEL_SPAN_Y; }
 export function radiusOf(scale) { return scale * MODEL_RADIUS; }
@@ -187,18 +191,17 @@ export function panelCopy(state, depth) {
 
 /* ---------------- WebGL2 programs ---------------- */
 const HELIX_VS = `#version 300 es
-precision highp float;in vec3 aPos;in vec3 aNorm;in vec3 aColor;in vec4 aInfo;in float aStrand;uniform mat4 uProj;uniform mat4 uView;uniform mat4 uModel;out vec3 vNorm;out vec3 vColor;flat out vec4 vInfo;flat out float vStrand;void main(){mat4 mv=uView*uModel;gl_Position=uProj*mv*vec4(aPos,1.0);vNorm=mat3(mv)*aNorm;vColor=aColor;vInfo=aInfo;vStrand=aStrand;}`;
-/* Same shading, part highlight and base-highlight rules as the 2D lesson (dna.js FS). */
+precision highp float;precision highp int;in vec3 aPos;in vec3 aNorm;in vec3 aColor;in vec4 aInfo;in float aStrand;uniform mat4 uProj;uniform mat4 uView;uniform mat4 uModel;uniform int uRole;uniform int uPair;uniform int uStrand;uniform bool uHighlight;uniform int uBase0;uniform int uBase1;uniform int uBonds;uniform bool uShell;out vec3 vNorm;out vec3 vColor;flat out vec4 vInfo;flat out float vStrand;flat out float vOn;bool litOf(vec4 info,float strand){int role=int(info.y+.5),pair=int(info.w+.5),st=int(round(strand));bool picked=pair==uPair&&(uStrand<0||st==uStrand)&&((uRole==5&&role!=4)||(uRole==3&&(role==3||role==4))||(uRole==4&&(role==3||role==4))||role==uRole);bool baseLit=(uBase0|uBase1)!=0&&role==3&&pair>0&&(((st==0?uBase0:uBase1)>>(pair-1))&1)==1;bool bondLit=uBonds!=0&&role==4&&pair>0&&((uBonds>>(pair-1))&1)==1;return (uHighlight&&picked)||baseLit||bondLit;}void main(){bool on=litOf(aInfo,aStrand);vOn=on?1.0:0.0;vec3 p=aPos*(on?1.10:1.0)+aNorm*(uShell&&on?0.05:0.0);mat4 mv=uView*uModel;gl_Position=uProj*mv*vec4(p,1.0);vNorm=mat3(mv)*aNorm;vColor=aColor;vInfo=aInfo;vStrand=aStrand;}`;
 const HELIX_FS = `#version 300 es
-precision highp float;in vec3 vNorm;in vec3 vColor;flat in vec4 vInfo;flat in float vStrand;uniform int uMask;uniform int uRole;uniform int uPair;uniform int uStrand;uniform bool uHighlight;uniform int uBase0;uniform int uBase1;out vec4 frag;void main(){int layer=int(vInfo.z+.5),role=int(vInfo.y+.5),pair=int(vInfo.w+.5),strand=int(round(vStrand));if((uMask&layer)==0)discard;bool picked=pair==uPair&&(uStrand<0||strand==uStrand)&&((uRole==5&&role!=4)||(uRole==3&&(role==3||role==4))||role==uRole);vec3 n=normalize(vNorm),L=normalize(vec3(-.35,.65,1.0)),F=normalize(vec3(.8,.15,.6)),B=normalize(vec3(-.3,.5,-1.0));float d=.24+.78*max(dot(n,L),0.0)+.36*max(dot(n,F),0.0)+.3*max(dot(n,B),0.0);float spec=pow(max(dot(n,normalize(L+vec3(0,0,1))),0.0),role==2?68.0:35.0)*.47;float rim=pow(1.0-abs(n.z),2.8)*.26;vec3 c=vColor*d+vec3(spec)+vec3(.05,.24,.36)*rim;if(role==4)c=mix(c,vec3(.95,.98,1.0),.68);if(uHighlight){if(picked)c=mix(c,vec3(1.0,.83,.48),.22)+vec3(.07,.06,.01);else c*=.60;}else if((uBase0|uBase1)!=0){int bm=strand==0?uBase0:uBase1;bool lit=role==3&&pair>0&&((bm>>(pair-1))&1)==1;if(lit)c=c*1.12+vec3(.08,.09,.07);else c*=.40;}frag=vec4(clamp(c,0.0,1.0),1.0);}`;
+precision highp float;precision highp int;in vec3 vNorm;in vec3 vColor;flat in vec4 vInfo;flat in float vStrand;flat in float vOn;uniform int uMask;uniform int uRole;uniform int uPair;uniform int uStrand;uniform bool uHighlight;uniform bool uPick;uniform int uBase0;uniform int uBase1;uniform int uBonds;uniform bool uShell;uniform float uPulse;out vec4 frag;void main(){int layer=int(vInfo.z+.5),role=int(vInfo.y+.5),pair=int(vInfo.w+.5),strand=int(round(vStrand));if((uMask&layer)==0)discard;bool picked=pair==uPair&&(uStrand<0||strand==uStrand)&&((uRole==5&&role!=4)||(uRole==3&&(role==3||role==4))||(uRole==4&&(role==3||role==4))||role==uRole);if(uPick){int id=int(vInfo.x+.5);frag=vec4(float(id&255)/255.0,float((id>>8)&255)/255.0,0.0,1.0);return;}vec3 n=normalize(vNorm),L=normalize(vec3(-.35,.65,1.0)),F=normalize(vec3(.8,.15,.6)),B=normalize(vec3(-.3,.5,-1.0));float d=.24+.78*max(dot(n,L),0.0)+.36*max(dot(n,F),0.0)+.3*max(dot(n,B),0.0);float spec=pow(max(dot(n,normalize(L+vec3(0,0,1))),0.0),role==2?68.0:35.0)*.47;float rim=pow(1.0-abs(n.z),1.7);vec3 c=vColor*d+vec3(spec)+vec3(.05,.24,.36)*rim*.26;if(role==4)c=mix(c,vec3(.95,.98,1.0),.68);bool on=vOn>0.5;/*HIVE_HIGHLIGHT_V2*/if(uShell){if(!on)discard;vec3 g=mix(vColor,vec3(1.0,.96,.78),.35)*(0.75+0.45*uPulse);if(role==4)g=vec3(.75,.92,1.0)*(0.8+0.4*uPulse);frag=vec4(g,1.0);return;}if(uHighlight||(uBase0|uBase1)!=0){if(on){vec3 glow=vColor*(0.50+0.38*uPulse);vec3 rimC=mix(vColor,vec3(1.0,.95,.75),.5)*(0.45+0.40*uPulse);c=c*1.08+glow+rimC*rim;if(role==4)c=c+vec3(.20,.35,.50)*(0.5+0.5*uPulse);}else{float g=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(g),c,.28)*.30;}}frag=vec4(clamp(c,0.0,1.0),1.0);}`;
 const FLAT_VS = `#version 300 es
-precision highp float;in vec3 aPos;in vec4 aColor;in float aSize;uniform mat4 uProj;uniform mat4 uView;uniform mat4 uModel;out vec4 vColor;void main(){gl_Position=uProj*uView*uModel*vec4(aPos,1.0);gl_PointSize=aSize;vColor=aColor;}`;
+precision highp float;precision highp int;in vec3 aPos;in vec4 aColor;in float aSize;uniform mat4 uProj;uniform mat4 uView;uniform mat4 uModel;out vec4 vColor;void main(){gl_Position=uProj*uView*uModel*vec4(aPos,1.0);gl_PointSize=aSize;vColor=aColor;}`;
 const FLAT_FS = `#version 300 es
-precision highp float;in vec4 vColor;uniform bool uRound;out vec4 frag;void main(){vec4 c=vColor;if(uRound){float r=length(gl_PointCoord-.5)*2.0;if(r>1.0)discard;c.a*=1.0-smoothstep(.3,1.0,r);}frag=c;}`;
+precision highp float;precision highp int;in vec4 vColor;uniform bool uRound;out vec4 frag;void main(){vec4 c=vColor;if(uRound){float r=length(gl_PointCoord-.5)*2.0;if(r>1.0)discard;c.a*=1.0-smoothstep(.3,1.0,r);}frag=c;}`;
 const TEX_VS = `#version 300 es
-precision highp float;in vec2 aXY;uniform mat4 uProj;uniform mat4 uView;uniform mat4 uModel;out vec2 vUV;void main(){vUV=aXY*.5+.5;gl_Position=uProj*uView*uModel*vec4(aXY,0.0,1.0);}`;
+precision highp float;precision highp int;in vec2 aXY;uniform mat4 uProj;uniform mat4 uView;uniform mat4 uModel;out vec2 vUV;void main(){vUV=aXY*.5+.5;gl_Position=uProj*uView*uModel*vec4(aXY,0.0,1.0);}`;
 const TEX_FS = `#version 300 es
-precision highp float;in vec2 vUV;uniform sampler2D uTex;uniform float uAlpha;out vec4 frag;void main(){vec4 c=texture(uTex,vUV);frag=vec4(c.rgb,c.a*uAlpha);}`;
+precision highp float;precision highp int;in vec2 vUV;uniform sampler2D uTex;uniform float uAlpha;out vec4 frag;void main(){vec4 c=texture(uTex,vUV);frag=vec4(c.rgb,c.a*uAlpha);}`;
 export const SHADERS = { HELIX_VS, HELIX_FS, FLAT_VS, FLAT_FS, TEX_VS, TEX_FS };
 
 function seeded(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
@@ -262,7 +265,7 @@ export async function setupDnaXR(opts = {}) {
     if (!canvas.isConnected) { canvas.className = 'xr-canvas'; canvas.width = 2; canvas.height = 2; document.body.appendChild(canvas); }
     gl = canvas.getContext('webgl2', { xrCompatible: true, antialias: true, alpha: false });
     if (!gl) throw Error('WebGL2 unavailable for VR');
-    helix = program(HELIX_VS, HELIX_FS, ['uProj', 'uView', 'uModel', 'uMask', 'uRole', 'uPair', 'uStrand', 'uHighlight', 'uBase0', 'uBase1']);
+    helix = program(HELIX_VS, HELIX_FS, ['uProj', 'uView', 'uModel', 'uMask', 'uRole', 'uPair', 'uStrand', 'uHighlight', 'uBase0', 'uBase1', 'uBonds', 'uShell', 'uPulse']);
     helix.vao = gl.createVertexArray(); gl.bindVertexArray(helix.vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
     attribs(helix, [['aPos', 3, 0], ['aNorm', 3, 3], ['aColor', 3, 6], ['aInfo', 4, 9], ['aStrand', 1, 13]], 56);
@@ -426,7 +429,7 @@ export async function setupDnaXR(opts = {}) {
     if (hover !== S.hover) { S.hover = hover; panelDirty = true; }
   }
 
-  function drawScene(proj, view, head, rays) {
+  function drawScene(proj, view, head, rays, pulse) {
     // 1. sky + bokeh, centred on the head, no depth writes
     gl.useProgram(flat.p); gl.uniformMatrix4fv(flat.loc.uProj, false, proj); gl.uniformMatrix4fv(flat.loc.uView, false, view);
     gl.uniformMatrix4fv(flat.loc.uModel, false, new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, head[0], head[1], head[2], 1]));
@@ -437,8 +440,9 @@ export async function setupDnaXR(opts = {}) {
     gl.useProgram(helix.p); gl.uniformMatrix4fv(helix.loc.uProj, false, proj); gl.uniformMatrix4fv(helix.loc.uView, false, view);
     gl.uniformMatrix4fv(helix.loc.uModel, false, modelMatrix(S.yaw, S.pitch, center(), S.scale));
     gl.uniform1i(helix.loc.uMask, layers()); gl.uniform1i(helix.loc.uRole, PART_ROLE[S.selected] || 3); gl.uniform1i(helix.loc.uPair, S.pair); gl.uniform1i(helix.loc.uStrand, S.strand);
-    gl.uniform1i(helix.loc.uHighlight, S.highlight ? 1 : 0); const bm = baseMasks(S.bases); gl.uniform1i(helix.loc.uBase0, bm[0]); gl.uniform1i(helix.loc.uBase1, bm[1]);
+    gl.uniform1i(helix.loc.uHighlight, S.highlight ? 1 : 0); const bm = baseMasks(S.bases); gl.uniform1i(helix.loc.uBase0, bm[0]); gl.uniform1i(helix.loc.uBase1, bm[1]); gl.uniform1i(helix.loc.uBonds, bm[2]); gl.uniform1f(helix.loc.uPulse, pulse); gl.uniform1i(helix.loc.uShell, 0);
     gl.bindVertexArray(helix.vao); gl.drawArrays(gl.TRIANGLES, 0, count);
+    if (S.highlight || S.bases.length) { gl.uniform1i(helix.loc.uShell, 1); gl.depthFunc(gl.LEQUAL); gl.drawArrays(gl.TRIANGLES, 0, count); gl.depthFunc(gl.LESS); gl.uniform1i(helix.loc.uShell, 0); }
     // 3. labels, panel (alpha-blended quads)
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.useProgram(tex.p); gl.uniformMatrix4fv(tex.loc.uProj, false, proj); gl.uniformMatrix4fv(tex.loc.uView, false, view); gl.uniform1i(tex.loc.uTex, 0); gl.activeTexture(gl.TEXTURE0); gl.bindVertexArray(quad);
@@ -474,13 +478,15 @@ export async function setupDnaXR(opts = {}) {
       const p = frame.getPose(src.targetRaySpace, refSpace); if (!p) continue;
       const r = rayFrom(p), hit = held.has(src) ? null : aim(r, lastHead); rays.push({ ...r, t: hit ? hit.t : (held.get(src) && held.get(src).target ? held.get(src).target.t : 0), pressed: held.has(src) });
     }
+    const reducedMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const pulse = (!(S.highlight || S.bases.length) || reducedMotion) ? HIGHLIGHT.reducedPulse : 0.5 + 0.5 * Math.sin(t * Math.PI * 2 * HIGHLIGHT.pulseHz / 1000);
     const layer = session.renderState.baseLayer;
     gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer);
     gl.clearColor(0.008, 0.03, 0.06, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
     for (const view of pose.views) {
       const vp = layer.getViewport(view); if (!vp) continue;
       gl.viewport(vp.x, vp.y, vp.width, vp.height);
-      drawScene(view.projectionMatrix, view.transform.inverse.matrix, lastHead, rays);
+      drawScene(view.projectionMatrix, view.transform.inverse.matrix, lastHead, rays, pulse);
     }
     S.frames++;
     if (frameTimes.length) S.fps = Math.round(1000 / (frameTimes.reduce((a, b) => a + b, 0) / frameTimes.length));
@@ -527,6 +533,7 @@ export async function setupDnaXR(opts = {}) {
     presenting: () => !!session,
     state: () => ({ ...S, bases: S.bases.slice(), presenting: !!session, canvas: gl ? gl.canvas.id : null, height: heightOf(S.scale) }),
     setScale: (v) => setScale(v, 'api'),
+    showPart: (id, p, st) => setPart(id, p, st, 'api'),
     panelButtonWorld: (id) => panelButtonWorld(id, S.scale, drop),
     helixCenter: () => center(),
   };

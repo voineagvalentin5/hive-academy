@@ -89,9 +89,13 @@ ok(c1.body !== c5.body, 'panel text changes with learning depth');
 ok(X.panelCopy({ highlight: false, bases: ['A'] }, 2).title.includes('adenine'), 'legend highlight is described on the panel');
 ok(/Pinch/.test(X.panelCopy({ highlight: false, bases: [] }, 1).body), 'idle panel explains pinch and turn');
 
-// 6. Base masks match the 2D lesson
+// 6. Base masks: a selected letter also lights its partner and the hydrogen bonds of those pairs
 const bm = X.baseMasks(['A']);
-ok([...P.SEQ].every((b, i) => ((bm[0] >> i) & 1) === (b === 'A' ? 1 : 0)) && [...P.COMPLEMENT].every((b, i) => ((bm[1] >> i) & 1) === (b === 'A' ? 1 : 0)), 'A highlight masks both strands like the 2D legend');
+ok(bm.length === 3, 'baseMasks returns [strand0, strand1, bonds]');
+ok([...P.SEQ].every((b, i) => ((bm[0] >> i) & 1) === ((b === 'A' || b === 'T') ? 1 : 0)), 'selecting A lights every A–T pair on strand 1');
+ok([...P.COMPLEMENT].every((b, i) => ((bm[1] >> i) & 1) === ((b === 'A' || b === 'T') ? 1 : 0)), 'selecting A lights the T (and A) partners on strand 2');
+ok(bm[2] === (bm[0] & bm[1]) && bm[2] !== 0, 'hydrogen bonds of those A–T pairs are lit too');
+ok(X.baseMasks([]).every((v) => v === 0), 'an empty legend lights nothing');
 
 // 7. Backdrop in VR: distant sky + Quest particle caps, static
 const bd = X.buildBackdrop();
@@ -99,10 +103,14 @@ ok(bd.pointCount === 34 + 120 && X.QUEST_CAPS.bokeh === 34 && X.QUEST_CAPS.dust 
 let minR = Infinity; for (let i = bd.skyCount * 8; i < bd.data.length; i += 8) minR = Math.min(minR, Math.hypot(bd.data[i], bd.data[i + 1], bd.data[i + 2]));
 ok(minR > 6, 'bokeh points stay far away (no near-eye particles)');
 
-// 8. Shading parity with the lesson's fragment shader
-const dna = read('dna.js');
-for (const frag of ['if(uHighlight){if(picked)c=mix(c,vec3(1.0,.83,.48),.22)+vec3(.07,.06,.01);else c*=.60;}', 'bool lit=role==3&&pair>0&&((bm>>(pair-1))&1)==1;', 'float rim=pow(1.0-abs(n.z),2.8)*.26;'])
-  ok(dna.includes(frag) && X.SHADERS.HELIX_FS.includes(frag), 'VR shader keeps lesson shading: ' + frag.slice(0, 28));
+// 8. Shading: the lesson, the shared viewer and VR share the stronger highlight (HIVE_HIGHLIGHT_V2)
+const dna = read('dna.js'), view = read('dna-view.js');
+for (const frag of ['/*HIVE_HIGHLIGHT_V2*/', 'c=mix(vec3(g),c,.28)*.30;', 'vec3 glow=vColor*(0.50+0.38*uPulse);', 'aPos*(on?1.10:1.0)+aNorm*(uShell&&on?0.05:0.0)']) {
+  ok(dna.includes(frag) && view.includes(frag) && (X.SHADERS.HELIX_FS.includes(frag) || X.SHADERS.HELIX_VS.includes(frag)), 'highlight shading is shared: ' + frag.slice(0, 36));
+}
+ok(X.HIGHLIGHT.dim === 0.30 && X.HIGHLIGHT.pop === 1.10 && X.HIGHLIGHT.pulseHz === 1.25 && X.HIGHLIGHT.reducedPulse === 0.85, 'highlight: 30% dim, 10% pop, 1.25 Hz pulse (static with reduced motion)');
+ok(dna.includes('uShell,1') && view.includes('uShell, 1') && read('dna-xr.js').includes('uShell, 1'), 'a second inflated shell draw runs only while something is highlighted');
+ok(dna.includes('reduced.matches') && view.includes('reduced.matches') && read('dna-xr.js').includes('prefers-reduced-motion'), 'the highlight pulse stays still when reduced motion is on');
 
 // 9. Wiring, privacy and runtime rules
 const xrSrc = read('dna-xr.js'), lesson = read('index.html'), gen = fs.readFileSync(new URL('../index.html', here), 'utf8');
