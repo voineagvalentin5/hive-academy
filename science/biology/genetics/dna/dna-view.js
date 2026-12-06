@@ -232,18 +232,21 @@ export async function createDnaView(opts) {
     }
     let data = parseGLB(buf);
     if (meshList.length !== 742 || data.count !== 149760) throw Error('Model geometry mismatch');
+    modelData = { data: data.data, count: data.count };
     try { initGL(data); }
     catch (e) { console.warn('WebGL unavailable; using software geometry renderer', e); initSoftware(data); }
     if (preview && !reduced.matches) setPlay(true);
     if (opts.onReady) opts.onReady(api);
   }
 
+  let modelData = null;
   const api = {
     showPart, setBases, setPlay, control,
     setIsolate: (v) => { isolate = !!v; requestDraw(); },
     setHighlight: (v) => { highlight = !!v; requestDraw(); },
     redraw: requestDraw,
     fallback,
+    data: () => modelData,
     view: () => ({ yaw, pitch, zoom, play, selected, pair, strand, highlight, isolate, bases: [...baseSel], initialized, renderError, software: !!software, preview }),
   };
   return load().then(() => api);
