@@ -83,3 +83,9 @@
   .home .hs-card{padding:12px 40px 12px 14px;gap:4px}
   .home .hs-card h3{font-size:17px}
 }
+
+/* Academy hall headline: "anywhere" in Honey #F2A900; about 18% larger than 22px */
+.home .hall__title{font-size:26px;line-height:1.18;text-wrap:balance}
+.home .hall__hl{color:#F2A900}
+.home .hall__nowrap{white-space:nowrap}
+@media(max-width:640px){.home .hall__title{font-size:24px}}
