@@ -1,977 +1,1637 @@
 [
-  {
-    "id": "atmosphere",
-    "title": "Layers of the atmosphere",
-    "url": "/science/atmosphere/",
-    "subject": "Science",
-    "vocabulary": [
+ {
+  "id": "atmosphere",
+  "title": "Layers of the atmosphere",
+  "url": "/science/atmosphere/",
+  "subject": "Science",
+  "vocabulary": [
+   "air",
+   "layer",
+   "weather",
+   "atmosphere",
+   "altitude",
+   "temperature"
+  ],
+  "levels": [
+   {
+    "title": "A blanket of air",
+    "explanation": "Earth is wrapped in air, like a soft blanket. We live at the very bottom of it. Clouds float in the air above us, and birds fly through it.",
+    "example": "When you blow up a balloon, you fill it with air. The same air covers the whole Earth.",
+    "words": [
+     [
       "air",
+      "what we breathe; it is all around us"
+     ],
+     [
+      "sky",
+      "the air we see above us"
+     ]
+    ],
+    "quest": "Turn the Earth and find the layer closest to the ground.",
+    "answer": "The troposphere.",
+    "image": {
+     "src": "/learning/img/atmosphere/L0.webp",
+     "w": 720,
+     "h": 482,
+     "alt": "White fluffy clouds in a blue sky",
+     "credit": "Damian Gadal",
+     "license": "CC BY 2.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Fair_weather_clouds_in_California.jpg"
+    }
+   },
+   {
+    "title": "Thick air low, thin air high",
+    "explanation": "The air is in layers. The lowest layer is where clouds, rain and wind happen. As you go higher the air gets thinner, which is why mountain climbers sometimes carry extra oxygen. Far above, the air fades into space.",
+    "example": "Astronauts on the space station see the air as a thin glowing line around the edge of the Earth.",
+    "words": [
+     [
       "layer",
+      "one part stacked on top of another"
+     ],
+     [
       "weather",
-      "atmosphere",
+      "rain, wind, clouds and sunshine"
+     ],
+     [
+      "thin air",
+      "air with less of it packed in each breath"
+     ]
+    ],
+    "quest": "Tap the layers from bottom to top. Which comes first?",
+    "answer": "Troposphere, then stratosphere.",
+    "image": {
+     "src": "/learning/img/atmosphere/L1.webp",
+     "w": 720,
+     "h": 479,
+     "alt": "Photo from space of the thin glowing band of air along the edge of the Earth",
+     "credit": "NASA",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Fiery_South_Atlantic_Sunset.jpg"
+    }
+   },
+   {
+    "title": "Five layers, sorted by temperature",
+    "explanation": "Scientists name five layers: the troposphere, stratosphere, mesosphere, thermosphere and exosphere. The boundaries are set by where the temperature stops falling and starts rising, or the other way round. Passenger jets cruise near the top of the troposphere, meteors burn up in the mesosphere, and the International Space Station orbits in the thermosphere at about 400 km.",
+    "example": "Most weather balloons burst high in the stratosphere, at around 30 km, after rising through all the weather below.",
+    "words": [
+     [
+      "troposphere",
+      "the lowest layer, where weather happens"
+     ],
+     [
+      "stratosphere",
+      "the layer above, home of the ozone layer"
+     ],
+     [
+      "mesosphere",
+      "the layer where most meteors burn up"
+     ]
+    ],
+    "quest": "Find the layer where many meteors burn up.",
+    "answer": "The mesosphere.",
+    "image": {
+     "src": "/learning/img/atmosphere/L2.webp",
+     "w": 720,
+     "h": 410,
+     "alt": "The Hive Academy atmosphere globe with stretched layers and labels for the tropopause, ozone, stratopause, mesopause and the Kármán line",
+     "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
+     "license": "© Codex Hive Labs",
+     "link": "/science/atmosphere/"
+    }
+   },
+   {
+    "title": "Measure the layers",
+    "explanation": "The troposphere is about 12 km thick on average, from about 6 km over the poles to 18–20 km over the equator. Temperature in it falls by about 6.5 °C for every kilometre you climb, from about 15 °C at the surface to about −56 °C at the tropopause. Above that the stratosphere runs to about 50 km, the mesosphere to about 85 km (the coldest place, near −85 °C), and the thermosphere to about 600 km. The model stretches the lower layers, because on a true scale they would be a hairline on the globe.",
+    "example": "Earth's radius is about 6,371 km, so the 12 km troposphere is less than 0.2 % of the way to the centre: compared with Earth, about as thin as the skin on an apple.",
+    "words": [
+     [
       "altitude",
-      "temperature"
+      "height above sea level"
+     ],
+     [
+      "lapse rate",
+      "how fast temperature drops as you climb, about 6.5 °C per km"
+     ],
+     [
+      "tropopause",
+      "the boundary at the top of the troposphere"
+     ],
+     [
+      "Kármán line",
+      "100 km, a common boundary for the start of space"
+     ]
     ],
-    "levels": [
-      {
-        "explanation": "Earth wears a blanket of air. We live at the bottom of it.",
-        "quest": "Turn the Earth and find the layer closest to the ground.",
-        "answer": "The troposphere."
-      },
-      {
-        "explanation": "Clouds and most weather happen in the lowest layer. Higher up the air gets very thin.",
-        "quest": "Tap the layers from bottom to top. Which comes first?",
-        "answer": "Troposphere, then stratosphere."
-      },
-      {
-        "explanation": "The atmosphere is divided into layers by temperature trends. Jets, meteors and satellites occupy different height ranges.",
-        "quest": "Find the layer where many meteors burn up.",
-        "answer": "The mesosphere."
-      },
-      {
-        "explanation": "Compare temperature and altitude through the troposphere, stratosphere, mesosphere and thermosphere. The exosphere gradually merges into space.",
-        "quest": "Why are the lower layers stretched in the model?",
-        "answer": "They are thin relative to Earth's radius; stretching makes them visible."
-      },
-      {
-        "explanation": "Temperature can rise with altitude where radiation is absorbed, including ozone absorption in the stratosphere. Layer boundaries are approximate.",
-        "quest": "Compare the temperature direction in troposphere and stratosphere.",
-        "answer": "Generally decreases in the troposphere and increases in the stratosphere."
-      },
-      {
-        "explanation": "Use the cited altitude and temperature ranges as approximate reference data. The stylized globe does not solve atmospheric dynamics or density.",
-        "quest": "What would you need to calculate pressure at a given height?",
-        "answer": "A density or temperature profile, gravity, boundary pressure and a hydrostatic model; the rendered thickness is not data."
-      }
-    ]
-  },
-  {
-    "id": "geology",
-    "title": "Inside the Earth",
-    "url": "/science/geology/",
-    "subject": "Science",
-    "vocabulary": [
+    "quest": "Why are the lower layers stretched in the model?",
+    "answer": "They are thin relative to Earth's radius; stretching makes them visible.",
+    "image": {
+     "src": "/learning/img/atmosphere/L3.webp",
+     "w": 153,
+     "h": 900,
+     "alt": "Labelled NOAA diagram of the atmosphere's layers with their heights",
+     "credit": "NOAA & User:Mysid",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Atmosphere_layers-en.svg"
+    }
+   },
+   {
+    "title": "Why the stratosphere is warm, and how pressure falls",
+    "explanation": "Ozone in the stratosphere absorbs ultraviolet sunlight, so the air there warms as you go up instead of cooling. Pressure behaves differently from temperature: it falls steadily with height. Each layer of air is squeezed by the weight of all the air above it, so pressure drops roughly by half every 5.5 km. Sea-level pressure is about 1013 hPa; at 5.5 km it is about 500 hPa.",
+    "example": "On the summit of Mount Everest (8,849 m) the pressure is about a third of sea-level pressure, so each breath holds about a third as much oxygen.",
+    "words": [
+     [
+      "ozone",
+      "a form of oxygen (O₃) that absorbs ultraviolet light"
+     ],
+     [
+      "pressure",
+      "the push of the air above, measured in hectopascals (hPa)"
+     ],
+     [
+      "hPa",
+      "hectopascal; 1013 hPa is average sea-level pressure"
+     ]
+    ],
+    "quest": "Compare the temperature direction in troposphere and stratosphere.",
+    "answer": "Generally decreases in the troposphere and increases in the stratosphere.",
+    "image": {
+     "src": "/learning/img/atmosphere/L4.webp",
+     "w": 720,
+     "h": 600,
+     "alt": "Graph of air temperature against altitude, showing the temperature turning points that separate the layers",
+     "credit": "JeanBizHertzberg",
+     "license": "CC BY-SA 4.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Annotated_Skew_T_diagram.png"
+    }
+   },
+   {
+    "title": "Model the atmosphere and test it with data",
+    "explanation": "Balancing the weight of air against pressure gives the hydrostatic equation, dp/dz = −ρg. With the ideal gas law it predicts p ≈ p₀·e^(−z/H), where the scale height H = RT/(Mg) is about 8.4 km at 288 K. Real profiles differ because temperature changes with height, so meteorologists use layered reference models such as the U.S. Standard Atmosphere (1976) and measure the real air with radiosondes: instrument packages on weather balloons, launched twice a day from hundreds of stations worldwide. The globe in this lesson is a stretched picture, not a calculation.",
+    "example": "Using H ≈ 8.4 km, the model predicts about 37 % of sea-level pressure at 8.4 km; the U.S. Standard Atmosphere gives about 33 % at that height, a little lower, because the real air aloft is colder (and so denser) than the single-temperature model assumes.",
+    "words": [
+     [
+      "hydrostatic balance",
+      "pressure change with height balances the weight of the air"
+     ],
+     [
+      "scale height",
+      "the height over which pressure falls by a factor of e (about 2.7)"
+     ],
+     [
+      "radiosonde",
+      "a balloon-borne instrument that measures temperature, pressure and humidity"
+     ]
+    ],
+    "quest": "What would you need to calculate pressure at a given height?",
+    "answer": "A density or temperature profile, gravity, boundary pressure and a hydrostatic model; the rendered thickness is not data.",
+    "image": {
+     "src": "/learning/img/atmosphere/L5.webp",
+     "w": 340,
+     "h": 485,
+     "alt": "Scientists launching a weather balloon that carries a radiosonde",
+     "credit": "See source page",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Radiosonde-wx-balloon.jpg"
+    }
+   }
+  ],
+  "sources": [
+   {
+    "label": "NOAA / NWS JetStream: Layers of the Atmosphere",
+    "url": "https://www.noaa.gov/jetstream/atmosphere/layers-of-atmosphere"
+   },
+   {
+    "label": "NASA Science: Earth's Atmosphere, A Multi-layered Cake",
+    "url": "https://science.nasa.gov/earth/earth-atmosphere/earths-atmosphere-a-multi-layered-cake/"
+   },
+   {
+    "label": "NOAA / NWS JetStream: Air Pressure",
+    "url": "https://www.noaa.gov/jetstream/atmosphere/air-pressure"
+   },
+   {
+    "label": "U.S. Standard Atmosphere, 1976 (NOAA, NASA, USAF)",
+    "url": "https://ntrs.nasa.gov/citations/19770009539"
+   }
+  ]
+ },
+ {
+  "id": "geology",
+  "title": "Inside the Earth",
+  "url": "/science/geology/",
+  "subject": "Science",
+  "vocabulary": [
+   "crust",
+   "mantle",
+   "core",
+   "liquid",
+   "seismic waves",
+   "density"
+  ],
+  "levels": [
+   {
+    "title": "Earth has layers inside",
+    "explanation": "The ground under your feet is the thin, rocky outside of the Earth. Deep inside there are more layers, a bit like a peach: a thin skin, a thick middle and a hard pit in the centre.",
+    "example": "Cut a peach in half and you can see its skin, its soft fruit and its stone. Earth has a crust, a mantle and a core.",
+    "words": [
+     [
       "crust",
-      "mantle",
+      "Earth's thin rocky skin"
+     ],
+     [
       "core",
-      "liquid",
-      "seismic waves",
-      "density"
+      "the very middle of the Earth"
+     ]
     ],
-    "levels": [
-      {
-        "explanation": "Earth has layers inside it. We live on its thin rocky outside.",
-        "quest": "Open the globe's cutaway and find the outside layer.",
-        "answer": "The crust."
-      },
-      {
-        "explanation": "Earth has a rocky crust, a deep mantle and a core. Part of its core is liquid and part is solid.",
-        "quest": "Find the outer and inner core. Which is liquid?",
-        "answer": "The outer core."
-      },
-      {
-        "explanation": "The mantle is mostly solid rock that can slowly deform. Earth's outer core is liquid; its inner core is solid.",
-        "quest": "Compare the crust to the mantle in the cutaway. Which is thicker?",
-        "answer": "The mantle."
-      },
-      {
-        "explanation": "Earthquake waves change speed and path through materials. Their behavior gives evidence for Earth's layered interior.",
-        "quest": "Why can shear waves not travel through the liquid outer core?",
-        "answer": "A liquid does not support ordinary propagating shear waves."
-      },
-      {
-        "explanation": "Separate compositional layers from mechanical layers. The asthenosphere is a weak, slowly deforming mantle region, not a worldwide molten ocean.",
-        "quest": "Compare crust, upper mantle and asthenosphere. Are these identical categories?",
-        "answer": "No. The crust and mantle are compositional regions; the asthenosphere is a mechanical region."
-      },
-      {
-        "explanation": "Evaluate seismic inference and the stylized cutaway's assumptions. Depths are approximate; the crust is deliberately exaggerated.",
-        "quest": "Can the model's rendered crust thickness be used as a seismic measurement?",
-        "answer": "No. Use the cited depths and seismic observations rather than visual proportions."
-      }
-    ]
-  },
-  {
-    "id": "oceans",
-    "title": "Rivers in the ocean",
-    "url": "/science/oceans/",
-    "subject": "Science",
-    "vocabulary": [
+    "quest": "Open the globe's cutaway and find the outside layer.",
+    "answer": "The crust.",
+    "image": {
+     "src": "/learning/img/geology/L0.webp",
+     "w": 720,
+     "h": 722,
+     "alt": "A peach cut in half showing its skin, fruit and stone",
+     "credit": "liz west",
+     "license": "CC BY 2.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Cross_sections_of_peach.jpg"
+    }
+   },
+   {
+    "title": "Crust, mantle and core",
+    "explanation": "Earth's crust is the rock we live on. Under it is the mantle, very hot rock that moves very slowly. In the middle is the core, made mostly of iron. The outer core is liquid metal and the inner core is solid.",
+    "example": "Volcanoes bring up melted rock called magma from below the crust, a small clue to how hot it is down there.",
+    "words": [
+     [
+      "mantle",
+      "the thick layer of hot rock under the crust"
+     ],
+     [
+      "magma",
+      "melted rock under the ground"
+     ],
+     [
+      "iron",
+      "a heavy metal; most of the core is iron"
+     ]
+    ],
+    "quest": "Find the outer and inner core. Which is liquid?",
+    "answer": "The outer core.",
+    "image": {
+     "src": "/learning/img/geology/L1.webp",
+     "w": 720,
+     "h": 480,
+     "alt": "Glowing lava flowing from a volcano",
+     "credit": "Brocken Inaglory Original uploader was Brocken Inaglory",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Lava_channel_with_overflows_edit_4.jpg"
+    }
+   },
+   {
+    "title": "How the layers fit together",
+    "explanation": "The crust and the stiff top of the mantle together form the lithosphere, which is broken into plates. The plates slide very slowly over a softer layer of the mantle called the asthenosphere. Continental crust is thick and light; oceanic crust is thin and dense. Below, the liquid outer core swirls around the solid inner core, and that moving metal helps make Earth's magnetic field.",
+    "example": "A compass points north because of the magnetic field made by the moving liquid iron in Earth's outer core.",
+    "words": [
+     [
+      "lithosphere",
+      "crust plus the stiff upper mantle, broken into plates"
+     ],
+     [
+      "asthenosphere",
+      "the softer, slowly flowing mantle the plates move on"
+     ],
+     [
+      "plate",
+      "a giant moving slab of lithosphere"
+     ]
+    ],
+    "quest": "Compare the crust to the mantle in the cutaway. Which is thicker?",
+    "answer": "The mantle.",
+    "image": {
+     "src": "/learning/img/geology/L2.webp",
+     "w": 720,
+     "h": 389,
+     "alt": "The Hive Academy cutaway Earth showing crust, mantle, outer core and inner core",
+     "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
+     "license": "© Codex Hive Labs",
+     "link": "/science/geology/"
+    }
+   },
+   {
+    "title": "Depths and thicknesses",
+    "explanation": "Oceanic crust is about 5–10 km thick and continental crust about 30–50 km, thicker under big mountain ranges. The mantle reaches down to about 2,900 km. The liquid outer core runs from there to about 5,150 km, and the solid inner core fills the last 1,220 km to the centre at 6,371 km. Temperature at the centre is estimated at about 5,000–6,000 °C, similar to the surface of the Sun.",
+    "example": "If Earth were an apple, the crust would be thinner than the apple's skin, yet the deepest hole ever drilled, the Kola Superdeep Borehole, reached only about 12 km.",
+    "words": [
+     [
+      "Moho",
+      "the boundary between crust and mantle"
+     ],
+     [
+      "outer core",
+      "liquid iron-nickel layer, about 2,900–5,150 km deep"
+     ],
+     [
+      "inner core",
+      "solid iron-nickel ball, about 1,220 km in radius"
+     ]
+    ],
+    "quest": "Why can shear waves not travel through the liquid outer core?",
+    "answer": "A liquid does not support ordinary propagating shear waves.",
+    "image": {
+     "src": "/learning/img/geology/L3.webp",
+     "w": 720,
+     "h": 495,
+     "alt": "USGS cutaway diagram of Earth's interior labelled with the crust, mantle, outer core and inner core and their depths",
+     "credit": "Surachit",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Earth-crust-cutaway-english.svg"
+    }
+   },
+   {
+    "title": "Reading the inside with earthquake waves",
+    "explanation": "Nobody can drill to the mantle, so scientists use earthquake waves. P-waves (push-pull) travel through solids and liquids; S-waves (side to side) travel only through solids. Seismometers on the far side of the Earth, beyond about 104° from an earthquake, record no direct S-waves, which shows that the outer core is liquid. P-waves bend sharply at the core, leaving a shadow zone between about 104° and 140°. In 1936 Inge Lehmann used faint P-waves inside that zone to discover the solid inner core.",
+    "example": "The core takes up a large share of the planet: (3,480 km ÷ 6,371 km)³ ≈ 0.16, so the core is about 16 % of Earth's volume but about a third of its mass.",
+    "words": [
+     [
+      "P-wave",
+      "a push-pull earthquake wave that crosses solids and liquids"
+     ],
+     [
+      "S-wave",
+      "a side-to-side wave that crosses only solids"
+     ],
+     [
+      "shadow zone",
+      "the area where direct waves from a quake do not arrive"
+     ]
+    ],
+    "quest": "Compare crust, upper mantle and asthenosphere. Are these identical categories?",
+    "answer": "No. The crust and mantle are compositional regions; the asthenosphere is a mechanical region.",
+    "image": {
+     "src": "/learning/img/geology/L4.webp",
+     "w": 669,
+     "h": 900,
+     "alt": "Diagram of earthquake waves curving through Earth, with the shadow zones where waves do not arrive",
+     "credit": "United States Geological Survey, SVG by Vanessa Ezekowitz",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Earthquake_wave_shadow_zone.svg"
+    }
+   },
+   {
+    "title": "Building a reference Earth from data",
+    "explanation": "Seismologists combine travel times from thousands of earthquakes with Earth's mass, moment of inertia and free oscillations to build reference models such as PREM (Dziewonski and Anderson, 1981). These give wave speed and density at every depth: for example density jumps from about 5.6 to 9.9 g/cm³ at the core–mantle boundary. Seismic tomography then maps small speed differences in 3D, revealing cold sinking slabs and hot plumes. Every layer boundary in this lesson's model is a rounded textbook value; real boundaries vary from place to place.",
+    "example": "Earth's average density is about 5.5 g/cm³, but surface rocks are only about 2.7–3.0 g/cm³. The difference is strong evidence that the deep interior is much denser, as a metal core would be.",
+    "words": [
+     [
+      "seismometer",
+      "an instrument that records ground motion"
+     ],
+     [
+      "PREM",
+      "Preliminary Reference Earth Model, a standard 1D model of Earth's interior"
+     ],
+     [
+      "tomography",
+      "building a 3D picture from many wave paths"
+     ]
+    ],
+    "quest": "Can the model's rendered crust thickness be used as a seismic measurement?",
+    "answer": "No. Use the cited depths and seismic observations rather than visual proportions.",
+    "image": {
+     "src": "/learning/img/geology/L5.webp",
+     "w": 580,
+     "h": 387,
+     "alt": "A real seismogram recording of an earthquake",
+     "credit": "United States Geological Survey",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:1989_Loma_Prieta_earthquake_seismogram.jpg"
+    }
+   }
+  ],
+  "sources": [
+   {
+    "label": "USGS: The Interior of the Earth",
+    "url": "https://pubs.usgs.gov/gip/interior/"
+   },
+   {
+    "label": "USGS: This Dynamic Earth, the Story of Plate Tectonics",
+    "url": "https://pubs.usgs.gov/gip/dynamic/dynamic.html"
+   },
+   {
+    "label": "USGS Earthquake Hazards: Seismic waves and Earth's interior",
+    "url": "https://www.usgs.gov/programs/earthquake-hazards/science/earthquake-hazards-201-technical-qa"
+   },
+   {
+    "label": "Dziewonski & Anderson (1981), Preliminary Reference Earth Model",
+    "url": "https://doi.org/10.1016/0031-9201(81)90046-7"
+   }
+  ]
+ },
+ {
+  "id": "oceans",
+  "title": "Rivers in the ocean",
+  "url": "/science/oceans/",
+  "subject": "Science",
+  "vocabulary": [
+   "ocean",
+   "current",
+   "warm",
+   "cold",
+   "wind",
+   "circulation"
+  ],
+  "levels": [
+   {
+    "title": "Ocean water moves",
+    "explanation": "The sea is always moving. Waves roll onto the beach, and far out at sea huge rivers of water flow through the ocean. Some of this moving water is warm and some is cold.",
+    "example": "If you drop a toy boat in a stream, the water carries it along. Ocean currents carry things too, even across a whole ocean.",
+    "words": [
+     [
       "ocean",
+      "the big salty water that covers most of Earth"
+     ],
+     [
       "current",
-      "warm",
-      "cold",
+      "water that keeps flowing in one direction"
+     ]
+    ],
+    "quest": "Find an orange current and a blue current on the globe.",
+    "answer": "Orange marks warm currents; blue marks cold currents.",
+    "image": {
+     "src": "/learning/img/oceans/L0.webp",
+     "w": 720,
+     "h": 480,
+     "alt": "Waves rolling onto a sunny beach",
+     "credit": "Vyacheslav Argenberg",
+     "license": "CC BY 4.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Havelock_Island,_Mangrove_tree_on_the_beach,_Andaman_Islands.jpg"
+    }
+   },
+   {
+    "title": "Rivers in the sea",
+    "explanation": "Ocean currents are like rivers inside the sea. Steady winds push the surface water along. Warm currents carry warm water away from the hot middle of the Earth, and cold currents bring cold water back from near the poles.",
+    "example": "Messages in bottles and lost rubber ducks have drifted on currents across whole oceans, which helped scientists see where the water goes.",
+    "words": [
+     [
+      "warm current",
+      "moving water that brings warmth from near the equator"
+     ],
+     [
+      "cold current",
+      "moving water that brings cool water from near the poles"
+     ],
+     [
       "wind",
-      "circulation"
+      "moving air that pushes the water"
+     ]
     ],
-    "levels": [
-      {
-        "explanation": "Ocean water moves. Some moving water is warm and some is cold.",
-        "quest": "Find an orange current and a blue current on the globe.",
-        "answer": "Orange marks warm currents; blue marks cold currents."
-      },
-      {
-        "explanation": "Currents carry water across the sea. Winds help move surface water.",
-        "quest": "Follow the moving dots along a current. What do the dots tell you?",
-        "answer": "The direction of flow."
-      },
-      {
-        "explanation": "Currents move heat around Earth. Wind, Earth's rotation and density differences help shape circulation.",
-        "quest": "Find the Gulf Stream and the Labrador Current. Do they carry similarly warm water?",
-        "answer": "No. The Gulf Stream is warm and the Labrador Current is cold."
-      },
-      {
-        "explanation": "Surface circulation and deep circulation are connected but not identical. Temperature and salinity influence seawater density.",
-        "quest": "Explore the deep-ocean conveyor. Why is density important?",
-        "answer": "Denser water can sink, helping drive parts of deep circulation."
-      },
-      {
-        "explanation": "Wind stress, Coriolis deflection and basin boundaries influence ocean gyres; buoyancy forcing matters for overturning.",
-        "quest": "Compare a surface gyre with the deep-ocean diagram. Does a single mechanism explain both?",
-        "answer": "No. Wind-driven and density-driven mechanisms interact."
-      },
-      {
-        "explanation": "The paths are hand-drawn NOAA-inspired schematics, not observational velocity fields or a circulation solver.",
-        "quest": "Design a validation of a current path.",
-        "answer": "Compare the schematic with measured current direction and seasonal variability; do not infer speed from animated dots."
-      }
-    ]
-  },
-  {
-    "id": "aqueduct",
-    "title": "Water that runs downhill",
-    "url": "/science/aqueduct/",
-    "subject": "Science",
-    "vocabulary": [
-      "water",
-      "slope",
-      "gravity",
-      "arch",
-      "limescale",
-      "compression"
+    "quest": "Follow the moving dots along a current. What do the dots tell you?",
+    "answer": "The direction of flow.",
+    "image": {
+     "src": "/learning/img/oceans/L1.webp",
+     "w": 720,
+     "h": 362,
+     "alt": "World map of the main ocean surface currents",
+     "credit": "Horace Tarbell",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Land_Surface_Characteristics_and_Ocean_Currents,_1899.jpg"
+    }
+   },
+   {
+    "title": "Gyres and the spinning Earth",
+    "explanation": "Trade winds and westerlies push surface water, and Earth's spin bends moving water to the right in the Northern Hemisphere and to the left in the Southern Hemisphere (the Coriolis effect). Continents block the flow, so currents form giant loops called gyres: clockwise in the north, counterclockwise in the south. Warm currents run toward the poles along the western sides of ocean basins, and cold currents run toward the equator along the eastern sides.",
+    "example": "The Gulf Stream is the warm western edge of the North Atlantic gyre; the cold California Current flows south along the eastern edge of the North Pacific gyre.",
+    "words": [
+     [
+      "gyre",
+      "a giant loop of ocean currents"
+     ],
+     [
+      "Coriolis effect",
+      "the turning of moving water and air caused by Earth's spin"
+     ],
+     [
+      "trade winds",
+      "steady winds blowing toward the equator from the east"
+     ]
     ],
-    "levels": [
-      {
-        "explanation": "Water runs downhill. The Romans built a bridge to help water reach a city.",
-        "quest": "Find the water channel high on the bridge.",
-        "answer": "It is at the top."
-      },
-      {
-        "explanation": "A tiny downhill slope can let water travel far without pumps. Stone arches help hold the channel up.",
-        "quest": "Select an arch. What is above it?",
-        "answer": "More stonework and the water channel higher up."
-      },
-      {
-        "explanation": "Gravity moves water through a gently sloping channel. Minerals left behind by hard water can form a crust.",
-        "quest": "Find the limescale explanation. Where did it come from?",
-        "answer": "Minerals dissolved in the water."
-      },
-      {
-        "explanation": "An arch carries loads mainly through compression toward its supports. An aqueduct needs a continuous downhill grade.",
-        "quest": "Compare the channel and a lower arch. Which carries water?",
-        "answer": "The channel; the arches carry structural loads."
-      },
-      {
-        "explanation": "Slope is vertical drop divided by horizontal distance. The aqueduct's long route uses a small average gradient, while the arches support its elevation over the valley.",
-        "quest": "Why would a steep downhill stretch alone not guarantee an effective aqueduct?",
-        "answer": "The entire route, channel capacity, continuity and flow losses matter."
-      },
-      {
-        "explanation": "Distinguish published bridge measurements from reconstruction choices. The lesson is not a hydraulic or structural solver.",
-        "quest": "Propose a calculation of flow capacity.",
-        "answer": "Obtain channel cross-section, slope, roughness and boundary conditions, then choose a suitable open-channel model."
-      }
-    ]
-  },
-  {
-    "id": "pont",
-    "title": "The Pont du Gard",
-    "url": "/history/pont-du-gard/",
-    "subject": "History",
-    "vocabulary": [
-      "Roman",
+    "quest": "Find the Gulf Stream and the Labrador Current. Do they carry similarly warm water?",
+    "answer": "No. The Gulf Stream is warm and the Labrador Current is cold.",
+    "image": {
+     "src": "/learning/img/oceans/L2.webp",
+     "w": 720,
+     "h": 389,
+     "alt": "The Hive Academy ocean globe with warm currents in orange and cold currents in blue",
+     "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
+     "license": "© Codex Hive Labs",
+     "link": "/science/oceans/"
+    }
+   },
+   {
+    "title": "Measuring a current",
+    "explanation": "Oceanographers measure currents in sverdrups: one sverdrup (Sv) is a flow of one million cubic metres of water every second. The Gulf Stream carries about 30 Sv through the Florida Straits and much more further north, where it is joined by other water. Its fastest surface water moves at about 2 m/s. Floats, drifting buoys and satellites that measure the height of the sea surface all help map currents.",
+    "example": "30 Sv is about 30 million cubic metres per second, more than all the rivers on Earth put together, which add up to roughly 1 Sv.",
+    "words": [
+     [
+      "sverdrup (Sv)",
+      "a flow of 1,000,000 m³ of water per second"
+     ],
+     [
+      "drifter",
+      "a floating buoy tracked by satellite to follow a current"
+     ],
+     [
+      "western boundary current",
+      "a strong, narrow, fast current on the west side of an ocean basin"
+     ]
+    ],
+    "quest": "Explore the deep-ocean conveyor. Why is density important?",
+    "answer": "Denser water can sink, helping drive parts of deep circulation.",
+    "image": {
+     "src": "/learning/img/oceans/L3.webp",
+     "w": 720,
+     "h": 710,
+     "alt": "Map of the major ocean gyres",
+     "credit": "David Curbelo-Hernández, Fiz F. Pérez, Melchor González-Dávila, Sergey V. Gladyshev, Aridane G. González, David González-Santana, Antón Velo",
+     "license": "CC BY 4.0",
+     "link": "https://commons.wikimedia.org/wiki/File:North_Atlantic_subpolar_gyre.png"
+    }
+   },
+   {
+    "title": "The deep conveyor belt",
+    "explanation": "Deep currents are driven by density, not wind. Cold water is denser than warm water, and salty water is denser than fresh water, so very cold, salty water sinks near Greenland and around Antarctica. It spreads slowly through the deep ocean and rises again elsewhere. Together with the surface currents this makes a global loop called the thermohaline circulation, or global conveyor belt. A parcel of water may take about 1,000 years to complete the loop.",
+    "example": "Speed check: water moving at 1 m/s covers 1,000 km in 1,000,000 seconds, about 11.6 days. Deep water creeps far slower, often a few centimetres per second or less.",
+    "words": [
+     [
+      "thermohaline",
+      "driven by temperature (thermo) and saltiness (haline)"
+     ],
+     [
+      "density",
+      "how much mass is packed into each cubic metre"
+     ],
+     [
+      "upwelling",
+      "deep, cold, nutrient-rich water rising to the surface"
+     ]
+    ],
+    "quest": "Compare a surface gyre with the deep-ocean diagram. Does a single mechanism explain both?",
+    "answer": "No. Wind-driven and density-driven mechanisms interact.",
+    "image": {
+     "src": "/learning/img/oceans/L4.webp",
+     "w": 720,
+     "h": 360,
+     "alt": "Map of the global conveyor belt, with warm surface currents and cold deep currents linking the oceans",
+     "credit": "European Space Agency",
+     "license": "CC BY-SA 3.0 igo",
+     "link": "https://commons.wikimedia.org/wiki/File:The_global_ocean_conveyor_belt_ESA510472.tiff"
+    }
+   },
+   {
+    "title": "Watching the ocean from floats and satellites",
+    "explanation": "Wind-driven flow is explained by Ekman transport: averaged over the surface layer, water moves at 90° to the wind (to the right in the north), which piles water into gyre centres and drives upwelling along coasts. Today about 4,000 Argo floats drift through the oceans, diving to 2,000 m and surfacing every ten days to report temperature and salinity profiles, while satellite altimeters measure sea-surface height to within a few centimetres. Scientists watch the Atlantic overturning circulation with moored arrays such as RAPID at 26.5° N. The paths on this lesson's globe are hand-drawn sketches; real currents meander, form eddies and change with the seasons.",
+    "example": "Long-term records show that real currents vary year to year by several sverdrups, so any single number for a current is an average with uncertainty.",
+    "words": [
+     [
+      "Ekman transport",
+      "net water movement at right angles to the wind"
+     ],
+     [
+      "Argo float",
+      "a robotic instrument that profiles the ocean and reports by satellite"
+     ],
+     [
+      "altimetry",
+      "measuring sea-surface height from orbit"
+     ]
+    ],
+    "quest": "Design a validation of a current path.",
+    "answer": "Compare the schematic with measured current direction and seasonal variability; do not infer speed from animated dots.",
+    "image": {
+     "src": "/learning/img/oceans/L5.webp",
+     "w": 720,
+     "h": 408,
+     "alt": "Scientists lowering an Argo profiling float into the sea",
+     "credit": "NOAA GOMO (Global Ocean Monitoring and Observing Program)",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Argo_float_deployed_from_research_vessel.jpg"
+    }
+   }
+  ],
+  "sources": [
+   {
+    "label": "NOAA National Ocean Service: Ocean currents tutorial",
+    "url": "https://oceanservice.noaa.gov/education/tutorial_currents/"
+   },
+   {
+    "label": "NOAA National Ocean Service: What is the Gulf Stream?",
+    "url": "https://oceanservice.noaa.gov/facts/gulfstream.html"
+   },
+   {
+    "label": "NOAA National Ocean Service: Thermohaline circulation (the global conveyor belt)",
+    "url": "https://oceanservice.noaa.gov/education/tutorial_currents/05conveyor1.html"
+   },
+   {
+    "label": "Argo program: global array of profiling floats",
+    "url": "https://argo.ucsd.edu/"
+   }
+  ]
+ },
+ {
+  "id": "aqueduct",
+  "title": "Water that runs downhill",
+  "url": "/science/aqueduct/",
+  "subject": "Science",
+  "vocabulary": [
+   "water",
+   "slope",
+   "gravity",
+   "arch",
+   "limescale",
+   "compression"
+  ],
+  "levels": [
+   {
+    "title": "Water runs downhill",
+    "explanation": "Water always flows downhill. Long ago the Romans used this to bring fresh water to a city. They built a long channel that went gently downhill all the way, and a tall stone bridge to carry it over a river.",
+    "example": "Pour water at the top of a tilted tray and it runs to the bottom. Tip the tray the other way and it runs back.",
+    "words": [
+     [
+      "downhill",
+      "from a higher place to a lower place"
+     ],
+     [
       "bridge",
+      "something built to cross over a gap"
+     ]
+    ],
+    "quest": "Find the water channel high on the bridge.",
+    "answer": "It is at the top.",
+    "image": {
+     "src": "/learning/img/aqueduct/L0.webp",
+     "w": 720,
+     "h": 373,
+     "alt": "Clear water flowing downhill over rocks in a small stream",
+     "credit": "Corey Leopold",
+     "license": "CC BY 2.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Mountain_Stream_-_Flickr_-_Corey_Leopold.jpg"
+    }
+   },
+   {
+    "title": "A bridge that carries water",
+    "explanation": "The Pont du Gard in southern France is part of a Roman aqueduct. The aqueduct carried spring water about 50 km to the city of Nîmes. On the bridge, the water ran in a covered channel along the very top. It did not need any pumps, just a gentle downhill slope.",
+    "example": "The bridge has three rows of arches stacked on top of each other, and it still stands almost 2,000 years later.",
+    "words": [
+     [
       "aqueduct",
+      "a channel built to carry water a long way"
+     ],
+     [
       "arch",
-      "stone",
-      "evidence"
+      "a curved shape that holds up weight"
+     ],
+     [
+      "spring",
+      "a place where water comes out of the ground"
+     ]
     ],
-    "levels": [
-      {
-        "explanation": "Long ago people built a big stone bridge for water. It is in France.",
-        "quest": "Look around and count the rows of arches.",
-        "answer": "Three tiers."
-      },
-      {
-        "explanation": "The Romans built the Pont du Gard as part of a long aqueduct. Water passed along its top.",
-        "quest": "Find the channel at the top. Was the main purpose to carry cars?",
-        "answer": "No. It carried water."
-      },
-      {
-        "explanation": "The bridge crossed a river valley on three tiers of arches. Its stone structure supported the water channel.",
-        "quest": "Select two tiers and compare their spans and heights.",
-        "answer": "Use the displayed dimensions; tiers differ in size."
-      },
-      {
-        "explanation": "Historical reconstruction combines measurements and choices. The lesson labels published facts and model details separately.",
-        "quest": "Find a published dimension and a model-only fact.",
-        "answer": "A sourced measurement is evidence; a reconstruction choice is not a measured fact."
-      },
-      {
-        "explanation": "Analyze how Roman masonry and the aqueduct route met the engineering need. Distinguish the surviving structure from its modeled appearance.",
-        "quest": "Why can the 360° view not tell us exactly what the ancient landscape looked like?",
-        "answer": "Lighting, vegetation and scenery are reconstruction choices."
-      },
-      {
-        "explanation": "Read the lesson's source table and investigate disagreements before treating figures as definitive. The scene is a Blender model, not a scan.",
-        "quest": "How would you validate one arch measurement?",
-        "answer": "Compare the model data against a reliable survey or primary source with units and uncertainty."
-      }
-    ]
-  },
-  {
-    "id": "pyramids",
-    "title": "The Great Pyramids",
-    "url": "/history/great-pyramids/",
-    "subject": "History",
-    "vocabulary": [
-      "Egypt",
-      "pyramid",
-      "tomb",
-      "pharaoh",
-      "chamber",
-      "reconstruction"
+    "quest": "Select an arch. What is above it?",
+    "answer": "More stonework and the water channel higher up.",
+    "image": {
+     "src": "/learning/img/aqueduct/L1.webp",
+     "w": 720,
+     "h": 320,
+     "alt": "Photo of the Pont du Gard, a three-tier Roman stone aqueduct bridge over a river",
+     "credit": "This Photo was taken by Wolfgang Moroder. Feel free to use my photos, but please mention me as the author and send me a message. This image ",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Pont_du_Gard_2017.jpg"
+    }
+   },
+   {
+    "title": "Gravity, arches and hard water",
+    "explanation": "Gravity pulled the water along the whole route, so the builders had to keep the channel sloping down very gently: if it were steeper it would erode the channel, and if it were flatter the water would barely move. The arches carry the heavy channel because each wedge-shaped stone pushes on the next and passes the weight down into the piers. The water was hard: it carried dissolved limestone, which built up as a crust inside the channel and had to be scraped away.",
+    "example": "The same crust, called limescale, builds up inside kettles in places where the tap water is hard.",
+    "words": [
+     [
+      "gravity",
+      "the pull that makes water flow downhill"
+     ],
+     [
+      "pier",
+      "the thick upright support under an arch"
+     ],
+     [
+      "limescale",
+      "a crust left by hard water"
+     ]
     ],
-    "levels": [
-      {
-        "explanation": "Long ago people in Egypt built huge stone pyramids. Three famous ones stand at Giza.",
-        "quest": "Look around and find the three large pyramids.",
-        "answer": "Khufu, Khafre and Menkaure."
-      },
-      {
-        "explanation": "The pyramids were built as royal tombs. The Sphinx is a large stone figure nearby.",
-        "quest": "Find the Sphinx in the model.",
-        "answer": "It has a lion's body and a human head."
-      },
-      {
-        "explanation": "The Giza complex includes pyramids, temples, causeways and smaller tombs. The Great Pyramid has passages and chambers.",
-        "quest": "Open the Great Pyramid cutaway. Are all the spaces solid stone?",
-        "answer": "No. It includes passages, chambers and a detected void."
-      },
-      {
-        "explanation": "The site reflects ancient Egyptian royal funerary architecture. Archaeological evidence and historical estimates guide reconstructions.",
-        "quest": "Compare the three large pyramids and inspect their dimensions.",
-        "answer": "They have different sizes; the lesson shows measurements and model choices separately."
-      },
-      {
-        "explanation": "Examine the plateau plan and distinguish published distances, estimated stone counts and reconstructed casing. The 2017 void is not proof of its purpose.",
-        "quest": "What can we conclude from a detected void?",
-        "answer": "A lower-density region exists according to the detection; its precise function is not established."
-      },
-      {
-        "explanation": "Evaluate source disagreements and model error. The modeled causeway is shorter than the published figure; rendered appearance is not photographic evidence.",
-        "quest": "Compare the model's approximately 472 m causeway with 494 m published. What is the difference?",
-        "answer": "About 22 m, roughly 4.5% of the published length."
-      }
-    ]
-  },
-  {
-    "id": "tabernacle",
-    "title": "The Tabernacle",
-    "url": "/history/tabernacle/",
-    "subject": "History",
-    "vocabulary": [
-      "worship",
-      "tent",
-      "court",
-      "cubit",
-      "veil",
-      "sanctuary"
-    ],
-    "levels": [
-      {
-        "explanation": "The Bible tells of a special tent where God's people worshipped. It could travel with them.",
-        "quest": "Find the tent inside its court.",
-        "answer": "The tent stands within the surrounding court."
-      },
-      {
-        "explanation": "Exodus describes a court, an altar, a basin and a tent with special furnishings.",
-        "quest": "Look inside the tent and find the veil.",
-        "answer": "It divides the inner spaces."
-      },
-      {
-        "explanation": "The Tabernacle was described as a portable sanctuary. Its measurements are given in cubits, and its furnishings have different purposes.",
-        "quest": "Find the altar, lampstand and ark in the model.",
-        "answer": "The altar, lampstand and ark are separate furnishings in the described layout."
-      },
-      {
-        "explanation": "Compare the court, Holy Place and Most Holy Place in the biblical description. The model uses Scripture-tagged measurements and reconstructed choices.",
-        "quest": "Why is the camp layout not a measured archaeological plan?",
-        "answer": "No remains of the Tabernacle have been identified; the layout is modeled from the text and assumptions."
-      },
-      {
-        "explanation": "Study the construction descriptions and their cubit measurements. The chosen modern cubit conversion is an assumption, not a certainty.",
-        "quest": "What happens to all converted lengths if the assumed cubit is larger?",
-        "answer": "They increase proportionally, while their textual cubit counts stay the same."
-      },
-      {
-        "explanation": "Separate textual evidence, derived geometry and interpretive reconstruction. Verify the cited passages and document uncertainty in measurements and furnishings.",
-        "quest": "How would you assess a proposed reconstruction of the veil or camp?",
-        "answer": "Compare it with the text, record choices where the text is silent, and avoid claiming archaeological confirmation."
-      }
-    ]
-  },
-  {
-    "id": "temple",
-    "title": "Solomon's Temple",
-    "url": "/history/solomons-temple/",
-    "subject": "History",
-    "vocabulary": [
-      "temple",
-      "Jerusalem",
-      "pillar",
-      "cubit",
-      "sanctuary",
-      "source"
-    ],
-    "levels": [
-      {
-        "explanation": "The Bible tells about a house King Solomon built for the Lord. It had two great pillars.",
-        "quest": "Find the two pillars in the scene.",
-        "answer": "They are Jachin and Boaz."
-      },
-      {
-        "explanation": "The temple had a porch, rooms and a special inner sanctuary. The Bible describes its furnishings.",
-        "quest": "Find the bronze Sea and the pillars.",
-        "answer": "The Sea is a large basin; the pillars stand near the porch."
-      },
-      {
-        "explanation": "Kings and Chronicles describe the temple. Its house and court served worship, and the model shows the inner rooms and side chambers.",
-        "quest": "Open the side-chamber cutaway. What do you notice?",
-        "answer": "The model shows three storeys of side chambers."
-      },
-      {
-        "explanation": "Compare the temple's spaces and bronze furnishings with the biblical measurements. Some figures in Kings and Chronicles differ.",
-        "quest": "Find a figure where the lesson records two different values.",
-        "answer": "For example, the porch height or the Sea's capacity."
-      },
-      {
-        "explanation": "Study the structure and source disagreements. A reconstruction must choose between some measurements or represent alternatives.",
-        "quest": "Why should the two recorded capacities of the bronze Sea remain visible?",
-        "answer": "They are distinct textual figures; hiding one would misrepresent the source evidence."
-      },
-      {
-        "explanation": "Audit the reconstruction using Kings and Chronicles, recorded model choices and derived dimensions. No identified temple remains verify the model.",
-        "quest": "What should an uncertainty note include for a disputed pillar height?",
-        "answer": "Both reported figures, the relevant textual references, the adopted model value and the reason it was chosen."
-      }
-    ]
-  },
-  {
-    "id": "ratios",
-    "title": "Stretch the recipe",
-    "url": "/math/ratios/",
-    "subject": "Math",
-    "vocabulary": [
-      "same",
-      "group",
-      "ratio",
-      "scale",
-      "equivalent",
-      "proportion"
-    ],
-    "levels": [
-      {
-        "explanation": "If one cup goes with two cups, two cups go with four cups. We can make more without changing the mix.",
-        "quest": "Try making two copies of a recipe. Does the mix change?",
-        "answer": "No, if every part is doubled."
-      },
-      {
-        "explanation": "A ratio compares two amounts. To keep the same recipe, change both amounts the same way.",
-        "quest": "Mix blue and yellow, then double both. Does the shade stay the same?",
-        "answer": "Yes, in this model."
-      },
-      {
-        "explanation": "Equivalent ratios are made by multiplying or dividing both parts by the same nonzero factor.",
-        "quest": "Compare 2:3 and 4:6. Are they equivalent?",
-        "answer": "Yes, both parts were doubled."
-      },
-      {
-        "explanation": "A ratio table shows a constant proportional relationship. Adding equal amounts to both parts does not usually preserve the ratio.",
-        "quest": "Compare 2:3 and 4:5. Are they equivalent?",
-        "answer": "No. Their cross-products differ."
-      },
-      {
-        "explanation": "For ratios a:b and c:d with positive denominators, equivalence means ad = bc. Connect this to a unit rate and y = kx.",
-        "quest": "Test 6:9 against 10:15.",
-        "answer": "They are equivalent because 6×15 = 9×10 = 90."
-      },
-      {
-        "explanation": "Examine the engine's ratio equivalence and its illustrative paint model. Multiplicative scaling is a mathematical invariant; the color response is a model.",
-        "quest": "Explain why multiplying both inputs preserves a weighted mixture's normalized fractions.",
-        "answer": "a/(a+b) and b/(a+b) are unchanged when both inputs are multiplied by the same positive factor."
-      }
-    ]
-  },
-  {
-    "id": "balance",
-    "title": "Balance the scale",
-    "url": "/math/balance/",
-    "subject": "Math",
-    "vocabulary": [
-      "same",
-      "equal",
-      "balance",
-      "unknown",
-      "equation",
-      "solution"
-    ],
-    "levels": [
-      {
-        "explanation": "A balanced scale has the same weight on both sides. A bag can hide a number of weights.",
-        "quest": "Try a number in the bag. Can you make the scale level?",
-        "answer": "Yes, when both sides have the same weight."
-      },
-      {
-        "explanation": "An equals sign says two amounts are the same. Take the same number from both sides to keep them equal.",
-        "quest": "Use the scale to remove equal weights. Does it stay balanced?",
-        "answer": "Yes."
-      },
-      {
-        "explanation": "A letter can stand for a number we do not know. We can find it by doing the same operation to both sides.",
-        "quest": "Solve x + 3 = 8 using the scale idea.",
-        "answer": "x = 5."
-      },
-      {
-        "explanation": "Collect like terms and undo operations in a linear equation. Check the answer in the original equation.",
-        "quest": "Solve 2x + 3 = 11.",
-        "answer": "x = 4."
-      },
-      {
-        "explanation": "Solve ax+b = cx+d by preserving equality; when a≠c, x = (d−b)/(a−c).",
-        "quest": "Solve 3x+2 = x+10.",
-        "answer": "x = 4."
-      },
-      {
-        "explanation": "Identify the conditions for uniqueness, no solution or infinitely many solutions. The model represents weights and positive quantities; algebra can extend beyond those constraints.",
-        "quest": "Compare 2x+3=2x+3 and 2x+3=2x+4.",
-        "answer": "The first is true for all x; the second has no solution."
-      }
-    ]
-  },
-  {
-    "id": "graphs",
-    "title": "Graph stories",
-    "url": "/math/graphs/",
-    "subject": "Math",
-    "vocabulary": [
-      "line",
-      "change",
-      "time",
-      "graph",
-      "slope",
-      "rate"
-    ],
-    "levels": [
-      {
-        "explanation": "A graph can tell a story. A line can go up, down or stay flat.",
-        "quest": "Find a flat part of a story graph. What does it mean?",
-        "answer": "The amount is not changing."
-      },
-      {
-        "explanation": "A graph shows how one thing changes while another changes, such as distance over time.",
-        "quest": "Choose a graph of someone stopping. What shape shows the stop?",
-        "answer": "A horizontal segment."
-      },
-      {
-        "explanation": "Steeper lines mean faster change when the same scales are used. A distance-time graph is not a drawing of the path.",
-        "quest": "Compare two rising lines. Which changes faster?",
-        "answer": "The one with the larger slope on the same axes."
-      },
-      {
-        "explanation": "Slope is change in vertical value divided by change in horizontal value. An intercept is the starting value when x = 0.",
-        "quest": "Find the slope from (0,2) to (3,8).",
-        "answer": "6/3 = 2."
-      },
-      {
-        "explanation": "Linear graphs can compare rates and initial fees. Their crossing point represents equal outputs at one input.",
-        "quest": "Compare A = 3+2t and B = 7+t. When are they equal?",
-        "answer": "t = 4; both values are 11."
-      },
-      {
-        "explanation": "Analyze piecewise linear models and the limits of interpolation. Rates have units; steepness depends on axis scaling.",
-        "quest": "How would you compare slopes from graphs with different units?",
-        "answer": "Convert to compatible units and calculate numerical change ratios rather than relying on visual steepness."
-      }
-    ]
-  },
-  {
-    "id": "times",
-    "title": "Multiplication Trainer",
-    "url": "/math/times-tables/",
-    "subject": "Math",
-    "vocabulary": [
-      "group",
-      "count",
-      "multiply",
-      "product",
-      "factor",
-      "distributive law"
-    ],
-    "levels": [
-      {
-        "explanation": "Three groups of two make six. Multiplication is a quick way to count equal groups.",
-        "quest": "Find 3 × 2 in the table.",
-        "answer": "6."
-      },
-      {
-        "explanation": "A multiplication fact tells how many in equal groups. You can count by twos, threes or fives.",
-        "quest": "What is 4 groups of 3?",
-        "answer": "12."
-      },
-      {
-        "explanation": "Products can be rearranged: 4 × 7 is the same as 7 × 4. Use patterns to learn facts.",
-        "quest": "Find the matching squares for 6 × 8 and 8 × 6.",
-        "answer": "Both are 48."
-      },
-      {
-        "explanation": "Break a difficult fact into easier ones using the distributive law.",
-        "quest": "Find 7 × 8 as 5 × 8 plus 2 × 8.",
-        "answer": "40 + 16 = 56."
-      },
-      {
-        "explanation": "Use factors, multiples, commutativity and distributivity to explain patterns across the 1–12 grid.",
-        "quest": "Why is 12 × 9 equal to 12 × 10 minus 12?",
-        "answer": "Multiplication distributes over subtraction, so the result is 108."
-      },
-      {
-        "explanation": "Analyze the multiplication table as a discrete function f(a,b)=ab and practice retrieval without confusing speed with understanding.",
-        "quest": "Explain why all entries in row 6 are even.",
-        "answer": "Each is 6b = 2(3b), a multiple of two."
-      }
-    ]
-  },
-  {
-    "id": "phonics",
-    "title": "Hive Phonics",
-    "url": "/modules/phonics/",
-    "subject": "Literacy",
-    "vocabulary": [
-      "sound",
-      "letter",
-      "blend",
-      "vowel",
-      "phoneme",
-      "grapheme"
-    ],
-    "levels": [
-      {
-        "explanation": "Letters help us read. Listen to the sound at the start of apple.",
-        "quest": "Listen to A, then find apple.",
-        "answer": "Apple starts with the short a sound in this lesson."
-      },
-      {
-        "explanation": "Letters can stand for sounds. Blend c, a and t to read cat.",
-        "quest": "Use the blending bee to read cat.",
-        "answer": "The sounds blend into cat."
-      },
-      {
-        "explanation": "A short-vowel word like cat has three sound parts. Swap one sound to make a new word.",
-        "quest": "Change cat to hat. Which sound changes?",
-        "answer": "The first sound, /k/ to /h/."
-      },
-      {
-        "explanation": "Separate letter names, written letters and speech sounds. Some spellings use more than one sound, such as x at the end of fox.",
-        "quest": "Why does the app use fox for x?",
-        "answer": "The letter x represents /ks/ at the end of fox."
-      },
-      {
-        "explanation": "A phoneme is a contrastive speech sound and a grapheme is its written representation. The app practices simple short-vowel patterns rather than all English spelling rules.",
-        "quest": "Compare cat and hat. What is the contrastive phoneme change?",
-        "answer": "The initial phoneme changes from /k/ to /h/."
-      },
-      {
-        "explanation": "Evaluate phonics instruction by distinguishing recognition, blending, decoding and transfer to unfamiliar words. The module uses A–Z sounds and CVC practice, not a complete reading curriculum.",
-        "quest": "How would you check transfer beyond memorized picture words?",
-        "answer": "Ask the learner to decode a new decodable word with the same taught correspondences, without the picture cue."
-      }
-    ]
-  },
-  {
-    "id": "bible",
-    "title": "Hive Kids Bible",
-    "url": "/modules/scripture-memory/",
-    "subject": "Scripture",
-    "vocabulary": [
-      "Bible",
-      "story",
-      "verse",
-      "covenant",
-      "gospel",
-      "context"
-    ],
-    "levels": [
-      {
-        "explanation": "The Bible tells us about God and His people. We can listen to a story and learn a verse.",
-        "quest": "Choose a Bible story and listen to it. Who is the story about?",
-        "answer": "Use the story's names and events to tell it back."
-      },
-      {
-        "explanation": "Read a story, say its key verse and tell what happened first, next and last.",
-        "quest": "Choose Noah's story. What sign does the story say God gave?",
-        "answer": "The bow in the cloud, a sign of His covenant."
-      },
-      {
-        "explanation": "Connect the key verse to the passage it comes from. Practice putting its words in order and explaining its meaning.",
-        "quest": "Open Jesus Calms the Storm. What did Jesus do in the story?",
-        "answer": "He rebuked the wind and spoke peace to the sea."
-      },
-      {
-        "explanation": "Read the supporting passage as well as the memory verse. Identify a key theme and what the text actually says.",
-        "quest": "In the Pentecost story, what did Peter tell the people to do?",
-        "answer": "Repent, be baptized in the name of Jesus Christ, and receive the gift of the Holy Ghost, as Acts 2:38 teaches."
-      },
-      {
-        "explanation": "Compare translations without changing the quoted text. Distinguish narrative events, direct statements and theological interpretation.",
-        "quest": "Compare the displayed KJV and WEB key verse for a story. What remains the central meaning?",
-        "answer": "Identify the shared idea from both exact translations; do not replace either quotation with a paraphrase."
-      },
-      {
-        "explanation": "Examine the passage in its literary and historical context and trace themes across the supplied references. The module follows its stated Apostolic Pentecostal framing.",
-        "quest": "Read the passages for Who Is Jesus? and Pentecost. How are identity and response connected in the module?",
-        "answer": "The Word made flesh is identified with Jesus, and Acts 2 presents Peter's response to the gospel; distinguish the textual statements from your synthesis."
-      }
-    ]
-  },
-  {
-    "id": "machu-picchu",
-    "title": "Machu Picchu",
-    "url": "/history/machu-picchu/",
-    "subject": "History",
-    "vocabulary": [
-      "mountain",
-      "Inca",
-      "terrace",
-      "drainage",
-      "masonry",
-      "radiocarbon dating"
-    ],
-    "levels": [
-      {
-        "explanation": "Long ago, the Inca built stone houses high in the mountains of Peru. They made flat steps on the hillside.",
-        "quest": "Find the green steps in the mountain model. What are they called?",
-        "answer": "Terraces."
-      },
-      {
-        "explanation": "The Inca built terraces to make useful land on steep hills. They also guided spring water through channels and fountains.",
-        "quest": "Choose the water system. What makes water move downhill?",
-        "answer": "Gravity."
-      },
-      {
-        "explanation": "Machu Picchu has groups of stone buildings, open spaces and agricultural terraces. Stone walls and drainage helped people build on steep, rainy terrain.",
-        "quest": "Compare the terraces with the plaza. Why are their shapes different?",
-        "answer": "Terraces follow the hillside in steps; the plaza provides a more open space."
-      },
-      {
-        "explanation": "The Inca used retaining walls, foundations and water channels to make a settlement on a mountain ridge. Evidence supports a fifteenth-century occupation; the model's dimensions are illustrative.",
-        "quest": "Inspect the fountains and terraces. How do they address different water needs?",
-        "answer": "The spring-fed fountains supply water; terrace drainage helps manage rain and protect soil and structures."
-      },
-      {
-        "explanation": "Machu Picchu is often interpreted as an estate associated with Pachacuti. Radiocarbon results published in 2021 suggest activity around 1420–1532 CE, challenging older chronologies.",
-        "quest": "Why is an occupation estimate different from a precisely known construction date?",
-        "answer": "Dated samples constrain human activity; they do not directly date every wall or prove a single founding event."
-      },
-      {
-        "explanation": "Evaluate archaeological dating, hydraulic engineering, landscape modification and competing interpretations separately. The mountains in the model come from public elevation data, but the buildings are a reconstruction with no survey coordinates or measured dimensions.",
-        "quest": "Design a validation of a reconstruction of the buildings on real terrain.",
-        "answer": "Use licensed survey data for the buildings, record coordinate system and uncertainty, compare measured footprints and elevations, and label inferred features separately from observations."
-      }
-    ]
-  },
-  {
-    "id": "cellular-atlas",
-    "title": "Cellular Atlas and membrane transport",
-    "url": "/science/biology/",
-    "subject": "Science",
-    "vocabulary": [
-      "cell",
-      "membrane",
-      "organelle",
-      "diffusion",
-      "enzyme",
-      "concentration"
-    ],
-    "levels": [
-      {
-        "explanation": "Living things are made of cells. Cells have a thin boundary that helps keep their inside separate from the world around them.",
-        "quest": "Choose the animal cell and select the plasma membrane. What is it for?",
-        "answer": "The membrane separates the cell's inside from the outside and controls what can pass through."
-      },
-      {
-        "explanation": "Animal and plant cells have a nucleus. Bacteria have DNA but no membrane-bound nucleus. All three have membranes and ribosomes.",
-        "quest": "Compare the animal cell, plant cell and bacterium. Find a structure all three share.",
-        "answer": "All three have a plasma membrane, cytoplasm and ribosomes. They also contain genetic material."
-      },
-      {
-        "explanation": "Organelles divide many cellular functions into specialized places. Passive diffusion moves a permeable solute down its concentration gradient; enzyme activity can saturate as substrate increases.",
-        "quest": "In the diffusion lab, set both initial concentrations equal. What happens to the net flux?",
-        "answer": "Net flux is zero because there is no concentration difference. Individual molecules can still move in both directions."
-      },
-      {
-        "explanation": "A closed pair of well-mixed compartments exchanges solute while conserving total amount. Changing conductance changes how quickly concentrations approach equilibrium, not their equilibrium value.",
-        "quest": "Set concentrations to 12 and 2 mM, volumes to 2 and 4 mL. Compare the final concentration after increasing conductance.",
-        "answer": "The equilibrium concentration is (12×2 + 2×4)/(2+4) = 5.333 mM. Higher conductance gets the system there faster."
-      },
-      {
-        "explanation": "With exchange conductance K, the concentration difference decays as ΔC(t)=ΔC(0) exp[−K(1/V₁+1/V₂)t]. Initial-rate enzyme kinetics is described by v=Vmax[S]/(Km+[S]) under the model assumptions.",
-        "quest": "Set enzyme substrate concentration equal to Km, with Vmax=10 µmol/min. Predict the velocity.",
-        "answer": "At [S]=Km, v=Vmax/2=5 µmol/min. Both the curve and readout show this value."
-      },
-      {
-        "explanation": "The compartment model neglects spatial gradients, membrane potential, active pumps, volume change and metabolism. The kinetics model neglects substrate depletion and inhibition. Their predictions are conditional on the selected assumptions, not measured properties of a living cell.",
-        "quest": "Choose a biological question that cannot be answered by these experiments, then name a measurement or model extension needed.",
-        "answer": "For example, osmotic swelling requires water transport and variable compartment volume, or ion transport requires electrochemical gradients. A real enzyme experiment requires measured initial rates with defined conditions and uncertainty."
-      }
-    ]
-  },
-  {
-    "id": "genetics-atlas",
-    "title": "DNA and Genetics Laboratory",
-    "url": "/science/biology/genetics/",
-    "subject": "Science",
-    "vocabulary": [
-      "DNA",
-      "base pair",
-      "allele",
-      "codon",
-      "genotype",
-      "translation"
-    ],
-    "levels": [
-      {
-        "explanation": "DNA is a long molecule that carries instructions in living things. Its two strands twist together like a ladder.",
-        "quest": "Select a base pair with A. Which letter is its partner?",
-        "answer": "T. A pairs with T, and C pairs with G in the DNA model."
-      },
-      {
-        "explanation": "DNA has a sugar-phosphate backbone and complementary bases. Cells can copy information into RNA, and ribosomes use groups of three RNA bases to assemble amino acids.",
-        "quest": "Turn off the backbones in the DNA explorer. What remains?",
-        "answer": "The paired bases and hydrogen-bond markers remain visible if their switches are on."
-      },
-      {
-        "explanation": "A substitution changes one DNA base. In a coding fragment it may change a codon, the amino acid, or a start or stop signal; some substitutions leave the peptide unchanged.",
-        "quest": "Open the genetic information lab, reset the example, change position 6 from T to C, and compare the peptide.",
-        "answer": "GCT becomes GCC; both code for alanine in the standard genetic code. The displayed peptide is unchanged."
-      },
-      {
-        "explanation": "In a simple diploid single-locus model, each parent contributes one of its two alleles. A Punnett square enumerates equally likely combinations; genotype and phenotype are distinct.",
-        "quest": "Cross Aa with aa and calculate the genotype and phenotype proportions.",
-        "answer": "50% Aa and 50% aa; under complete dominance the expected dominant and recessive phenotypes are each 50%."
-      },
-      {
-        "explanation": "The idealized B-DNA model uses a 0.34 nm rise and about 10.5 base pairs per turn. The axial span between first and last base-pair centers is (N−1)×0.34 nm. Its pitch is about 3.57 nm.",
-        "quest": "Calculate the axial span of the 18 base pairs in the default example.",
-        "answer": "17×0.34 nm = 5.78 nm. This is the modeled center-to-center span, not the total physical end-to-end molecular length."
-      },
-      {
-        "explanation": "Uniform DNA geometry, first-AUG translation and complete-dominance inheritance are distinct approximations. Actual expression depends on regulatory context and RNA processing; traits can be polygenic or environment-dependent.",
-        "quest": "Identify two assumptions that prevent these models from predicting a real person's phenotype.",
-        "answer": "For example, the cross assumes a single autosomal locus and complete dominance, while actual traits may involve multiple loci, environment, penetrance and other effects. The short fictional sequence is not personal genetic data."
-      }
-    ]
-  },
-  {
-    "id": "dna-double-helix",
-    "title": "DNA Double Helix — immersive structure",
-    "url": "/science/biology/genetics/dna/",
-    "subject": "Science",
-    "vocabulary": [
-      "DNA",
-      "deoxyribose",
-      "phosphate",
-      "nitrogenous base",
-      "hydrogen bond",
-      "nucleotide"
-    ],
-    "levels": [
-      {
-        "explanation": "DNA is a molecule with two strands that twist like a ladder. The colored rungs represent paired bases.",
-        "quest": "Select a base pair that contains A. Find its partner.",
-        "answer": "T. The letters A and T pair in DNA."
-      },
-      {
-        "explanation": "Sugars and phosphates make the two backbones. Bases point inward toward the other strand.",
-        "quest": "Tap the sugar and phosphate labels. Which color marks each part in this model?",
-        "answer": "Blue pentagons represent sugars; gold spheres represent internal phosphate groups. These are model colors, not natural molecular colors."
-      },
-      {
-        "explanation": "A nucleotide contains a sugar, phosphate and base. Complementary bases meet through hydrogen bonds.",
-        "quest": "Select a nucleotide, isolate it, then compare it with a base pair.",
-        "answer": "A nucleotide is one sugar–phosphate–base unit on a strand; a base pair consists of complementary bases on opposite strands."
-      },
-      {
-        "explanation": "Canonical A–T pairs have two hydrogen bonds and G–C pairs have three. One white dotted row represents one bond, not four.",
-        "quest": "Choose an A–T pair and a G–C pair. Compare the number of bond rows.",
-        "answer": "A–T has two; G–C has three. Base stacking also contributes to stability."
-      },
-      {
-        "explanation": "The schematic B-DNA model uses a rise of 0.34 nm between neighboring pairs and about 10.5 pairs per turn. The original fragment has 18 pairs.",
-        "quest": "Calculate the axial distance between the centers of the first and last base pairs.",
-        "answer": "(18−1) × 0.34 nm = 5.78 nm. This is a modeled axial span, not the length along a curved backbone."
-      },
-      {
-        "explanation": "The model preserves base identities and an idealized helix, but colors, badges, connector thickness and the presentation spin are not measured molecular dynamics. Terminal phosphate markers are omitted.",
-        "quest": "Identify two differences between this teaching model and an atomistic molecular simulation.",
-        "answer": "For example, atoms and chemical bond lengths are not explicitly resolved, and the rotation is a presentation animation rather than time evolution from intermolecular forces."
-      }
-    ]
-  },
-  {
-    "id": "protein-architecture",
-    "title": "Protein Architecture — amino acids, folding, enzymes and binding",
-    "url": "/science/biology/proteins/",
-    "subject": "Science",
-    "vocabulary": [
-      "amino acid",
-      "peptide bond",
-      "alpha helix",
-      "beta sheet",
-      "tertiary structure",
-      "quaternary structure",
-      "hydrophobic core",
-      "enzyme",
-      "active site",
-      "hydrogen bond",
-      "dissociation constant"
-    ],
-    "levels": [
-      {
-        "explanation": "A protein is a long chain of tiny building blocks called amino acids. The chain folds up into a shape, and the shape lets the protein do a job.",
-        "quest": "Open Amino acids, pick tryptophan and find its side chain.",
-        "answer": "The side chain is the part that is different in each amino acid. The other atoms are the same in all of them."
-      },
-      {
-        "explanation": "There are twenty kinds of amino acid, joined by peptide bonds. The chain folds into helices, sheets and loops, and then into one shape. An enzyme is a protein with a pocket that does a chemical job.",
-        "quest": "In Structural layers, choose Secondary. Find a helix and a strand in the model.",
-        "answer": "The helix is the blue spiral and the strands are the gold arrows. Loops join them."
-      },
-      {
-        "explanation": "Proteins have four levels of structure: the sequence, local shapes (helices and sheets), the fold of one chain, and the way chains join. Oily side chains hide in the middle and charged ones stay on the surface. Enzymes use a pocket built by the fold.",
-        "quest": "In Protein folding, colour the enzyme by Burial. Where are the buried amino acids?",
-        "answer": "Mostly in the middle. About two thirds of the nonpolar amino acids are buried, against about two fifths of the charged ones."
-      },
-      {
-        "explanation": "Measured on the real 1PWC structure: peptide bonds average 1.33 Å, 68% of nonpolar amino acids are buried against 39% of charged ones, and penicillin G is bonded to serine 62 at 1.43 Å, with 11 enzyme residues within 4 Å of it.",
-        "quest": "In Enzymes, read the table of amino acids that touch the medicine. Which is closest, and why?",
-        "answer": "Serine 62, at 1.43 Å: it is the covalent bond. Hydrogen-bond and charge-pair partners follow at about 2.4 to 2.8 Å."
-      },
-      {
-        "explanation": "Fraction bound is θ = [L]/(Kd+[L]) and ΔG° = RT ln(Kd/1 M). Levinthal's count shows why folding cannot be a random search. HIV protease is a dimer that hides 3,618 Å² of surface when its two chains join, and its two Asp25 residues form one shared active site.",
-        "quest": "In Molecular binding, set free ligand and Kd both to 2 µM. What are the occupancy and the binding free energy?",
-        "answer": "50% occupied, and ΔG° = −7.8 kcal/mol (−32.5 kJ/mol) at 25 °C."
-      },
-      {
-        "explanation": "Every number is computed from deposited heavy-atom coordinates and checked against Biopython and freesasa. A crystal structure is one snapshot: nothing here simulates folding, catalysis or binding over time. Contacts are distance tests, hydrogens are absent, the dimer's secondary structure is assigned from backbone angles, and the binding model is generic.",
-        "quest": "Name two things the covalent bond in this structure cannot tell you about the reaction.",
-        "answer": "For example, which groups are protonated, the order and speed of the steps, and how tightly the free drug binds before it reacts."
-      }
-    ]
-  },
-  {
-    "id": "cellular-metabolism",
-    "title": "Cellular Metabolism and ATP",
-    "url": "/science/biology/metabolism/",
-    "subject": "Science",
-    "vocabulary": [
-      "ATP",
-      "ADP",
-      "mitochondrion",
-      "proton",
+    "quest": "Find the limescale explanation. Where did it come from?",
+    "answer": "Minerals dissolved in the water.",
+    "image": {
+     "src": "/learning/img/aqueduct/L2.webp",
+     "w": 720,
+     "h": 404,
+     "alt": "The Hive Academy 360° render of the Pont du Gard",
+     "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
+     "license": "© Codex Hive Labs",
+     "link": "/science/aqueduct/"
+    }
+   },
+   {
+    "title": "A slope of 1 in 4,000",
+    "explanation": "On average the aqueduct fell only about a quarter of a metre in every kilometre: a slope of about 1 in 4,000. Over about 50 km that adds up to a fall of roughly 12–13 m from the springs near Uzès to Nîmes. The slope was not the same everywhere; some stretches were steeper and some almost flat. The Pont du Gard is about 49 m tall, which let the channel cross the Gardon valley without breaking that gentle line.",
+    "example": "Tilt a 4-metre plank so one end is just 1 mm lower and you have the same slope as the aqueduct.",
+    "words": [
+     [
       "gradient",
-      "ATP synthase",
-      "glycolysis",
-      "oxidative phosphorylation"
+      "how steep a slope is: drop ÷ distance"
+     ],
+     [
+      "survey",
+      "measuring a route and its heights"
+     ],
+     [
+      "1 in 4,000",
+      "a drop of 1 unit for every 4,000 units along"
+     ]
     ],
-    "levels": [
-      {
-        "explanation": "Living cells use ATP to help do work. In many cells, tiny machines in mitochondria help make ATP again after it is used.",
-        "quest": "Find ATP synthase in the membrane picture and select it.",
-        "answer": "ATP synthase is the machine with a membrane-embedded region and a head facing the matrix. Its shape and colors are illustrative."
-      },
-      {
-        "explanation": "ATP contains adenine, ribose and three phosphate groups. When ATP is hydrolyzed to ADP and inorganic phosphate, the reaction can be coupled to cellular work.",
-        "quest": "Use the molecule controls to show hydrolysis. What changes?",
-        "answer": "The terminal phosphate is shown separated as inorganic phosphate. ADP has two phosphate groups; the diagram is not a molecular reaction mechanism."
-      },
-      {
-        "explanation": "Electron transport pumps protons across the inner mitochondrial membrane at complexes I, III and IV. Complex II supplies electrons but does not pump protons. The electrochemical gradient can drive ATP synthase as protons return to the matrix.",
-        "quest": "Toggle the proton flow demonstration. Which way do the protons return through ATP synthase?",
-        "answer": "From the intermembrane-space side toward the matrix. The animation shows the direction, not measured trajectories or rates."
-      },
-      {
-        "explanation": "Complete glucose oxidation produces ATP equivalents directly and via electron carriers. Different ways of transferring cytosolic NADH electrons can change conventional ATP yield estimates; actual cells vary.",
-        "quest": "Compare the two shuttles in the aerobic scenario and then select glycolysis with lactate fermentation.",
-        "answer": "The model gives 32 or 30 ATP equivalents per glucose for the two aerobic shuttles, and 2 for glycolysis with lactate fermentation. Fermentation regenerates NAD⁺ without extra ATP."
-      },
-      {
-        "explanation": "The downhill proton energy per mole is FΔψ+RT ln(10)ΔpH, with Δψ=ψ outside−ψ matrix and ΔpH=pH matrix−pH outside. Multiplying by the effective proton-to-ATP ratio and subtracting the selected synthesis demand gives the energy margin.",
-        "quest": "At 310 K, Δψ=150 mV, ΔpH=0.5, ratio 3, and demand 50 kJ/mol, decide whether ideal forward coupling is favorable.",
-        "answer": "Available proton energy is about 17.44 kJ/mol H⁺, or 52.32 kJ/mol ATP at ratio 3. The margin is about +2.32 kJ/mol. This permits ideal forward synthesis thermodynamically; it does not predict rate."
-      },
-      {
-        "explanation": "The membrane scene, ATP-equivalent bookkeeping, transformed Gibbs-energy approximation, and ideal coupling calculation are separate models. They omit dynamic respiration, proton leaks, membrane transport costs, pH/Mg-dependent speciation and kinetic constraints.",
-        "quest": "What additional measurements and model terms would be required to predict ATP production in a particular mitochondrion?",
-        "answer": "Measure membrane potential, pH gradient, oxygen consumption, substrate and nucleotide concentrations, coupling stoichiometry, transport and proton leak, then use a calibrated kinetic model with uncertainty. A positive energy margin is insufficient to determine a production rate."
-      }
-    ]
-  },
-  {
-    "id": "cellular-development",
-    "title": "Cellular Development — replication, mitosis and meiosis",
-    "url": "/science/biology/development/",
-    "subject": "Science",
-    "vocabulary": [
-      "chromosome",
-      "chromatid",
-      "centromere",
-      "mitosis",
-      "meiosis",
-      "haploid",
-      "diploid",
-      "replication"
+    "quest": "Compare the channel and a lower arch. Which carries water?",
+    "answer": "The channel; the arches carry structural loads.",
+    "image": {
+     "src": "/learning/img/aqueduct/L3.webp",
+     "w": 720,
+     "h": 756,
+     "alt": "Map of the route of the Roman aqueduct from the springs near Uzès to Nîmes",
+     "credit": "Clem Rutter, Rochester Kent",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Aqueduct-de-nimes.svg"
+    }
+   },
+   {
+    "title": "Levelling without modern tools",
+    "explanation": "To hold a slope that gentle, Roman surveyors used levelling instruments. Vitruvius describes the chorobates, a long table about 6 m long with plumb lines and a water groove for checking level, and the dioptra was another sighting instrument. Working in short sights, they carried a level line across hills and valleys, adding a small planned drop each time. Small errors add up, which is one reason the slope varies along the route.",
+    "example": "Calculate: a drop of 0.25 m per km over 50 km gives 0.25 × 50 = 12.5 m in total, close to the roughly 12–13 m figure quoted for the whole aqueduct.",
+    "words": [
+     [
+      "chorobates",
+      "a long Roman levelling table described by Vitruvius"
+     ],
+     [
+      "dioptra",
+      "an ancient sighting instrument for angles and levels"
+     ],
+     [
+      "cumulative error",
+      "small measuring errors adding up over many steps"
+     ]
     ],
-    "levels": [
-      {
-        "explanation": "Cells can make new cells. Before dividing, a cell copies its DNA so its new cells can receive genetic information.",
-        "quest": "Play the mitosis stages. How many cells are there at the end?",
-        "answer": "Two daughter cells."
-      },
-      {
-        "explanation": "Chromosomes hold DNA. A copied chromosome contains two sister chromatids that are still joined. Mitosis separates the sisters.",
-        "quest": "Compare G1 and S phase complete with two homologous pairs.",
-        "answer": "Both have four chromosomes; DNA molecules increase from four to eight."
-      },
-      {
-        "explanation": "Meiosis separates homologous chromosomes first and sister chromatids second. A diploid cell produces haploid products in this idealized model.",
-        "quest": "At the end of meiosis I, how many chromosome sets does each cell have?",
-        "answer": "One set (n). Each chromosome still has two chromatids, giving 2C DNA."
-      },
-      {
-        "explanation": "DNA replication is semiconservative: each new duplex receives an old template strand and a newly synthesized strand. Chromosome number counts joined centromeres, not the number of DNA duplexes.",
-        "quest": "Start with one duplex and choose three ideal replication rounds. Count total duplexes and the fraction of original strands.",
-        "answer": "Eight duplexes and sixteen strands, of which two are original: 12.5%."
-      },
-      {
-        "explanation": "Independent assortment gives 2^n possible whole-chromosome origin combinations across meioses before considering crossing over. Reciprocal crossover between nonsister chromatids produces exchanged segments.",
-        "quest": "Set n=23 in the assortment experiment. How many combinations are possible, ignoring recombination?",
-        "answer": "2^23 = 8,388,608. This is a count across possible meioses, not a count of products from one division."
-      },
-      {
-        "explanation": "The discrete stage model conserves chromatid DNA after replication and models ideal segregation. It excludes replication timing, spindle dynamics, nondisjunction, mutation, gene conversion and unequal cytokinesis. A transient chromosome count in an undivided anaphase cell is not a stable ploidy designation.",
-        "quest": "Explain why anaphase chromosome count can double without additional DNA synthesis.",
-        "answer": "Once sister chromatids separate, they are counted as individual chromosomes; DNA content is unchanged until it is distributed between cells. A real study would require appropriate microscopy and DNA-content measurements."
-      }
-    ]
-  }
+    "quest": "Why would a steep downhill stretch alone not guarantee an effective aqueduct?",
+    "answer": "The entire route, channel capacity, continuity and flow losses matter.",
+    "image": {
+     "src": "/learning/img/aqueduct/L4.webp",
+     "w": 720,
+     "h": 176,
+     "alt": "Drawing of a chorobates, a long Roman levelling table",
+     "credit": "Camille Germain de Montauzan",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Chorobate_(reconstitution_de_Perrault).png"
+    }
+   },
+   {
+    "title": "Testing the numbers and the evidence",
+    "explanation": "Historians and engineers reconstruct the aqueduct from field surveys of surviving channel stretches, levelling data and the thickness of the limestone deposits inside the channel. Flow estimates of tens of thousands of cubic metres per day depend on assumptions about channel size, roughness and how full it ran, and published figures differ. The deposits' layers also record maintenance and the aqueduct's decline until it was abandoned around the 6th century. This lesson's figures are rounded and cited on the page, and where sources disagree the page shows both.",
+    "example": "A flow estimate uses Q = A × v: a wetted area of about 0.5 m² moving at about 0.8 m/s gives 0.4 m³/s, about 35,000 m³ per day. That is one plausible input set, not a measurement; change the depth or speed and the answer changes.",
+    "words": [
+     [
+      "discharge (Q)",
+      "volume of water passing per second"
+     ],
+     [
+      "roughness",
+      "how much the channel walls slow the water"
+     ],
+     [
+      "sinter",
+      "the layered limestone deposit inside the channel"
+     ]
+    ],
+    "quest": "Propose a calculation of flow capacity.",
+    "answer": "Obtain channel cross-section, slope, roughness and boundary conditions, then choose a suitable open-channel model.",
+    "image": {
+     "src": "/learning/img/aqueduct/L5.webp",
+     "w": 600,
+     "h": 900,
+     "alt": "Limestone deposits that built up inside the Pont du Gard water channel",
+     "credit": "Daniel VILLAFRUELA.",
+     "license": "CC BY-SA 4.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Pont_du_Gard-D%C3%A9p%C3%B4t_de_calcaire-20160725.jpg"
+    }
+   }
+  ],
+  "sources": [
+   {
+    "label": "UNESCO World Heritage Centre: Pont du Gard (Roman Aqueduct)",
+    "url": "https://whc.unesco.org/en/list/344/"
+   },
+   {
+    "label": "Vitruvius, The Ten Books on Architecture, Book VIII (water and levelling), trans. Morgan",
+    "url": "https://www.gutenberg.org/ebooks/20239"
+   },
+   {
+    "label": "romanaqueducts.info: the Nîmes aqueduct",
+    "url": "https://www.romanaqueducts.info/aquasite/nimes/index.html"
+   },
+   {
+    "label": "Hive Academy aqueduct lesson sources (on the lesson page)",
+    "url": "/science/aqueduct/"
+   }
+  ]
+ },
+ {
+  "id": "pont",
+  "title": "The Pont du Gard",
+  "url": "/history/pont-du-gard/",
+  "subject": "History",
+  "vocabulary": [
+   "Roman",
+   "bridge",
+   "aqueduct",
+   "arch",
+   "stone",
+   "evidence"
+  ],
+  "levels": [
+   {
+    "explanation": "Long ago people built a big stone bridge for water. It is in France.",
+    "quest": "Look around and count the rows of arches.",
+    "answer": "Three tiers."
+   },
+   {
+    "explanation": "The Romans built the Pont du Gard as part of a long aqueduct. Water passed along its top.",
+    "quest": "Find the channel at the top. Was the main purpose to carry cars?",
+    "answer": "No. It carried water."
+   },
+   {
+    "explanation": "The bridge crossed a river valley on three tiers of arches. Its stone structure supported the water channel.",
+    "quest": "Select two tiers and compare their spans and heights.",
+    "answer": "Use the displayed dimensions; tiers differ in size."
+   },
+   {
+    "explanation": "Historical reconstruction combines measurements and choices. The lesson labels published facts and model details separately.",
+    "quest": "Find a published dimension and a model-only fact.",
+    "answer": "A sourced measurement is evidence; a reconstruction choice is not a measured fact."
+   },
+   {
+    "explanation": "Analyze how Roman masonry and the aqueduct route met the engineering need. Distinguish the surviving structure from its modeled appearance.",
+    "quest": "Why can the 360° view not tell us exactly what the ancient landscape looked like?",
+    "answer": "Lighting, vegetation and scenery are reconstruction choices."
+   },
+   {
+    "explanation": "Read the lesson's source table and investigate disagreements before treating figures as definitive. The scene is a Blender model, not a scan.",
+    "quest": "How would you validate one arch measurement?",
+    "answer": "Compare the model data against a reliable survey or primary source with units and uncertainty."
+   }
+  ]
+ },
+ {
+  "id": "pyramids",
+  "title": "The Great Pyramids",
+  "url": "/history/great-pyramids/",
+  "subject": "History",
+  "vocabulary": [
+   "Egypt",
+   "pyramid",
+   "tomb",
+   "pharaoh",
+   "chamber",
+   "reconstruction"
+  ],
+  "levels": [
+   {
+    "explanation": "Long ago people in Egypt built huge stone pyramids. Three famous ones stand at Giza.",
+    "quest": "Look around and find the three large pyramids.",
+    "answer": "Khufu, Khafre and Menkaure."
+   },
+   {
+    "explanation": "The pyramids were built as royal tombs. The Sphinx is a large stone figure nearby.",
+    "quest": "Find the Sphinx in the model.",
+    "answer": "It has a lion's body and a human head."
+   },
+   {
+    "explanation": "The Giza complex includes pyramids, temples, causeways and smaller tombs. The Great Pyramid has passages and chambers.",
+    "quest": "Open the Great Pyramid cutaway. Are all the spaces solid stone?",
+    "answer": "No. It includes passages, chambers and a detected void."
+   },
+   {
+    "explanation": "The site reflects ancient Egyptian royal funerary architecture. Archaeological evidence and historical estimates guide reconstructions.",
+    "quest": "Compare the three large pyramids and inspect their dimensions.",
+    "answer": "They have different sizes; the lesson shows measurements and model choices separately."
+   },
+   {
+    "explanation": "Examine the plateau plan and distinguish published distances, estimated stone counts and reconstructed casing. The 2017 void is not proof of its purpose.",
+    "quest": "What can we conclude from a detected void?",
+    "answer": "A lower-density region exists according to the detection; its precise function is not established."
+   },
+   {
+    "explanation": "Evaluate source disagreements and model error. The modeled causeway is shorter than the published figure; rendered appearance is not photographic evidence.",
+    "quest": "Compare the model's approximately 472 m causeway with 494 m published. What is the difference?",
+    "answer": "About 22 m, roughly 4.5% of the published length."
+   }
+  ]
+ },
+ {
+  "id": "tabernacle",
+  "title": "The Tabernacle",
+  "url": "/history/tabernacle/",
+  "subject": "History",
+  "vocabulary": [
+   "worship",
+   "tent",
+   "court",
+   "cubit",
+   "veil",
+   "sanctuary"
+  ],
+  "levels": [
+   {
+    "explanation": "The Bible tells of a special tent where God's people worshipped. It could travel with them.",
+    "quest": "Find the tent inside its court.",
+    "answer": "The tent stands within the surrounding court."
+   },
+   {
+    "explanation": "Exodus describes a court, an altar, a basin and a tent with special furnishings.",
+    "quest": "Look inside the tent and find the veil.",
+    "answer": "It divides the inner spaces."
+   },
+   {
+    "explanation": "The Tabernacle was described as a portable sanctuary. Its measurements are given in cubits, and its furnishings have different purposes.",
+    "quest": "Find the altar, lampstand and ark in the model.",
+    "answer": "The altar, lampstand and ark are separate furnishings in the described layout."
+   },
+   {
+    "explanation": "Compare the court, Holy Place and Most Holy Place in the biblical description. The model uses Scripture-tagged measurements and reconstructed choices.",
+    "quest": "Why is the camp layout not a measured archaeological plan?",
+    "answer": "No remains of the Tabernacle have been identified; the layout is modeled from the text and assumptions."
+   },
+   {
+    "explanation": "Study the construction descriptions and their cubit measurements. The chosen modern cubit conversion is an assumption, not a certainty.",
+    "quest": "What happens to all converted lengths if the assumed cubit is larger?",
+    "answer": "They increase proportionally, while their textual cubit counts stay the same."
+   },
+   {
+    "explanation": "Separate textual evidence, derived geometry and interpretive reconstruction. Verify the cited passages and document uncertainty in measurements and furnishings.",
+    "quest": "How would you assess a proposed reconstruction of the veil or camp?",
+    "answer": "Compare it with the text, record choices where the text is silent, and avoid claiming archaeological confirmation."
+   }
+  ]
+ },
+ {
+  "id": "temple",
+  "title": "Solomon's Temple",
+  "url": "/history/solomons-temple/",
+  "subject": "History",
+  "vocabulary": [
+   "temple",
+   "Jerusalem",
+   "pillar",
+   "cubit",
+   "sanctuary",
+   "source"
+  ],
+  "levels": [
+   {
+    "explanation": "The Bible tells about a house King Solomon built for the Lord. It had two great pillars.",
+    "quest": "Find the two pillars in the scene.",
+    "answer": "They are Jachin and Boaz."
+   },
+   {
+    "explanation": "The temple had a porch, rooms and a special inner sanctuary. The Bible describes its furnishings.",
+    "quest": "Find the bronze Sea and the pillars.",
+    "answer": "The Sea is a large basin; the pillars stand near the porch."
+   },
+   {
+    "explanation": "Kings and Chronicles describe the temple. Its house and court served worship, and the model shows the inner rooms and side chambers.",
+    "quest": "Open the side-chamber cutaway. What do you notice?",
+    "answer": "The model shows three storeys of side chambers."
+   },
+   {
+    "explanation": "Compare the temple's spaces and bronze furnishings with the biblical measurements. Some figures in Kings and Chronicles differ.",
+    "quest": "Find a figure where the lesson records two different values.",
+    "answer": "For example, the porch height or the Sea's capacity."
+   },
+   {
+    "explanation": "Study the structure and source disagreements. A reconstruction must choose between some measurements or represent alternatives.",
+    "quest": "Why should the two recorded capacities of the bronze Sea remain visible?",
+    "answer": "They are distinct textual figures; hiding one would misrepresent the source evidence."
+   },
+   {
+    "explanation": "Audit the reconstruction using Kings and Chronicles, recorded model choices and derived dimensions. No identified temple remains verify the model.",
+    "quest": "What should an uncertainty note include for a disputed pillar height?",
+    "answer": "Both reported figures, the relevant textual references, the adopted model value and the reason it was chosen."
+   }
+  ]
+ },
+ {
+  "id": "ratios",
+  "title": "Stretch the recipe",
+  "url": "/math/ratios/",
+  "subject": "Math",
+  "vocabulary": [
+   "same",
+   "group",
+   "ratio",
+   "scale",
+   "equivalent",
+   "proportion"
+  ],
+  "levels": [
+   {
+    "explanation": "If one cup goes with two cups, two cups go with four cups. We can make more without changing the mix.",
+    "quest": "Try making two copies of a recipe. Does the mix change?",
+    "answer": "No, if every part is doubled."
+   },
+   {
+    "explanation": "A ratio compares two amounts. To keep the same recipe, change both amounts the same way.",
+    "quest": "Mix blue and yellow, then double both. Does the shade stay the same?",
+    "answer": "Yes, in this model."
+   },
+   {
+    "explanation": "Equivalent ratios are made by multiplying or dividing both parts by the same nonzero factor.",
+    "quest": "Compare 2:3 and 4:6. Are they equivalent?",
+    "answer": "Yes, both parts were doubled."
+   },
+   {
+    "explanation": "A ratio table shows a constant proportional relationship. Adding equal amounts to both parts does not usually preserve the ratio.",
+    "quest": "Compare 2:3 and 4:5. Are they equivalent?",
+    "answer": "No. Their cross-products differ."
+   },
+   {
+    "explanation": "For ratios a:b and c:d with positive denominators, equivalence means ad = bc. Connect this to a unit rate and y = kx.",
+    "quest": "Test 6:9 against 10:15.",
+    "answer": "They are equivalent because 6×15 = 9×10 = 90."
+   },
+   {
+    "explanation": "Examine the engine's ratio equivalence and its illustrative paint model. Multiplicative scaling is a mathematical invariant; the color response is a model.",
+    "quest": "Explain why multiplying both inputs preserves a weighted mixture's normalized fractions.",
+    "answer": "a/(a+b) and b/(a+b) are unchanged when both inputs are multiplied by the same positive factor."
+   }
+  ]
+ },
+ {
+  "id": "balance",
+  "title": "Balance the scale",
+  "url": "/math/balance/",
+  "subject": "Math",
+  "vocabulary": [
+   "same",
+   "equal",
+   "balance",
+   "unknown",
+   "equation",
+   "solution"
+  ],
+  "levels": [
+   {
+    "explanation": "A balanced scale has the same weight on both sides. A bag can hide a number of weights.",
+    "quest": "Try a number in the bag. Can you make the scale level?",
+    "answer": "Yes, when both sides have the same weight."
+   },
+   {
+    "explanation": "An equals sign says two amounts are the same. Take the same number from both sides to keep them equal.",
+    "quest": "Use the scale to remove equal weights. Does it stay balanced?",
+    "answer": "Yes."
+   },
+   {
+    "explanation": "A letter can stand for a number we do not know. We can find it by doing the same operation to both sides.",
+    "quest": "Solve x + 3 = 8 using the scale idea.",
+    "answer": "x = 5."
+   },
+   {
+    "explanation": "Collect like terms and undo operations in a linear equation. Check the answer in the original equation.",
+    "quest": "Solve 2x + 3 = 11.",
+    "answer": "x = 4."
+   },
+   {
+    "explanation": "Solve ax+b = cx+d by preserving equality; when a≠c, x = (d−b)/(a−c).",
+    "quest": "Solve 3x+2 = x+10.",
+    "answer": "x = 4."
+   },
+   {
+    "explanation": "Identify the conditions for uniqueness, no solution or infinitely many solutions. The model represents weights and positive quantities; algebra can extend beyond those constraints.",
+    "quest": "Compare 2x+3=2x+3 and 2x+3=2x+4.",
+    "answer": "The first is true for all x; the second has no solution."
+   }
+  ]
+ },
+ {
+  "id": "graphs",
+  "title": "Graph stories",
+  "url": "/math/graphs/",
+  "subject": "Math",
+  "vocabulary": [
+   "line",
+   "change",
+   "time",
+   "graph",
+   "slope",
+   "rate"
+  ],
+  "levels": [
+   {
+    "explanation": "A graph can tell a story. A line can go up, down or stay flat.",
+    "quest": "Find a flat part of a story graph. What does it mean?",
+    "answer": "The amount is not changing."
+   },
+   {
+    "explanation": "A graph shows how one thing changes while another changes, such as distance over time.",
+    "quest": "Choose a graph of someone stopping. What shape shows the stop?",
+    "answer": "A horizontal segment."
+   },
+   {
+    "explanation": "Steeper lines mean faster change when the same scales are used. A distance-time graph is not a drawing of the path.",
+    "quest": "Compare two rising lines. Which changes faster?",
+    "answer": "The one with the larger slope on the same axes."
+   },
+   {
+    "explanation": "Slope is change in vertical value divided by change in horizontal value. An intercept is the starting value when x = 0.",
+    "quest": "Find the slope from (0,2) to (3,8).",
+    "answer": "6/3 = 2."
+   },
+   {
+    "explanation": "Linear graphs can compare rates and initial fees. Their crossing point represents equal outputs at one input.",
+    "quest": "Compare A = 3+2t and B = 7+t. When are they equal?",
+    "answer": "t = 4; both values are 11."
+   },
+   {
+    "explanation": "Analyze piecewise linear models and the limits of interpolation. Rates have units; steepness depends on axis scaling.",
+    "quest": "How would you compare slopes from graphs with different units?",
+    "answer": "Convert to compatible units and calculate numerical change ratios rather than relying on visual steepness."
+   }
+  ]
+ },
+ {
+  "id": "times",
+  "title": "Multiplication Trainer",
+  "url": "/math/times-tables/",
+  "subject": "Math",
+  "vocabulary": [
+   "group",
+   "count",
+   "multiply",
+   "product",
+   "factor",
+   "distributive law"
+  ],
+  "levels": [
+   {
+    "explanation": "Three groups of two make six. Multiplication is a quick way to count equal groups.",
+    "quest": "Find 3 × 2 in the table.",
+    "answer": "6."
+   },
+   {
+    "explanation": "A multiplication fact tells how many in equal groups. You can count by twos, threes or fives.",
+    "quest": "What is 4 groups of 3?",
+    "answer": "12."
+   },
+   {
+    "explanation": "Products can be rearranged: 4 × 7 is the same as 7 × 4. Use patterns to learn facts.",
+    "quest": "Find the matching squares for 6 × 8 and 8 × 6.",
+    "answer": "Both are 48."
+   },
+   {
+    "explanation": "Break a difficult fact into easier ones using the distributive law.",
+    "quest": "Find 7 × 8 as 5 × 8 plus 2 × 8.",
+    "answer": "40 + 16 = 56."
+   },
+   {
+    "explanation": "Use factors, multiples, commutativity and distributivity to explain patterns across the 1–12 grid.",
+    "quest": "Why is 12 × 9 equal to 12 × 10 minus 12?",
+    "answer": "Multiplication distributes over subtraction, so the result is 108."
+   },
+   {
+    "explanation": "Analyze the multiplication table as a discrete function f(a,b)=ab and practice retrieval without confusing speed with understanding.",
+    "quest": "Explain why all entries in row 6 are even.",
+    "answer": "Each is 6b = 2(3b), a multiple of two."
+   }
+  ]
+ },
+ {
+  "id": "phonics",
+  "title": "Hive Phonics",
+  "url": "/modules/phonics/",
+  "subject": "Literacy",
+  "vocabulary": [
+   "sound",
+   "letter",
+   "blend",
+   "vowel",
+   "phoneme",
+   "grapheme"
+  ],
+  "levels": [
+   {
+    "explanation": "Letters help us read. Listen to the sound at the start of apple.",
+    "quest": "Listen to A, then find apple.",
+    "answer": "Apple starts with the short a sound in this lesson."
+   },
+   {
+    "explanation": "Letters can stand for sounds. Blend c, a and t to read cat.",
+    "quest": "Use the blending bee to read cat.",
+    "answer": "The sounds blend into cat."
+   },
+   {
+    "explanation": "A short-vowel word like cat has three sound parts. Swap one sound to make a new word.",
+    "quest": "Change cat to hat. Which sound changes?",
+    "answer": "The first sound, /k/ to /h/."
+   },
+   {
+    "explanation": "Separate letter names, written letters and speech sounds. Some spellings use more than one sound, such as x at the end of fox.",
+    "quest": "Why does the app use fox for x?",
+    "answer": "The letter x represents /ks/ at the end of fox."
+   },
+   {
+    "explanation": "A phoneme is a contrastive speech sound and a grapheme is its written representation. The app practices simple short-vowel patterns rather than all English spelling rules.",
+    "quest": "Compare cat and hat. What is the contrastive phoneme change?",
+    "answer": "The initial phoneme changes from /k/ to /h/."
+   },
+   {
+    "explanation": "Evaluate phonics instruction by distinguishing recognition, blending, decoding and transfer to unfamiliar words. The module uses A–Z sounds and CVC practice, not a complete reading curriculum.",
+    "quest": "How would you check transfer beyond memorized picture words?",
+    "answer": "Ask the learner to decode a new decodable word with the same taught correspondences, without the picture cue."
+   }
+  ]
+ },
+ {
+  "id": "bible",
+  "title": "Hive Kids Bible",
+  "url": "/modules/scripture-memory/",
+  "subject": "Scripture",
+  "vocabulary": [
+   "Bible",
+   "story",
+   "verse",
+   "covenant",
+   "gospel",
+   "context"
+  ],
+  "levels": [
+   {
+    "explanation": "The Bible tells us about God and His people. We can listen to a story and learn a verse.",
+    "quest": "Choose a Bible story and listen to it. Who is the story about?",
+    "answer": "Use the story's names and events to tell it back."
+   },
+   {
+    "explanation": "Read a story, say its key verse and tell what happened first, next and last.",
+    "quest": "Choose Noah's story. What sign does the story say God gave?",
+    "answer": "The bow in the cloud, a sign of His covenant."
+   },
+   {
+    "explanation": "Connect the key verse to the passage it comes from. Practice putting its words in order and explaining its meaning.",
+    "quest": "Open Jesus Calms the Storm. What did Jesus do in the story?",
+    "answer": "He rebuked the wind and spoke peace to the sea."
+   },
+   {
+    "explanation": "Read the supporting passage as well as the memory verse. Identify a key theme and what the text actually says.",
+    "quest": "In the Pentecost story, what did Peter tell the people to do?",
+    "answer": "Repent, be baptized in the name of Jesus Christ, and receive the gift of the Holy Ghost, as Acts 2:38 teaches."
+   },
+   {
+    "explanation": "Compare translations without changing the quoted text. Distinguish narrative events, direct statements and theological interpretation.",
+    "quest": "Compare the displayed KJV and WEB key verse for a story. What remains the central meaning?",
+    "answer": "Identify the shared idea from both exact translations; do not replace either quotation with a paraphrase."
+   },
+   {
+    "explanation": "Examine the passage in its literary and historical context and trace themes across the supplied references. The module follows its stated Apostolic Pentecostal framing.",
+    "quest": "Read the passages for Who Is Jesus? and Pentecost. How are identity and response connected in the module?",
+    "answer": "The Word made flesh is identified with Jesus, and Acts 2 presents Peter's response to the gospel; distinguish the textual statements from your synthesis."
+   }
+  ]
+ },
+ {
+  "id": "machu-picchu",
+  "title": "Machu Picchu",
+  "url": "/history/machu-picchu/",
+  "subject": "History",
+  "vocabulary": [
+   "mountain",
+   "Inca",
+   "terrace",
+   "drainage",
+   "masonry",
+   "radiocarbon dating"
+  ],
+  "levels": [
+   {
+    "explanation": "Long ago, the Inca built stone houses high in the mountains of Peru. They made flat steps on the hillside.",
+    "quest": "Find the green steps in the mountain model. What are they called?",
+    "answer": "Terraces."
+   },
+   {
+    "explanation": "The Inca built terraces to make useful land on steep hills. They also guided spring water through channels and fountains.",
+    "quest": "Choose the water system. What makes water move downhill?",
+    "answer": "Gravity."
+   },
+   {
+    "explanation": "Machu Picchu has groups of stone buildings, open spaces and agricultural terraces. Stone walls and drainage helped people build on steep, rainy terrain.",
+    "quest": "Compare the terraces with the plaza. Why are their shapes different?",
+    "answer": "Terraces follow the hillside in steps; the plaza provides a more open space."
+   },
+   {
+    "explanation": "The Inca used retaining walls, foundations and water channels to make a settlement on a mountain ridge. Evidence supports a fifteenth-century occupation; the model's dimensions are illustrative.",
+    "quest": "Inspect the fountains and terraces. How do they address different water needs?",
+    "answer": "The spring-fed fountains supply water; terrace drainage helps manage rain and protect soil and structures."
+   },
+   {
+    "explanation": "Machu Picchu is often interpreted as an estate associated with Pachacuti. Radiocarbon results published in 2021 suggest activity around 1420–1532 CE, challenging older chronologies.",
+    "quest": "Why is an occupation estimate different from a precisely known construction date?",
+    "answer": "Dated samples constrain human activity; they do not directly date every wall or prove a single founding event."
+   },
+   {
+    "explanation": "Evaluate archaeological dating, hydraulic engineering, landscape modification and competing interpretations separately. The mountains in the model come from public elevation data, but the buildings are a reconstruction with no survey coordinates or measured dimensions.",
+    "quest": "Design a validation of a reconstruction of the buildings on real terrain.",
+    "answer": "Use licensed survey data for the buildings, record coordinate system and uncertainty, compare measured footprints and elevations, and label inferred features separately from observations."
+   }
+  ]
+ },
+ {
+  "id": "cellular-atlas",
+  "title": "Cellular Atlas and membrane transport",
+  "url": "/science/biology/",
+  "subject": "Science",
+  "vocabulary": [
+   "cell",
+   "membrane",
+   "organelle",
+   "diffusion",
+   "enzyme",
+   "concentration"
+  ],
+  "levels": [
+   {
+    "explanation": "Living things are made of cells. Cells have a thin boundary that helps keep their inside separate from the world around them.",
+    "quest": "Choose the animal cell and select the plasma membrane. What is it for?",
+    "answer": "The membrane separates the cell's inside from the outside and controls what can pass through."
+   },
+   {
+    "explanation": "Animal and plant cells have a nucleus. Bacteria have DNA but no membrane-bound nucleus. All three have membranes and ribosomes.",
+    "quest": "Compare the animal cell, plant cell and bacterium. Find a structure all three share.",
+    "answer": "All three have a plasma membrane, cytoplasm and ribosomes. They also contain genetic material."
+   },
+   {
+    "explanation": "Organelles divide many cellular functions into specialized places. Passive diffusion moves a permeable solute down its concentration gradient; enzyme activity can saturate as substrate increases.",
+    "quest": "In the diffusion lab, set both initial concentrations equal. What happens to the net flux?",
+    "answer": "Net flux is zero because there is no concentration difference. Individual molecules can still move in both directions."
+   },
+   {
+    "explanation": "A closed pair of well-mixed compartments exchanges solute while conserving total amount. Changing conductance changes how quickly concentrations approach equilibrium, not their equilibrium value.",
+    "quest": "Set concentrations to 12 and 2 mM, volumes to 2 and 4 mL. Compare the final concentration after increasing conductance.",
+    "answer": "The equilibrium concentration is (12×2 + 2×4)/(2+4) = 5.333 mM. Higher conductance gets the system there faster."
+   },
+   {
+    "explanation": "With exchange conductance K, the concentration difference decays as ΔC(t)=ΔC(0) exp[−K(1/V₁+1/V₂)t]. Initial-rate enzyme kinetics is described by v=Vmax[S]/(Km+[S]) under the model assumptions.",
+    "quest": "Set enzyme substrate concentration equal to Km, with Vmax=10 µmol/min. Predict the velocity.",
+    "answer": "At [S]=Km, v=Vmax/2=5 µmol/min. Both the curve and readout show this value."
+   },
+   {
+    "explanation": "The compartment model neglects spatial gradients, membrane potential, active pumps, volume change and metabolism. The kinetics model neglects substrate depletion and inhibition. Their predictions are conditional on the selected assumptions, not measured properties of a living cell.",
+    "quest": "Choose a biological question that cannot be answered by these experiments, then name a measurement or model extension needed.",
+    "answer": "For example, osmotic swelling requires water transport and variable compartment volume, or ion transport requires electrochemical gradients. A real enzyme experiment requires measured initial rates with defined conditions and uncertainty."
+   }
+  ]
+ },
+ {
+  "id": "genetics-atlas",
+  "title": "DNA and Genetics Laboratory",
+  "url": "/science/biology/genetics/",
+  "subject": "Science",
+  "vocabulary": [
+   "DNA",
+   "base pair",
+   "allele",
+   "codon",
+   "genotype",
+   "translation"
+  ],
+  "levels": [
+   {
+    "explanation": "DNA is a long molecule that carries instructions in living things. Its two strands twist together like a ladder.",
+    "quest": "Select a base pair with A. Which letter is its partner?",
+    "answer": "T. A pairs with T, and C pairs with G in the DNA model."
+   },
+   {
+    "explanation": "DNA has a sugar-phosphate backbone and complementary bases. Cells can copy information into RNA, and ribosomes use groups of three RNA bases to assemble amino acids.",
+    "quest": "Turn off the backbones in the DNA explorer. What remains?",
+    "answer": "The paired bases and hydrogen-bond markers remain visible if their switches are on."
+   },
+   {
+    "explanation": "A substitution changes one DNA base. In a coding fragment it may change a codon, the amino acid, or a start or stop signal; some substitutions leave the peptide unchanged.",
+    "quest": "Open the genetic information lab, reset the example, change position 6 from T to C, and compare the peptide.",
+    "answer": "GCT becomes GCC; both code for alanine in the standard genetic code. The displayed peptide is unchanged."
+   },
+   {
+    "explanation": "In a simple diploid single-locus model, each parent contributes one of its two alleles. A Punnett square enumerates equally likely combinations; genotype and phenotype are distinct.",
+    "quest": "Cross Aa with aa and calculate the genotype and phenotype proportions.",
+    "answer": "50% Aa and 50% aa; under complete dominance the expected dominant and recessive phenotypes are each 50%."
+   },
+   {
+    "explanation": "The idealized B-DNA model uses a 0.34 nm rise and about 10.5 base pairs per turn. The axial span between first and last base-pair centers is (N−1)×0.34 nm. Its pitch is about 3.57 nm.",
+    "quest": "Calculate the axial span of the 18 base pairs in the default example.",
+    "answer": "17×0.34 nm = 5.78 nm. This is the modeled center-to-center span, not the total physical end-to-end molecular length."
+   },
+   {
+    "explanation": "Uniform DNA geometry, first-AUG translation and complete-dominance inheritance are distinct approximations. Actual expression depends on regulatory context and RNA processing; traits can be polygenic or environment-dependent.",
+    "quest": "Identify two assumptions that prevent these models from predicting a real person's phenotype.",
+    "answer": "For example, the cross assumes a single autosomal locus and complete dominance, while actual traits may involve multiple loci, environment, penetrance and other effects. The short fictional sequence is not personal genetic data."
+   }
+  ]
+ },
+ {
+  "id": "dna-double-helix",
+  "title": "DNA Double Helix — immersive structure",
+  "url": "/science/biology/genetics/dna/",
+  "subject": "Science",
+  "vocabulary": [
+   "DNA",
+   "deoxyribose",
+   "phosphate",
+   "nitrogenous base",
+   "hydrogen bond",
+   "nucleotide"
+  ],
+  "levels": [
+   {
+    "explanation": "DNA is a molecule with two strands that twist like a ladder. The colored rungs represent paired bases.",
+    "quest": "Select a base pair that contains A. Find its partner.",
+    "answer": "T. The letters A and T pair in DNA."
+   },
+   {
+    "explanation": "Sugars and phosphates make the two backbones. Bases point inward toward the other strand.",
+    "quest": "Tap the sugar and phosphate labels. Which color marks each part in this model?",
+    "answer": "Blue pentagons represent sugars; gold spheres represent internal phosphate groups. These are model colors, not natural molecular colors."
+   },
+   {
+    "explanation": "A nucleotide contains a sugar, phosphate and base. Complementary bases meet through hydrogen bonds.",
+    "quest": "Select a nucleotide, isolate it, then compare it with a base pair.",
+    "answer": "A nucleotide is one sugar–phosphate–base unit on a strand; a base pair consists of complementary bases on opposite strands."
+   },
+   {
+    "explanation": "Canonical A–T pairs have two hydrogen bonds and G–C pairs have three. One white dotted row represents one bond, not four.",
+    "quest": "Choose an A–T pair and a G–C pair. Compare the number of bond rows.",
+    "answer": "A–T has two; G–C has three. Base stacking also contributes to stability."
+   },
+   {
+    "explanation": "The schematic B-DNA model uses a rise of 0.34 nm between neighboring pairs and about 10.5 pairs per turn. The original fragment has 18 pairs.",
+    "quest": "Calculate the axial distance between the centers of the first and last base pairs.",
+    "answer": "(18−1) × 0.34 nm = 5.78 nm. This is a modeled axial span, not the length along a curved backbone."
+   },
+   {
+    "explanation": "The model preserves base identities and an idealized helix, but colors, badges, connector thickness and the presentation spin are not measured molecular dynamics. Terminal phosphate markers are omitted.",
+    "quest": "Identify two differences between this teaching model and an atomistic molecular simulation.",
+    "answer": "For example, atoms and chemical bond lengths are not explicitly resolved, and the rotation is a presentation animation rather than time evolution from intermolecular forces."
+   }
+  ]
+ },
+ {
+  "id": "protein-architecture",
+  "title": "Protein Architecture — amino acids, folding, enzymes and binding",
+  "url": "/science/biology/proteins/",
+  "subject": "Science",
+  "vocabulary": [
+   "amino acid",
+   "peptide bond",
+   "alpha helix",
+   "beta sheet",
+   "tertiary structure",
+   "quaternary structure",
+   "hydrophobic core",
+   "enzyme",
+   "active site",
+   "hydrogen bond",
+   "dissociation constant"
+  ],
+  "levels": [
+   {
+    "explanation": "A protein is a long chain of tiny building blocks called amino acids. The chain folds up into a shape, and the shape lets the protein do a job.",
+    "quest": "Open Amino acids, pick tryptophan and find its side chain.",
+    "answer": "The side chain is the part that is different in each amino acid. The other atoms are the same in all of them."
+   },
+   {
+    "explanation": "There are twenty kinds of amino acid, joined by peptide bonds. The chain folds into helices, sheets and loops, and then into one shape. An enzyme is a protein with a pocket that does a chemical job.",
+    "quest": "In Structural layers, choose Secondary. Find a helix and a strand in the model.",
+    "answer": "The helix is the blue spiral and the strands are the gold arrows. Loops join them."
+   },
+   {
+    "explanation": "Proteins have four levels of structure: the sequence, local shapes (helices and sheets), the fold of one chain, and the way chains join. Oily side chains hide in the middle and charged ones stay on the surface. Enzymes use a pocket built by the fold.",
+    "quest": "In Protein folding, colour the enzyme by Burial. Where are the buried amino acids?",
+    "answer": "Mostly in the middle. About two thirds of the nonpolar amino acids are buried, against about two fifths of the charged ones."
+   },
+   {
+    "explanation": "Measured on the real 1PWC structure: peptide bonds average 1.33 Å, 68% of nonpolar amino acids are buried against 39% of charged ones, and penicillin G is bonded to serine 62 at 1.43 Å, with 11 enzyme residues within 4 Å of it.",
+    "quest": "In Enzymes, read the table of amino acids that touch the medicine. Which is closest, and why?",
+    "answer": "Serine 62, at 1.43 Å: it is the covalent bond. Hydrogen-bond and charge-pair partners follow at about 2.4 to 2.8 Å."
+   },
+   {
+    "explanation": "Fraction bound is θ = [L]/(Kd+[L]) and ΔG° = RT ln(Kd/1 M). Levinthal's count shows why folding cannot be a random search. HIV protease is a dimer that hides 3,618 Å² of surface when its two chains join, and its two Asp25 residues form one shared active site.",
+    "quest": "In Molecular binding, set free ligand and Kd both to 2 µM. What are the occupancy and the binding free energy?",
+    "answer": "50% occupied, and ΔG° = −7.8 kcal/mol (−32.5 kJ/mol) at 25 °C."
+   },
+   {
+    "explanation": "Every number is computed from deposited heavy-atom coordinates and checked against Biopython and freesasa. A crystal structure is one snapshot: nothing here simulates folding, catalysis or binding over time. Contacts are distance tests, hydrogens are absent, the dimer's secondary structure is assigned from backbone angles, and the binding model is generic.",
+    "quest": "Name two things the covalent bond in this structure cannot tell you about the reaction.",
+    "answer": "For example, which groups are protonated, the order and speed of the steps, and how tightly the free drug binds before it reacts."
+   }
+  ]
+ },
+ {
+  "id": "cellular-metabolism",
+  "title": "Cellular Metabolism and ATP",
+  "url": "/science/biology/metabolism/",
+  "subject": "Science",
+  "vocabulary": [
+   "ATP",
+   "ADP",
+   "mitochondrion",
+   "proton",
+   "gradient",
+   "ATP synthase",
+   "glycolysis",
+   "oxidative phosphorylation"
+  ],
+  "levels": [
+   {
+    "explanation": "Living cells use ATP to help do work. In many cells, tiny machines in mitochondria help make ATP again after it is used.",
+    "quest": "Find ATP synthase in the membrane picture and select it.",
+    "answer": "ATP synthase is the machine with a membrane-embedded region and a head facing the matrix. Its shape and colors are illustrative."
+   },
+   {
+    "explanation": "ATP contains adenine, ribose and three phosphate groups. When ATP is hydrolyzed to ADP and inorganic phosphate, the reaction can be coupled to cellular work.",
+    "quest": "Use the molecule controls to show hydrolysis. What changes?",
+    "answer": "The terminal phosphate is shown separated as inorganic phosphate. ADP has two phosphate groups; the diagram is not a molecular reaction mechanism."
+   },
+   {
+    "explanation": "Electron transport pumps protons across the inner mitochondrial membrane at complexes I, III and IV. Complex II supplies electrons but does not pump protons. The electrochemical gradient can drive ATP synthase as protons return to the matrix.",
+    "quest": "Toggle the proton flow demonstration. Which way do the protons return through ATP synthase?",
+    "answer": "From the intermembrane-space side toward the matrix. The animation shows the direction, not measured trajectories or rates."
+   },
+   {
+    "explanation": "Complete glucose oxidation produces ATP equivalents directly and via electron carriers. Different ways of transferring cytosolic NADH electrons can change conventional ATP yield estimates; actual cells vary.",
+    "quest": "Compare the two shuttles in the aerobic scenario and then select glycolysis with lactate fermentation.",
+    "answer": "The model gives 32 or 30 ATP equivalents per glucose for the two aerobic shuttles, and 2 for glycolysis with lactate fermentation. Fermentation regenerates NAD⁺ without extra ATP."
+   },
+   {
+    "explanation": "The downhill proton energy per mole is FΔψ+RT ln(10)ΔpH, with Δψ=ψ outside−ψ matrix and ΔpH=pH matrix−pH outside. Multiplying by the effective proton-to-ATP ratio and subtracting the selected synthesis demand gives the energy margin.",
+    "quest": "At 310 K, Δψ=150 mV, ΔpH=0.5, ratio 3, and demand 50 kJ/mol, decide whether ideal forward coupling is favorable.",
+    "answer": "Available proton energy is about 17.44 kJ/mol H⁺, or 52.32 kJ/mol ATP at ratio 3. The margin is about +2.32 kJ/mol. This permits ideal forward synthesis thermodynamically; it does not predict rate."
+   },
+   {
+    "explanation": "The membrane scene, ATP-equivalent bookkeeping, transformed Gibbs-energy approximation, and ideal coupling calculation are separate models. They omit dynamic respiration, proton leaks, membrane transport costs, pH/Mg-dependent speciation and kinetic constraints.",
+    "quest": "What additional measurements and model terms would be required to predict ATP production in a particular mitochondrion?",
+    "answer": "Measure membrane potential, pH gradient, oxygen consumption, substrate and nucleotide concentrations, coupling stoichiometry, transport and proton leak, then use a calibrated kinetic model with uncertainty. A positive energy margin is insufficient to determine a production rate."
+   }
+  ]
+ },
+ {
+  "id": "cellular-development",
+  "title": "Cellular Development — replication, mitosis and meiosis",
+  "url": "/science/biology/development/",
+  "subject": "Science",
+  "vocabulary": [
+   "chromosome",
+   "chromatid",
+   "centromere",
+   "mitosis",
+   "meiosis",
+   "haploid",
+   "diploid",
+   "replication"
+  ],
+  "levels": [
+   {
+    "explanation": "Cells can make new cells. Before dividing, a cell copies its DNA so its new cells can receive genetic information.",
+    "quest": "Play the mitosis stages. How many cells are there at the end?",
+    "answer": "Two daughter cells."
+   },
+   {
+    "explanation": "Chromosomes hold DNA. A copied chromosome contains two sister chromatids that are still joined. Mitosis separates the sisters.",
+    "quest": "Compare G1 and S phase complete with two homologous pairs.",
+    "answer": "Both have four chromosomes; DNA molecules increase from four to eight."
+   },
+   {
+    "explanation": "Meiosis separates homologous chromosomes first and sister chromatids second. A diploid cell produces haploid products in this idealized model.",
+    "quest": "At the end of meiosis I, how many chromosome sets does each cell have?",
+    "answer": "One set (n). Each chromosome still has two chromatids, giving 2C DNA."
+   },
+   {
+    "explanation": "DNA replication is semiconservative: each new duplex receives an old template strand and a newly synthesized strand. Chromosome number counts joined centromeres, not the number of DNA duplexes.",
+    "quest": "Start with one duplex and choose three ideal replication rounds. Count total duplexes and the fraction of original strands.",
+    "answer": "Eight duplexes and sixteen strands, of which two are original: 12.5%."
+   },
+   {
+    "explanation": "Independent assortment gives 2^n possible whole-chromosome origin combinations across meioses before considering crossing over. Reciprocal crossover between nonsister chromatids produces exchanged segments.",
+    "quest": "Set n=23 in the assortment experiment. How many combinations are possible, ignoring recombination?",
+    "answer": "2^23 = 8,388,608. This is a count across possible meioses, not a count of products from one division."
+   },
+   {
+    "explanation": "The discrete stage model conserves chromatid DNA after replication and models ideal segregation. It excludes replication timing, spindle dynamics, nondisjunction, mutation, gene conversion and unequal cytokinesis. A transient chromosome count in an undivided anaphase cell is not a stable ploidy designation.",
+    "quest": "Explain why anaphase chromosome count can double without additional DNA synthesis.",
+    "answer": "Once sister chromatids separate, they are counted as individual chromosomes; DNA content is unchanged until it is distributed between cells. A real study would require appropriate microscopy and DNA-content measurements."
+   }
+  ]
+ }
 ]

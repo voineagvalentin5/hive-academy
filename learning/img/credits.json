@@ -1,0 +1,423 @@
+{
+ "atmosphere:L0": {
+  "spec": [
+   "commons",
+   [
+    "search:cumulus clouds blue sky fair weather"
+   ]
+  ],
+  "file": "/learning/img/atmosphere/L0.webp",
+  "w": 720,
+  "h": 482,
+  "title": "File:Fair weather clouds in California.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fair_weather_clouds_in_California.jpg",
+  "artist": "Damian Gadal",
+  "license": "CC BY 2.0",
+  "licurl": "https://creativecommons.org/licenses/by/2.0",
+  "kind": "Wikimedia Commons"
+ },
+ "atmosphere:L1": {
+  "spec": [
+   "commons",
+   [
+    "search:Earth limb atmosphere ISS sunset thin layer",
+    "search:Earth atmosphere limb from space station"
+   ]
+  ],
+  "file": "/learning/img/atmosphere/L1.webp",
+  "w": 720,
+  "h": 479,
+  "title": "File:Fiery South Atlantic Sunset.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fiery_South_Atlantic_Sunset.jpg",
+  "artist": "NASA",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "atmosphere:L2": {
+  "spec": [
+   "capture",
+   "/science/atmosphere/",
+   null
+  ],
+  "file": "/learning/img/atmosphere/L2.webp",
+  "w": 720,
+  "h": 410,
+  "title": "Hive Academy lesson capture",
+  "page": "/science/atmosphere/",
+  "artist": "Codex Hive Labs (capture of this lesson's own 3D view)",
+  "license": "© Codex Hive Labs",
+  "licurl": "",
+  "kind": "Lesson capture"
+ },
+ "atmosphere:L3": {
+  "spec": [
+   "commons",
+   [
+    "File:Atmosphere layers-en.svg",
+    "search:atmosphere layers diagram english NOAA"
+   ]
+  ],
+  "file": "/learning/img/atmosphere/L3.webp",
+  "w": 153,
+  "h": 900,
+  "title": "File:Atmosphere layers-en.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Atmosphere_layers-en.svg",
+  "artist": "NOAA & User:Mysid",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "atmosphere:L4": {
+  "spec": [
+   "commons",
+   [
+    "search:atmospheric temperature profile altitude standard atmosphere graph",
+    "search:US standard atmosphere temperature pressure altitude"
+   ]
+  ],
+  "file": "/learning/img/atmosphere/L4.webp",
+  "w": 720,
+  "h": 600,
+  "title": "File:Annotated Skew T diagram.png",
+  "page": "https://commons.wikimedia.org/wiki/File:Annotated_Skew_T_diagram.png",
+  "artist": "JeanBizHertzberg",
+  "license": "CC BY-SA 4.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "kind": "Wikimedia Commons"
+ },
+ "atmosphere:L5": {
+  "spec": [
+   "commons",
+   [
+    "search:radiosonde weather balloon launch NOAA",
+    "search:weather balloon launch radiosonde"
+   ]
+  ],
+  "file": "/learning/img/atmosphere/L5.webp",
+  "w": 340,
+  "h": 485,
+  "title": "File:Radiosonde-wx-balloon.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Radiosonde-wx-balloon.jpg",
+  "artist": "See source page",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "geology:L0": {
+  "spec": [
+   "commons",
+   [
+    "File:Cross sections of peach.jpg"
+   ]
+  ],
+  "file": "/learning/img/geology/L0.webp",
+  "w": 720,
+  "h": 722,
+  "title": "File:Cross sections of peach.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Cross_sections_of_peach.jpg",
+  "artist": "liz west",
+  "license": "CC BY 2.0",
+  "licurl": "https://creativecommons.org/licenses/by/2.0",
+  "kind": "Wikimedia Commons"
+ },
+ "geology:L1": {
+  "spec": [
+   "commons",
+   [
+    "File:Lava channel with overflows edit 4.jpg",
+    "File:Pāhoehoe Lava flow.JPG"
+   ]
+  ],
+  "file": "/learning/img/geology/L1.webp",
+  "w": 720,
+  "h": 480,
+  "title": "File:Lava channel with overflows edit 4.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Lava_channel_with_overflows_edit_4.jpg",
+  "artist": "Brocken Inaglory Original uploader was Brocken Inaglory",
+  "license": "CC BY-SA 3.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "kind": "Wikimedia Commons"
+ },
+ "geology:L2": {
+  "spec": [
+   "capture",
+   "/science/geology/",
+   null
+  ],
+  "file": "/learning/img/geology/L2.webp",
+  "w": 720,
+  "h": 389,
+  "title": "Hive Academy lesson capture",
+  "page": "/science/geology/",
+  "artist": "Codex Hive Labs (capture of this lesson's own 3D view)",
+  "license": "© Codex Hive Labs",
+  "licurl": "",
+  "kind": "Lesson capture"
+ },
+ "geology:L3": {
+  "spec": [
+   "commons",
+   [
+    "File:Earth-crust-cutaway-english.svg",
+    "search:Earth cutaway crust mantle core diagram english USGS"
+   ]
+  ],
+  "file": "/learning/img/geology/L3.webp",
+  "w": 720,
+  "h": 495,
+  "title": "File:Earth-crust-cutaway-english.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Earth-crust-cutaway-english.svg",
+  "artist": "Surachit",
+  "license": "CC BY-SA 3.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "kind": "Wikimedia Commons"
+ },
+ "geology:L4": {
+  "spec": [
+   "commons",
+   [
+    "File:Earthquake wave shadow zone.svg"
+   ]
+  ],
+  "file": "/learning/img/geology/L4.webp",
+  "w": 669,
+  "h": 900,
+  "title": "File:Earthquake wave shadow zone.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Earthquake_wave_shadow_zone.svg",
+  "artist": "United States Geological Survey, SVG by Vanessa Ezekowitz",
+  "license": "CC BY-SA 3.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "kind": "Wikimedia Commons"
+ },
+ "oceans:L0": {
+  "spec": [
+   "commons",
+   [
+    "search:ocean waves sunny beach",
+    "search:sea waves beach summer"
+   ]
+  ],
+  "file": "/learning/img/oceans/L0.webp",
+  "w": 720,
+  "h": 480,
+  "title": "File:Havelock Island, Mangrove tree on the beach, Andaman Islands.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Havelock_Island,_Mangrove_tree_on_the_beach,_Andaman_Islands.jpg",
+  "artist": "Vyacheslav Argenberg",
+  "license": "CC BY 4.0",
+  "licurl": "https://creativecommons.org/licenses/by/4.0",
+  "kind": "Wikimedia Commons"
+ },
+ "oceans:L1": {
+  "spec": [
+   "commons",
+   [
+    "search:ocean surface currents map warm cold",
+    "search:world ocean currents map"
+   ]
+  ],
+  "file": "/learning/img/oceans/L1.webp",
+  "w": 720,
+  "h": 362,
+  "title": "File:Land Surface Characteristics and Ocean Currents, 1899.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Land_Surface_Characteristics_and_Ocean_Currents,_1899.jpg",
+  "artist": "Horace Tarbell",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "oceans:L2": {
+  "spec": [
+   "capture",
+   "/science/oceans/",
+   null
+  ],
+  "file": "/learning/img/oceans/L2.webp",
+  "w": 720,
+  "h": 389,
+  "title": "Hive Academy lesson capture",
+  "page": "/science/oceans/",
+  "artist": "Codex Hive Labs (capture of this lesson's own 3D view)",
+  "license": "© Codex Hive Labs",
+  "licurl": "",
+  "kind": "Lesson capture"
+ },
+ "oceans:L3": {
+  "spec": [
+   "commons",
+   [
+    "search:North Atlantic gyre currents diagram",
+    "search:ocean gyres map"
+   ]
+  ],
+  "file": "/learning/img/oceans/L3.webp",
+  "w": 720,
+  "h": 710,
+  "title": "File:North Atlantic subpolar gyre.png",
+  "page": "https://commons.wikimedia.org/wiki/File:North_Atlantic_subpolar_gyre.png",
+  "artist": "David Curbelo-Hernández, Fiz F. Pérez, Melchor González-Dávila, Sergey V. Gladyshev, Aridane G. González, David González-Santana, Antón Velo",
+  "license": "CC BY 4.0",
+  "licurl": "https://creativecommons.org/licenses/by/4.0",
+  "kind": "Wikimedia Commons"
+ },
+ "oceans:L4": {
+  "spec": [
+   "commons",
+   [
+    "search:thermohaline circulation global conveyor belt",
+    "File:Thermohaline Circulation 2.png"
+   ]
+  ],
+  "file": "/learning/img/oceans/L4.webp",
+  "w": 720,
+  "h": 360,
+  "title": "File:The global ocean conveyor belt ESA510472.tiff",
+  "page": "https://commons.wikimedia.org/wiki/File:The_global_ocean_conveyor_belt_ESA510472.tiff",
+  "artist": "European Space Agency",
+  "license": "CC BY-SA 3.0 igo",
+  "licurl": "https://creativecommons.org/licenses/by-sa/3.0/igo/deed.en",
+  "kind": "Wikimedia Commons"
+ },
+ "oceans:L5": {
+  "spec": [
+   "commons",
+   [
+    "search:Argo float deployment ocean",
+    "search:Argo profiling float"
+   ]
+  ],
+  "file": "/learning/img/oceans/L5.webp",
+  "w": 720,
+  "h": 408,
+  "title": "File:Argo float deployed from research vessel.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Argo_float_deployed_from_research_vessel.jpg",
+  "artist": "NOAA GOMO (Global Ocean Monitoring and Observing Program)",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "aqueduct:L0": {
+  "spec": [
+   "commons",
+   [
+    "File:Mountain Stream - Flickr - Corey Leopold.jpg",
+    "File:Mountain stream (15011159648).jpg"
+   ]
+  ],
+  "file": "/learning/img/aqueduct/L0.webp",
+  "w": 720,
+  "h": 373,
+  "title": "File:Mountain Stream - Flickr - Corey Leopold.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Mountain_Stream_-_Flickr_-_Corey_Leopold.jpg",
+  "artist": "Corey Leopold",
+  "license": "CC BY 2.0",
+  "licurl": "https://creativecommons.org/licenses/by/2.0",
+  "kind": "Wikimedia Commons"
+ },
+ "aqueduct:L1": {
+  "spec": [
+   "commons",
+   [
+    "search:Pont du Gard aqueduct bridge photo",
+    "File:Pont du Gard BLS.jpg"
+   ]
+  ],
+  "file": "/learning/img/aqueduct/L1.webp",
+  "w": 720,
+  "h": 320,
+  "title": "File:Pont du Gard 2017.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Pont_du_Gard_2017.jpg",
+  "artist": "This Photo was taken by Wolfgang Moroder. Feel free to use my photos, but please mention me as the author and send me a message. This image ",
+  "license": "CC BY-SA 3.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "kind": "Wikimedia Commons"
+ },
+ "aqueduct:L2": {
+  "spec": [
+   "capture",
+   "/science/aqueduct/",
+   null
+  ],
+  "file": "/learning/img/aqueduct/L2.webp",
+  "w": 720,
+  "h": 404,
+  "title": "Hive Academy lesson capture",
+  "page": "/science/aqueduct/",
+  "artist": "Codex Hive Labs (capture of this lesson's own 3D view)",
+  "license": "© Codex Hive Labs",
+  "licurl": "",
+  "kind": "Lesson capture"
+ },
+ "aqueduct:L3": {
+  "spec": [
+   "commons",
+   [
+    "search:Nimes aqueduct route map",
+    "search:Roman aqueduct of Nimes map"
+   ]
+  ],
+  "file": "/learning/img/aqueduct/L3.webp",
+  "w": 720,
+  "h": 756,
+  "title": "File:Aqueduct-de-nimes.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Aqueduct-de-nimes.svg",
+  "artist": "Clem Rutter, Rochester Kent",
+  "license": "CC BY-SA 3.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "kind": "Wikimedia Commons"
+ },
+ "aqueduct:L4": {
+  "spec": [
+   "commons",
+   [
+    "search:chorobates Roman levelling instrument",
+    "search:chorobate"
+   ]
+  ],
+  "file": "/learning/img/aqueduct/L4.webp",
+  "w": 720,
+  "h": 176,
+  "title": "File:Chorobate (reconstitution de Perrault).png",
+  "page": "https://commons.wikimedia.org/wiki/File:Chorobate_(reconstitution_de_Perrault).png",
+  "artist": "Camille Germain de Montauzan",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "aqueduct:L5": {
+  "spec": [
+   "commons",
+   [
+    "File:Pont du Gard-Dépôt de calcaire-20160725.jpg",
+    "File:Canal des eaux sur le Pont du Gard.jpg"
+   ]
+  ],
+  "file": "/learning/img/aqueduct/L5.webp",
+  "w": 600,
+  "h": 900,
+  "title": "File:Pont du Gard-Dépôt de calcaire-20160725.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Pont_du_Gard-D%C3%A9p%C3%B4t_de_calcaire-20160725.jpg",
+  "artist": "Daniel VILLAFRUELA.",
+  "license": "CC BY-SA 4.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "kind": "Wikimedia Commons"
+ },
+ "geology:L5": {
+  "spec": [
+   "commons",
+   [
+    "File:1989 Loma Prieta earthquake seismogram.jpg",
+    "File:Seismogram at Weston Observatory.JPG"
+   ]
+  ],
+  "file": "/learning/img/geology/L5.webp",
+  "w": 580,
+  "h": 387,
+  "title": "File:1989 Loma Prieta earthquake seismogram.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:1989_Loma_Prieta_earthquake_seismogram.jpg",
+  "artist": "United States Geological Survey",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ }
+}
