@@ -89,3 +89,19 @@
 .home .hall__hl{color:#F2A900}
 .home .hall__nowrap{white-space:nowrap}
 @media(max-width:640px){.home .hall__title{font-size:24px}}
+
+/* Hero headline mockup (staging/academy-hero-anywhere): "A classroom you can step into from ANYWHERE" */
+.hero--home h1{font-size:clamp(32px,4.2vw,52px);line-height:1.12;text-wrap:balance}
+.hero--home .hero__nb{white-space:nowrap}
+.hero--home .hero__any{color:#F2A900;font-size:1.1em;letter-spacing:.01em}
+.hero--home .hero__emblem{display:none}
+@media(max-width:700px){
+  .hero--home .hero__emblem{display:block;width:56px;height:56px;margin:0 0 10px}
+  .hero--home .hero__inner{padding-top:22px;padding-bottom:40px}
+}
+@media(max-width:380px){.hero--home h1{font-size:30px}}
+/* Tablets 701–900px: styles.css gives the lockup order:-1, which moved it into the shrinking column and collapsed it. Keep it beside the headline. */
+@media(min-width:701px) and (max-width:900px){
+  .hero--home .hero__inner{grid-template-columns:minmax(0,1fr) 220px}
+  .hero--home .hero__mark{order:0;width:220px}
+}
