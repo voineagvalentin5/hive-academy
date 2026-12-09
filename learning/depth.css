@@ -174,3 +174,8 @@ body .hive-depth.hd-is-collapsed .hd-banner-copy h2{
 .hp-top{position:relative;z-index:2;box-sizing:border-box;width:min(1160px,calc(100% - 32px));margin:10px auto 0;font:700 12px/1.4 Inter,"Montserrat",system-ui,sans-serif;color:#F2A900;letter-spacing:.06em;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .hp-top .hp-tag{background:#111216}
 @media(max-width:640px){.hp-bar{grid-template-columns:1fr 1fr;width:calc(100% - 20px)}.hp-mid{grid-column:1 / -1;grid-row:1}.hp-bar .hp-prev{grid-row:2}.hp-bar .hp-next{grid-row:2}}
+
+/* For grown-ups note per stage (Hive Phonics) */
+.hd-grownups{margin:12px 0;padding:10px 14px;border:1px solid rgba(242,169,0,.35);border-radius:12px;background:rgba(242,169,0,.06)}
+.hd-grownups summary{cursor:pointer;font-weight:700;color:#F2A900;min-height:24px}
+.hd-grownups p{margin:8px 0 0;line-height:1.55;color:#fff}

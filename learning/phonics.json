@@ -1,0 +1,236 @@
+[
+ {
+  "id": "phonics",
+  "title": "Hive Phonics",
+  "url": "/modules/phonics/",
+  "subject": "Literacy",
+  "vocabulary": [
+   "sound",
+   "letter",
+   "blend",
+   "vowel",
+   "phoneme",
+   "grapheme"
+  ],
+  "levels": [
+   {
+    "title": "Letters make sounds",
+    "explanation": "Every letter has a name and a sound. When we read, the sounds help us say words. Listen to the first sound of a word: apple starts with the a sound, bee starts with the b sound, and cat starts with the c sound.",
+    "example": "Say \"bee\" and feel your lips pop together. That pop is the b sound at the start of the word.",
+    "words": [
+     [
+      "letter",
+      "a mark we write for a sound"
+     ],
+     [
+      "sound",
+      "what we hear when we say a letter"
+     ],
+     [
+      "picture cue",
+      "a picture that helps us remember a sound"
+     ]
+    ],
+    "quest": "Listen to A, then find apple.",
+    "answer": "Apple starts with the short a sound in this lesson.",
+    "grownups": "About ages 3 to 5. Ages are only a rough guide; every child grows at their own pace. This stage practices letter-sound knowledge and listening for first sounds (phonemic awareness). In the Letters tab, tap a letter, look at the picture and say the word together. Say consonant sounds short and crisp where you can (a quick /m/, not \"muh\"). Until recorded letter sounds are added to the page, say each sound out loud together. Try at home: play \"I spy something that starts with /s/\" and spot letters on signs and cereal boxes.",
+    "image": {
+     "src": "/learning/img/phonics/L0.webp",
+     "w": 720,
+     "h": 450,
+     "alt": "Three picture cards: A for apple, B for bee and C for cat",
+     "credit": "Codex Hive Labs, drawn for this guide (emoji pictures: Noto Color Emoji by Google, SIL Open Font License 1.1)",
+     "license": "© Codex Hive Labs"
+    }
+   },
+   {
+    "title": "Blend sounds into words",
+    "explanation": "A short word like cat has three sounds: /k/, /a/, /t/. Say each sound, then slide them together to read the whole word. Words with a consonant, a short vowel and a consonant are called CVC words. Change just one sound and you make a new word: cat becomes hat.",
+    "example": "Only the middle sound changes in cap, cop, cup.",
+    "words": [
+     [
+      "blending",
+      "sliding sounds together to say a word"
+     ],
+     [
+      "short vowel",
+      "the quick vowel sound in cat, pet, pig, dog and sun"
+     ],
+     [
+      "CVC word",
+      "consonant, vowel, consonant, like cat"
+     ]
+    ],
+    "quest": "Use the blending bee to read cat.",
+    "answer": "The sounds blend into cat.",
+    "grownups": "About ages 4 to 6. This stage practices blending and reading CVC words with the five short vowels, as in the Blend tab and the Blend it finish screen. Point under each letter, say its sound, then slide the sounds together. Try at home: build words with magnet letters or paper tiles and change one letter at a time (cat, hat, hit, hip).",
+    "image": {
+     "src": "/learning/img/phonics/L1.webp",
+     "w": 720,
+     "h": 450,
+     "alt": "The letters c, a and t in three tiles sliding together into the word cat with a cat picture",
+     "credit": "Codex Hive Labs, drawn for this guide (emoji pictures: Noto Color Emoji by Google, SIL Open Font License 1.1)",
+     "license": "© Codex Hive Labs"
+    }
+   },
+   {
+    "title": "Two letters, one sound",
+    "explanation": "Some sounds need two letters. A digraph is two letters that make one sound: sh in ship, ch in chick and th in thumb. A blend is different. In stop you hear the /s/ and then the /t/, one after the other. Count sounds, not letters: ship has four letters but only three sounds.",
+    "example": "Chick has five letters and three sounds: ch, i, ck. The ck is a digraph too.",
+    "words": [
+     [
+      "digraph",
+      "two letters that make one sound"
+     ],
+     [
+      "blend",
+      "two or more sounds heard one after another, like st"
+     ],
+     [
+      "sound count",
+      "how many sounds a word has, not how many letters"
+     ]
+    ],
+    "quest": "Say \"ship\" slowly. How many sounds do you hear? How many letters does it have?",
+    "answer": "Three sounds, /sh/ /i/ /p/, and four letters. The letters s and h team up to make one sound.",
+    "grownups": "About ages 5 to 7. The games on this page practice single letters and short-vowel words, so this stage is for paper, cards and talking. Try at home: tap one finger for each sound in a word (ship is three taps), then sort word cards into a digraph pile (ship, chat, thin, duck) and a blend pile (stop, frog, flag, sled).",
+    "image": {
+     "src": "/learning/img/phonics/L2.webp",
+     "w": 720,
+     "h": 450,
+     "alt": "Digraph tiles sh, ch and th beside ship, chick and thumb, and blend tiles st, fr and fl beside stop, frog and flag",
+     "credit": "Codex Hive Labs, drawn for this guide (emoji pictures: Noto Color Emoji by Google, SIL Open Font License 1.1)",
+     "license": "© Codex Hive Labs"
+    }
+   },
+   {
+    "title": "The silent e and long vowels",
+    "explanation": "Vowels have a short sound and a long sound. A long vowel says its own name, like the a in cake. A silent e at the end of a word can make the vowel before it long: cap becomes cape and kit becomes kite. This is the vowel–consonant–e pattern, sometimes called magic e. Vowel teams such as ai, ee and oa also make long vowel sounds, as in rain, feet and boat. Most words follow these patterns, and a few, like have and give, are tricky words to learn by heart.",
+    "example": "hop becomes hope, cub becomes cube, plan becomes plane.",
+    "words": [
+     [
+      "long vowel",
+      "a vowel that says its own name"
+     ],
+     [
+      "silent e",
+      "an e at the end that makes no sound but changes the vowel before it"
+     ],
+     [
+      "vowel team",
+      "two letters that work together for one vowel sound"
+     ]
+    ],
+    "quest": "Read \"cap\". Add an e to make \"cape\". What happens to the a?",
+    "answer": "In cap the a is short, /a/. In cape the a is long and says its name. The e stays silent.",
+    "grownups": "About ages 6 to 8. This stage goes beyond the short-vowel words in the games. Try at home: write pairs on cards (mad and made, pin and pine, not and note) and flip the e on and off while reading each aloud. When your child meets a word that breaks the pattern (have, give, love), call it a tricky word and learn it together.",
+    "image": {
+     "src": "/learning/img/phonics/L3.webp",
+     "w": 720,
+     "h": 450,
+     "alt": "Pairs cap and cape, kit and kite, hop and hope, cub and cube, with the silent e underlined",
+     "credit": "Codex Hive Labs, drawn for this guide (emoji pictures: Noto Color Emoji by Google, SIL Open Font License 1.1)",
+     "license": "© Codex Hive Labs"
+    }
+   },
+   {
+    "title": "Big words, small chunks",
+    "explanation": "A syllable is a word part with one vowel sound. Clap rabbit: rab-bit makes two claps, so it has two syllables. Cutting a long word into syllables makes it easier to read. English has six common syllable types: closed (cat), open (go), vowel–consonant–e (cake), vowel team (rain), r-controlled (car) and consonant-le (table). The type tells you what the vowel will say.",
+    "example": "In rabbit both syllables are closed, so each has a short vowel. In table the first syllable, ta, is open and says its long a, and the last, ble, is consonant-le.",
+    "words": [
+     [
+      "syllable",
+      "a word part with one vowel sound"
+     ],
+     [
+      "closed syllable",
+      "a short vowel with a consonant after it, like cat"
+     ],
+     [
+      "open syllable",
+      "a syllable that ends in a vowel saying its name, like go"
+     ],
+     [
+      "r-controlled",
+      "a vowel followed by r, like car"
+     ]
+    ],
+    "quest": "Clap \"rabbit\". How many claps? Split it into parts.",
+    "answer": "Two claps: rab-bit. Each part has one vowel sound, and both are closed syllables with a short vowel.",
+    "grownups": "About ages 7 to 9. This stage practices splitting and reading words with more than one syllable. Try at home: rest a hand under your chin and feel your jaw drop for each vowel sound, clap the names of family members and pets, and sort word cards into the six types. Louisa Moats and Carol Tolman (Reading Rockets) note that closed syllables are the most common type in English, making up just under half of the syllables in running text, and that knowing syllable types helps readers decide how to say a vowel and when to double a letter.",
+    "image": {
+     "src": "/learning/img/phonics/L4.webp",
+     "w": 720,
+     "h": 450,
+     "alt": "Six cards for the syllable types closed, open, vowel consonant e, vowel team, r-controlled and consonant-le, each with an example word",
+     "credit": "Codex Hive Labs, drawn for this guide (emoji pictures: Noto Color Emoji by Google, SIL Open Font License 1.1)",
+     "license": "© Codex Hive Labs"
+    }
+   },
+   {
+    "title": "Word parts and spelling patterns",
+    "explanation": "Many words are built from parts that carry meaning, called morphemes. The base is the main part, like happy. A prefix goes before the base (un-, meaning not) and a suffix goes after it (-ness, meaning the state of being). A word sum shows how a word is built: un + happy + ness = unhappiness. Spelling patterns change a word as parts join it: drop a silent e before an ending that starts with a vowel (make + ing = making), double the last letter after a short vowel (hop + ing = hopping), and change y to i (happy + ness = happiness). These patterns have exceptions, so check them in a dictionary. Many science words come from Latin or Greek roots, such as struct, which means build, in construct, instruct and structure.",
+    "example": "One base can grow a whole family: play, player, playful, replay, replayed, playground.",
+    "words": [
+     [
+      "morpheme",
+      "the smallest part of a word that has meaning"
+     ],
+     [
+      "prefix",
+      "a word part that goes before the base"
+     ],
+     [
+      "suffix",
+      "a word part that goes after the base"
+     ],
+     [
+      "root",
+      "an old base word, often from Latin or Greek, that many English words grow from"
+     ]
+    ],
+    "quest": "Break \"unhappiness\" into word parts.",
+    "answer": "un + happy + ness. Un- is a prefix meaning not, happy is the base, and -ness is a suffix meaning the state of being. The y changes to i before -ness.",
+    "grownups": "About ages 8 to 12. This stage practices reading and spelling longer words by their parts. Try at home: pick a base your child knows and build its family on a poster, and write word sums such as re + play + ed = replayed. Reading Rockets notes that a handful of common prefixes (un-, re-, in-, dis-) give clues to the meaning of most prefixed words. To check that learning transfers, ask your child to read a new word that follows a taught pattern without a picture to help.",
+    "image": {
+     "src": "/learning/img/phonics/L5.webp",
+     "w": 720,
+     "h": 450,
+     "alt": "Word sums un plus happy plus ness, re plus play plus ed, and con plus struct plus ion, with prefix, base and suffix colored differently",
+     "credit": "Codex Hive Labs, drawn for this guide (emoji pictures: Noto Color Emoji by Google, SIL Open Font License 1.1)",
+     "license": "© Codex Hive Labs"
+    }
+   }
+  ],
+  "sources": [
+   {
+    "label": "Reading Rockets: Phonics and Decoding",
+    "url": "https://www.readingrockets.org/topics/phonics-and-decoding"
+   },
+   {
+    "label": "Reading Rockets: Phonological and Phonemic Awareness",
+    "url": "https://www.readingrockets.org/topics/phonological-and-phonemic-awareness"
+   },
+   {
+    "label": "Moats and Tolman, Six Syllable Types (Reading Rockets)",
+    "url": "https://www.readingrockets.org/topics/spelling-and-word-study/articles/six-syllable-types"
+   },
+   {
+    "label": "Reading Rockets: Root Words, Suffixes, and Prefixes",
+    "url": "https://www.readingrockets.org/topics/spelling-and-word-study/articles/root-words-suffixes-and-prefixes"
+   },
+   {
+    "label": "Reading Rockets: Vocabulary, Instructional Guidelines and Classroom Examples",
+    "url": "https://www.readingrockets.org/topics/vocabulary/articles/vocabulary-instructional-guidelines-and-classroom-examples"
+   },
+   {
+    "label": "IES What Works Clearinghouse: Foundational Skills to Support Reading for Understanding in Kindergarten Through 3rd Grade",
+    "url": "https://ies.ed.gov/ncee/wwc/PracticeGuide/21"
+   },
+   {
+    "label": "National Reading Panel report (NICHD, 2000)",
+    "url": "https://www.nichd.nih.gov/research/supported/nrp"
+   }
+  ]
+ }
+]
