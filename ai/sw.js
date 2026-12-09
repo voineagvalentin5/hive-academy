@@ -2,14 +2,14 @@
    Network first, so a new version shows up right away; if the network is slow (3 seconds) or gone, the copy kept on this
    device is used instead. Only same-origin GET requests are stored. Nothing from another host is ever cached or fetched.
    Change CACHE when the file list changes. */
-var CACHE = "hive-ai-v1";
+var CACHE = "hive-ai-v2";
 var CORE = [
   "/ai/", "/ai/ai.css", "/ai/landing.css", "/ai/landing.js", "/ai/offline.js",
   "/math/labs/lab.css", "/math/labs/lab.js",
   "/ai/story-machine/", "/ai/story-machine/engine.js", "/ai/story-machine/app.js",
   "/ai/teach-a-machine/", "/ai/teach-a-machine/app.css", "/ai/teach-a-machine/engine.js", "/ai/teach-a-machine/app.js",
   "/ai/noise-to-picture/", "/ai/noise-to-picture/app.css", "/ai/noise-to-picture/engine.js", "/ai/noise-to-picture/app.js",
-  "/styles.css", "/feedback.js", "/assets/fonts/montserrat-var.woff2",
+  "/styles.css", "/feedback.js", "/assets/fonts/montserrat-var.woff2", "/learning/depth.css", "/learning/path.js",
   "/chl-assets/codex-hive-mark-1x.webp", "/chl-assets/codex-hive-mark-2x.webp", "/chl-assets/codex-hive-mark-3x.webp", "/chl-assets/codex-hive-mark-1x.png",
   "/assets/brand/academy-wordmark-dark-360.webp", "/favicon.ico", "/assets/brand/favicon-32.png", "/assets/brand/apple-touch-icon.png"
 ];

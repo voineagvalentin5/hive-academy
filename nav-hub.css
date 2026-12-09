@@ -48,3 +48,23 @@
   .nh-subjects{grid-template-columns:1fr 1fr}
 }
 @media(prefers-reduced-motion:reduce){.nh-card{transition:none}.nh-card:hover{transform:none}}
+
+/* Academy home: starting-point picker and single Subjects grid (staging/academy-stages) */
+.hs-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.hs-card{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit;padding:20px 18px 18px;border:1px solid var(--line);border-radius:14px;background:radial-gradient(100% 120% at 0% 0%,rgba(242,169,0,.13),transparent 60%),linear-gradient(180deg,var(--panel),var(--bg2));transition:border-color .2s,transform .2s,box-shadow .2s;min-width:0}
+.hs-card:hover{border-color:rgba(242,169,0,.7);transform:translateY(-2px);box-shadow:0 14px 36px rgba(0,0,0,.4)}
+.hs-card:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.hs-step{width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-family:var(--head);font-weight:800;color:#16130d;background:linear-gradient(180deg,#F2A900,#C87600)}
+.hs-stage{font-family:var(--head);font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#F2A900}
+.hs-card h3{margin:0;font-size:19px;font-family:var(--head);color:var(--text)}
+.hs-card p{margin:0;color:var(--muted);font-size:14px;line-height:1.5}
+.hs-go{margin-top:auto;padding-top:6px;font-family:var(--head);font-weight:650;font-size:13px;color:var(--goldhi)}
+.hs-continue{margin:16px 0 0}
+.hs-continue a{display:inline-block;padding:10px 14px;border:1px solid #C87600;border-radius:10px;color:#fff;text-decoration:none;font-family:var(--head);font-weight:650;font-size:14px;background:#16171c}
+.hs-continue a:hover{border-color:#F2A900}
+.nh-grid--subjects{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.nh-card__links{margin-top:auto;padding-top:6px;display:flex;flex-direction:column;gap:6px}
+.nh-card__links a{font-family:var(--head);font-weight:650;font-size:13px;color:var(--goldhi);text-decoration:none;min-height:24px}
+.nh-card__links a:hover{text-decoration:underline}
+@media(max-width:980px){.hs-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.hs-grid{grid-template-columns:1fr}}
