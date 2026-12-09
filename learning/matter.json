@@ -14,34 +14,194 @@
   ],
   "levels": [
    {
-    "explanation": "Everything around us is made of tiny building pieces called atoms. Atoms come in different kinds called elements.",
+    "title": "Everything is made of atoms",
+    "explanation": "Everything around you, like water, air, rocks and you, is made of tiny pieces called atoms. There are different kinds of atoms, called elements. Hydrogen, oxygen, carbon and gold are elements.",
+    "example": "Water is made of two kinds of atoms joined together: hydrogen and oxygen.",
+    "words": [
+     [
+      "atom",
+      "a tiny building piece of everything"
+     ],
+     [
+      "element",
+      "one kind of atom"
+     ]
+    ],
     "quest": "Find H and O. Are these the same kind of atom?",
-    "answer": "No. H is hydrogen and O is oxygen."
+    "answer": "No. H is hydrogen and O is oxygen.",
+    "image": {
+     "src": "/learning/img/periodic/L0.webp",
+     "w": 720,
+     "h": 464,
+     "alt": "A shiny gold nugget, a piece of the element gold",
+     "credit": "James St. John",
+     "license": "CC BY 2.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Gold_nugget_(Australia)_4_(16848647509).jpg"
+    }
    },
    {
-    "explanation": "Each square is one element. The little number tells how many protons its atom has.",
+    "title": "Every square is an element",
+    "explanation": "The periodic table is a chart of all the elements. Each square shows one element, its letter symbol and a number. The number tells how many protons are in the centre of that atom, so hydrogen is 1, carbon is 6 and oxygen is 8.",
+    "example": "The symbol for gold is Au, from the Latin word aurum. Its number is 79.",
+    "words": [
+     [
+      "proton",
+      "a tiny piece in the centre of an atom"
+     ],
+     [
+      "symbol",
+      "the short letters for an element, like O for oxygen"
+     ],
+     [
+      "atomic number",
+      "how many protons an atom has"
+     ]
+    ],
     "quest": "Find carbon and count its protons using its number.",
-    "answer": "Carbon has six protons."
+    "answer": "Carbon has six protons.",
+    "image": {
+     "src": "/learning/img/periodic/L1.webp",
+     "w": 720,
+     "h": 382,
+     "alt": "A simple periodic table with colored element families",
+     "credit": "Offnfopt",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Simple_Periodic_Table_Chart-en.svg"
+    }
    },
    {
+    "title": "Rows, columns and families",
     "explanation": "Elements are ordered by proton count. Families often share chemical behavior. A neutral atom has as many electrons as protons.",
+    "example": "Sodium (11) and potassium (19) sit in the same column. Both react strongly with water because each has one outer electron.",
+    "words": [
+     [
+      "group",
+      "a column of elements with similar behavior"
+     ],
+     [
+      "period",
+      "a row of the table"
+     ],
+     [
+      "electron",
+      "a tiny negative particle around the nucleus"
+     ]
+    ],
     "quest": "Compare sodium and chlorine. How many electrons does each neutral atom have?",
-    "answer": "11 and 17 respectively."
+    "answer": "11 and 17 respectively.",
+    "image": {
+     "src": "/learning/img/periodic/L2.webp",
+     "w": 292,
+     "h": 230,
+     "alt": "The Hive Academy periodic table lesson",
+     "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
+     "license": "© Codex Hive Labs",
+     "link": "/science/matter/periodic/"
+    }
    },
    {
-    "explanation": "Period and group organize electronic structure. Relative atomic weight is not the mass of a single isotope.",
+    "title": "Why the table has its shape",
+    "explanation": "Rows (periods) follow the filling of electron shells, and columns (groups) gather elements with the same number of outer electrons. In 1869 Dmitri Mendeleev arranged the known elements by weight and behavior and left gaps for elements nobody had found yet. Gallium (1875) and germanium (1886) later filled two of those gaps with almost the properties he predicted. Relative atomic weight is an average over an element's natural isotopes, not the mass of a single atom.",
+    "example": "Copper (29) is in group 11 and period 4: its electrons fill shells up to the fourth.",
+    "words": [
+     [
+      "isotope",
+      "atoms of one element with different neutron counts"
+     ],
+     [
+      "relative atomic weight",
+      "the average mass of an element's atoms, compared with carbon-12"
+     ],
+     [
+      "electron shell",
+      "an energy level that holds electrons"
+     ]
+    ],
     "quest": "Inspect copper. Which group and period is it in?",
-    "answer": "Group 11, period 4."
+    "answer": "Group 11, period 4.",
+    "image": {
+     "src": "/learning/img/periodic/L3.webp",
+     "w": 684,
+     "h": 341,
+     "alt": "Mendeleev's 1871 periodic table with gaps for undiscovered elements",
+     "credit": "The original uploader was Den fjättrade ankan at Swedish Wikipedia.",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Mendelejevs_periodiska_system_1871.png"
+    }
    },
    {
+    "title": "Electron configurations",
     "explanation": "Electron configurations describe occupied subshells, not paths. Copper has [Ar] 3d¹⁰ 4s¹; the table separates element weights from isotope masses.",
+    "example": "Chromium and copper break the simple filling order: copper is [Ar] 3d¹⁰ 4s¹ rather than 3d⁹ 4s², because a full d subshell is lower in energy.",
+    "words": [
+     [
+      "subshell",
+      "a set of orbitals labeled s, p, d or f"
+     ],
+     [
+      "configuration",
+      "the list of occupied subshells, like 1s² 2s² 2p⁶"
+     ],
+     [
+      "block",
+      "a region of the table named for the subshell being filled"
+     ]
+    ],
     "quest": "Use the nuclear link for carbon. Why can carbon isotopes have different masses?",
-    "answer": "They have the same proton count but different neutron counts."
+    "answer": "They have the same proton count but different neutron counts.",
+    "image": {
+     "src": "/learning/img/periodic/L4.webp",
+     "w": 720,
+     "h": 193,
+     "alt": "Periodic table colored by s, p, d and f blocks",
+     "credit": "User:DePiep",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Periodic_table_blocks_spdf_(32_column).svg"
+    }
    },
    {
-    "explanation": "Evaluate periodic trends against the underlying data and conventional classifications. Configurations beyond uranium are not supplied; some standard atomic weights are intervals or unassigned.",
+    "title": "Trends and real data",
+    "explanation": "Researchers test periodic trends such as atomic radius, ionization energy and electronegativity against measured data, and they know where the simple pattern bends. IUPAC publishes standard atomic weights; for elements like hydrogen, carbon and oxygen these are now given as intervals because natural samples vary. The heaviest elements, up to oganesson (118), are made only a few atoms at a time, and their chemistry is still being measured.",
+    "example": "The first ionization energy rises across period 2 from lithium (5.39 eV) to neon (21.56 eV), with small dips at boron and oxygen that come from subshell structure.",
+    "words": [
+     [
+      "ionization energy",
+      "the energy needed to remove an electron"
+     ],
+     [
+      "electronegativity",
+      "how strongly an atom pulls shared electrons"
+     ],
+     [
+      "standard atomic weight",
+      "IUPAC's published value or range for an element's weight"
+     ]
+    ],
     "quest": "Compare the copper shell populations to its configuration. Does their sum conserve electron count?",
-    "answer": "2 + 8 + 18 + 1 = 29. A shell-count diagram is not a many-electron wavefunction."
+    "answer": "2 + 8 + 18 + 1 = 29. A shell-count diagram is not a many-electron wavefunction.",
+    "image": {
+     "src": "/learning/img/periodic/L5.webp",
+     "w": 720,
+     "h": 288,
+     "alt": "Graph of first ionization energy against atomic number",
+     "credit": "Sponk (PNG file) Glrx (SVG file) Wylve (zh-Hans, zh-Hant) Palosirkka (fi) Michel Djerzinski (vi) TFerenczy (cz) Obsuser (sr-EC, sr-EL, hr, b",
+     "license": "CC BY 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:First_Ionization_Energy.svg"
+    }
+   }
+  ],
+  "sources": [
+   {
+    "label": "IUPAC Periodic Table of the Elements",
+    "url": "https://iupac.org/what-we-do/periodic-table-of-elements/"
+   },
+   {
+    "label": "NIST Atomic Weights and Isotopic Compositions",
+    "url": "https://www.nist.gov/pml/atomic-weights-and-isotopic-compositions-relative-atomic-masses"
+   },
+   {
+    "label": "Royal Society of Chemistry Periodic Table",
+    "url": "https://periodic-table.rsc.org/"
    }
   ]
  },
@@ -60,34 +220,194 @@
   ],
   "levels": [
    {
-    "explanation": "Tiny atoms can be arranged in patterns. Ice and water are made of the same kind of tiny molecule.",
+    "title": "Same stuff, different forms",
+    "explanation": "Ice, water and steam are all the same thing: water. When water gets cold it freezes into hard ice. When it gets hot it turns into steam. The tiny pieces inside stay the same; only how they are packed changes.",
+    "example": "An ice cube in your hand melts into a little puddle of water.",
+    "words": [
+     [
+      "solid",
+      "something that keeps its shape, like ice"
+     ],
+     [
+      "liquid",
+      "something that flows, like water"
+     ]
+    ],
     "quest": "Look at ice and then water in the phase lab. Does the substance change its name?",
-    "answer": "Both are water, in different states."
+    "answer": "Both are water, in different states.",
+    "image": {
+     "src": "/learning/img/materials/L0.webp",
+     "w": 720,
+     "h": 480,
+     "alt": "Clear ice cubes",
+     "credit": "Darren Hester",
+     "license": "CC BY-SA 2.5",
+     "link": "https://commons.wikimedia.org/wiki/File:Ice_cubes_openphoto.jpg"
+    }
    },
    {
-    "explanation": "Carbon atoms can make diamond or graphite. Their different arrangements help give them different properties.",
+    "title": "Patterns make properties",
+    "explanation": "Diamond and the graphite in a pencil are both made only of carbon atoms. In diamond every atom holds four neighbors tightly in all directions, so it is very hard. In graphite the atoms make flat sheets that slide over each other, so it is soft and leaves marks on paper.",
+    "example": "Snowflakes have six sides because water molecules line up in a six-sided pattern when they freeze.",
+    "words": [
+     [
+      "crystal",
+      "a solid whose atoms repeat in a pattern"
+     ],
+     [
+      "diamond",
+      "carbon atoms packed in a strong 3D network"
+     ],
+     [
+      "graphite",
+      "carbon atoms in flat, sliding layers"
+     ]
+    ],
     "quest": "Switch between diamond and graphite. Which one looks layered?",
-    "answer": "Graphite."
+    "answer": "Graphite.",
+    "image": {
+     "src": "/learning/img/materials/L1.webp",
+     "w": 704,
+     "h": 900,
+     "alt": "Snowflake photographs by Wilson Bentley, each with six-fold symmetry",
+     "credit": "Wilson Bentley",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:SnowflakesWilsonBentley.jpg"
+    }
    },
    {
+    "title": "Repeating cells",
     "explanation": "A crystal repeats an atomic pattern. Water can be solid, liquid or gas as temperature changes.",
+    "example": "A grain of table salt is a cube because sodium and chloride ions repeat in a cubic pattern billions of times in each direction.",
+    "words": [
+     [
+      "unit cell",
+      "the smallest box that repeats to build the crystal"
+     ],
+     [
+      "lattice",
+      "the repeating grid of points"
+     ],
+     [
+      "phase",
+      "a form of matter such as solid, liquid or gas"
+     ]
+    ],
     "quest": "Turn a crystal and add repeated cells. What stays the same?",
-    "answer": "The local repeating pattern."
+    "answer": "The local repeating pattern.",
+    "image": {
+     "src": "/learning/img/materials/L2.webp",
+     "w": 720,
+     "h": 445,
+     "alt": "The Hive Academy Materials Atlas crystal view",
+     "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
+     "license": "© Codex Hive Labs",
+     "link": "/science/matter/materials/"
+    }
    },
    {
+    "title": "Comparing crystal structures",
     "explanation": "Compare diamond, graphite, copper, iron and rock salt. Nearest-neighbor patterns differ, and displayed metal links are not localized chemical bonds.",
+    "example": "In face-centered cubic copper each atom touches 12 neighbors; in body-centered cubic alpha iron each atom has 8 nearest neighbors.",
+    "words": [
+     [
+      "face-centered cubic",
+      "atoms at the corners and the face centres of a cube"
+     ],
+     [
+      "body-centered cubic",
+      "atoms at the corners and the centre of a cube"
+     ],
+     [
+      "coordination number",
+      "how many nearest neighbors an atom has"
+     ]
+    ],
     "quest": "Compare copper and alpha iron. Do they have the same cubic lattice?",
-    "answer": "No. Copper is face-centered cubic; alpha iron is body-centered cubic."
+    "answer": "No. Copper is face-centered cubic; alpha iron is body-centered cubic.",
+    "image": {
+     "src": "/learning/img/materials/L3.webp",
+     "w": 720,
+     "h": 660,
+     "alt": "Diagram of a face-centered cubic unit cell",
+     "credit": "Derivative work: Kizar",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Face-centered_cubic.svg"
+    }
    },
    {
+    "title": "Cells, neighbors and phase changes",
     "explanation": "The conventional cell is not always a primitive cell. Coordination describes the number of nearest neighbors. At about 1 atm water changes phase near 0°C and 100°C.",
+    "example": "At 1 atm, about 334 J melts one gram of ice at 0 °C, and about 2,260 J boils one gram of water at 100 °C, with no temperature change while it happens.",
+    "words": [
+     [
+      "primitive cell",
+      "the smallest repeating cell, holding one lattice point"
+     ],
+     [
+      "latent heat",
+      "energy used to change phase without changing temperature"
+     ],
+     [
+      "phase diagram",
+      "a map of which phase is stable at each pressure and temperature"
+     ]
+    ],
     "quest": "Change the displayed cell count. Does that change the coordination of a bulk interior atom?",
-    "answer": "No. It changes the illustrated specimen size, not the bulk structure."
+    "answer": "No. It changes the illustrated specimen size, not the bulk structure.",
+    "image": {
+     "src": "/learning/img/materials/L4.webp",
+     "w": 720,
+     "h": 600,
+     "alt": "Phase diagram of water showing solid, liquid and gas regions",
+     "credit": "Cmglee",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Phase_diagram_of_water.svg"
+    }
    },
    {
-    "explanation": "Treat crystal geometry as an idealized periodic model, not a force-field or electronic-structure calculation. The water view is schematic, not molecular dynamics.",
+    "title": "How structures are measured",
+    "explanation": "Crystal structures are measured, not guessed: X-ray, electron and neutron diffraction reveal the spacing of atomic planes through Bragg's law, nλ = 2d sin θ. William Henry and Lawrence Bragg used this in 1913 and solved the structure of rock salt and diamond. Properties such as hardness or conductivity need more than geometry: they come from bonding, defects and how the structure deforms, which researchers study with experiments and electronic-structure calculations.",
+    "example": "With copper Kα X-rays (λ = 0.154 nm), a reflection at 2θ ≈ 43.3° from copper metal matches planes spaced about 0.209 nm apart.",
+    "words": [
+     [
+      "diffraction",
+      "the pattern made when waves scatter from a regular structure"
+     ],
+     [
+      "Bragg's law",
+      "nλ = 2d sin θ, linking angle to plane spacing"
+     ],
+     [
+      "defect",
+      "a place where the perfect pattern is broken"
+     ]
+    ],
     "quest": "Design a comparison of diamond and graphite that separates geometry from a predicted mechanical property.",
-    "answer": "Compare coordination and layering first; hardness requires additional physical evidence or a model of bonding and deformation."
+    "answer": "Compare coordination and layering first; hardness requires additional physical evidence or a model of bonding and deformation.",
+    "image": {
+     "src": "/learning/img/materials/L5.webp",
+     "w": 678,
+     "h": 677,
+     "alt": "An X-ray diffraction pattern of spots from a crystal",
+     "credit": "Jeff Dahl",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:X-ray_diffraction_pattern_3clpro.jpg"
+    }
+   }
+  ],
+  "sources": [
+   {
+    "label": "OpenStax Chemistry 2e, Chapter 10: Liquids and Solids",
+    "url": "https://openstax.org/books/chemistry-2e/pages/10-introduction"
+   },
+   {
+    "label": "Britannica: Crystal",
+    "url": "https://www.britannica.com/science/crystal"
+   },
+   {
+    "label": "NIST Chemistry WebBook: Water",
+    "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7732185"
    }
   ]
  },
@@ -106,34 +426,194 @@
   ],
   "levels": [
    {
-    "explanation": "Heat can warm things up. Ice can turn into water, and water can turn into vapor.",
+    "title": "Warm and cold",
+    "explanation": "Heat makes things warmer. When ice gets warm, it melts into water. When water gets very hot, it bubbles and turns into steam you can see rising from a pot.",
+    "example": "A cup of hot cocoa warms your hands because heat moves from the cup into your cold fingers.",
+    "words": [
+     [
+      "heat",
+      "energy that moves from warm things to cool things"
+     ],
+     [
+      "melt",
+      "to turn from solid into liquid"
+     ]
+    ],
     "quest": "Open the water lab and pick Ice, then Liquid. What changes?",
-    "answer": "The state of the water changes."
+    "answer": "The state of the water changes.",
+    "image": {
+     "src": "/learning/img/thermodynamics/L0.webp",
+     "w": 280,
+     "h": 450,
+     "alt": "Ice cubes melting into water",
+     "credit": "Moussa",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Melting_icecubes.gif"
+    }
    },
    {
-    "explanation": "Air takes up room. Squeezing it can change its pressure. Warm things can pass energy to cooler things.",
+    "title": "Heat moves and air pushes",
+    "explanation": "Heat always moves from warmer things to cooler things until they are the same temperature. Air takes up space and pushes on everything around it. When you squeeze air into a smaller space, it pushes back harder, and warming air makes it spread out.",
+    "example": "A hot air balloon rises because heated air inside spreads out, becomes lighter than the cooler air outside, and floats up.",
+    "words": [
+     [
+      "temperature",
+      "how hot or cold something is"
+     ],
+     [
+      "pressure",
+      "how hard something pushes on an area"
+     ],
+     [
+      "expand",
+      "to spread out and take more space"
+     ]
+    ],
     "quest": "Run thermal exchange. Which body cools when A starts hotter than B?",
-    "answer": "A cools and B warms."
+    "answer": "A cools and B warms.",
+    "image": {
+     "src": "/learning/img/thermodynamics/L1.webp",
+     "w": 720,
+     "h": 480,
+     "alt": "A colorful hot air balloon rising into the sky",
+     "credit": "mattbuck (category)",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Bristol_Balloon_Fiesta_2009_MMB_32_G-CDDM.jpg"
+    }
    },
    {
+    "title": "Gases and phase changes",
     "explanation": "A gas has temperature, volume and pressure. Adding heat during melting can change ice into water without raising its temperature.",
+    "example": "A pot of boiling water stays near 100 °C at sea level even with the stove on high: the extra energy turns water into steam instead of heating it further.",
+    "words": [
+     [
+      "volume",
+      "how much space something takes"
+     ],
+     [
+      "latent heat",
+      "energy that changes state without changing temperature"
+     ],
+     [
+      "ideal gas",
+      "a model gas whose particles do not attract each other"
+     ]
+    ],
     "quest": "Choose Melting in the water lab. What temperature is shown?",
-    "answer": "0°C in this model at one atmosphere."
+    "answer": "0°C in this model at one atmosphere.",
+    "image": {
+     "src": "/learning/img/thermodynamics/L2.webp",
+     "w": 720,
+     "h": 364,
+     "alt": "The Hive Academy thermodynamics lab",
+     "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
+     "license": "© Codex Hive Labs",
+     "link": "/science/matter/thermodynamics/"
+    }
    },
    {
+    "title": "Four kinds of gas process",
     "explanation": "Compare isothermal, adiabatic, isochoric and isobaric changes. Heat and work transfer energy; latent heat changes phase fraction.",
+    "example": "Pumping up a bicycle tyre quickly warms the pump: the compression is nearly adiabatic, so work done on the air raises its temperature.",
+    "words": [
+     [
+      "isothermal",
+      "at constant temperature"
+     ],
+     [
+      "adiabatic",
+      "with no heat flowing in or out"
+     ],
+     [
+      "isobaric",
+      "at constant pressure"
+     ]
+    ],
     "quest": "Compress adiabatically. Does the gas receive heat?",
-    "answer": "No. Work done on the gas increases internal energy."
+    "answer": "No. Work done on the gas increases internal energy.",
+    "image": {
+     "src": "/learning/img/thermodynamics/L3.webp",
+     "w": 720,
+     "h": 532,
+     "alt": "Pressure-volume diagram of the Carnot cycle with isothermal and adiabatic curves",
+     "credit": "Keta",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Carnot_cycle_p-V_diagram.svg"
+    }
    },
    {
+    "title": "The first law in numbers",
     "explanation": "For one mole of ideal monatomic gas, PV = RT and ΔU = Q − W, with W positive for work by the gas. Isothermal expansion has ΔU = 0.",
+    "example": "For one mole of ideal gas at 300 K, doubling the volume isothermally needs Q = W = RT ln 2 ≈ 8.314 × 300 × 0.693 ≈ 1,730 J.",
+    "words": [
+     [
+      "first law",
+      "ΔU = Q − W: energy is conserved"
+     ],
+     [
+      "internal energy",
+      "the total energy stored in the particles"
+     ],
+     [
+      "entropy",
+      "a measure of how energy is spread among possible states"
+     ]
+    ],
     "quest": "Double the volume isothermally. What happens to pressure and Q − W?",
-    "answer": "Pressure halves and Q − W = 0."
+    "answer": "Pressure halves and Q − W = 0.",
+    "image": {
+     "src": "/learning/img/thermodynamics/L4.webp",
+     "w": 720,
+     "h": 720,
+     "alt": "Graph of an isothermal expansion curve on pressure-volume axes",
+     "credit": "Netheril96",
+     "license": "CC0",
+     "link": "https://commons.wikimedia.org/wiki/File:Isothermal_process.svg"
+    }
    },
    {
-    "explanation": "Test the analytical models against their assumptions. The two-body exchange conserves energy and produces nonnegative total entropy; the water curve uses rounded heat capacities.",
+    "title": "Entropy and real engines",
+    "explanation": "The second law sets the best any heat engine can do: the Carnot efficiency 1 − T_cold/T_hot. Real engines fall below it because of friction, heat leaks and finite-speed processes, which all produce entropy. This lesson's two-body exchange shows the same rule in miniature: total entropy never decreases, and it stays exactly zero only when the temperatures already match. Its water curve uses rounded heat capacities, so measured data come from references such as the NIST WebBook.",
+    "example": "A power plant with steam at 550 °C (823 K) and cooling water at 25 °C (298 K) has a Carnot limit of 1 − 298/823 ≈ 64 %; real plants of this kind typically reach about 35 to 45 %.",
+    "words": [
+     [
+      "second law",
+      "total entropy of an isolated system never decreases"
+     ],
+     [
+      "Carnot efficiency",
+      "the highest possible efficiency between two temperatures"
+     ],
+     [
+      "irreversible",
+      "a process that produces entropy"
+     ]
+    ],
     "quest": "Set equal initial temperatures in thermal exchange. What is the predicted heat flow and entropy change?",
-    "answer": "Both are zero in the isolated lumped model."
+    "answer": "Both are zero in the isolated lumped model.",
+    "image": {
+     "src": "/learning/img/thermodynamics/L5.webp",
+     "w": 630,
+     "h": 410,
+     "alt": "A real heat engine or thermal image showing how energy moves",
+     "credit": "Panther",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Steam_engine_in_action.gif"
+    }
+   }
+  ],
+  "sources": [
+   {
+    "label": "OpenStax University Physics Volume 2, Unit 1: Thermodynamics",
+    "url": "https://openstax.org/books/university-physics-volume-2/pages/1-introduction"
+   },
+   {
+    "label": "NIST Chemistry WebBook: Water",
+    "url": "https://webbook.nist.gov/cgi/cbook.cgi?ID=C7732185"
+   },
+   {
+    "label": "NASA Glenn: Thermodynamics",
+    "url": "https://www.grc.nasa.gov/www/k-12/airplane/thermo.html"
    }
   ]
  },
@@ -152,34 +632,194 @@
   ],
   "levels": [
    {
-    "explanation": "Things with electric charge can push or pull without touching. Electricity can also make a magnetic field.",
+    "title": "Pushes and pulls without touching",
+    "explanation": "Magnets can pull on some metal things without touching them. If you rub a balloon on your hair, it can make your hair stand up. Those invisible pushes and pulls come from magnetism and electric charge.",
+    "example": "A fridge magnet holds a drawing on the fridge door without any glue.",
+    "words": [
+     [
+      "magnet",
+      "something that pulls on iron"
+     ],
+     [
+      "charge",
+      "a property that makes things push or pull"
+     ]
+    ],
     "quest": "Switch between opposite and like charges. Do the arrows change?",
-    "answer": "Yes. The field pattern changes."
+    "answer": "Yes. The field pattern changes.",
+    "image": {
+     "src": "/learning/img/electromagnetism/L0.webp",
+     "w": 720,
+     "h": 489,
+     "alt": "Iron filings lining up around a bar magnet",
+     "credit": "Newton Henry Black",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Magnet0873.png"
+    }
    },
    {
-    "explanation": "Electric fields show which way a tiny positive test charge would be pushed. A wire with current has a magnetic field around it.",
+    "title": "Fields and currents",
+    "explanation": "Scientists draw invisible fields with arrows or lines. Opposite charges pull together and like charges push apart. A wire with electric current flowing in it makes a magnetic field that circles the wire, which is how electromagnets and motors work.",
+    "example": "A compass needle near a wire swings when the current is switched on. Hans Christian Ørsted noticed this in 1820.",
+    "words": [
+     [
+      "field",
+      "a push or pull that exists all around a source"
+     ],
+     [
+      "current",
+      "moving electric charge"
+     ],
+     [
+      "electromagnet",
+      "a magnet made by electric current"
+     ]
+    ],
     "quest": "Reverse a wire's current. What changes?",
-    "answer": "The magnetic field direction reverses."
+    "answer": "The magnetic field direction reverses.",
+    "image": {
+     "src": "/learning/img/electromagnetism/L1.webp",
+     "w": 720,
+     "h": 540,
+     "alt": "Field lines running from a positive charge to a negative charge",
+     "credit": "Geek3",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:VFPt_charges_plus_minus_thumb.svg"
+    }
    },
    {
+    "title": "Induction and circuits",
     "explanation": "Changing magnetic flux through a coil can make a voltage. Electric circuits carry current through resistors.",
+    "example": "A bicycle dynamo lights its lamp by spinning a magnet inside a coil: the changing magnetic flux makes a voltage.",
+    "words": [
+     [
+      "induction",
+      "making a voltage with a changing magnetic field"
+     ],
+     [
+      "resistor",
+      "a part that limits current"
+     ],
+     [
+      "circuit",
+      "a closed loop that current can flow around"
+     ]
+    ],
     "quest": "Set the generator rotation to zero. What happens to induced voltage?",
-    "answer": "It becomes zero."
+    "answer": "It becomes zero.",
+    "image": {
+     "src": "/learning/img/electromagnetism/L2.webp",
+     "w": 720,
+     "h": 364,
+     "alt": "The Hive Academy electromagnetism lab",
+     "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
+     "license": "© Codex Hive Labs",
+     "link": "/science/matter/electromagnetism/"
+    }
    },
    {
+    "title": "Adding fields and circuits",
     "explanation": "Fields from multiple sources add as vectors. Series resistors share current; parallel branches share voltage.",
+    "example": "Two 6 Ω resistors in series give 12 Ω; the same two in parallel give 3 Ω, so a 12 V battery drives 1 A or 4 A.",
+    "words": [
+     [
+      "superposition",
+      "fields from several sources add as vectors"
+     ],
+     [
+      "series",
+      "one path; the current is the same everywhere"
+     ],
+     [
+      "parallel",
+      "side-by-side branches with the same voltage"
+     ]
+    ],
     "quest": "Compare the two circuit types with the same resistors. Which has lower equivalent resistance?",
-    "answer": "Parallel."
+    "answer": "Parallel.",
+    "image": {
+     "src": "/learning/img/electromagnetism/L3.webp",
+     "w": 720,
+     "h": 279,
+     "alt": "Circuit diagrams of resistors in series and in parallel",
+     "credit": "No machine-readable author provided. Xyzzy n assumed (based on copyright claims).",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Series_and_parallel_circuits.svg"
+    }
    },
    {
+    "title": "The laws in equations",
     "explanation": "Coulomb fields scale as 1/r², infinite-wire fields as 1/r, and induced EMF is −d(NΦ)/dt. Ohm's law is V = IR.",
+    "example": "Doubling the distance from a point charge cuts the field to one quarter; doubling the distance from a long straight wire cuts its magnetic field to one half.",
+    "words": [
+     [
+      "Coulomb's law",
+      "F = kq₁q₂/r²"
+     ],
+     [
+      "EMF",
+      "the voltage made by a source or by induction"
+     ],
+     [
+      "Ohm's law",
+      "V = IR"
+     ]
+    ],
     "quest": "Double the source distance in the single-charge reference. How does field strength change?",
-    "answer": "It becomes one quarter."
+    "answer": "It becomes one quarter.",
+    "image": {
+     "src": "/learning/img/electromagnetism/L4.webp",
+     "w": 720,
+     "h": 294,
+     "alt": "Magnetic field lines through and around a solenoid coil",
+     "credit": "Geek3",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:VFPt_Solenoid_correct2.svg"
+    }
    },
    {
-    "explanation": "The laboratory assumes point charges, infinite wires, prescribed rotation and ideal resistors. Motor torque is independent of generator loading.",
+    "title": "Maxwell's picture and its limits",
+    "explanation": "James Clerk Maxwell joined electricity, magnetism and light in four equations (1860s), predicting waves that travel at c ≈ 3.00 × 10⁸ m/s. Heinrich Hertz made and detected those radio waves in 1887. This lab uses point charges, infinite wires, prescribed rotation and ideal resistors, so it shows the laws cleanly; real devices add resistance in wires, magnetic losses and coupled motor dynamics, which engineers measure and model.",
+    "example": "Power lines carry electricity at high voltage because, for the same power P = VI, a higher V means a smaller current, and wire heating I²R falls with the square of the current.",
+    "words": [
+     [
+      "Maxwell's equations",
+      "four equations that describe all classical electromagnetism"
+     ],
+     [
+      "electromagnetic wave",
+      "linked electric and magnetic fields moving at light speed"
+     ],
+     [
+      "power",
+      "P = VI, energy per second"
+     ]
+    ],
     "quest": "Check power conservation in a parallel circuit using V, total current and both branch currents.",
-    "answer": "VI = VI₁ + VI₂ because I = I₁ + I₂; real losses and coupled motor dynamics are omitted."
+    "answer": "VI = VI₁ + VI₂ because I = I₁ + I₂; real losses and coupled motor dynamics are omitted.",
+    "image": {
+     "src": "/learning/img/electromagnetism/L5.webp",
+     "w": 720,
+     "h": 551,
+     "alt": "High-voltage transmission towers carrying power lines",
+     "credit": "Ron Clausen",
+     "license": "CC0",
+     "link": "https://commons.wikimedia.org/wiki/File:High_voltage_transmission_tower_and_lines._Auburn_WA.jpg"
+    }
+   }
+  ],
+  "sources": [
+   {
+    "label": "OpenStax University Physics Volume 2",
+    "url": "https://openstax.org/details/books/university-physics-volume-2"
+   },
+   {
+    "label": "NIST: Fundamental physical constants",
+    "url": "https://physics.nist.gov/cuu/Constants/"
+   },
+   {
+    "label": "Britannica: Electromagnetism",
+    "url": "https://www.britannica.com/science/electromagnetism"
    }
   ]
  },
@@ -198,34 +838,194 @@
   ],
   "levels": [
    {
-    "explanation": "Light helps us see. It can bounce, bend and show many colors.",
+    "title": "Light helps us see",
+    "explanation": "Light comes from the Sun, lamps and fire. It bounces off things and into our eyes so we can see them. Light can also bend, and sunlight is really made of many colors mixed together.",
+    "example": "After rain, sunlight shining through raindrops makes a rainbow with red on the outside and violet on the inside.",
+    "words": [
+     [
+      "light",
+      "what lets us see"
+     ],
+     [
+      "rainbow",
+      "sunlight split into colors by raindrops"
+     ]
+    ],
     "quest": "Open the prism. Can you find red and blue light?",
-    "answer": "Both appear in the separated spectrum."
+    "answer": "Both appear in the separated spectrum.",
+    "image": {
+     "src": "/learning/img/optics/L0.webp",
+     "w": 720,
+     "h": 378,
+     "alt": "A bright double rainbow over a landscape",
+     "credit": "Eric Rolph at English Wikipedia",
+     "license": "CC BY-SA 2.5",
+     "link": "https://commons.wikimedia.org/wiki/File:Double-alaskan-rainbow.jpg"
+    }
    },
    {
-    "explanation": "A mirror bounces light. A clear material can bend a beam. A lens can make an image.",
+    "title": "Bounce, bend and focus",
+    "explanation": "A mirror bounces light back. When light goes from air into water or glass, it bends. A lens is a curved piece of glass that bends light to make things look bigger or to make a picture, like in a camera or your own eye.",
+    "example": "A straw in a glass of water looks broken at the surface because light bends as it leaves the water.",
+    "words": [
+     [
+      "reflection",
+      "light bouncing off a surface"
+     ],
+     [
+      "refraction",
+      "light bending as it enters a new material"
+     ],
+     [
+      "lens",
+      "curved glass that bends light to focus it"
+     ]
+    ],
     "quest": "Switch between air to glass and glass to air. Does the bend change?",
-    "answer": "Yes, the bend depends on the two materials."
+    "answer": "Yes, the bend depends on the two materials.",
+    "image": {
+     "src": "/learning/img/optics/L1.webp",
+     "w": 287,
+     "h": 182,
+     "alt": "A pencil in water that looks bent at the surface",
+     "credit": "See source page",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Pencil_in_a_bowl_of_water.png"
+    }
    },
    {
+    "title": "Prisms and spreading light",
     "explanation": "A prism separates wavelengths because different colors bend by different amounts. Narrow openings make light spread into patterns.",
+    "example": "A prism bends violet light more than red, so white light fans out into a spectrum; this is called dispersion.",
+    "words": [
+     [
+      "prism",
+      "a glass shape that separates colors"
+     ],
+     [
+      "wavelength",
+      "the distance between wave crests; it sets the color"
+     ],
+     [
+      "diffraction",
+      "light spreading after a narrow opening"
+     ]
+    ],
     "quest": "Change the wavelength in the double-slit experiment. What changes?",
-    "answer": "The spacing of the bright fringes changes."
+    "answer": "The spacing of the bright fringes changes.",
+    "image": {
+     "src": "/learning/img/optics/L2.webp",
+     "w": 720,
+     "h": 414,
+     "alt": "The Hive Academy optics lab",
+     "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
+     "license": "© Codex Hive Labs",
+     "link": "/science/matter/optics/"
+    }
    },
    {
+    "title": "Angles from the normal",
     "explanation": "Reflection and refraction angles are measured from the normal. Total internal reflection can occur from a higher to a lower refractive index.",
+    "example": "Light leaving glass (n ≈ 1.5) into air is totally reflected beyond the critical angle of about 42°, which is how optical fibres keep light inside.",
+    "words": [
+     [
+      "normal",
+      "a line at right angles to the surface"
+     ],
+     [
+      "refractive index",
+      "how much a material slows light"
+     ],
+     [
+      "total internal reflection",
+      "all light reflecting back inside a denser material"
+     ]
+    ],
     "quest": "Choose glass to air and increase the angle. When does the transmitted beam disappear?",
-    "answer": "Above the critical angle, about 41.8° for 1.5 to 1."
+    "answer": "Above the critical angle, about 41.8° for 1.5 to 1.",
+    "image": {
+     "src": "/learning/img/optics/L3.webp",
+     "w": 500,
+     "h": 900,
+     "alt": "Diagram of refraction with angles measured from the normal",
+     "credit": "Oleg Alexandrov — I just tweaked the original",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Snells_law2.svg"
+    }
    },
    {
+    "title": "Optics by equation",
     "explanation": "Use Snell's law, the thin-lens equation and the approximate fringe spacing λL/d. Photon energy is hc/λ.",
+    "example": "Green light (λ = 532 nm) through slits 0.25 mm apart onto a screen 2 m away gives fringes about λL/d ≈ 4.3 mm apart; each photon carries hc/λ ≈ 2.33 eV.",
+    "words": [
+     [
+      "Snell's law",
+      "n₁ sin θ₁ = n₂ sin θ₂"
+     ],
+     [
+      "thin-lens equation",
+      "1/f = 1/d₀ + 1/dᵢ"
+     ],
+     [
+      "photon",
+      "a quantum of light with energy hc/λ"
+     ]
+    ],
     "quest": "Set a 10 cm converging lens and 30 cm object distance. Where is the image?",
-    "answer": "15 cm beyond the lens, inverted."
+    "answer": "15 cm beyond the lens, inverted.",
+    "image": {
+     "src": "/learning/img/optics/L4.webp",
+     "w": 293,
+     "h": 300,
+     "alt": "Interference fringes from a double-slit experiment",
+     "credit": "Lookang many thanks to Fu-Kwun Hwang and author of Easy Java Simulation = Francisco Esquembre",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Doubleslit3Dspectrum.gif"
+    }
    },
    {
-    "explanation": "Compare geometric optics with the scalar Fraunhofer approximation and a classical plane wave. Display color is approximate; the prism uses a Cauchy model.",
+    "title": "Rays, waves and photons",
+    "explanation": "Researchers choose the model that fits the scale: rays for lenses much larger than the wavelength, waves for diffraction and interference, and photons for emission and detection. This lab's prism uses a Cauchy fit n(λ) = A + B/λ², and its fringes use the Fraunhofer far-field approximation; display colors are approximate. Real spectrometers use diffraction gratings to measure wavelengths precisely, which is how astronomers read the chemistry of stars.",
+    "example": "Joseph von Fraunhofer mapped hundreds of dark lines in sunlight around 1814; the sodium D lines near 589 nm show sodium in the Sun's atmosphere.",
+    "words": [
+     [
+      "Cauchy model",
+      "an approximate formula for how index varies with wavelength"
+     ],
+     [
+      "Fraunhofer diffraction",
+      "the far-field pattern from an aperture"
+     ],
+     [
+      "spectrometer",
+      "an instrument that measures light by wavelength"
+     ]
+    ],
     "quest": "Double slit separation at fixed wavelength and screen distance. Compare predicted fringe spacing.",
-    "answer": "It halves in the small-angle approximation. The finite slit width still sets the envelope."
+    "answer": "It halves in the small-angle approximation. The finite slit width still sets the envelope.",
+    "image": {
+     "src": "/learning/img/optics/L5.webp",
+     "w": 720,
+     "h": 212,
+     "alt": "The solar spectrum with Fraunhofer's dark absorption lines labeled",
+     "credit": "Fraunhofer_lines.jpg: nl:Gebruiker:MaureenV Spectrum-sRGB.svg: Phrood~commonswiki Fraunhofer_lines_DE.svg: *Fraunhofer_lines.jpg: Saperaud 1",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Fraunhofer_lines.svg"
+    }
+   }
+  ],
+  "sources": [
+   {
+    "label": "OpenStax University Physics Volume 3, Unit 1: Optics",
+    "url": "https://openstax.org/books/university-physics-volume-3/pages/1-introduction"
+   },
+   {
+    "label": "NASA Science: Visible Light",
+    "url": "https://science.nasa.gov/ems/09_visiblelight/"
+   },
+   {
+    "label": "Britannica: Optics",
+    "url": "https://www.britannica.com/science/optics"
    }
   ]
  },
@@ -244,34 +1044,194 @@
   ],
   "levels": [
    {
-    "explanation": "A field is something we can describe at many places. A wave can carry a change from one place to another.",
+    "title": "Waves that travel",
+    "explanation": "Throw a pebble into a pond and rings of waves spread out across the water. The water mostly bobs up and down in place, but the wave moves outward and carries energy with it.",
+    "example": "When the wind blows over a wheat field, waves ripple across it while each stalk stays in its spot.",
+    "words": [
+     [
+      "wave",
+      "a moving wiggle that carries energy"
+     ],
+     [
+      "ripple",
+      "a small wave on water"
+     ]
+    ],
     "quest": "Play the field wave. Is the ribbon shape always the same?",
-    "answer": "No, the field changes as time passes."
+    "answer": "No, the field changes as time passes.",
+    "image": {
+     "src": "/learning/img/fields/L0.webp",
+     "w": 720,
+     "h": 437,
+     "alt": "Circular ripples spreading out on calm water",
+     "credit": "Davide Restivo from Aarau, Switzerland",
+     "license": "CC BY-SA 2.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Water_drop_impact_on_a_water-surface_-_(1).jpg"
+    }
    },
    {
-    "explanation": "A wave can carry energy. In quantum physics, some kinds of energy changes come in steps called quanta.",
+    "title": "Fields everywhere, energy in steps",
+    "explanation": "A field is something that has a value at every place, like the temperature across a room or the wind over a map. Waves are ripples in a field. In quantum physics, the energy in a field's waves comes in small steps, called quanta. A quantum of the light field is a photon.",
+    "example": "A weather map shows wind arrows everywhere; that map is a picture of a field.",
+    "words": [
+     [
+      "field",
+      "a value at every point in space"
+     ],
+     [
+      "quantum",
+      "the smallest step of energy a wave can have"
+     ],
+     [
+      "photon",
+      "one quantum of light"
+     ]
+    ],
     "quest": "Open the quantum mode and choose the vacuum. How many quanta does it show?",
-    "answer": "Zero quanta in that mode."
+    "answer": "Zero quanta in that mode.",
+    "image": {
+     "src": "/learning/img/fields/L1.webp",
+     "w": 720,
+     "h": 519,
+     "alt": "A map with arrows showing wind at many places",
+     "credit": "Envisat satellite",
+     "license": "CC BY-SA 3.0 igo",
+     "link": "https://commons.wikimedia.org/wiki/File:Wind_field_observations_in_Denmark.jpg"
+    }
    },
    {
+    "title": "Classical fields and quanta",
     "explanation": "A classical field value is different from a quantum probability. A vacuum state has zero quanta in the mode but still has uncertainty.",
+    "example": "A laser beam is a huge number of photons in nearly the same mode; a single-photon detector clicks one quantum at a time.",
+    "words": [
+     [
+      "mode",
+      "one pattern of vibration with a set wavelength"
+     ],
+     [
+      "vacuum",
+      "the lowest-energy state, with zero quanta"
+     ],
+     [
+      "probability",
+      "how likely an outcome is"
+     ]
+    ],
     "quest": "Compare vacuum and a number state with two quanta. Does the probability shape change?",
-    "answer": "Yes, but the graph is not a particle position map."
+    "answer": "Yes, but the graph is not a particle position map.",
+    "image": {
+     "src": "/learning/img/fields/L2.webp",
+     "w": 720,
+     "h": 425,
+     "alt": "The Hive Academy Quantum Field Atlas view",
+     "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
+     "license": "© Codex Hive Labs",
+     "link": "/science/matter/quantum-fields/"
+    }
    },
    {
+    "title": "Modes, mass and symmetry",
     "explanation": "Massive and massless free-field modes have different dispersion. A quantum mode has discrete energy levels. A symmetric potential can have many equally low minima.",
+    "example": "In the vacuum, a massless field's waves all travel at light speed; a massive field's waves travel slower and need at least energy mc² to create one quantum.",
+    "words": [
+     [
+      "dispersion",
+      "how frequency depends on wavelength"
+     ],
+     [
+      "energy level",
+      "an allowed energy of a quantum mode"
+     ],
+     [
+      "symmetry",
+      "a change that leaves the physics the same"
+     ]
+    ],
     "quest": "Change the mass parameter and compare group velocity. Which is faster at fixed positive momentum?",
-    "answer": "The massless mode travels at c; the massive mode is slower."
+    "answer": "The massless mode travels at c; the massive mode is slower.",
+    "image": {
+     "src": "/learning/img/fields/L3.webp",
+     "w": 720,
+     "h": 576,
+     "alt": "The Mexican hat shaped potential with a ring of equal lowest points",
+     "credit": "RupertMillard",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Mexican_hat_potential_polar.svg"
+    }
    },
    {
+    "title": "Field modes in equations",
     "explanation": "In natural units ω² = k² + m² and Eₙ = (n + ½)ω. Number states have fixed occupation; coherent states have a Poisson distribution.",
+    "example": "In natural units a mode with k = 3 and m = 4 has ω = √(9 + 16) = 5, so its levels are 2.5, 7.5, 12.5 and so on.",
+    "words": [
+     [
+      "natural units",
+      "units where ħ = c = 1"
+     ],
+     [
+      "coherent state",
+      "a quantum state that behaves most like a classical wave"
+     ],
+     [
+      "Poisson distribution",
+      "the spread of counts in a coherent state"
+     ]
+    ],
     "quest": "For ω = 2 and n = 3, find the total and excitation energies.",
-    "answer": "Total energy is 7; excitation energy above vacuum is 6."
+    "answer": "Total energy is 7; excitation energy above vacuum is 6.",
+    "image": {
+     "src": "/learning/img/fields/L4.webp",
+     "w": 720,
+     "h": 486,
+     "alt": "Energy levels and wavefunctions of a quantum harmonic oscillator",
+     "credit": "AllenMcC.",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:HarmOsziFunktionen.png"
+    }
    },
    {
-    "explanation": "The finite Fourier solution conserves Klein–Gordon energy. The O(2) potential is a global-symmetry toy model, not the electroweak gauge theory.",
+    "title": "From toy models to the Higgs field",
+    "explanation": "The lesson's finite Fourier solution conserves Klein–Gordon energy, and its O(2) potential is a toy model of spontaneous symmetry breaking. In the Standard Model, a related mechanism gives mass to the W and Z bosons, and its quantum, the Higgs boson, was discovered by the ATLAS and CMS experiments at CERN in 2012 with a mass near 125 GeV. The full electroweak theory is a gauge theory, which this toy model does not simulate.",
+    "example": "The 2013 Nobel Prize in Physics went to François Englert and Peter Higgs for predicting this mechanism.",
+    "words": [
+     [
+      "Klein–Gordon equation",
+      "the wave equation for a free scalar field"
+     ],
+     [
+      "symmetry breaking",
+      "a symmetric law with a less symmetric lowest state"
+     ],
+     [
+      "Higgs boson",
+      "the quantum of the Higgs field"
+     ]
+    ],
     "quest": "Set a = −1 and b = 1; rotate the chosen vacuum. Does the potential minimum change?",
-    "answer": "No. Radius 1 and energy −0.25 are orientation-independent. Angular curvature vanishes in this toy model."
+    "answer": "No. Radius 1 and energy −0.25 are orientation-independent. Angular curvature vanishes in this toy model.",
+    "image": {
+     "src": "/learning/img/fields/L5.webp",
+     "w": 720,
+     "h": 664,
+     "alt": "A Higgs boson candidate event recorded by the CMS detector at CERN",
+     "credit": "Lucas Taylor / CERN",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:CMS_Higgs-event.jpg"
+    }
+   }
+  ],
+  "sources": [
+   {
+    "label": "CERN: The Standard Model",
+    "url": "https://home.cern/science/physics/standard-model"
+   },
+   {
+    "label": "Britannica: Quantum field theory",
+    "url": "https://www.britannica.com/science/quantum-field-theory"
+   },
+   {
+    "label": "Nobel Prize in Physics 2013 (Englert and Higgs)",
+    "url": "https://www.nobelprize.org/prizes/physics/2013/summary/"
    }
   ]
  },
@@ -290,34 +1250,194 @@
   ],
   "levels": [
    {
-    "explanation": "Gravity pulls things toward Earth. A thrown ball follows a curved path. Clocks can also tick at different rates.",
+    "title": "Things fall and fly",
+    "explanation": "When you drop a ball, gravity pulls it down to the ground. When you throw it, it flies up in a curve and comes back down. The Moon is held around the Earth by gravity too.",
+    "example": "Water from a garden hose makes a curved arc before it lands.",
+    "words": [
+     [
+      "gravity",
+      "the pull that makes things fall"
+     ],
+     [
+      "curve",
+      "a path that bends"
+     ]
+    ],
     "quest": "Try the Earth and Moon launch buttons. Where does the ball go farther?",
-    "answer": "The Moon, in the same no-air model."
+    "answer": "The Moon, in the same no-air model.",
+    "image": {
+     "src": "/learning/img/mechanics/L0.webp",
+     "w": 720,
+     "h": 464,
+     "alt": "A strobe photo of a bouncing ball making curved arcs",
+     "credit": "MichaelMaggs Edit by Richard Bartz",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Bouncing_ball_strobe_edit.jpg"
+    }
    },
    {
-    "explanation": "A push changes motion. A spring pulls back when stretched. An orbit is motion around a massive object.",
+    "title": "Pushes, springs and orbits",
+    "explanation": "A push or a pull, called a force, changes how something moves. A stretched spring pulls back. A satellite moves fast enough sideways that it keeps falling around the Earth instead of into it. That path is called an orbit.",
+    "example": "The International Space Station goes around the Earth about every 90 minutes, falling around the planet the whole time.",
+    "words": [
+     [
+      "force",
+      "a push or a pull"
+     ],
+     [
+      "spring",
+      "a coil that pulls back when stretched"
+     ],
+     [
+      "orbit",
+      "a path around a planet or star"
+     ]
+    ],
     "quest": "Watch an orbit. Does the object stay at the same distance in an oval orbit?",
-    "answer": "No, its distance changes."
+    "answer": "No, its distance changes.",
+    "image": {
+     "src": "/learning/img/mechanics/L1.webp",
+     "w": 720,
+     "h": 459,
+     "alt": "The International Space Station in orbit above Earth",
+     "credit": "NASA/Crew of STS-132",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:International_Space_Station_after_undocking_of_STS-132.jpg"
+    }
    },
    {
+    "title": "Trajectories, energy and time",
     "explanation": "Speed, direction and gravity determine trajectories. A spring trades motion energy with stored energy. A fast traveler can age less than a person at home.",
+    "example": "A pendulum trades height for speed and back again: at the bottom it moves fastest, at the ends it pauses.",
+    "words": [
+     [
+      "trajectory",
+      "the path something follows"
+     ],
+     [
+      "kinetic energy",
+      "energy of motion"
+     ],
+     [
+      "relativity",
+      "the physics of very fast motion and strong gravity"
+     ]
+    ],
     "quest": "Set the trip speed to 80% of light speed and home time to 10 years. How much does the ship age?",
-    "answer": "6 years in the idealized round trip."
+    "answer": "6 years in the idealized round trip.",
+    "image": {
+     "src": "/learning/img/mechanics/L2.webp",
+     "w": 720,
+     "h": 425,
+     "alt": "The Hive Academy mechanics and relativity lab",
+     "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
+     "license": "© Codex Hive Labs",
+     "link": "/science/matter/mechanics/"
+    }
    },
    {
+    "title": "Ellipses and proper time",
     "explanation": "An ellipse has a central mass at one focus. Orbit speed increases near periapsis. Proper time measures elapsed time along a worldline.",
+    "example": "Earth is closest to the Sun in early January and moves fastest then, about 30.3 km/s, against about 29.3 km/s in early July.",
+    "words": [
+     [
+      "ellipse",
+      "a stretched circle with two foci"
+     ],
+     [
+      "periapsis",
+      "the closest point of an orbit"
+     ],
+     [
+      "proper time",
+      "the time a clock carried along the path measures"
+     ]
+    ],
     "quest": "Compare periapsis and apoapsis speeds.",
-    "answer": "Speed is greater at periapsis."
+    "answer": "Speed is greater at periapsis.",
+    "image": {
+     "src": "/learning/img/mechanics/L3.webp",
+     "w": 720,
+     "h": 772,
+     "alt": "Diagram of Kepler's laws with an elliptical orbit and equal areas",
+     "credit": "Hankwang",
+     "license": "CC BY 2.5",
+     "link": "https://commons.wikimedia.org/wiki/File:Kepler_laws_diagram.svg"
+    }
    },
    {
+    "title": "Equations of motion",
     "explanation": "Use F = −kx, orbital specific energy ε = −GM/(2a), and γ = 1/√(1−β²). Static gravitational clock rates depend on rₛ/r.",
+    "example": "At β = 0.6, γ = 1/√(1 − 0.36) = 1.25, so a 10-year trip on Earth's clock is 8 years on the traveler's clock.",
+    "words": [
+     [
+      "Hooke's law",
+      "F = −kx"
+     ],
+     [
+      "Lorentz factor",
+      "γ = 1/√(1 − v²/c²)"
+     ],
+     [
+      "Schwarzschild radius",
+      "rₛ = 2GM/c², the size scale of a black hole"
+     ]
+    ],
     "quest": "Set orbital eccentricity to zero. What happens to radius and speed?",
-    "answer": "Both become constant in the Newtonian circular orbit."
+    "answer": "Both become constant in the Newtonian circular orbit.",
+    "image": {
+     "src": "/learning/img/mechanics/L4.webp",
+     "w": 300,
+     "h": 300,
+     "alt": "Diagram of an orbit labeled with its semi-major axis and foci",
+     "credit": "HereToHelp",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Orbital_motion.gif"
+    }
    },
    {
-    "explanation": "Distinguish Newtonian test-particle orbits, special relativistic worldlines and static Schwarzschild exterior clocks. The potential well is not a spacetime embedding; wormholes are hypothetical and not simulated.",
+    "title": "Relativity you can measure",
+    "explanation": "This lab separates Newtonian test-particle orbits, special-relativistic worldlines and static Schwarzschild clocks; its potential well is a picture, not a spacetime embedding, and wormholes are hypothetical. Relativity itself is measured every day: GPS satellite clocks gain about 45 µs per day from weaker gravity and lose about 7 µs per day from their speed, a net of about 38 µs per day that the system corrects for. In 1959 the Pound–Rebka experiment measured gravitational redshift over just 22.5 m of height.",
+    "example": "Without the 38 µs/day correction, GPS positions would drift by roughly 10 km per day, because light travels about 300 m per microsecond.",
+    "words": [
+     [
+      "gravitational redshift",
+      "clocks deeper in gravity tick slower"
+     ],
+     [
+      "time dilation",
+      "moving clocks tick slower"
+     ],
+     [
+      "worldline",
+      "an object's path through space and time"
+     ]
+    ],
     "quest": "At r = 4rₛ, calculate the static clock factor relative to infinity.",
-    "answer": "√(3/4) ≈ 0.866. The observer must remain outside the horizon and material surface."
+    "answer": "√(3/4) ≈ 0.866. The observer must remain outside the horizon and material surface.",
+    "image": {
+     "src": "/learning/img/mechanics/L5.webp",
+     "w": 720,
+     "h": 577,
+     "alt": "A GPS Block IIF satellite in orbit",
+     "credit": "NASA",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:GPS_Satellite_NASA_art-iif.jpg"
+    }
+   }
+  ],
+  "sources": [
+   {
+    "label": "OpenStax University Physics Volume 1",
+    "url": "https://openstax.org/details/books/university-physics-volume-1"
+   },
+   {
+    "label": "NASA: Orbits and Kepler's Laws",
+    "url": "https://science.nasa.gov/resource/orbits-and-keplers-laws/"
+   },
+   {
+    "label": "Ashby, Relativity in the Global Positioning System, Living Reviews in Relativity (2003)",
+    "url": "https://link.springer.com/article/10.12942/lrr-2003-1"
    }
   ]
  },
@@ -336,34 +1456,194 @@
   ],
   "levels": [
    {
-    "explanation": "Atoms can join to make molecules. Water is made of molecules.",
+    "title": "Atoms team up",
+    "explanation": "Atoms can join together to make molecules. A water molecule is one oxygen atom holding hands with two hydrogen atoms. A drop of water holds more of these tiny molecules than there are stars in our galaxy.",
+    "example": "Each time you breathe in, you take in oxygen molecules, which are two oxygen atoms joined together.",
+    "words": [
+     [
+      "molecule",
+      "atoms joined together"
+     ],
+     [
+      "water",
+      "two hydrogen atoms and one oxygen atom"
+     ]
+    ],
     "quest": "Find water in the molecule library. How many atom markers are in one water molecule?",
-    "answer": "Three: two hydrogen and one oxygen."
+    "answer": "Three: two hydrogen and one oxygen.",
+    "image": {
+     "src": "/learning/img/molecular/L0.webp",
+     "w": 720,
+     "h": 480,
+     "alt": "A close-up of a water drop",
+     "credit": "José Manuel Suárez from Spain",
+     "license": "CC BY 2.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Water_drop_001.jpg"
+    }
    },
    {
-    "explanation": "A molecule has atoms arranged in a shape. A bond helps hold atoms together.",
+    "title": "Shapes and bonds",
+    "explanation": "A molecule has a shape. Water is bent like a boomerang, carbon dioxide is straight, and methane is like a little tripod with one leg pointing up. Bonds are shared electrons that hold the atoms together, and the shape helps decide how the molecule behaves.",
+    "example": "Because water is bent, one side is slightly negative and the other slightly positive, which is why water molecules stick together into drops.",
+    "words": [
+     [
+      "bond",
+      "shared electrons that hold atoms together"
+     ],
+     [
+      "shape",
+      "how the atoms are arranged in space"
+     ],
+     [
+      "electron",
+      "a tiny negative particle"
+     ]
+    ],
     "quest": "Compare water and carbon dioxide. Which model is bent?",
-    "answer": "Water."
+    "answer": "Water.",
+    "image": {
+     "src": "/learning/img/molecular/L1.webp",
+     "w": 720,
+     "h": 619,
+     "alt": "A 3D model of a bent water molecule",
+     "credit": "Dbc334 (first version); Jynto (second version)",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Water_molecule_3D.svg"
+    }
    },
    {
+    "title": "The simplest molecule",
     "explanation": "The model of H₂⁺ has two protons and one electron. Its cloud shows where that electron may be detected.",
+    "example": "H₂⁺ is so simple that its electron cloud can be calculated almost exactly, which is why it is the textbook starting point for chemical bonds.",
+    "words": [
+     [
+      "nucleus",
+      "the heavy centre of an atom"
+     ],
+     [
+      "electron cloud",
+      "where an electron is likely to be found"
+     ],
+     [
+      "ion",
+      "a molecule or atom with an electric charge"
+     ]
+    ],
     "quest": "Compare bonding and antibonding clouds. Which has a gap between the protons?",
-    "answer": "The antibonding state has a node between them."
+    "answer": "The antibonding state has a node between them.",
+    "image": {
+     "src": "/learning/img/molecular/L2.webp",
+     "w": 720,
+     "h": 514,
+     "alt": "The Hive Academy Molecular Atlas view",
+     "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
+     "license": "© Codex Hive Labs",
+     "link": "/science/matter/molecular/Molecular_Atlas.html"
+    }
    },
    {
+    "title": "Bonding and antibonding",
     "explanation": "Combining atomic wavefunctions can produce bonding and antibonding molecular states. Wavefunction sign is not electric charge.",
+    "example": "In the bonding state the electron gathers between the two protons and holds them together; in the antibonding state a node between them pushes them apart.",
+    "words": [
+     [
+      "wavefunction",
+      "the math that describes an electron's state"
+     ],
+     [
+      "overlap",
+      "how much two atomic orbitals share the same space"
+     ],
+     [
+      "node",
+      "a place where the wavefunction is zero"
+     ]
+    ],
     "quest": "Change the separation between the nuclei. Does orbital overlap change?",
-    "answer": "Yes, it generally decreases as separation grows."
+    "answer": "Yes, it generally decreases as separation grows.",
+    "image": {
+     "src": "/learning/img/molecular/L3.webp",
+     "w": 504,
+     "h": 360,
+     "alt": "Molecular orbital diagram showing bonding and antibonding levels",
+     "credit": "TCReuter",
+     "license": "CC BY-SA 4.0",
+     "link": "https://commons.wikimedia.org/wiki/File:H2modiagramCR.jpg"
+    }
    },
    {
-    "explanation": "For the minimal H₂⁺ basis, ψ± = (φA ± φB)/√[2(1±S)]. Density is ",
+    "title": "LCAO in equations",
+    "explanation": "For the minimal H₂⁺ basis, ψ± = (φA ± φB)/√[2(1±S)], where S is the overlap integral. The density is |ψ±|², which builds up between the nuclei in the bonding (+) state and has a node in the antibonding (−) state. Plotting the energy against nuclear separation R gives a potential curve with a minimum near the bond length.",
+    "example": "The exact H₂⁺ bond length is about 1.06 Å (2.0 bohr) with a well depth of about 2.8 eV; the minimal LCAO model gets the shape right but underbinds, giving about 1.3 Å and 1.8 eV.",
+    "words": [
+     [
+      "LCAO",
+      "linear combination of atomic orbitals"
+     ],
+     [
+      "overlap integral S",
+      "how much φA and φB share"
+     ],
+     [
+      "potential energy curve",
+      "energy against the distance between nuclei"
+     ]
+    ],
     "quest": "ψ",
-    "answer": "²; geometry rods are not electron density."
+    "answer": "²; geometry rods are not electron density.",
+    "image": {
+     "src": "/learning/img/molecular/L4.webp",
+     "w": 720,
+     "h": 665,
+     "alt": "Potential energy curve against internuclear distance, with a minimum at the bond length",
+     "credit": "No machine-readable author provided. Somoza assumed (based on copyright claims).",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Morse-potential.png"
+    }
    },
    {
-    "explanation": "Assess the fixed-nuclei minimal 1s LCAO approximation. The energy curve is approximate, and other library molecules supply geometry only.",
+    "title": "Testing the approximation",
+    "explanation": "Researchers judge the minimal 1s LCAO approximation by comparing it with exact and measured results. Fixed nuclei is the Born–Oppenheimer idea; a better basis lets the orbitals shrink and polarize, and methods such as Hartree–Fock and coupled-cluster add electron correlation for many-electron molecules. The other molecules in this library supply geometry only, so their shapes can be compared with reference data such as the NIST CCCBDB.",
+    "example": "Letting the 1s exponent change with R (a scaled basis) raises the H₂⁺ well depth from about 1.8 eV to about 2.35 eV, much closer to the exact 2.8 eV.",
+    "words": [
+     [
+      "Born–Oppenheimer approximation",
+      "treating nuclei as fixed while electrons move"
+     ],
+     [
+      "basis set",
+      "the functions used to build orbitals"
+     ],
+     [
+      "electron correlation",
+      "how electrons avoid each other beyond the average"
+     ]
+    ],
     "quest": "Explain why the calculated bonding minimum cannot be treated as an exact molecular prediction.",
-    "answer": "The unoptimized basis and fixed nuclei approximate the electronic problem; further basis and nuclear-motion corrections are needed."
+    "answer": "The unoptimized basis and fixed nuclei approximate the electronic problem; further basis and nuclear-motion corrections are needed.",
+    "image": {
+     "src": "/learning/img/molecular/L5.webp",
+     "w": 720,
+     "h": 405,
+     "alt": "A photoemission spectroscopy laboratory, where electron energy levels are measured",
+     "credit": "Food95",
+     "license": "CC BY-SA 4.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Photoemission_laboratory.jpg"
+    }
+   }
+  ],
+  "sources": [
+   {
+    "label": "OpenStax Chemistry 2e, Chapter 8: Advanced Theories of Covalent Bonding",
+    "url": "https://openstax.org/books/chemistry-2e/pages/8-introduction"
+   },
+   {
+    "label": "LibreTexts: The Hydrogen Molecular Ion",
+    "url": "https://chem.libretexts.org/Bookshelves/Physical_and_Theoretical_Chemistry_Textbook_Maps/Physical_Chemistry_(LibreTexts)/10%3A_Bonding_in_Polyatomic_Molecules"
+   },
+   {
+    "label": "NIST Computational Chemistry Comparison and Benchmark Database",
+    "url": "https://cccbdb.nist.gov/"
    }
   ]
  },
@@ -382,34 +1662,198 @@
   ],
   "levels": [
    {
-    "explanation": "An atom is very tiny. It has a center called a nucleus. An electron can be found around it.",
+    "title": "A tiny centre and a cloud",
+    "explanation": "An atom is far too small to see, even with a strong microscope. It has a tiny centre called the nucleus. Around the nucleus are electrons, which zip about in a fuzzy cloud.",
+    "example": "If an atom were as big as a football stadium, its nucleus would be about the size of a pea in the middle.",
+    "words": [
+     [
+      "atom",
+      "a tiny building piece of everything"
+     ],
+     [
+      "nucleus",
+      "the centre of an atom"
+     ],
+     [
+      "electron",
+      "a tiny particle around the nucleus"
+     ]
+    ],
     "quest": "Look at the glowing cloud. Is every dot a different electron?",
-    "answer": "No. The model shows possible places for one electron."
+    "answer": "No. The model shows possible places for one electron.",
+    "image": {
+     "src": "/learning/img/atomic/L0.webp",
+     "w": 720,
+     "h": 815,
+     "alt": "A simple drawing of an atom with a nucleus and orbits",
+     "credit": "SVG by Indolences. Recoloring and ironing out some glitches done by Rainer Klute.",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Stylised_atom_with_three_Bohr_model_orbits_and_stylised_nucleus.svg"
+    }
    },
    {
-    "explanation": "An electron does not move like a little planet on a fixed track. The cloud tells where it is more likely to be found.",
+    "title": "Clouds, not tracks",
+    "explanation": "Old pictures show electrons circling the nucleus like planets, but that is not quite right. An electron is better pictured as a cloud: darker where it is more likely to be found and lighter where it is less likely. Different clouds have different shapes, like balls and dumbbells.",
+    "example": "A neon sign glows red because electrons in neon atoms jump between energy levels and give off light of particular colors.",
+    "words": [
+     [
+      "orbital",
+      "the cloud shape where an electron is likely to be"
+     ],
+     [
+      "probability",
+      "how likely something is"
+     ],
+     [
+      "energy level",
+      "an allowed energy for an electron"
+     ]
+    ],
     "quest": "Switch from 1s to a 2p state. Is the cloud still round?",
-    "answer": "No. A 2p real orbital has two lobes."
+    "answer": "No. A 2p real orbital has two lobes.",
+    "image": {
+     "src": "/learning/img/atomic/L1.webp",
+     "w": 720,
+     "h": 720,
+     "alt": "A glowing neon gas discharge tube",
+     "credit": "User:Pslawinski",
+     "license": "CC BY-SA 2.5",
+     "link": "https://commons.wikimedia.org/wiki/File:NeTube.jpg"
+    }
    },
    {
+    "title": "Hydrogen's states",
     "explanation": "Hydrogen has one proton and one electron. Different quantum states have different energies and shapes.",
+    "example": "Hydrogen's red line at 656 nm comes from an electron dropping from n = 3 to n = 2; astronomers see it in glowing gas clouds across the galaxy.",
+    "words": [
+     [
+      "quantum state",
+      "one allowed way an electron can exist in an atom"
+     ],
+     [
+      "shell",
+      "states with the same n"
+     ],
+     [
+      "spectrum",
+      "the set of colors an atom emits or absorbs"
+     ]
+    ],
     "quest": "Compare two hydrogen orbitals. What does a region with very little density mean?",
-    "answer": "The electron is less likely to be detected there."
+    "answer": "The electron is less likely to be detected there.",
+    "image": {
+     "src": "/learning/img/atomic/L2.webp",
+     "w": 720,
+     "h": 480,
+     "alt": "The Hive Academy Quantum Atomic Explorer view",
+     "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
+     "license": "© Codex Hive Labs",
+     "link": "/science/matter/atomic/Quantum_Atomic_Explorer.html"
+    }
    },
    {
+    "title": "Quantum numbers and nodes",
     "explanation": "Hydrogen states are labeled n, l and a magnetic-state basis. A node is a place where the wavefunction vanishes. Light can carry energy between states.",
+    "example": "The 3p orbital (n = 3, l = 1) has one radial node and one angular node, a total of n − 1 = 2 nodes.",
+    "words": [
+     [
+      "principal number n",
+      "sets the shell and most of the energy"
+     ],
+     [
+      "angular number l",
+      "sets the shape: s, p, d, f"
+     ],
+     [
+      "node",
+      "where the wavefunction is zero"
+     ]
+    ],
     "quest": "Choose a hydrogen emission transition. Does changing the pair of levels change the photon energy?",
-    "answer": "Yes, the energy difference determines photon energy."
+    "answer": "Yes, the energy difference determines photon energy.",
+    "image": {
+     "src": "/learning/img/atomic/L3.webp",
+     "w": 720,
+     "h": 655,
+     "alt": "Probability density plots of hydrogen orbitals for many quantum numbers",
+     "credit": "PoorLeno (talk)",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Hydrogen_Density_Plots.png"
+    }
    },
    {
-    "explanation": "Hydrogenic bound-state energies are approximately −13.6/n² eV. Position probability density is ",
+    "title": "Energies and densities",
+    "explanation": "Hydrogenic bound-state energies are approximately −13.6/n² eV (times Z² for one-electron ions). Position probability density is |ψ|², and the radial probability P(r) = r²|R(r)|² gives the chance of finding the electron at distance r. For the ground state, P(r) peaks at the Bohr radius, a₀ ≈ 0.529 Å.",
+    "example": "The Balmer red line: E = 13.6 × (1/4 − 1/9) ≈ 1.89 eV, so λ = 1240/1.89 ≈ 656 nm.",
+    "words": [
+     [
+      "Rydberg formula",
+      "1/λ = R(1/n₁² − 1/n₂²)"
+     ],
+     [
+      "Bohr radius",
+      "a₀ ≈ 0.529 Å, the most likely ground-state distance"
+     ],
+     [
+      "radial probability",
+      "the chance of finding the electron at a distance r"
+     ]
+    ],
     "quest": "ψ",
-    "answer": "²; phase-sign colors are not charge."
+    "answer": "²; phase-sign colors are not charge.",
+    "image": {
+     "src": "/learning/img/atomic/L4.webp",
+     "w": 720,
+     "h": 825,
+     "alt": "Energy-level diagram of hydrogen with the Lyman, Balmer and Paschen series",
+     "credit": "Régis Lachaume",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Spectral_lines_of_the_hydrogen_atom.svg"
+    }
    },
    {
-    "explanation": "Compare normalized Coulomb eigenfunctions, radial and angular nodes, and real basis states. Infinite nuclear mass and nonrelativistic approximations limit the spectrum.",
+    "title": "Beyond the simple model",
+    "explanation": "This explorer uses normalized Coulomb eigenfunctions with infinite nuclear mass and no relativity. Precise spectroscopy shows the corrections: fine structure from relativity and spin, the Lamb shift from quantum electrodynamics (measured by Willis Lamb in 1947), and hyperfine structure from the proton's spin, which gives the 21 cm radio line used to map hydrogen across the galaxy. The NIST Atomic Spectra Database lists measured levels to compare.",
+    "example": "The 1S–2S transition in hydrogen has been measured to about 15 significant digits, one of the most precise measurements in physics.",
+    "words": [
+     [
+      "fine structure",
+      "small splittings from relativity and spin"
+     ],
+     [
+      "Lamb shift",
+      "a tiny QED shift between 2S and 2P levels"
+     ],
+     [
+      "21 cm line",
+      "radio light from flipping the electron spin in hydrogen"
+     ]
+    ],
     "quest": "Explain why changing display cutoff does not change the physical orbital.",
-    "answer": "It filters displayed probability samples only, not ψ or its normalization."
+    "answer": "It filters displayed probability samples only, not ψ or its normalization.",
+    "image": {
+     "src": "/learning/img/atomic/L5.webp",
+     "w": 720,
+     "h": 360,
+     "alt": "All-sky map of hydrogen gas from the HI4PI 21 cm radio survey",
+     "credit": "Parkes Radio Telescope/100-m Effelsberg/CSIRO/MPIfR",
+     "license": "CC BY 4.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Parkes-Effelsberg_Radio_All_Sky_(AllSky-01_Radio21cm-hi4pi_nhi_k_on_w_inferno).jpg"
+    }
+   }
+  ],
+  "sources": [
+   {
+    "label": "NIST Atomic Spectra Database",
+    "url": "https://www.nist.gov/pml/atomic-spectra-database"
+   },
+   {
+    "label": "OpenStax University Physics Volume 3, Chapter 8: Atomic Structure",
+    "url": "https://openstax.org/books/university-physics-volume-3/pages/8-introduction"
+   },
+   {
+    "label": "Britannica: Bohr model",
+    "url": "https://www.britannica.com/science/Bohr-model"
    }
   ]
  },
@@ -428,34 +1872,198 @@
   ],
   "levels": [
    {
-    "explanation": "Atoms have a tiny center. Many centers contain protons and neutrons.",
+    "title": "The centre of the atom",
+    "explanation": "Every atom has a tiny centre called the nucleus. It is made of two kinds of pieces: protons and neutrons, packed tightly together. The Sun shines because its nuclei join together deep inside it.",
+    "example": "All the sunlight that warms your face started as nuclei joining in the Sun's core.",
+    "words": [
+     [
+      "nucleus",
+      "the tiny centre of an atom"
+     ],
+     [
+      "proton",
+      "a positive piece in the nucleus"
+     ],
+     [
+      "neutron",
+      "a piece in the nucleus with no charge"
+     ]
+    ],
     "quest": "Pick hydrogen and helium. Which has more protons?",
-    "answer": "Helium has two; hydrogen has one."
+    "answer": "Helium has two; hydrogen has one.",
+    "image": {
+     "src": "/learning/img/nuclear/L0.webp",
+     "w": 720,
+     "h": 687,
+     "alt": "The Sun seen by NASA's Solar Dynamics Observatory",
+     "credit": "NASA/SDO (AIA)",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:The_Sun_by_the_Atmospheric_Imaging_Assembly_of_NASA%27s_Solar_Dynamics_Observatory_-_20100819.jpg"
+    }
    },
    {
-    "explanation": "Atoms of the same element can have different numbers of neutrons. These are called isotopes.",
+    "title": "Isotopes",
+    "explanation": "All carbon atoms have 6 protons, but some have 6 neutrons, some 7, and a few have 8. These different versions are called isotopes. Some isotopes are stable and last forever; others slowly change into other elements.",
+    "example": "Carbon-14 has 8 neutrons and slowly decays. Scientists measure it to find the age of old wood and bones.",
+    "words": [
+     [
+      "isotope",
+      "atoms with the same protons but different neutrons"
+     ],
+     [
+      "mass number",
+      "protons plus neutrons"
+     ],
+     [
+      "decay",
+      "when a nucleus changes into another"
+     ]
+    ],
     "quest": "Choose hydrogen isotopes. What stays the same?",
-    "answer": "One proton stays the same."
+    "answer": "One proton stays the same.",
+    "image": {
+     "src": "/learning/img/nuclear/L1.webp",
+     "w": 683,
+     "h": 900,
+     "alt": "A chart of the nuclides, with every known isotope plotted by protons and neutrons",
+     "credit": "Table of nuclides fr.svg: Napy1kenobi derivative work: Sjlegg (talk)",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Table_of_nuclides_(mul).svg"
+    }
    },
    {
+    "title": "Decay and fusion",
     "explanation": "Some nuclei change over time. Fusion can join light nuclei into a heavier nucleus and release energy.",
+    "example": "In the Sun, four hydrogen nuclei end up as one helium-4 nucleus, and about 0.7 % of their mass becomes energy.",
+    "words": [
+     [
+      "half-life",
+      "the time for half of a sample to decay"
+     ],
+     [
+      "fusion",
+      "joining light nuclei"
+     ],
+     [
+      "fission",
+      "splitting a heavy nucleus"
+     ]
+    ],
     "quest": "Watch the fusion storyboard. Which nucleus is made?",
-    "answer": "Helium-4, along with a neutron."
+    "answer": "Helium-4, along with a neutron.",
+    "image": {
+     "src": "/learning/img/nuclear/L2.webp",
+     "w": 720,
+     "h": 454,
+     "alt": "The Hive Academy Nuclear Atlas view",
+     "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
+     "license": "© Codex Hive Labs",
+     "link": "/science/matter/nuclear/Nuclear_Atlas.html"
+    }
    },
    {
+    "title": "Binding energy and half-life",
     "explanation": "Binding energy measures the mass difference between a nucleus and separated constituents. Half-life describes how a large group of unstable nuclei decreases.",
+    "example": "Carbon-14's half-life is about 5,730 years, so a sample keeps one quarter of its carbon-14 after about 11,460 years.",
+    "words": [
+     [
+      "binding energy",
+      "energy needed to pull a nucleus apart"
+     ],
+     [
+      "mass defect",
+      "the missing mass that becomes binding energy"
+     ],
+     [
+      "activity",
+      "decays per second in a sample"
+     ]
+    ],
     "quest": "After one half-life, about what fraction remains?",
-    "answer": "About half on average, not exactly half in every random sample."
+    "answer": "About half on average, not exactly half in every random sample.",
+    "image": {
+     "src": "/learning/img/nuclear/L3.webp",
+     "w": 720,
+     "h": 473,
+     "alt": "Binding energy per nucleon curve peaking near iron and nickel",
+     "credit": "Fastfission",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Binding_energy_curve_-_common_isotopes.svg"
+    }
    },
    {
+    "title": "Calculating with masses",
     "explanation": "Use B ≈ Δm × 931.494 MeV/u, with atomic masses and approximate electron cancellation. The D–T reaction releases about 17.59 MeV.",
+    "example": "Helium-4: 2(1.007825) + 2(1.008665) − 4.002603 = 0.030377 u, times 931.494 MeV/u ≈ 28.3 MeV, or about 7.07 MeV per nucleon.",
+    "words": [
+     [
+      "atomic mass unit",
+      "1/12 the mass of a carbon-12 atom"
+     ],
+     [
+      "Q-value",
+      "energy released by a reaction"
+     ],
+     [
+      "D–T fusion",
+      "deuterium + tritium → helium-4 + neutron + 17.59 MeV"
+     ]
+    ],
     "quest": "What does B/A measure?",
-    "answer": "Binding energy per nucleon, not total energy."
+    "answer": "Binding energy per nucleon, not total energy.",
+    "image": {
+     "src": "/learning/img/nuclear/L4.webp",
+     "w": 720,
+     "h": 864,
+     "alt": "Diagram of deuterium-tritium fusion producing helium-4 and a neutron",
+     "credit": "Wykis (talk · contribs)",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Deuterium-tritium_fusion.svg"
+    }
    },
    {
-    "explanation": "Distinguish measured-mass calculations from schematic nucleon geometry, independent decay sampling and a fusion reaction storyboard. No reactor yield is computed.",
+    "title": "Measured masses and real reactors",
+    "explanation": "This atlas computes binding energies from measured atomic masses (the AME evaluation) and keeps schematic nucleon pictures, random decay sampling and the fusion storyboard separate; it computes no reactor yield. Real fusion research measures yield directly: in December 2022 the National Ignition Facility delivered 2.05 MJ of laser energy to a target and recorded 3.15 MJ of fusion energy, the first lab result with target gain above one. Magnetic-confinement machines such as JET and ITER pursue the same D–T reaction with plasma held by magnets.",
+    "example": "JET set a fusion energy record of 69 MJ from about 0.2 mg of fuel in its final D–T campaign (2023).",
+    "words": [
+     [
+      "target gain",
+      "fusion energy out divided by laser energy in"
+     ],
+     [
+      "ignition",
+      "when fusion heating sustains the burn"
+     ],
+     [
+      "confinement",
+      "holding hot fuel together long enough to fuse"
+     ]
+    ],
     "quest": "At two half-lives, what is expected survival of 120 initial parents?",
-    "answer": "30 on average; statistical variation and branching limitations remain."
+    "answer": "30 on average; statistical variation and branching limitations remain.",
+    "image": {
+     "src": "/learning/img/nuclear/L5.webp",
+     "w": 720,
+     "h": 423,
+     "alt": "The target chamber of the National Ignition Facility",
+     "credit": "Lawrence Livermore National Security",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Worker_inside_the_target_chamber_of_the_National_Ignition_Facility.jpg"
+    }
+   }
+  ],
+  "sources": [
+   {
+    "label": "IAEA Live Chart of Nuclides",
+    "url": "https://www-nds.iaea.org/relnsd/vcharthtml/VChartHTML.html"
+   },
+   {
+    "label": "AME2020 Atomic Mass Evaluation",
+    "url": "https://www-nds.iaea.org/amdc/"
+   },
+   {
+    "label": "ITER Organization",
+    "url": "https://www.iter.org/"
    }
   ]
  },
@@ -474,34 +2082,194 @@
   ],
   "levels": [
    {
-    "explanation": "Protons and neutrons have smaller ingredients called quarks. Scientists use models to learn about them.",
+    "title": "Even smaller pieces",
+    "explanation": "Atoms have a nucleus made of protons and neutrons. And protons and neutrons are made of even smaller pieces called quarks. Scientists build huge machines to study these tiny pieces.",
+    "example": "The Large Hadron Collider at CERN is a ring 27 km around, buried underground near Geneva.",
+    "words": [
+     [
+      "quark",
+      "a tiny piece inside protons and neutrons"
+     ],
+     [
+      "proton",
+      "a positive piece in the nucleus"
+     ]
+    ],
     "quest": "Compare the proton and neutron. Are their quark labels the same?",
-    "answer": "No. They have different combinations."
+    "answer": "No. They have different combinations.",
+    "image": {
+     "src": "/learning/img/particle/L0.webp",
+     "w": 720,
+     "h": 540,
+     "alt": "The tunnel of the Large Hadron Collider at CERN",
+     "credit": "Julian Herzog (Website)",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:CERN_LHC_Tunnel1.jpg"
+    }
    },
    {
-    "explanation": "A proton has two up quarks and one down quark in its valence description. A neutron has one up and two down.",
+    "title": "Up and down quarks",
+    "explanation": "A proton has two up quarks and one down quark. A neutron has one up quark and two down quarks. Up quarks carry a charge of +2/3 and down quarks −1/3, so the proton's charges add up to +1 and the neutron's to 0.",
+    "example": "Proton: 2/3 + 2/3 − 1/3 = +1. Neutron: 2/3 − 1/3 − 1/3 = 0.",
+    "words": [
+     [
+      "up quark",
+      "a quark with charge +2/3"
+     ],
+     [
+      "down quark",
+      "a quark with charge −1/3"
+     ],
+     [
+      "charge",
+      "a property that makes particles push or pull"
+     ]
+    ],
     "quest": "Find the neutron model. How many down-quark labels are there?",
-    "answer": "Two."
+    "answer": "Two.",
+    "image": {
+     "src": "/learning/img/particle/L1.webp",
+     "w": 720,
+     "h": 745,
+     "alt": "Diagram of a proton with two up quarks and one down quark",
+     "credit": "Arpad Horvath",
+     "license": "CC BY-SA 2.5",
+     "link": "https://commons.wikimedia.org/wiki/File:Quark_structure_proton.svg"
+    }
    },
    {
+    "title": "The Standard Model",
     "explanation": "The Standard Model describes known particle types and interactions other than gravity. Quarks are not little colored balls.",
+    "example": "The Standard Model has six quarks, six leptons, four force carriers and the Higgs boson; gravity is not part of it.",
+    "words": [
+     [
+      "lepton",
+      "a particle like the electron or neutrino"
+     ],
+     [
+      "boson",
+      "a force-carrying or Higgs particle"
+     ],
+     [
+      "Standard Model",
+      "the theory of known particles and three forces"
+     ]
+    ],
     "quest": "Change the color labels in a hadron. Does its electric charge change?",
-    "answer": "No. The color labels are not optical color or electric charge."
+    "answer": "No. The color labels are not optical color or electric charge.",
+    "image": {
+     "src": "/learning/img/particle/L2.webp",
+     "w": 720,
+     "h": 390,
+     "alt": "The Hive Academy Particle Atlas view",
+     "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
+     "license": "© Codex Hive Labs",
+     "link": "/science/matter/particle/Particle_Atlas.html"
+    }
    },
    {
+    "title": "Charge and beta decay",
     "explanation": "A proton has valence charge +1; a neutron has zero. In beta-minus decay, a neutron can become a proton, electron and electron antineutrino.",
+    "example": "A free neutron lives about 15 minutes on average (about 879 s) before beta-decaying into a proton, electron and antineutrino.",
+    "words": [
+     [
+      "beta decay",
+      "a neutron turning into a proton, electron and antineutrino"
+     ],
+     [
+      "antineutrino",
+      "a neutral, nearly massless antiparticle"
+     ],
+     [
+      "conservation",
+      "a quantity that stays the same before and after"
+     ]
+    ],
     "quest": "Count the total electric charge after neutron decay.",
-    "answer": "+1 − 1 + 0 = 0."
+    "answer": "+1 − 1 + 0 = 0.",
+    "image": {
+     "src": "/learning/img/particle/L3.webp",
+     "w": 720,
+     "h": 689,
+     "alt": "Chart of the Standard Model's elementary particles",
+     "credit": "Cush",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Standard_Model_of_Elementary_Particles.svg"
+    }
    },
    {
+    "title": "Beyond valence quarks",
     "explanation": "Valence bookkeeping is not the full QCD state. The weak beta-decay diagram includes a virtual W⁻. Color singlets describe physical hadrons.",
+    "example": "The up and down quark masses add up to only about 1 % of the proton's 938 MeV mass; most of the mass comes from the energy of the gluon field and quark motion.",
+    "words": [
+     [
+      "QCD",
+      "the theory of the strong force"
+     ],
+     [
+      "gluon",
+      "the carrier of the strong force"
+     ],
+     [
+      "color singlet",
+      "a color-neutral combination such as a proton"
+     ]
+    ],
     "quest": "Sum the proton valence charges in units of e.",
-    "answer": "2/3 + 2/3 − 1/3 = +1."
+    "answer": "2/3 + 2/3 − 1/3 = +1.",
+    "image": {
+     "src": "/learning/img/particle/L4.webp",
+     "w": 720,
+     "h": 720,
+     "alt": "Feynman diagram of beta-minus decay through a virtual W boson",
+     "credit": "Joel Holdsworth (Joelholdsworth)",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Beta_Negative_Decay.svg"
+    }
    },
    {
-    "explanation": "Distinguish valence flavor accounting, sea and gluon degrees of freedom, and physical singlet states. No parton distributions, QCD field dynamics or decay rates are solved.",
+    "title": "How particles are measured",
+    "explanation": "Researchers separate valence flavor bookkeeping from the sea quarks and gluons inside a proton, which are measured as parton distribution functions in high-energy collisions. This atlas does valence accounting only: it solves no parton distributions, QCD dynamics or decay rates. Real measurements come from detectors that track the charged particles flying out of collisions, from early bubble chambers to today's silicon trackers at the LHC.",
+    "example": "Deep inelastic scattering at SLAC in 1968–69 showed point-like pieces inside the proton, work recognized with the 1990 Nobel Prize in Physics.",
+    "words": [
+     [
+      "parton",
+      "a quark or gluon inside a hadron"
+     ],
+     [
+      "detector",
+      "an instrument that records particle tracks and energies"
+     ],
+     [
+      "deep inelastic scattering",
+      "firing electrons hard into protons to see inside"
+     ]
+    ],
     "quest": "Why can't exploded marker positions be used to infer a proton's radius?",
-    "answer": "Marker positions and sizes are schematic; a radius requires measured or calculated distributions."
+    "answer": "Marker positions and sizes are schematic; a radius requires measured or calculated distributions.",
+    "image": {
+     "src": "/learning/img/particle/L5.webp",
+     "w": 720,
+     "h": 864,
+     "alt": "Particle tracks curling in a bubble chamber photograph",
+     "credit": "Ponor",
+     "license": "CC BY-SA 4.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Lorentz_force_on_charged_particles_in_bubble_chamber_-_HD.6D.635_(12000265314).svg"
+    }
+   }
+  ],
+  "sources": [
+   {
+    "label": "CERN: The Standard Model",
+    "url": "https://home.cern/science/physics/standard-model"
+   },
+   {
+    "label": "Particle Data Group: Review of Particle Physics",
+    "url": "https://pdg.lbl.gov/"
+   },
+   {
+    "label": "Britannica: Quark",
+    "url": "https://www.britannica.com/science/quark"
    }
   ]
  },
@@ -520,34 +2288,194 @@
   ],
   "levels": [
    {
-    "explanation": "Plasma is a very special kind of matter with charged pieces. Magnets can help guide it.",
+    "title": "Plasma, the glowing state",
+    "explanation": "Plasma is a kind of matter that is so hot its pieces have broken apart and carry electric charge. Lightning and the Sun are plasma. Magnets can push and steer plasma because its pieces are charged.",
+    "example": "A plasma ball toy shows bright glowing streamers that follow your fingertip.",
+    "words": [
+     [
+      "plasma",
+      "very hot, glowing, charged gas"
+     ],
+     [
+      "magnet",
+      "something that can push and steer charged things"
+     ]
+    ],
     "quest": "Look at the ring-shaped machine. Is the picture a live camera?",
-    "answer": "No. It is a science model."
+    "answer": "No. It is a science model.",
+    "image": {
+     "src": "/learning/img/hl3/L0.webp",
+     "w": 720,
+     "h": 729,
+     "alt": "A plasma ball with glowing purple streamers",
+     "credit": "Luc Viatour",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Plasma-lamp_2.jpg"
+    }
    },
    {
-    "explanation": "A tokamak uses magnetic fields to help hold hot plasma away from the walls. This lesson shows computer reference pictures.",
+    "title": "A magnetic bottle",
+    "explanation": "Fusion needs plasma hotter than the centre of the Sun, and nothing solid can touch it. A tokamak is a doughnut-shaped machine that uses strong magnets to hold the plasma in a ring, away from the walls. This lesson shows saved computer pictures of how that magnetic bottle is shaped.",
+    "example": "The word tokamak comes from a Russian phrase for a toroidal chamber with magnetic coils.",
+    "words": [
+     [
+      "tokamak",
+      "a doughnut-shaped magnetic fusion machine"
+     ],
+     [
+      "fusion",
+      "joining light nuclei to release energy"
+     ],
+     [
+      "torus",
+      "a doughnut shape"
+     ]
+    ],
     "quest": "Turn the wall and flux surfaces on and off. Are they the same thing?",
-    "answer": "No. The wall is the vessel; flux surfaces describe magnetic geometry."
+    "answer": "No. The wall is the vessel; flux surfaces describe magnetic geometry.",
+    "image": {
+     "src": "/learning/img/hl3/L1.webp",
+     "w": 246,
+     "h": 450,
+     "alt": "Diagram of a tokamak's coils and the twisted magnetic field that holds the plasma",
+     "credit": "http://www.fusionscience.org/technical/ASslides/ASslides.html",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Tokamak_fields_lg.png"
+    }
    },
    {
-    "explanation": "Scientists compare different magnetic configurations. The stored reference cases are not new measurements.",
+    "title": "Comparing magnetic shapes",
+    "explanation": "Scientists compare different magnetic configurations, for example a plasma with a smooth closed edge and one shaped with an X-point that guides the exhaust to special plates. The cases in this lesson are stored reference equilibria computed earlier, not new measurements from the machine.",
+    "example": "Most large tokamaks run in a 'diverted' shape, which leads heat and particles to the divertor instead of the main wall.",
+    "words": [
+     [
+      "configuration",
+      "the overall shape of the magnetic field"
+     ],
+     [
+      "divertor",
+      "the exhaust region that takes heat out of the plasma"
+     ],
+     [
+      "reference case",
+      "a stored, previously computed example"
+     ]
+    ],
     "quest": "Switch between fixed-boundary and diverted cases. Do their shapes differ?",
-    "answer": "Yes. They are separate stored configurations."
+    "answer": "Yes. They are separate stored configurations.",
+    "image": {
+     "src": "/learning/img/hl3/L2.webp",
+     "w": 720,
+     "h": 390,
+     "alt": "The Hive Academy HL-3 Fusion Laboratory view",
+     "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
+     "license": "© Codex Hive Labs",
+     "link": "/science/matter/research/HL3_Explorer.html"
+    }
    },
    {
+    "title": "Flux surfaces and the X-point",
     "explanation": "Flux surfaces, separatrix, X-point and strike points describe distinct magnetic features. The synthetic timeline does not evolve the stored equilibrium geometry.",
+    "example": "Field lines wind around nested flux surfaces like threads on stacked doughnuts; the last closed one is the separatrix, which crosses itself at the X-point.",
+    "words": [
+     [
+      "flux surface",
+      "a surface that magnetic field lines stay on"
+     ],
+     [
+      "separatrix",
+      "the boundary between closed and open field lines"
+     ],
+     [
+      "strike point",
+      "where the open field lines hit the divertor"
+     ]
+    ],
     "quest": "Turn on the separatrix and X-point in the diverted case. What do they identify?",
-    "answer": "A boundary between magnetic regions and a point where the poloidal field vanishes in that representation."
+    "answer": "A boundary between magnetic regions and a point where the poloidal field vanishes in that representation.",
+    "image": {
+     "src": "/learning/img/hl3/L3.webp",
+     "w": 720,
+     "h": 830,
+     "alt": "Cross-section of nested magnetic flux surfaces in a tokamak",
+     "credit": "G. Federici et al.",
+     "license": "CC BY 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:DEMO_fusion_reactor_Bfield_surfaces.png"
+    }
    },
    {
+    "title": "Equilibrium calculations",
     "explanation": "Fixed-boundary and diverted equilibria use different numerical setups; the viewer displays imported cases rather than solving equilibrium live.",
+    "example": "Equilibrium codes solve the Grad–Shafranov equation, which balances plasma pressure against magnetic forces in an axisymmetric tokamak.",
+    "words": [
+     [
+      "equilibrium",
+      "a state where forces balance"
+     ],
+     [
+      "Grad–Shafranov equation",
+      "the equation for axisymmetric plasma equilibrium"
+     ],
+     [
+      "fixed boundary",
+      "a calculation with the plasma edge set in advance"
+     ]
+    ],
     "quest": "Change the synthetic time index. Does it recompute the equilibrium?",
-    "answer": "No. The equilibrium remains a stored reference."
+    "answer": "No. The equilibrium remains a stored reference.",
+    "image": {
+     "src": "/learning/img/hl3/L4.webp",
+     "w": 720,
+     "h": 532,
+     "alt": "Inside the vacuum vessel of the Alcator C-Mod tokamak",
+     "credit": "Mike Garrett",
+     "license": "CC BY 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Alcator_C-Mod_Tokamak_Interior.jpg"
+    }
    },
    {
+    "title": "Provenance and real machines",
     "explanation": "Audit provenance and distinguish equilibrium geometry, synthetic discharge telemetry and experimental shot reconstruction. No fusion yield or FTF validation is inferred.",
+    "example": "HL-3 (also called HL-2M) is a tokamak at the Southwestern Institute of Physics in Chengdu, China; experimental shots are reconstructed from magnetic sensor data, while this lab's timeline is synthetic.",
+    "words": [
+     [
+      "provenance",
+      "where data came from and how it was made"
+     ],
+     [
+      "synthetic data",
+      "made-up data generated by a model"
+     ],
+     [
+      "shot",
+      "one plasma pulse in an experiment"
+     ]
+    ],
     "quest": "What additional evidence would be needed to assess real confinement performance?",
-    "answer": "Calibrated shot data, uncertainties, matched model predictions and independent comparison; the displayed synthetic cases alone are insufficient."
+    "answer": "Calibrated shot data, uncertainties, matched model predictions and independent comparison; the displayed synthetic cases alone are insufficient.",
+    "image": {
+     "src": "/learning/img/hl3/L5.webp",
+     "w": 720,
+     "h": 352,
+     "alt": "Cutaway of the ITER tokamak and its plant systems",
+     "credit": "Oak Ridge National Laboratory",
+     "license": "CC BY 2.0",
+     "link": "https://commons.wikimedia.org/wiki/File:ITER_Tokamak_and_Plant_Systems_(2016)_(41783636452).jpg"
+    }
+   }
+  ],
+  "sources": [
+   {
+    "label": "ITER: What is a tokamak?",
+    "url": "https://www.iter.org/machine/what-tokamak"
+   },
+   {
+    "label": "Tokamak overview",
+    "url": "https://en.wikipedia.org/wiki/Tokamak"
+   },
+   {
+    "label": "IAEA: Fusion",
+    "url": "https://www.iaea.org/topics/energy/fusion"
    }
   ]
  }

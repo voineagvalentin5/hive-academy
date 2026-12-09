@@ -419,5 +419,2890 @@
   "license": "Public domain",
   "licurl": "",
   "kind": "Wikimedia Commons"
+ },
+ "periodic:L0": {
+  "spec": [
+   "commons",
+   [
+    "File:Gold nugget (Australia) 4 (16848647509).jpg",
+    "search:gold nugget"
+   ]
+  ],
+  "file": "/learning/img/periodic/L0.webp",
+  "w": 720,
+  "h": 464,
+  "title": "File:Gold nugget (Australia) 4 (16848647509).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Gold_nugget_(Australia)_4_(16848647509).jpg",
+  "artist": "James St. John",
+  "license": "CC BY 2.0",
+  "licurl": "https://creativecommons.org/licenses/by/2.0",
+  "kind": "Wikimedia Commons"
+ },
+ "periodic:L1": {
+  "spec": [
+   "commons",
+   [
+    "File:Simple Periodic Table Chart-en.svg",
+    "search:periodic table simple chart english"
+   ]
+  ],
+  "file": "/learning/img/periodic/L1.webp",
+  "w": 720,
+  "h": 382,
+  "title": "File:Simple Periodic Table Chart-en.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Simple_Periodic_Table_Chart-en.svg",
+  "artist": "Offnfopt",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "periodic:L2": {
+  "spec": [
+   "capture",
+   "/science/matter/periodic/",
+   null
+  ],
+  "file": "/learning/img/periodic/L2.webp",
+  "w": 292,
+  "h": 230,
+  "title": "Hive Academy lesson capture",
+  "page": "/science/matter/periodic/",
+  "artist": "Codex Hive Labs (capture of this lesson's own 3D view)",
+  "license": "© Codex Hive Labs",
+  "licurl": "",
+  "kind": "Lesson capture"
+ },
+ "periodic:L3": {
+  "spec": [
+   "commons",
+   [
+    "File:Mendelejevs periodiska system 1871.png",
+    "search:Mendeleev periodic table 1871"
+   ]
+  ],
+  "file": "/learning/img/periodic/L3.webp",
+  "w": 684,
+  "h": 341,
+  "title": "File:Mendelejevs periodiska system 1871.png",
+  "page": "https://commons.wikimedia.org/wiki/File:Mendelejevs_periodiska_system_1871.png",
+  "artist": "The original uploader was Den fjättrade ankan at Swedish Wikipedia.",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "periodic:L4": {
+  "spec": [
+   "commons",
+   [
+    "File:Periodic table blocks spdf (32 column).svg",
+    "search:periodic table blocks spdf"
+   ]
+  ],
+  "file": "/learning/img/periodic/L4.webp",
+  "w": 720,
+  "h": 193,
+  "title": "File:Periodic table blocks spdf (32 column).svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Periodic_table_blocks_spdf_(32_column).svg",
+  "artist": "User:DePiep",
+  "license": "CC BY-SA 3.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "kind": "Wikimedia Commons"
+ },
+ "periodic:L5": {
+  "spec": [
+   "commons",
+   [
+    "File:First Ionization Energy.svg",
+    "search:first ionization energy periodic trend graph"
+   ]
+  ],
+  "file": "/learning/img/periodic/L5.webp",
+  "w": 720,
+  "h": 288,
+  "title": "File:First Ionization Energy.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:First_Ionization_Energy.svg",
+  "artist": "Sponk (PNG file) Glrx (SVG file) Wylve (zh-Hans, zh-Hant) Palosirkka (fi) Michel Djerzinski (vi) TFerenczy (cz) Obsuser (sr-EC, sr-EL, hr, b",
+  "license": "CC BY 3.0",
+  "licurl": "https://creativecommons.org/licenses/by/3.0",
+  "kind": "Wikimedia Commons"
+ },
+ "materials:L0": {
+  "spec": [
+   "commons",
+   [
+    "File:Ice cubes openphoto.jpg",
+    "search:ice cubes"
+   ]
+  ],
+  "file": "/learning/img/materials/L0.webp",
+  "w": 720,
+  "h": 480,
+  "title": "File:Ice cubes openphoto.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Ice_cubes_openphoto.jpg",
+  "artist": "Darren Hester",
+  "license": "CC BY-SA 2.5",
+  "licurl": "https://creativecommons.org/licenses/by-sa/2.5",
+  "kind": "Wikimedia Commons"
+ },
+ "materials:L1": {
+  "spec": [
+   "commons",
+   [
+    "File:SnowflakesWilsonBentley.jpg",
+    "search:snowflake Bentley photograph"
+   ]
+  ],
+  "file": "/learning/img/materials/L1.webp",
+  "w": 704,
+  "h": 900,
+  "title": "File:SnowflakesWilsonBentley.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:SnowflakesWilsonBentley.jpg",
+  "artist": "Wilson Bentley",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "materials:L2": {
+  "spec": [
+   "capture",
+   "/science/matter/materials/",
+   null
+  ],
+  "file": "/learning/img/materials/L2.webp",
+  "w": 720,
+  "h": 445,
+  "title": "Hive Academy lesson capture",
+  "page": "/science/matter/materials/",
+  "artist": "Codex Hive Labs (capture of this lesson's own 3D view)",
+  "license": "© Codex Hive Labs",
+  "licurl": "",
+  "kind": "Lesson capture"
+ },
+ "materials:L3": {
+  "spec": [
+   "commons",
+   [
+    "File:Lattice face centered cubic.svg",
+    "search:face centered cubic lattice"
+   ]
+  ],
+  "file": "/learning/img/materials/L3.webp",
+  "w": 720,
+  "h": 660,
+  "title": "File:Face-centered cubic.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Face-centered_cubic.svg",
+  "artist": "Derivative work: Kizar",
+  "license": "CC BY-SA 3.0",
+  "licurl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "kind": "Wikimedia Commons"
+ },
+ "materials:L4": {
+  "spec": [
+   "commons",
+   [
+    "File:Phase diagram of water.svg",
+    "search:phase diagram of water"
+   ]
+  ],
+  "file": "/learning/img/materials/L4.webp",
+  "w": 720,
+  "h": 600,
+  "title": "File:Phase diagram of water.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Phase_diagram_of_water.svg",
+  "artist": "Cmglee",
+  "license": "CC BY-SA 3.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "kind": "Wikimedia Commons"
+ },
+ "materials:L5": {
+  "spec": [
+   "commons",
+   [
+    "File:X-ray diffraction pattern 3clpro.jpg",
+    "search:X-ray diffraction pattern crystal"
+   ]
+  ],
+  "file": "/learning/img/materials/L5.webp",
+  "w": 678,
+  "h": 677,
+  "title": "File:X-ray diffraction pattern 3clpro.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:X-ray_diffraction_pattern_3clpro.jpg",
+  "artist": "Jeff Dahl",
+  "license": "CC BY-SA 3.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "kind": "Wikimedia Commons"
+ },
+ "thermodynamics:L0": {
+  "spec": [
+   "commons",
+   [
+    "File:Melting icecubes.gif",
+    "File:Ice cube melting.jpg",
+    "search:melting ice cube"
+   ]
+  ],
+  "file": "/learning/img/thermodynamics/L0.webp",
+  "w": 280,
+  "h": 450,
+  "title": "File:Melting icecubes.gif",
+  "page": "https://commons.wikimedia.org/wiki/File:Melting_icecubes.gif",
+  "artist": "Moussa",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "thermodynamics:L1": {
+  "spec": [
+   "commons",
+   [
+    "File:Hot air balloon - Albuquerque Balloon Fiesta.jpg",
+    "search:hot air balloon fiesta"
+   ]
+  ],
+  "file": "/learning/img/thermodynamics/L1.webp",
+  "w": 720,
+  "h": 480,
+  "title": "File:Bristol Balloon Fiesta 2009 MMB 32 G-CDDM.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Bristol_Balloon_Fiesta_2009_MMB_32_G-CDDM.jpg",
+  "artist": "mattbuck (category)",
+  "license": "CC BY-SA 3.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "kind": "Wikimedia Commons"
+ },
+ "thermodynamics:L2": {
+  "spec": [
+   "capture",
+   "/science/matter/thermodynamics/",
+   null
+  ],
+  "file": "/learning/img/thermodynamics/L2.webp",
+  "w": 720,
+  "h": 364,
+  "title": "Hive Academy lesson capture",
+  "page": "/science/matter/thermodynamics/",
+  "artist": "Codex Hive Labs (capture of this lesson's own 3D view)",
+  "license": "© Codex Hive Labs",
+  "licurl": "",
+  "kind": "Lesson capture"
+ },
+ "thermodynamics:L3": {
+  "spec": [
+   "commons",
+   [
+    "File:Carnot cycle p-V diagram.svg",
+    "search:Carnot cycle pV diagram"
+   ]
+  ],
+  "file": "/learning/img/thermodynamics/L3.webp",
+  "w": 720,
+  "h": 532,
+  "title": "File:Carnot cycle p-V diagram.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Carnot_cycle_p-V_diagram.svg",
+  "artist": "Keta",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "thermodynamics:L4": {
+  "spec": [
+   "commons",
+   [
+    "File:Isothermal process.svg",
+    "search:isothermal process pV diagram"
+   ]
+  ],
+  "file": "/learning/img/thermodynamics/L4.webp",
+  "w": 720,
+  "h": 720,
+  "title": "File:Isothermal process.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Isothermal_process.svg",
+  "artist": "Netheril96",
+  "license": "CC0",
+  "licurl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "kind": "Wikimedia Commons"
+ },
+ "thermodynamics:L5": {
+  "spec": [
+   "commons",
+   [
+    "File:Steam engine in action.gif",
+    "File:Thermal image of four ice cubes in a cup of hot tea.jpg",
+    "search:thermal camera image heat"
+   ]
+  ],
+  "file": "/learning/img/thermodynamics/L5.webp",
+  "w": 630,
+  "h": 410,
+  "title": "File:Steam engine in action.gif",
+  "page": "https://commons.wikimedia.org/wiki/File:Steam_engine_in_action.gif",
+  "artist": "Panther",
+  "license": "CC BY-SA 3.0",
+  "licurl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "kind": "Wikimedia Commons"
+ },
+ "electromagnetism:L0": {
+  "spec": [
+   "commons",
+   [
+    "File:Magnet0873.png",
+    "search:magnet iron filings"
+   ]
+  ],
+  "file": "/learning/img/electromagnetism/L0.webp",
+  "w": 720,
+  "h": 489,
+  "title": "File:Magnet0873.png",
+  "page": "https://commons.wikimedia.org/wiki/File:Magnet0873.png",
+  "artist": "Newton Henry Black",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "electromagnetism:L1": {
+  "spec": [
+   "commons",
+   [
+    "File:VFPt charges plus minus thumb.svg",
+    "search:electric field lines positive negative charge"
+   ]
+  ],
+  "file": "/learning/img/electromagnetism/L1.webp",
+  "w": 720,
+  "h": 540,
+  "title": "File:VFPt charges plus minus thumb.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:VFPt_charges_plus_minus_thumb.svg",
+  "artist": "Geek3",
+  "license": "CC BY-SA 3.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "kind": "Wikimedia Commons"
+ },
+ "electromagnetism:L2": {
+  "spec": [
+   "capture",
+   "/science/matter/electromagnetism/",
+   null
+  ],
+  "file": "/learning/img/electromagnetism/L2.webp",
+  "w": 720,
+  "h": 364,
+  "title": "Hive Academy lesson capture",
+  "page": "/science/matter/electromagnetism/",
+  "artist": "Codex Hive Labs (capture of this lesson's own 3D view)",
+  "license": "© Codex Hive Labs",
+  "licurl": "",
+  "kind": "Lesson capture"
+ },
+ "electromagnetism:L3": {
+  "spec": [
+   "commons",
+   [
+    "File:Series and parallel circuits.svg",
+    "File:Resistors in series and parallel.svg",
+    "search:series parallel resistors circuit diagram"
+   ]
+  ],
+  "file": "/learning/img/electromagnetism/L3.webp",
+  "w": 720,
+  "h": 279,
+  "title": "File:Series and parallel circuits.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Series_and_parallel_circuits.svg",
+  "artist": "No machine-readable author provided. Xyzzy n assumed (based on copyright claims).",
+  "license": "CC BY-SA 3.0",
+  "licurl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "kind": "Wikimedia Commons"
+ },
+ "electromagnetism:L4": {
+  "spec": [
+   "commons",
+   [
+    "File:VFPt Solenoid correct2.svg",
+    "search:solenoid magnetic field lines"
+   ]
+  ],
+  "file": "/learning/img/electromagnetism/L4.webp",
+  "w": 720,
+  "h": 294,
+  "title": "File:VFPt Solenoid correct2.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:VFPt_Solenoid_correct2.svg",
+  "artist": "Geek3",
+  "license": "CC BY-SA 3.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "kind": "Wikimedia Commons"
+ },
+ "electromagnetism:L5": {
+  "spec": [
+   "commons",
+   [
+    "File:High voltage transmission lines.jpg",
+    "search:high voltage power transmission towers"
+   ]
+  ],
+  "file": "/learning/img/electromagnetism/L5.webp",
+  "w": 720,
+  "h": 551,
+  "title": "File:High voltage transmission tower and lines. Auburn WA.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:High_voltage_transmission_tower_and_lines._Auburn_WA.jpg",
+  "artist": "Ron Clausen",
+  "license": "CC0",
+  "licurl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "kind": "Wikimedia Commons"
+ },
+ "optics:L0": {
+  "spec": [
+   "commons",
+   [
+    "File:Double-alaskan-rainbow.jpg",
+    "search:double rainbow"
+   ]
+  ],
+  "file": "/learning/img/optics/L0.webp",
+  "w": 720,
+  "h": 378,
+  "title": "File:Double-alaskan-rainbow.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Double-alaskan-rainbow.jpg",
+  "artist": "Eric Rolph at English Wikipedia",
+  "license": "CC BY-SA 2.5",
+  "licurl": "https://creativecommons.org/licenses/by-sa/2.5",
+  "kind": "Wikimedia Commons"
+ },
+ "optics:L1": {
+  "spec": [
+   "commons",
+   [
+    "File:Pencil in a bowl of water.png",
+    "search:pencil in water refraction"
+   ]
+  ],
+  "file": "/learning/img/optics/L1.webp",
+  "w": 287,
+  "h": 182,
+  "title": "File:Pencil in a bowl of water.png",
+  "page": "https://commons.wikimedia.org/wiki/File:Pencil_in_a_bowl_of_water.png",
+  "artist": "See source page",
+  "license": "CC BY-SA 3.0",
+  "licurl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "kind": "Wikimedia Commons"
+ },
+ "optics:L2": {
+  "spec": [
+   "capture",
+   "/science/matter/optics/",
+   null
+  ],
+  "file": "/learning/img/optics/L2.webp",
+  "w": 720,
+  "h": 414,
+  "title": "Hive Academy lesson capture",
+  "page": "/science/matter/optics/",
+  "artist": "Codex Hive Labs (capture of this lesson's own 3D view)",
+  "license": "© Codex Hive Labs",
+  "licurl": "",
+  "kind": "Lesson capture"
+ },
+ "optics:L3": {
+  "spec": [
+   "commons",
+   [
+    "File:Snells law2.svg",
+    "search:Snell law refraction diagram"
+   ]
+  ],
+  "file": "/learning/img/optics/L3.webp",
+  "w": 500,
+  "h": 900,
+  "title": "File:Snells law2.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Snells_law2.svg",
+  "artist": "Oleg Alexandrov — I just tweaked the original",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "optics:L4": {
+  "spec": [
+   "commons",
+   [
+    "File:Doubleslit3Dspectrum.gif",
+    "File:Two-Slit Experiment Light.svg",
+    "search:double slit interference pattern"
+   ]
+  ],
+  "file": "/learning/img/optics/L4.webp",
+  "w": 293,
+  "h": 300,
+  "title": "File:Doubleslit3Dspectrum.gif",
+  "page": "https://commons.wikimedia.org/wiki/File:Doubleslit3Dspectrum.gif",
+  "artist": "Lookang many thanks to Fu-Kwun Hwang and author of Easy Java Simulation = Francisco Esquembre",
+  "license": "CC BY-SA 3.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "kind": "Wikimedia Commons"
+ },
+ "optics:L5": {
+  "spec": [
+   "commons",
+   [
+    "File:Fraunhofer lines.svg",
+    "search:Fraunhofer lines solar spectrum"
+   ]
+  ],
+  "file": "/learning/img/optics/L5.webp",
+  "w": 720,
+  "h": 212,
+  "title": "File:Fraunhofer lines.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fraunhofer_lines.svg",
+  "artist": "Fraunhofer_lines.jpg: nl:Gebruiker:MaureenV Spectrum-sRGB.svg: Phrood~commonswiki Fraunhofer_lines_DE.svg: *Fraunhofer_lines.jpg: Saperaud 1",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "fields:L0": {
+  "spec": [
+   "commons",
+   [
+    "File:Water drop impact on a water-surface - (1).jpg",
+    "search:ripples on water pond circles"
+   ]
+  ],
+  "file": "/learning/img/fields/L0.webp",
+  "w": 720,
+  "h": 437,
+  "title": "File:Water drop impact on a water-surface - (1).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Water_drop_impact_on_a_water-surface_-_(1).jpg",
+  "artist": "Davide Restivo from Aarau, Switzerland",
+  "license": "CC BY-SA 2.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "kind": "Wikimedia Commons"
+ },
+ "fields:L1": {
+  "spec": [
+   "commons",
+   [
+    "File:Wind map US.png",
+    "search:wind field map arrows weather",
+    "search:vector field wind map"
+   ]
+  ],
+  "file": "/learning/img/fields/L1.webp",
+  "w": 720,
+  "h": 519,
+  "title": "File:Wind field observations in Denmark.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Wind_field_observations_in_Denmark.jpg",
+  "artist": "Envisat satellite",
+  "license": "CC BY-SA 3.0 igo",
+  "licurl": "https://creativecommons.org/licenses/by-sa/3.0/igo/deed.en",
+  "kind": "Wikimedia Commons"
+ },
+ "fields:L2": {
+  "spec": [
+   "capture",
+   "/science/matter/quantum-fields/",
+   null
+  ],
+  "file": "/learning/img/fields/L2.webp",
+  "w": 720,
+  "h": 425,
+  "title": "Hive Academy lesson capture",
+  "page": "/science/matter/quantum-fields/",
+  "artist": "Codex Hive Labs (capture of this lesson's own 3D view)",
+  "license": "© Codex Hive Labs",
+  "licurl": "",
+  "kind": "Lesson capture"
+ },
+ "fields:L3": {
+  "spec": [
+   "commons",
+   [
+    "File:Mexican hat potential polar.svg",
+    "search:Mexican hat potential"
+   ]
+  ],
+  "file": "/learning/img/fields/L3.webp",
+  "w": 720,
+  "h": 576,
+  "title": "File:Mexican hat potential polar.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Mexican_hat_potential_polar.svg",
+  "artist": "RupertMillard",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "fields:L4": {
+  "spec": [
+   "commons",
+   [
+    "File:Quantum harmonic oscillator energy levels.svg",
+    "File:HarmOsziFunktionen.png",
+    "search:quantum harmonic oscillator wavefunctions energy levels"
+   ]
+  ],
+  "file": "/learning/img/fields/L4.webp",
+  "w": 720,
+  "h": 486,
+  "title": "File:HarmOsziFunktionen.png",
+  "page": "https://commons.wikimedia.org/wiki/File:HarmOsziFunktionen.png",
+  "artist": "AllenMcC.",
+  "license": "CC BY-SA 3.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "kind": "Wikimedia Commons"
+ },
+ "fields:L5": {
+  "spec": [
+   "commons",
+   [
+    "File:CMS Higgs-event.jpg",
+    "search:CMS Higgs boson candidate event"
+   ]
+  ],
+  "file": "/learning/img/fields/L5.webp",
+  "w": 720,
+  "h": 664,
+  "title": "File:CMS Higgs-event.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:CMS_Higgs-event.jpg",
+  "artist": "Lucas Taylor / CERN",
+  "license": "CC BY-SA 3.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "kind": "Wikimedia Commons"
+ },
+ "mechanics:L0": {
+  "spec": [
+   "commons",
+   [
+    "File:Bouncing ball strobe edit.jpg",
+    "search:bouncing ball strobe photograph"
+   ]
+  ],
+  "file": "/learning/img/mechanics/L0.webp",
+  "w": 720,
+  "h": 464,
+  "title": "File:Bouncing ball strobe edit.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Bouncing_ball_strobe_edit.jpg",
+  "artist": "MichaelMaggs Edit by Richard Bartz",
+  "license": "CC BY-SA 3.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "kind": "Wikimedia Commons"
+ },
+ "mechanics:L1": {
+  "spec": [
+   "commons",
+   [
+    "File:International Space Station after undocking of STS-132.jpg",
+    "search:International Space Station orbit"
+   ]
+  ],
+  "file": "/learning/img/mechanics/L1.webp",
+  "w": 720,
+  "h": 459,
+  "title": "File:International Space Station after undocking of STS-132.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:International_Space_Station_after_undocking_of_STS-132.jpg",
+  "artist": "NASA/Crew of STS-132",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "mechanics:L2": {
+  "spec": [
+   "capture",
+   "/science/matter/mechanics/",
+   null
+  ],
+  "file": "/learning/img/mechanics/L2.webp",
+  "w": 720,
+  "h": 425,
+  "title": "Hive Academy lesson capture",
+  "page": "/science/matter/mechanics/",
+  "artist": "Codex Hive Labs (capture of this lesson's own 3D view)",
+  "license": "© Codex Hive Labs",
+  "licurl": "",
+  "kind": "Lesson capture"
+ },
+ "mechanics:L3": {
+  "spec": [
+   "commons",
+   [
+    "File:Kepler laws diagram.svg",
+    "search:Kepler laws diagram"
+   ]
+  ],
+  "file": "/learning/img/mechanics/L3.webp",
+  "w": 720,
+  "h": 772,
+  "title": "File:Kepler laws diagram.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Kepler_laws_diagram.svg",
+  "artist": "Hankwang",
+  "license": "CC BY 2.5",
+  "licurl": "https://creativecommons.org/licenses/by/2.5",
+  "kind": "Wikimedia Commons"
+ },
+ "mechanics:L4": {
+  "spec": [
+   "commons",
+   [
+    "File:Orbital motion.gif",
+    "File:Orbital elements.svg",
+    "search:orbital energy ellipse semi-major axis diagram"
+   ]
+  ],
+  "file": "/learning/img/mechanics/L4.webp",
+  "w": 300,
+  "h": 300,
+  "title": "File:Orbital motion.gif",
+  "page": "https://commons.wikimedia.org/wiki/File:Orbital_motion.gif",
+  "artist": "HereToHelp",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "mechanics:L5": {
+  "spec": [
+   "commons",
+   [
+    "File:GPS Satellite NASA art-iif.jpg",
+    "search:GPS satellite"
+   ]
+  ],
+  "file": "/learning/img/mechanics/L5.webp",
+  "w": 720,
+  "h": 577,
+  "title": "File:GPS Satellite NASA art-iif.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:GPS_Satellite_NASA_art-iif.jpg",
+  "artist": "NASA",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "molecular:L0": {
+  "spec": [
+   "commons",
+   [
+    "File:Water drop 001.jpg",
+    "search:water drop splash macro"
+   ]
+  ],
+  "file": "/learning/img/molecular/L0.webp",
+  "w": 720,
+  "h": 480,
+  "title": "File:Water drop 001.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Water_drop_001.jpg",
+  "artist": "José Manuel Suárez from Spain",
+  "license": "CC BY 2.0",
+  "licurl": "https://creativecommons.org/licenses/by/2.0",
+  "kind": "Wikimedia Commons"
+ },
+ "molecular:L1": {
+  "spec": [
+   "commons",
+   [
+    "File:Water molecule 3D.svg",
+    "search:water molecule 3D model"
+   ]
+  ],
+  "file": "/learning/img/molecular/L1.webp",
+  "w": 720,
+  "h": 619,
+  "title": "File:Water molecule 3D.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Water_molecule_3D.svg",
+  "artist": "Dbc334 (first version); Jynto (second version)",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "molecular:L2": {
+  "spec": [
+   "capture",
+   "/science/matter/molecular/Molecular_Atlas.html",
+   null
+  ],
+  "file": "/learning/img/molecular/L2.webp",
+  "w": 720,
+  "h": 514,
+  "title": "Hive Academy lesson capture",
+  "page": "/science/matter/molecular/Molecular_Atlas.html",
+  "artist": "Codex Hive Labs (capture of this lesson's own 3D view)",
+  "license": "© Codex Hive Labs",
+  "licurl": "",
+  "kind": "Lesson capture"
+ },
+ "molecular:L3": {
+  "spec": [
+   "commons",
+   [
+    "File:H2modiagramCR.jpg",
+    "File:H2 MO energy diagram.png"
+   ]
+  ],
+  "file": "/learning/img/molecular/L3.webp",
+  "w": 504,
+  "h": 360,
+  "title": "File:H2modiagramCR.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:H2modiagramCR.jpg",
+  "artist": "TCReuter",
+  "license": "CC BY-SA 4.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "kind": "Wikimedia Commons"
+ },
+ "molecular:L4": {
+  "spec": [
+   "commons",
+   [
+    "File:Morse-potential.png",
+    "File:Morse potential.png",
+    "search:Morse potential energy curve diatomic"
+   ]
+  ],
+  "file": "/learning/img/molecular/L4.webp",
+  "w": 720,
+  "h": 665,
+  "title": "File:Morse-potential.png",
+  "page": "https://commons.wikimedia.org/wiki/File:Morse-potential.png",
+  "artist": "No machine-readable author provided. Somoza assumed (based on copyright claims).",
+  "license": "CC BY-SA 3.0",
+  "licurl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "kind": "Wikimedia Commons"
+ },
+ "molecular:L5": {
+  "spec": [
+   "commons",
+   [
+    "File:Photoemission laboratory.jpg"
+   ]
+  ],
+  "file": "/learning/img/molecular/L5.webp",
+  "w": 720,
+  "h": 405,
+  "title": "File:Photoemission laboratory.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Photoemission_laboratory.jpg",
+  "artist": "Food95",
+  "license": "CC BY-SA 4.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "kind": "Wikimedia Commons"
+ },
+ "atomic:L0": {
+  "spec": [
+   "commons",
+   [
+    "File:Stylised atom with three Bohr model orbits and stylised nucleus.svg",
+    "search:stylised atom icon"
+   ]
+  ],
+  "file": "/learning/img/atomic/L0.webp",
+  "w": 720,
+  "h": 815,
+  "title": "File:Stylised atom with three Bohr model orbits and stylised nucleus.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Stylised_atom_with_three_Bohr_model_orbits_and_stylised_nucleus.svg",
+  "artist": "SVG by Indolences. Recoloring and ironing out some glitches done by Rainer Klute.",
+  "license": "CC BY-SA 3.0",
+  "licurl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "kind": "Wikimedia Commons"
+ },
+ "atomic:L1": {
+  "spec": [
+   "commons",
+   [
+    "File:NeTube.jpg",
+    "search:neon glow discharge tube"
+   ]
+  ],
+  "file": "/learning/img/atomic/L1.webp",
+  "w": 720,
+  "h": 720,
+  "title": "File:NeTube.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:NeTube.jpg",
+  "artist": "User:Pslawinski",
+  "license": "CC BY-SA 2.5",
+  "licurl": "https://creativecommons.org/licenses/by-sa/2.5",
+  "kind": "Wikimedia Commons"
+ },
+ "atomic:L2": {
+  "spec": [
+   "capture",
+   "/science/matter/atomic/Quantum_Atomic_Explorer.html",
+   null
+  ],
+  "file": "/learning/img/atomic/L2.webp",
+  "w": 720,
+  "h": 480,
+  "title": "Hive Academy lesson capture",
+  "page": "/science/matter/atomic/Quantum_Atomic_Explorer.html",
+  "artist": "Codex Hive Labs (capture of this lesson's own 3D view)",
+  "license": "© Codex Hive Labs",
+  "licurl": "",
+  "kind": "Lesson capture"
+ },
+ "atomic:L3": {
+  "spec": [
+   "commons",
+   [
+    "File:Hydrogen Density Plots.png",
+    "search:hydrogen orbital density plots"
+   ]
+  ],
+  "file": "/learning/img/atomic/L3.webp",
+  "w": 720,
+  "h": 655,
+  "title": "File:Hydrogen Density Plots.png",
+  "page": "https://commons.wikimedia.org/wiki/File:Hydrogen_Density_Plots.png",
+  "artist": "PoorLeno (talk)",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "atomic:L4": {
+  "spec": [
+   "commons",
+   [
+    "File:Spectral lines of the hydrogen atom.svg"
+   ]
+  ],
+  "file": "/learning/img/atomic/L4.webp",
+  "w": 720,
+  "h": 825,
+  "title": "File:Spectral lines of the hydrogen atom.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Spectral_lines_of_the_hydrogen_atom.svg",
+  "artist": "Régis Lachaume",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "atomic:L5": {
+  "spec": [
+   "commons",
+   [
+    "File:Parkes-Effelsberg Radio All Sky (AllSky-01 Radio21cm-hi4pi nhi k on w inferno).jpg"
+   ]
+  ],
+  "file": "/learning/img/atomic/L5.webp",
+  "w": 720,
+  "h": 360,
+  "title": "File:Parkes-Effelsberg Radio All Sky (AllSky-01 Radio21cm-hi4pi nhi k on w inferno).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Parkes-Effelsberg_Radio_All_Sky_(AllSky-01_Radio21cm-hi4pi_nhi_k_on_w_inferno).jpg",
+  "artist": "Parkes Radio Telescope/100-m Effelsberg/CSIRO/MPIfR",
+  "license": "CC BY 4.0",
+  "licurl": "https://creativecommons.org/licenses/by/4.0",
+  "kind": "Wikimedia Commons"
+ },
+ "nuclear:L0": {
+  "spec": [
+   "commons",
+   [
+    "File:The Sun by the Atmospheric Imaging Assembly of NASA's Solar Dynamics Observatory - 20100819.jpg",
+    "search:Sun Solar Dynamics Observatory"
+   ]
+  ],
+  "file": "/learning/img/nuclear/L0.webp",
+  "w": 720,
+  "h": 687,
+  "title": "File:The Sun by the Atmospheric Imaging Assembly of NASA's Solar Dynamics Observatory - 20100819.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:The_Sun_by_the_Atmospheric_Imaging_Assembly_of_NASA%27s_Solar_Dynamics_Observatory_-_20100819.jpg",
+  "artist": "NASA/SDO (AIA)",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "nuclear:L1": {
+  "spec": [
+   "commons",
+   [
+    "File:Table isotopes en.svg",
+    "search:table of nuclides chart"
+   ]
+  ],
+  "file": "/learning/img/nuclear/L1.webp",
+  "w": 683,
+  "h": 900,
+  "title": "File:Table isotopes en.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Table_of_nuclides_(mul).svg",
+  "artist": "Table of nuclides fr.svg: Napy1kenobi derivative work: Sjlegg (talk)",
+  "license": "CC BY-SA 3.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "kind": "Wikimedia Commons"
+ },
+ "nuclear:L2": {
+  "spec": [
+   "capture",
+   "/science/matter/nuclear/Nuclear_Atlas.html",
+   null
+  ],
+  "file": "/learning/img/nuclear/L2.webp",
+  "w": 720,
+  "h": 454,
+  "title": "Hive Academy lesson capture",
+  "page": "/science/matter/nuclear/Nuclear_Atlas.html",
+  "artist": "Codex Hive Labs (capture of this lesson's own 3D view)",
+  "license": "© Codex Hive Labs",
+  "licurl": "",
+  "kind": "Lesson capture"
+ },
+ "nuclear:L3": {
+  "spec": [
+   "commons",
+   [
+    "File:Binding energy curve - common isotopes.svg",
+    "search:binding energy per nucleon curve"
+   ]
+  ],
+  "file": "/learning/img/nuclear/L3.webp",
+  "w": 720,
+  "h": 473,
+  "title": "File:Binding energy curve - common isotopes.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Binding_energy_curve_-_common_isotopes.svg",
+  "artist": "Fastfission",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "nuclear:L4": {
+  "spec": [
+   "commons",
+   [
+    "File:Deuterium-tritium fusion.svg",
+    "search:deuterium tritium fusion diagram"
+   ]
+  ],
+  "file": "/learning/img/nuclear/L4.webp",
+  "w": 720,
+  "h": 864,
+  "title": "File:Deuterium-tritium fusion.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Deuterium-tritium_fusion.svg",
+  "artist": "Wykis (talk · contribs)",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "nuclear:L5": {
+  "spec": [
+   "commons",
+   [
+    "File:NIF target chamber.jpg",
+    "File:National Ignition Facility target chamber.jpg",
+    "search:National Ignition Facility target chamber"
+   ]
+  ],
+  "file": "/learning/img/nuclear/L5.webp",
+  "w": 720,
+  "h": 423,
+  "title": "File:Worker inside the target chamber of the National Ignition Facility.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Worker_inside_the_target_chamber_of_the_National_Ignition_Facility.jpg",
+  "artist": "Lawrence Livermore National Security",
+  "license": "CC BY-SA 3.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "kind": "Wikimedia Commons"
+ },
+ "particle:L0": {
+  "spec": [
+   "commons",
+   [
+    "File:CERN LHC Tunnel1.jpg",
+    "search:LHC tunnel CERN"
+   ]
+  ],
+  "file": "/learning/img/particle/L0.webp",
+  "w": 720,
+  "h": 540,
+  "title": "File:CERN LHC Tunnel1.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:CERN_LHC_Tunnel1.jpg",
+  "artist": "Julian Herzog (Website)",
+  "license": "CC BY-SA 3.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "kind": "Wikimedia Commons"
+ },
+ "particle:L1": {
+  "spec": [
+   "commons",
+   [
+    "File:Quark structure proton.svg",
+    "search:quark structure proton"
+   ]
+  ],
+  "file": "/learning/img/particle/L1.webp",
+  "w": 720,
+  "h": 745,
+  "title": "File:Quark structure proton.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Quark_structure_proton.svg",
+  "artist": "Arpad Horvath",
+  "license": "CC BY-SA 2.5",
+  "licurl": "https://creativecommons.org/licenses/by-sa/2.5",
+  "kind": "Wikimedia Commons"
+ },
+ "particle:L2": {
+  "spec": [
+   "capture",
+   "/science/matter/particle/Particle_Atlas.html",
+   null
+  ],
+  "file": "/learning/img/particle/L2.webp",
+  "w": 720,
+  "h": 390,
+  "title": "Hive Academy lesson capture",
+  "page": "/science/matter/particle/Particle_Atlas.html",
+  "artist": "Codex Hive Labs (capture of this lesson's own 3D view)",
+  "license": "© Codex Hive Labs",
+  "licurl": "",
+  "kind": "Lesson capture"
+ },
+ "particle:L3": {
+  "spec": [
+   "commons",
+   [
+    "File:Standard Model of Elementary Particles.svg",
+    "search:Standard Model elementary particles chart"
+   ]
+  ],
+  "file": "/learning/img/particle/L3.webp",
+  "w": 720,
+  "h": 689,
+  "title": "File:Standard Model of Elementary Particles.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Standard_Model_of_Elementary_Particles.svg",
+  "artist": "Cush",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "particle:L4": {
+  "spec": [
+   "commons",
+   [
+    "File:Beta Negative Decay.svg",
+    "search:beta decay Feynman diagram"
+   ]
+  ],
+  "file": "/learning/img/particle/L4.webp",
+  "w": 720,
+  "h": 720,
+  "title": "File:Beta Negative Decay.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Beta_Negative_Decay.svg",
+  "artist": "Joel Holdsworth (Joelholdsworth)",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "particle:L5": {
+  "spec": [
+   "commons",
+   [
+    "File:CERN-bubble-chamber.jpg",
+    "File:Bubble chamber tracks.jpg",
+    "search:bubble chamber particle tracks photograph"
+   ]
+  ],
+  "file": "/learning/img/particle/L5.webp",
+  "w": 720,
+  "h": 864,
+  "title": "File:Lorentz force on charged particles in bubble chamber - HD.6D.635 (12000265314).svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Lorentz_force_on_charged_particles_in_bubble_chamber_-_HD.6D.635_(12000265314).svg",
+  "artist": "Ponor",
+  "license": "CC BY-SA 4.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "kind": "Wikimedia Commons"
+ },
+ "hl3:L0": {
+  "spec": [
+   "commons",
+   [
+    "File:Plasma-lamp 2.jpg",
+    "File:Plasma globe 60th.jpg",
+    "search:plasma globe lamp"
+   ]
+  ],
+  "file": "/learning/img/hl3/L0.webp",
+  "w": 720,
+  "h": 729,
+  "title": "File:Plasma-lamp 2.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Plasma-lamp_2.jpg",
+  "artist": "Luc Viatour",
+  "license": "CC BY-SA 3.0",
+  "licurl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "kind": "Wikimedia Commons"
+ },
+ "hl3:L1": {
+  "spec": [
+   "commons",
+   [
+    "File:Tokamak fields lg.png",
+    "File:Tokamak (scheme).png",
+    "search:tokamak magnetic field coils diagram"
+   ]
+  ],
+  "file": "/learning/img/hl3/L1.webp",
+  "w": 246,
+  "h": 450,
+  "title": "File:Tokamak fields lg.png",
+  "page": "https://commons.wikimedia.org/wiki/File:Tokamak_fields_lg.png",
+  "artist": "http://www.fusionscience.org/technical/ASslides/ASslides.html",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "hl3:L2": {
+  "spec": [
+   "capture",
+   "/science/matter/research/HL3_Explorer.html",
+   null
+  ],
+  "file": "/learning/img/hl3/L2.webp",
+  "w": 720,
+  "h": 390,
+  "title": "Hive Academy lesson capture",
+  "page": "/science/matter/research/HL3_Explorer.html",
+  "artist": "Codex Hive Labs (capture of this lesson's own 3D view)",
+  "license": "© Codex Hive Labs",
+  "licurl": "",
+  "kind": "Lesson capture"
+ },
+ "hl3:L3": {
+  "spec": [
+   "commons",
+   [
+    "File:Tokamak magnetic surfaces.svg",
+    "File:Diverted tokamak plasma cross-section.svg",
+    "search:tokamak divertor X-point flux surfaces cross section"
+   ]
+  ],
+  "file": "/learning/img/hl3/L3.webp",
+  "w": 720,
+  "h": 830,
+  "title": "File:DEMO fusion reactor Bfield surfaces.png",
+  "page": "https://commons.wikimedia.org/wiki/File:DEMO_fusion_reactor_Bfield_surfaces.png",
+  "artist": "G. Federici et al.",
+  "license": "CC BY 3.0",
+  "licurl": "https://creativecommons.org/licenses/by/3.0",
+  "kind": "Wikimedia Commons"
+ },
+ "hl3:L5": {
+  "spec": [
+   "commons",
+   [
+    "File:ITER Tokamak and Plant Systems (2016) (41783636452).jpg",
+    "search:ITER tokamak cutaway",
+    "search:tokamak vacuum vessel photograph"
+   ]
+  ],
+  "file": "/learning/img/hl3/L5.webp",
+  "w": 720,
+  "h": 352,
+  "title": "File:ITER Tokamak and Plant Systems (2016) (41783636452).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:ITER_Tokamak_and_Plant_Systems_(2016)_(41783636452).jpg",
+  "artist": "Oak Ridge National Laboratory",
+  "license": "CC BY 2.0",
+  "licurl": "https://creativecommons.org/licenses/by/2.0",
+  "kind": "Wikimedia Commons"
+ },
+ "cellular-atlas:L0": {
+  "spec": [
+   "commons",
+   [
+    "File:Onion cells 2.jpg",
+    "File:Allium cepa epidermis cells.jpg",
+    "search:onion epidermis cells microscope"
+   ]
+  ],
+  "file": "/learning/img/cellular-atlas/L0.webp",
+  "w": 720,
+  "h": 540,
+  "title": "File:Onion Epidermis Cells W.M. 40x - 276.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Onion_Epidermis_Cells_W.M._40x_-_276.jpg",
+  "artist": "loganrickert",
+  "license": "CC BY 2.0",
+  "licurl": "https://creativecommons.org/licenses/by/2.0",
+  "kind": "Wikimedia Commons"
+ },
+ "cellular-atlas:L1": {
+  "spec": [
+   "commons",
+   [
+    "File:Average prokaryote cell- en.svg",
+    "search:prokaryote cell diagram english"
+   ]
+  ],
+  "file": "/learning/img/cellular-atlas/L1.webp",
+  "w": 720,
+  "h": 432,
+  "title": "File:Average prokaryote cell- en.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Average_prokaryote_cell-_en.svg",
+  "artist": "Mariana Ruiz Villarreal, LadyofHats",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "cellular-atlas:L2": {
+  "spec": [
+   "capture",
+   "/science/biology/",
+   null
+  ],
+  "file": "/learning/img/cellular-atlas/L2.webp",
+  "w": 720,
+  "h": 486,
+  "title": "Hive Academy lesson capture",
+  "page": "/science/biology/",
+  "artist": "Codex Hive Labs (capture of this lesson's own 3D view)",
+  "license": "© Codex Hive Labs",
+  "licurl": "",
+  "kind": "Lesson capture"
+ },
+ "cellular-atlas:L3": {
+  "spec": [
+   "commons",
+   [
+    "File:Animal cell structure en.svg",
+    "search:animal cell structure diagram english"
+   ]
+  ],
+  "file": "/learning/img/cellular-atlas/L3.webp",
+  "w": 720,
+  "h": 482,
+  "title": "File:Animal cell structure en.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Animal_cell_structure_en.svg",
+  "artist": "LadyofHats (Mariana Ruiz)",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "cellular-atlas:L4": {
+  "spec": [
+   "commons",
+   [
+    "File:Michaelis Menten curve 2.svg",
+    "search:Michaelis Menten saturation curve"
+   ]
+  ],
+  "file": "/learning/img/cellular-atlas/L4.webp",
+  "w": 720,
+  "h": 308,
+  "title": "File:Michaelis Menten curve 2.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Michaelis_Menten_curve_2.svg",
+  "artist": "Thomas Shafee",
+  "license": "CC BY 4.0",
+  "licurl": "https://creativecommons.org/licenses/by/4.0",
+  "kind": "Wikimedia Commons"
+ },
+ "cellular-atlas:L5": {
+  "spec": [
+   "commons",
+   [
+    "File:FluorescentCells.jpg",
+    "search:fluorescent cells microscopy"
+   ]
+  ],
+  "file": "/learning/img/cellular-atlas/L5.webp",
+  "w": 512,
+  "h": 512,
+  "title": "File:FluorescentCells.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:FluorescentCells.jpg",
+  "artist": "http://rsb.info.nih.gov/ij/images/",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "genetics-atlas:L0": {
+  "spec": [
+   "commons",
+   [
+    "File:White Cat Nursing Four Kittens HQ.jpg"
+   ]
+  ],
+  "file": "/learning/img/genetics-atlas/L0.webp",
+  "w": 720,
+  "h": 490,
+  "title": "File:White Cat Nursing Four Kittens HQ.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:White_Cat_Nursing_Four_Kittens_HQ.jpg",
+  "artist": "See source page",
+  "license": "CC BY-SA 3.0",
+  "licurl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "kind": "Wikimedia Commons"
+ },
+ "genetics-atlas:L1": {
+  "spec": [
+   "commons",
+   [
+    "File:Genetic code.svg",
+    "File:RNA-codon.svg",
+    "search:messenger RNA codon diagram"
+   ]
+  ],
+  "file": "/learning/img/genetics-atlas/L1.webp",
+  "w": 720,
+  "h": 274,
+  "title": "File:Genetic code.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Genetic_code.svg",
+  "artist": "Madprime",
+  "license": "CC BY-SA 3.0",
+  "licurl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "kind": "Wikimedia Commons"
+ },
+ "genetics-atlas:L2": {
+  "spec": [
+   "capture",
+   "/science/biology/genetics/",
+   null
+  ],
+  "file": "/learning/img/genetics-atlas/L2.webp",
+  "w": 720,
+  "h": 449,
+  "title": "Hive Academy lesson capture",
+  "page": "/science/biology/genetics/",
+  "artist": "Codex Hive Labs (capture of this lesson's own 3D view)",
+  "license": "© Codex Hive Labs",
+  "licurl": "",
+  "kind": "Lesson capture"
+ },
+ "genetics-atlas:L3": {
+  "spec": [
+   "commons",
+   [
+    "File:Punnett square mendel flowers.svg",
+    "search:Punnett square Mendel flowers"
+   ]
+  ],
+  "file": "/learning/img/genetics-atlas/L3.webp",
+  "w": 720,
+  "h": 720,
+  "title": "File:Punnett square mendel flowers.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Punnett_square_mendel_flowers.svg",
+  "artist": "Madprime",
+  "license": "CC BY-SA 3.0",
+  "licurl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "kind": "Wikimedia Commons"
+ },
+ "genetics-atlas:L4": {
+  "spec": [
+   "commons",
+   [
+    "File:DNA Structure+Key+Labelled.pn NoBB.png",
+    "search:DNA structure labelled diagram"
+   ]
+  ],
+  "file": "/learning/img/genetics-atlas/L4.webp",
+  "w": 720,
+  "h": 714,
+  "title": "File:DNA Structure+Key+Labelled.pn NoBB.png",
+  "page": "https://commons.wikimedia.org/wiki/File:DNA_Structure%2BKey%2BLabelled.pn_NoBB.png",
+  "artist": "Zephyris",
+  "license": "CC BY-SA 3.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "kind": "Wikimedia Commons"
+ },
+ "genetics-atlas:L5": {
+  "spec": [
+   "commons",
+   [
+    "File:DNA sequence.svg",
+    "File:Sanger-sequencing.svg",
+    "search:DNA sequencing chromatogram"
+   ]
+  ],
+  "file": "/learning/img/genetics-atlas/L5.webp",
+  "w": 720,
+  "h": 467,
+  "title": "File:DNA sequence.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:DNA_sequence.svg",
+  "artist": "Sjef",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "dna-double-helix:L0": {
+  "spec": [
+   "commons",
+   [
+    "File:Spiral staircase.jpg",
+    "search:spiral staircase from above"
+   ]
+  ],
+  "file": "/learning/img/dna-double-helix/L0.webp",
+  "w": 720,
+  "h": 540,
+  "title": "File:Spiral staircase.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:ITC_Miskolc,_Spiral_staircase.jpg",
+  "artist": "Darnyi Zsóka",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "dna-double-helix:L1": {
+  "spec": [
+   "commons",
+   [
+    "File:DNA chemical structure.svg",
+    "search:DNA chemical structure diagram"
+   ]
+  ],
+  "file": "/learning/img/dna-double-helix/L1.webp",
+  "w": 720,
+  "h": 840,
+  "title": "File:DNA chemical structure.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:DNA_chemical_structure.svg",
+  "artist": "Madprime (talk · contribs)",
+  "license": "CC BY-SA 3.0",
+  "licurl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "kind": "Wikimedia Commons"
+ },
+ "dna-double-helix:L2": {
+  "spec": [
+   "capture",
+   "/science/biology/genetics/dna/",
+   null
+  ],
+  "file": "/learning/img/dna-double-helix/L2.webp",
+  "w": 720,
+  "h": 423,
+  "title": "Hive Academy lesson capture",
+  "page": "/science/biology/genetics/dna/",
+  "artist": "Codex Hive Labs (capture of this lesson's own 3D view)",
+  "license": "© Codex Hive Labs",
+  "licurl": "",
+  "kind": "Lesson capture"
+ },
+ "dna-double-helix:L3": {
+  "spec": [
+   "commons",
+   [
+    "File:Base pair GC.svg",
+    "File:GC DNA base pair.svg",
+    "search:guanine cytosine base pair hydrogen bonds"
+   ]
+  ],
+  "file": "/learning/img/dna-double-helix/L3.webp",
+  "w": 720,
+  "h": 429,
+  "title": "File:Base pair GC.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Base_pair_GC.svg",
+  "artist": "Yikrazuul",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "dna-double-helix:L4": {
+  "spec": [
+   "commons",
+   [
+    "File:DNA orbit animated static thumb.png",
+    "File:A-DNA, B-DNA and Z-DNA.png",
+    "search:B-DNA major minor groove model"
+   ]
+  ],
+  "file": "/learning/img/dna-double-helix/L4.webp",
+  "w": 233,
+  "h": 433,
+  "title": "File:DNA orbit animated static thumb.png",
+  "page": "https://commons.wikimedia.org/wiki/File:DNA_orbit_animated_static_thumb.png",
+  "artist": "84user adapting file originally uploaded by Richard Wheeler (Zephyris) at en.wikipedia",
+  "license": "CC BY-SA 3.0",
+  "licurl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "kind": "Wikimedia Commons"
+ },
+ "dna-double-helix:L5": {
+  "spec": [
+   "commons",
+   [
+    "File:1BNA.png",
+    "File:1bna.png",
+    "search:1BNA DNA dodecamer structure"
+   ]
+  ],
+  "file": "/learning/img/dna-double-helix/L5.webp",
+  "w": 720,
+  "h": 710,
+  "title": "File:1bna naba ribbon v.png",
+  "page": "https://commons.wikimedia.org/wiki/File:1bna_naba_ribbon_v.png",
+  "artist": "Dcrjsr",
+  "license": "CC BY 3.0",
+  "licurl": "https://creativecommons.org/licenses/by/3.0",
+  "kind": "Wikimedia Commons"
+ },
+ "protein-architecture:L0": {
+  "spec": [
+   "commons",
+   [
+    "File:Spider web Luc Viatour.jpg",
+    "search:spider web dew"
+   ]
+  ],
+  "file": "/learning/img/protein-architecture/L0.webp",
+  "w": 720,
+  "h": 541,
+  "title": "File:Spider web Luc Viatour.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Spider_web_Luc_Viatour.jpg",
+  "artist": "Luc Viatour",
+  "license": "CC BY-SA 3.0",
+  "licurl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "kind": "Wikimedia Commons"
+ },
+ "protein-architecture:L1": {
+  "spec": [
+   "commons",
+   [
+    "File:Main protein structure levels en.svg",
+    "search:protein structure levels primary secondary tertiary quaternary"
+   ]
+  ],
+  "file": "/learning/img/protein-architecture/L1.webp",
+  "w": 516,
+  "h": 900,
+  "title": "File:Main protein structure levels en.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Main_protein_structure_levels_en.svg",
+  "artist": "LadyofHats",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "protein-architecture:L2": {
+  "spec": [
+   "capture",
+   "/science/biology/proteins/",
+   null
+  ],
+  "file": "/learning/img/protein-architecture/L2.webp",
+  "w": 720,
+  "h": 423,
+  "title": "Hive Academy lesson capture",
+  "page": "/science/biology/proteins/",
+  "artist": "Codex Hive Labs (capture of this lesson's own 3D view)",
+  "license": "© Codex Hive Labs",
+  "licurl": "",
+  "kind": "Lesson capture"
+ },
+ "protein-architecture:L3": {
+  "spec": [
+   "commons",
+   [
+    "File:Myoglobin.png",
+    "search:myoglobin structure ribbon"
+   ]
+  ],
+  "file": "/learning/img/protein-architecture/L3.webp",
+  "w": 720,
+  "h": 729,
+  "title": "File:Myoglobin.png",
+  "page": "https://commons.wikimedia.org/wiki/File:Myoglobin.png",
+  "artist": "→AzaToth",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "protein-architecture:L4": {
+  "spec": [
+   "commons",
+   [
+    "File:Folding funnel schematic.svg",
+    "File:Folding funnel.svg",
+    "search:protein folding energy funnel"
+   ]
+  ],
+  "file": "/learning/img/protein-architecture/L4.webp",
+  "w": 720,
+  "h": 747,
+  "title": "File:Folding funnel schematic.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Folding_funnel_schematic.svg",
+  "artist": "Thomas Splettstoesser (www.scistyle.com)",
+  "license": "CC BY-SA 3.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "kind": "Wikimedia Commons"
+ },
+ "protein-architecture:L5": {
+  "spec": [
+   "commons",
+   [
+    "File:Cryo-electron microscope.jpg",
+    "File:Titan Krios.jpg",
+    "search:cryo electron microscope Titan Krios"
+   ]
+  ],
+  "file": "/learning/img/protein-architecture/L5.webp",
+  "w": 600,
+  "h": 900,
+  "title": "File:Titan Krios University of Leeds.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Titan_Krios_University_of_Leeds.jpg",
+  "artist": "Hiramano92",
+  "license": "CC BY-SA 4.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "kind": "Wikimedia Commons"
+ },
+ "cellular-metabolism:L0": {
+  "spec": [
+   "commons",
+   [
+    "File:Runners in a race, Vieux-Limoilou.jpg"
+   ]
+  ],
+  "file": "/learning/img/cellular-metabolism/L0.webp",
+  "w": 720,
+  "h": 492,
+  "title": "File:Runners in a race, Vieux-Limoilou.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Runners_in_a_race,_Vieux-Limoilou.jpg",
+  "artist": "Wilfredo Rodríguez (Wilfredor)",
+  "license": "CC0",
+  "licurl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "kind": "Wikimedia Commons"
+ },
+ "cellular-metabolism:L1": {
+  "spec": [
+   "commons",
+   [
+    "File:Adenosintriphosphat protoniert.svg",
+    "File:ATP structure.svg",
+    "search:ATP molecule structure"
+   ]
+  ],
+  "file": "/learning/img/cellular-metabolism/L1.webp",
+  "w": 720,
+  "h": 355,
+  "title": "File:Adenosintriphosphat protoniert.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Adenosintriphosphat_protoniert.svg",
+  "artist": "NEUROtiker",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "cellular-metabolism:L2": {
+  "spec": [
+   "capture",
+   "/science/biology/metabolism/",
+   null
+  ],
+  "file": "/learning/img/cellular-metabolism/L2.webp",
+  "w": 720,
+  "h": 423,
+  "title": "Hive Academy lesson capture",
+  "page": "/science/biology/metabolism/",
+  "artist": "Codex Hive Labs (capture of this lesson's own 3D view)",
+  "license": "© Codex Hive Labs",
+  "licurl": "",
+  "kind": "Lesson capture"
+ },
+ "cellular-metabolism:L3": {
+  "spec": [
+   "commons",
+   [
+    "File:CellRespiration.svg",
+    "search:cellular respiration diagram glycolysis Krebs electron transport"
+   ]
+  ],
+  "file": "/learning/img/cellular-metabolism/L3.webp",
+  "w": 720,
+  "h": 509,
+  "title": "File:CellRespiration.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:CellRespiration.svg",
+  "artist": "RegisFrey",
+  "license": "CC BY-SA 3.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "kind": "Wikimedia Commons"
+ },
+ "cellular-metabolism:L4": {
+  "spec": [
+   "commons",
+   [
+    "File:ATP-Synthase.svg",
+    "File:Atp synthase.PNG",
+    "search:ATP synthase structure diagram"
+   ]
+  ],
+  "file": "/learning/img/cellular-metabolism/L4.webp",
+  "w": 515,
+  "h": 900,
+  "title": "File:ATP-Synthase.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:ATP-Synthase.svg",
+  "artist": "Mitochondriale_Elektronentransportkette.svg: Klaus Hoffmeier derivative work: Matt (talk)",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "cellular-metabolism:L5": {
+  "spec": [
+   "commons",
+   [
+    "File:Mitochondria, mammalian lung - TEM.jpg",
+    "search:mitochondria electron micrograph"
+   ]
+  ],
+  "file": "/learning/img/cellular-metabolism/L5.webp",
+  "w": 640,
+  "h": 480,
+  "title": "File:Mitochondria, mammalian lung - TEM.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Mitochondria,_mammalian_lung_-_TEM.jpg",
+  "artist": "Louisa Howard",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "cellular-development:L0": {
+  "spec": [
+   "commons",
+   [
+    "File:Frog eggs.jpg",
+    "File:Frogspawn.jpg",
+    "search:frogspawn frog eggs"
+   ]
+  ],
+  "file": "/learning/img/cellular-development/L0.webp",
+  "w": 720,
+  "h": 480,
+  "title": "File:Frog eggs.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Frog_eggs.jpg",
+  "artist": "Geoff Gallice from Gainesville, FL, USA",
+  "license": "CC BY 2.0",
+  "licurl": "https://creativecommons.org/licenses/by/2.0",
+  "kind": "Wikimedia Commons"
+ },
+ "cellular-development:L1": {
+  "spec": [
+   "commons",
+   [
+    "File:Mitosis Stages.svg",
+    "File:Major events in mitosis.svg",
+    "search:mitosis stages diagram"
+   ]
+  ],
+  "file": "/learning/img/cellular-development/L1.webp",
+  "w": 720,
+  "h": 125,
+  "title": "File:Mitosis Stages.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Mitosis_Stages.svg",
+  "artist": "Ali Zifan",
+  "license": "CC BY-SA 4.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "kind": "Wikimedia Commons"
+ },
+ "cellular-development:L2": {
+  "spec": [
+   "capture",
+   "/science/biology/development/",
+   null
+  ],
+  "file": "/learning/img/cellular-development/L2.webp",
+  "w": 720,
+  "h": 423,
+  "title": "Hive Academy lesson capture",
+  "page": "/science/biology/development/",
+  "artist": "Codex Hive Labs (capture of this lesson's own 3D view)",
+  "license": "© Codex Hive Labs",
+  "licurl": "",
+  "kind": "Lesson capture"
+ },
+ "cellular-development:L3": {
+  "spec": [
+   "commons",
+   [
+    "File:Meselson-stahl experiment diagram en.svg",
+    "search:Meselson Stahl experiment diagram"
+   ]
+  ],
+  "file": "/learning/img/cellular-development/L3.webp",
+  "w": 720,
+  "h": 622,
+  "title": "File:Meselson-stahl experiment diagram en.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Meselson-stahl_experiment_diagram_en.svg",
+  "artist": "LadyofHats",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "cellular-development:L4": {
+  "spec": [
+   "commons",
+   [
+    "File:Morgan crossover 1.jpg",
+    "File:Chromosomal Recombination.svg",
+    "search:crossing over chromosomes diagram"
+   ]
+  ],
+  "file": "/learning/img/cellular-development/L4.webp",
+  "w": 720,
+  "h": 558,
+  "title": "File:Morgan crossover 1.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Morgan_crossover_1.jpg",
+  "artist": "See source page",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "cellular-development:L5": {
+  "spec": [
+   "commons",
+   [
+    "File:Mitosis (261 13) Pressed; root meristem of onion (cells in prophase, metaphase, anaphase, telophase).jpg",
+    "search:onion root tip mitosis micrograph"
+   ]
+  ],
+  "file": "/learning/img/cellular-development/L5.webp",
+  "w": 720,
+  "h": 460,
+  "title": "File:Mitosis (261 13) Pressed; root meristem of onion (cells in prophase, metaphase, anaphase, telophase).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Mitosis_(261_13)_Pressed;_root_meristem_of_onion_(cells_in_prophase,_metaphase,_anaphase,_telophase).jpg",
+  "artist": "Doc. RNDr. Josef Reischig, CSc.",
+  "license": "CC BY-SA 3.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "kind": "Wikimedia Commons"
+ },
+ "hl3:L4": {
+  "spec": [
+   "commons",
+   [
+    "File:Alcator C-Mod Tokamak Interior.jpg"
+   ]
+  ],
+  "file": "/learning/img/hl3/L4.webp",
+  "w": 720,
+  "h": 532,
+  "title": "File:Alcator C-Mod Tokamak Interior.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Alcator_C-Mod_Tokamak_Interior.jpg",
+  "artist": "Mike Garrett",
+  "license": "CC BY 3.0",
+  "licurl": "https://creativecommons.org/licenses/by/3.0",
+  "kind": "Wikimedia Commons"
+ },
+ "times:L0": {
+  "spec": [
+   "commons",
+   [
+    "File:Eggs in carton.jpg",
+    "File:Twelve eggs in a carton.jpg",
+    "search:dozen eggs carton"
+   ]
+  ],
+  "file": "/learning/img/times/L0.webp",
+  "w": 720,
+  "h": 540,
+  "title": "File:Eggs in carton.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Eggs_in_carton.jpg",
+  "artist": "Schnee (User:Schneelocke)",
+  "license": "CC BY-SA 3.0",
+  "licurl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "kind": "Wikimedia Commons"
+ },
+ "times:L1": {
+  "spec": [
+   "commons",
+   [
+    "File:Abacus 6.png",
+    "File:Chinese-abacus.jpg",
+    "search:abacus beads counting"
+   ]
+  ],
+  "file": "/learning/img/times/L1.webp",
+  "w": 247,
+  "h": 145,
+  "title": "File:Abacus 6.png",
+  "page": "https://commons.wikimedia.org/wiki/File:Abacus_6.png",
+  "artist": "Encyclopædia Britannica",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "times:L2": {
+  "spec": [
+   "capture",
+   "/math/times-tables/",
+   null
+  ],
+  "file": "/learning/img/times/L2.webp",
+  "w": 720,
+  "h": 450,
+  "title": "Hive Academy lesson capture",
+  "page": "/math/times-tables/",
+  "artist": "Codex Hive Labs (capture of this lesson's own 3D view)",
+  "license": "© Codex Hive Labs",
+  "licurl": "",
+  "kind": "Lesson capture"
+ },
+ "times:L4": {
+  "spec": [
+   "commons",
+   [
+    "File:Sieve of Eratosthenes animation.gif",
+    "File:Sieve of Eratosthenes animation.svg",
+    "search:Sieve of Eratosthenes"
+   ]
+  ],
+  "file": "/learning/img/times/L4.webp",
+  "w": 445,
+  "h": 369,
+  "title": "File:Sieve of Eratosthenes animation.gif",
+  "page": "https://commons.wikimedia.org/wiki/File:Sieve_of_Eratosthenes_animation.gif",
+  "artist": "SKopp at German Wikipedia",
+  "license": "CC BY-SA 3.0",
+  "licurl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "kind": "Wikimedia Commons"
+ },
+ "times:L5": {
+  "spec": [
+   "commons",
+   [
+    "File:Multiplication Table Square Numbers Diagonal.svg",
+    "File:Square number 16 as sum of gnomons.svg",
+    "search:square numbers dot pattern"
+   ]
+  ],
+  "file": "/learning/img/times/L5.webp",
+  "w": 720,
+  "h": 720,
+  "title": "File:Square number 16 as sum of gnomons.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Square_number_16_as_sum_of_gnomons.svg",
+  "artist": "Stefan Friedrich Birkner",
+  "license": "CC BY-SA 3.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "kind": "Wikimedia Commons"
+ },
+ "ratios:L0": {
+  "spec": [
+   "commons",
+   [
+    "File:Lemonade.jpg",
+    "File:Glass of lemonade.jpg",
+    "search:glass of lemonade"
+   ]
+  ],
+  "file": "/learning/img/ratios/L0.webp",
+  "w": 617,
+  "h": 900,
+  "title": "File:Lemonade.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Lemonade.jpg",
+  "artist": "Sam Howzit",
+  "license": "CC BY 2.0",
+  "licurl": "https://creativecommons.org/licenses/by/2.0",
+  "kind": "Wikimedia Commons"
+ },
+ "ratios:L1": {
+  "spec": [
+   "commons",
+   [
+    "File:Measuring cups.jpg",
+    "search:measuring cups kitchen"
+   ]
+  ],
+  "file": "/learning/img/ratios/L1.webp",
+  "w": 720,
+  "h": 540,
+  "title": "File:Measuring Cups.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Measuring_Cups.jpg",
+  "artist": "Estabiano",
+  "license": "CC0",
+  "licurl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "kind": "Wikimedia Commons"
+ },
+ "ratios:L2": {
+  "spec": [
+   "capture",
+   "/math/ratios/",
+   null
+  ],
+  "file": "/learning/img/ratios/L2.webp",
+  "w": 720,
+  "h": 450,
+  "title": "Hive Academy lesson capture",
+  "page": "/math/ratios/",
+  "artist": "Codex Hive Labs (capture of this lesson's own 3D view)",
+  "license": "© Codex Hive Labs",
+  "licurl": "",
+  "kind": "Lesson capture"
+ },
+ "ratios:L3": {
+  "spec": [
+   "local",
+   "/workspace/academy-stages-audit/diagrams/ratios-L3.png"
+  ],
+  "file": "/learning/img/ratios/L3.webp",
+  "w": 704,
+  "h": 396,
+  "title": "Hive Academy diagram",
+  "page": "/learning/img/ratios/L3.webp",
+  "artist": "Codex Hive Labs (diagram drawn for this guide)",
+  "license": "© Codex Hive Labs",
+  "licurl": "",
+  "kind": "Diagram"
+ },
+ "ratios:L4": {
+  "spec": [
+   "local",
+   "/workspace/academy-stages-audit/diagrams/ratios-L4.png"
+  ],
+  "file": "/learning/img/ratios/L4.webp",
+  "w": 704,
+  "h": 484,
+  "title": "Hive Academy diagram",
+  "page": "/learning/img/ratios/L4.webp",
+  "artist": "Codex Hive Labs (diagram drawn for this guide)",
+  "license": "© Codex Hive Labs",
+  "licurl": "",
+  "kind": "Diagram"
+ },
+ "ratios:L5": {
+  "spec": [
+   "commons",
+   [
+    "File:Golden ratio line.svg",
+    "search:golden ratio line segment"
+   ]
+  ],
+  "file": "/learning/img/ratios/L5.webp",
+  "w": 720,
+  "h": 416,
+  "title": "File:Golden ratio line.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Golden_ratio_line.svg",
+  "artist": "Traced by Stannered",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "balance:L0": {
+  "spec": [
+   "commons",
+   [
+    "File:Balance scale IMGP9755.jpg",
+    "File:Balance à tabac 1850.JPG",
+    "search:balance scale two pans"
+   ]
+  ],
+  "file": "/learning/img/balance/L0.webp",
+  "w": 720,
+  "h": 484,
+  "title": "File:Balance scale IMGP9755.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Balance_scale_IMGP9755.jpg",
+  "artist": "Nikodem Nijaki",
+  "license": "CC BY-SA 3.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "kind": "Wikimedia Commons"
+ },
+ "balance:L1": {
+  "spec": [
+   "commons",
+   [
+    "File:Equals sign in Recorde, The Whetstone of Witte, 1557.jpg",
+    "File:First Equation Ever.png",
+    "search:Recorde Whetstone of Witte equals sign"
+   ]
+  ],
+  "file": "/learning/img/balance/L1.webp",
+  "w": 720,
+  "h": 76,
+  "title": "File:First Equation Ever.png",
+  "page": "https://commons.wikimedia.org/wiki/File:First_Equation_Ever.png",
+  "artist": "Robert Recorde",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "balance:L2": {
+  "spec": [
+   "capture",
+   "/math/balance/",
+   null
+  ],
+  "file": "/learning/img/balance/L2.webp",
+  "w": 520,
+  "h": 371,
+  "title": "Hive Academy lesson capture",
+  "page": "/math/balance/",
+  "artist": "Codex Hive Labs (capture of this lesson's own 3D view)",
+  "license": "© Codex Hive Labs",
+  "licurl": "",
+  "kind": "Lesson capture"
+ },
+ "balance:L3": {
+  "spec": [
+   "commons",
+   [
+    "File:Al-Kitāb al-muḫtaṣar fī ḥisāb al-ğabr wa-l-muqābala.jpg",
+    "search:al-Khwarizmi algebra manuscript page"
+   ]
+  ],
+  "file": "/learning/img/balance/L3.webp",
+  "w": 720,
+  "h": 520,
+  "title": "File:Bodleian MS. Huntington 214 roll332 frame36.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Bodleian_MS._Huntington_214_roll332_frame36.jpg",
+  "artist": "Muḥammad ibn Musa al-Khwarizmi",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "balance:L4": {
+  "spec": [
+   "commons",
+   [
+    "File:Intersecting Lines.svg",
+    "File:Linear equations intersection.svg",
+    "search:two lines intersecting graph solution"
+   ]
+  ],
+  "file": "/learning/img/balance/L4.webp",
+  "w": 720,
+  "h": 720,
+  "title": "File:Intersecting Lines.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Intersecting_Lines.svg",
+  "artist": "Jim.belk",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "balance:L5": {
+  "spec": [
+   "commons",
+   [
+    "File:Parallel lines graph.svg",
+    "File:Parallel (PSF).png",
+    "search:parallel lines graph same slope"
+   ]
+  ],
+  "file": "/learning/img/balance/L5.webp",
+  "w": 720,
+  "h": 215,
+  "title": "File:Parallel (PSF).png",
+  "page": "https://commons.wikimedia.org/wiki/File:Parallel_(PSF).png",
+  "artist": "Pearson Scott Foresman",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "graphs:L1": {
+  "spec": [
+   "local",
+   "/workspace/academy-stages-audit/diagrams/graphs-L1.png"
+  ],
+  "file": "/learning/img/graphs/L1.webp",
+  "w": 704,
+  "h": 484,
+  "title": "Hive Academy diagram",
+  "page": "/learning/img/graphs/L1.webp",
+  "artist": "Codex Hive Labs (diagram drawn for this guide)",
+  "license": "© Codex Hive Labs",
+  "licurl": "",
+  "kind": "Diagram"
+ },
+ "graphs:L2": {
+  "spec": [
+   "capture",
+   "/math/graphs/",
+   null
+  ],
+  "file": "/learning/img/graphs/L2.webp",
+  "w": 560,
+  "h": 399,
+  "title": "Hive Academy lesson capture",
+  "page": "/math/graphs/",
+  "artist": "Codex Hive Labs (capture of this lesson's own 3D view)",
+  "license": "© Codex Hive Labs",
+  "licurl": "",
+  "kind": "Lesson capture"
+ },
+ "graphs:L3": {
+  "spec": [
+   "commons",
+   [
+    "File:Slope picture.svg",
+    "File:Wiki slope in 2d.svg",
+    "search:slope rise over run diagram"
+   ]
+  ],
+  "file": "/learning/img/graphs/L3.webp",
+  "w": 685,
+  "h": 900,
+  "title": "File:Slope picture.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Slope_picture.svg",
+  "artist": "Oleg Alexandrov",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "graphs:L4": {
+  "spec": [
+   "local",
+   "/workspace/academy-stages-audit/diagrams/graphs-L4.png"
+  ],
+  "file": "/learning/img/graphs/L4.webp",
+  "w": 704,
+  "h": 484,
+  "title": "Hive Academy diagram",
+  "page": "/learning/img/graphs/L4.webp",
+  "artist": "Codex Hive Labs (diagram drawn for this guide)",
+  "license": "© Codex Hive Labs",
+  "licurl": "",
+  "kind": "Diagram"
+ },
+ "graphs:L5": {
+  "spec": [
+   "commons",
+   [
+    "File:Mauna Loa CO2 monthly mean concentration.svg",
+    "search:Mauna Loa CO2 Keeling curve"
+   ]
+  ],
+  "file": "/learning/img/graphs/L5.webp",
+  "w": 720,
+  "h": 720,
+  "title": "File:Mauna Loa CO2 monthly mean concentration.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Mauna_Loa_CO2_monthly_mean_concentration.svg",
+  "artist": "Oeneis",
+  "license": "CC BY-SA 4.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "kind": "Wikimedia Commons"
+ },
+ "pyramids:L0": {
+  "spec": [
+   "commons",
+   [
+    "File:All Gizah Pyramids.jpg",
+    "search:Giza pyramids"
+   ]
+  ],
+  "file": "/learning/img/pyramids/L0.webp",
+  "w": 720,
+  "h": 478,
+  "title": "File:All Gizah Pyramids.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:All_Gizah_Pyramids.jpg",
+  "artist": "Ricardo Liberato",
+  "license": "CC BY-SA 2.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "kind": "Wikimedia Commons"
+ },
+ "pyramids:L1": {
+  "spec": [
+   "commons",
+   [
+    "File:Great Sphinx of Giza - 20080716a.jpg",
+    "search:Great Sphinx of Giza"
+   ]
+  ],
+  "file": "/learning/img/pyramids/L1.webp",
+  "w": 720,
+  "h": 478,
+  "title": "File:Great Sphinx of Giza - 20080716a.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Great_Sphinx_of_Giza_-_20080716a.jpg",
+  "artist": "Taken by the uploader, w:es:Usuario:Barcex",
+  "license": "CC BY-SA 3.0",
+  "licurl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "kind": "Wikimedia Commons"
+ },
+ "pyramids:L2": {
+  "spec": [
+   "capture",
+   "/history/great-pyramids/",
+   null
+  ],
+  "file": "/learning/img/pyramids/L2.webp",
+  "w": 720,
+  "h": 404,
+  "title": "Hive Academy lesson capture",
+  "page": "/history/great-pyramids/",
+  "artist": "Codex Hive Labs (capture of this lesson's own 3D view)",
+  "license": "© Codex Hive Labs",
+  "licurl": "",
+  "kind": "Lesson capture"
+ },
+ "pyramids:L3": {
+  "spec": [
+   "commons",
+   [
+    "File:Giza pyramid complex (map).svg",
+    "search:Giza plateau map pyramid complex"
+   ]
+  ],
+  "file": "/learning/img/pyramids/L3.webp",
+  "w": 720,
+  "h": 704,
+  "title": "File:Giza pyramid complex (map).svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Giza_pyramid_complex_(map).svg",
+  "artist": "MesserWoland",
+  "license": "CC BY-SA 3.0",
+  "licurl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "kind": "Wikimedia Commons"
+ },
+ "pyramids:L4": {
+  "spec": [
+   "commons",
+   [
+    "File:Great Pyramid Diagram.svg",
+    "File:Cheops pyramid cross section en.svg",
+    "search:Great Pyramid cross section diagram chambers"
+   ]
+  ],
+  "file": "/learning/img/pyramids/L4.webp",
+  "w": 720,
+  "h": 504,
+  "title": "File:Great Pyramid Diagram.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Great_Pyramid_Diagram.svg",
+  "artist": "Jeff Dahl",
+  "license": "CC BY-SA 4.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "kind": "Wikimedia Commons"
+ },
+ "pyramids:L5": {
+  "spec": [
+   "commons",
+   [
+    "File:Kheops-Pyramid.jpg",
+    "File:Great Pyramid of Giza - Pyramid of Khufu.jpg",
+    "search:Pyramid of Khufu close up stone blocks"
+   ]
+  ],
+  "file": "/learning/img/pyramids/L5.webp",
+  "w": 720,
+  "h": 442,
+  "title": "File:Kheops-Pyramid.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Kheops-Pyramid.jpg",
+  "artist": "Nina",
+  "license": "CC BY 2.5",
+  "licurl": "https://creativecommons.org/licenses/by/2.5",
+  "kind": "Wikimedia Commons"
+ },
+ "tabernacle:L1": {
+  "spec": [
+   "commons",
+   [
+    "File:Tabernacle schematic.svg",
+    "File:Tabernacle plan.svg",
+    "search:Tabernacle plan diagram"
+   ]
+  ],
+  "file": "/learning/img/tabernacle/L1.webp",
+  "w": 720,
+  "h": 302,
+  "title": "File:Tabernacle without labels.png",
+  "page": "https://commons.wikimedia.org/wiki/File:Tabernacle_without_labels.png",
+  "artist": "Adik86",
+  "license": "CC BY-SA 3.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "kind": "Wikimedia Commons"
+ },
+ "tabernacle:L2": {
+  "spec": [
+   "capture",
+   "/history/tabernacle/",
+   null
+  ],
+  "file": "/learning/img/tabernacle/L2.webp",
+  "w": 720,
+  "h": 404,
+  "title": "Hive Academy lesson capture",
+  "page": "/history/tabernacle/",
+  "artist": "Codex Hive Labs (capture of this lesson's own 3D view)",
+  "license": "© Codex Hive Labs",
+  "licurl": "",
+  "kind": "Lesson capture"
+ },
+ "tabernacle:L4": {
+  "spec": [
+   "commons",
+   [
+    "File:Egyptian cubit rod.jpg",
+    "File:Cubit rod of Maya.jpg",
+    "search:ancient Egyptian cubit rod"
+   ]
+  ],
+  "file": "/learning/img/tabernacle/L4.webp",
+  "w": 720,
+  "h": 336,
+  "title": "File:Fragment of a Cubit Measuring Rod MET 102083.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fragment_of_a_Cubit_Measuring_Rod_MET_102083.jpg",
+  "artist": "This file was donated to Wikimedia Commons as part of a project by the Metropolitan Museum of Art. See the Image and Data Resources Open Acc",
+  "license": "CC0",
+  "licurl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "kind": "Wikimedia Commons"
+ },
+ "tabernacle:L5": {
+  "spec": [
+   "commons",
+   [
+    "File:Tabernacle (Holman Bible).jpg",
+    "File:Holman The Tabernacle and Camp.jpg",
+    "search:Tabernacle illustration Bible 1890"
+   ]
+  ],
+  "file": "/learning/img/tabernacle/L5.webp",
+  "w": 720,
+  "h": 530,
+  "title": "File:Holman The Tabernacle in the Wilderness.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Holman_The_Tabernacle_in_the_Wilderness.jpg",
+  "artist": "illustrators of the 1890 Holman Bible",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "temple:L0": {
+  "spec": [
+   "commons",
+   [
+    "File:Cedar of Lebanon.jpg",
+    "File:Cedrus libani 001.jpg",
+    "search:cedar of Lebanon tree"
+   ]
+  ],
+  "file": "/learning/img/temple/L0.webp",
+  "w": 548,
+  "h": 900,
+  "title": "File:Cedar of Lebanon.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Cedar_of_Lebanon.jpg",
+  "artist": "Unknown authorUnknown author",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "temple:L1": {
+  "spec": [
+   "commons",
+   [
+    "File:Jerusalem, Solomon's Temple. 009.Holy land photographed. Daniel B. Shepp. 1894.jpg"
+   ]
+  ],
+  "file": "/learning/img/temple/L1.webp",
+  "w": 720,
+  "h": 607,
+  "title": "File:Jerusalem, Solomon's Temple. 009.Holy land photographed. Daniel B. Shepp. 1894.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Jerusalem,_Solomon%27s_Temple._009.Holy_land_photographed._Daniel_B._Shepp._1894.jpg",
+  "artist": "Daniel B. Shepp",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "temple:L2": {
+  "spec": [
+   "capture",
+   "/history/solomons-temple/",
+   null
+  ],
+  "file": "/learning/img/temple/L2.webp",
+  "w": 720,
+  "h": 404,
+  "title": "Hive Academy lesson capture",
+  "page": "/history/solomons-temple/",
+  "artist": "Codex Hive Labs (capture of this lesson's own 3D view)",
+  "license": "© Codex Hive Labs",
+  "licurl": "",
+  "kind": "Lesson capture"
+ },
+ "temple:L3": {
+  "spec": [
+   "commons",
+   [
+    "File:Plan of Solomon's Temple.svg",
+    "File:Solomon's Temple plan.svg",
+    "search:Solomon temple floor plan"
+   ]
+  ],
+  "file": "/learning/img/temple/L3.webp",
+  "w": 720,
+  "h": 496,
+  "title": "File:EB1911 Temple - Ground Plan of Solomon's Temple.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:EB1911_Temple_-_Ground_Plan_of_Solomon%27s_Temple.jpg",
+  "artist": "Archibald Robert Stirling Kennedy",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "temple:L4": {
+  "spec": [
+   "commons",
+   [
+    "File:Molten Sea.jpg",
+    "File:Brazen Sea.jpg",
+    "search:molten sea Solomon bronze basin illustration"
+   ]
+  ],
+  "file": "/learning/img/temple/L4.webp",
+  "w": 341,
+  "h": 202,
+  "title": "File:Molten Sea.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Molten_Sea.jpg",
+  "artist": "Johnreve",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "temple:L5": {
+  "spec": [
+   "commons",
+   [
+    "File:Jerusalem Temple Mount from Mount of Olives.jpg",
+    "File:Temple Mount (Aerial view, 2007) 01.jpg",
+    "search:Temple Mount Jerusalem view"
+   ]
+  ],
+  "file": "/learning/img/temple/L5.webp",
+  "w": 720,
+  "h": 421,
+  "title": "File:Temple Mount (Aerial view, 2007) 01.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Temple_Mount_(Aerial_view,_2007)_01.jpg",
+  "artist": "Godot13",
+  "license": "CC BY-SA 4.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "kind": "Wikimedia Commons"
+ },
+ "pont:L0": {
+  "spec": [
+   "commons",
+   [
+    "File:Pont du Gard BLS.jpg",
+    "search:Pont du Gard"
+   ]
+  ],
+  "file": "/learning/img/pont/L0.webp",
+  "w": 720,
+  "h": 278,
+  "title": "File:Pont du Gard BLS.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Pont_du_Gard_BLS.jpg",
+  "artist": "Benh LIEU SONG (Flickr)",
+  "license": "CC BY-SA 3.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "kind": "Wikimedia Commons"
+ },
+ "pont:L1": {
+  "spec": [
+   "commons",
+   [
+    "File:Aqueduct-de-nimes.svg",
+    "search:Nimes aqueduct map"
+   ]
+  ],
+  "file": "/learning/img/pont/L1.webp",
+  "w": 720,
+  "h": 756,
+  "title": "File:Aqueduct-de-nimes.svg",
+  "page": "https://commons.wikimedia.org/wiki/File:Aqueduct-de-nimes.svg",
+  "artist": "Clem Rutter, Rochester Kent",
+  "license": "CC BY-SA 3.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "kind": "Wikimedia Commons"
+ },
+ "pont:L2": {
+  "spec": [
+   "capture",
+   "/history/pont-du-gard/",
+   null
+  ],
+  "file": "/learning/img/pont/L2.webp",
+  "w": 720,
+  "h": 404,
+  "title": "Hive Academy lesson capture",
+  "page": "/history/pont-du-gard/",
+  "artist": "Codex Hive Labs (capture of this lesson's own 3D view)",
+  "license": "© Codex Hive Labs",
+  "licurl": "",
+  "kind": "Lesson capture"
+ },
+ "pont:L3": {
+  "spec": [
+   "commons",
+   [
+    "File:Pont du Gard Oct 2007.jpg",
+    "File:Pont du Gard, France.jpg",
+    "search:Pont du Gard river view"
+   ]
+  ],
+  "file": "/learning/img/pont/L3.webp",
+  "w": 720,
+  "h": 540,
+  "title": "File:Pont du Gard Oct 2007.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Pont_du_Gard_Oct_2007.jpg",
+  "artist": "Emanuele",
+  "license": "CC BY-SA 2.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "kind": "Wikimedia Commons"
+ },
+ "machu-picchu:L0": {
+  "spec": [
+   "commons",
+   [
+    "File:Machu Picchu, Peru.jpg",
+    "File:80 - Machu Picchu - Juin 2009 - edit.jpg",
+    "search:Machu Picchu"
+   ]
+  ],
+  "file": "/learning/img/machu-picchu/L0.webp",
+  "w": 720,
+  "h": 480,
+  "title": "File:Machu Picchu, Peru.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Machu_Picchu,_Peru.jpg",
+  "artist": "Pedro Szekely at https://www.flickr.com/photos/pedrosz/",
+  "license": "CC BY-SA 2.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "kind": "Wikimedia Commons"
+ },
+ "machu-picchu:L1": {
+  "spec": [
+   "commons",
+   [
+    "File:Machu Picchu terraces.jpg",
+    "File:Terraces at Machu Picchu.jpg",
+    "search:Machu Picchu agricultural terraces"
+   ]
+  ],
+  "file": "/learning/img/machu-picchu/L1.webp",
+  "w": 675,
+  "h": 900,
+  "title": "File:Machu Picchu terraces.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Machu_Picchu_terraces.jpg",
+  "artist": "Lindaazucena00",
+  "license": "CC BY-SA 4.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "kind": "Wikimedia Commons"
+ },
+ "machu-picchu:L2": {
+  "spec": [
+   "capture",
+   "/history/machu-picchu/",
+   null
+  ],
+  "file": "/learning/img/machu-picchu/L2.webp",
+  "w": 720,
+  "h": 404,
+  "title": "Hive Academy lesson capture",
+  "page": "/history/machu-picchu/",
+  "artist": "Codex Hive Labs (capture of this lesson's own 3D view)",
+  "license": "© Codex Hive Labs",
+  "licurl": "",
+  "kind": "Lesson capture"
+ },
+ "machu-picchu:L3": {
+  "spec": [
+   "commons",
+   [
+    "File:Inca wall at Machu Picchu.jpg",
+    "File:Machu Picchu - stonework.jpg",
+    "search:Inca stonework Machu Picchu wall"
+   ]
+  ],
+  "file": "/learning/img/machu-picchu/L3.webp",
+  "w": 720,
+  "h": 540,
+  "title": "File:Fitted Inca Stonework at Machu Picchu - Peru (3786243214).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Fitted_Inca_Stonework_at_Machu_Picchu_-_Peru_(3786243214).jpg",
+  "artist": "Adam Jones from Kelowna, BC, Canada",
+  "license": "CC BY-SA 2.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/2.0",
+  "kind": "Wikimedia Commons"
+ },
+ "machu-picchu:L4": {
+  "spec": [
+   "commons",
+   [
+    "File:Machu Picchu early morning.jpg",
+    "File:Machu Picchu sunrise.jpg",
+    "search:Machu Picchu Huayna Picchu view morning"
+   ]
+  ],
+  "file": "/learning/img/machu-picchu/L4.webp",
+  "w": 675,
+  "h": 900,
+  "title": "File:Peru Machu Picchu Sunrise.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Peru_Machu_Picchu_Sunrise.jpg",
+  "artist": "Allard Schmidt (The Netherlands)",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "tabernacle:L0": {
+  "spec": [
+   "commons",
+   [
+    "File:Timna-park-tabernacle-a.jpg"
+   ]
+  ],
+  "file": "/learning/img/tabernacle/L0.webp",
+  "w": 720,
+  "h": 480,
+  "title": "File:Timna-park-tabernacle-a.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Timna-park-tabernacle-a.jpg",
+  "artist": "Mboesch",
+  "license": "CC BY-SA 4.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "kind": "Wikimedia Commons"
+ },
+ "tabernacle:L3": {
+  "spec": [
+   "commons",
+   [
+    "File:Tabernacle Plans.jpg"
+   ]
+  ],
+  "file": "/learning/img/tabernacle/L3.webp",
+  "w": 720,
+  "h": 582,
+  "title": "File:Tabernacle Plans.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Tabernacle_Plans.jpg",
+  "artist": "Source: http://memory.loc.gov/cgi-bin/displayPhoto.pl?path=/pnp/habshaer/ut/ut0100/ut0146/sheet&topImages=00002a.gif&topLinks=00002r.tif,000",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "pont:L4": {
+  "spec": [
+   "commons",
+   [
+    "File:Pont du Gard arches.jpg"
+   ]
+  ],
+  "file": "/learning/img/pont/L4.webp",
+  "w": 720,
+  "h": 540,
+  "title": "File:Pont du Gard arches.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Pont_du_Gard_arches.jpg",
+  "artist": "Vivaverdi",
+  "license": "CC BY-SA 3.0",
+  "licurl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "kind": "Wikimedia Commons"
+ },
+ "pont:L5": {
+  "spec": [
+   "commons",
+   [
+    "File:Pont-de-gard-clerisseau-1804.jpg"
+   ]
+  ],
+  "file": "/learning/img/pont/L5.webp",
+  "w": 720,
+  "h": 435,
+  "title": "File:Pont-de-gard-clerisseau-1804.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Pont-de-gard-clerisseau-1804.jpg",
+  "artist": "Charles-Louis Clérisseau",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "machu-picchu:L5": {
+  "spec": [
+   "commons",
+   [
+    "File:Released to Public Machu-Picchu, Peru (ASTER NASA) (2075461768).jpg"
+   ]
+  ],
+  "file": "/learning/img/machu-picchu/L5.webp",
+  "w": 720,
+  "h": 559,
+  "title": "File:Released to Public Machu-Picchu, Peru (ASTER NASA) (2075461768).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Released_to_Public_Machu-Picchu,_Peru_(ASTER_NASA)_(2075461768).jpg",
+  "artist": "pingnews.com",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
+ },
+ "times:L3": {
+  "spec": [
+   "local",
+   "/workspace/academy-stages-audit/diagrams/times-L3.png"
+  ],
+  "file": "/learning/img/times/L3.webp",
+  "w": 704,
+  "h": 550,
+  "title": "Hive Academy diagram",
+  "page": "/learning/img/times/L3.webp",
+  "artist": "Codex Hive Labs (diagram drawn for this guide)",
+  "license": "© Codex Hive Labs",
+  "licurl": "",
+  "kind": "Diagram"
+ },
+ "graphs:L0": {
+  "spec": [
+   "commons",
+   [
+    "File:Measuring-tape.jpg"
+   ]
+  ],
+  "file": "/learning/img/graphs/L0.webp",
+  "w": 720,
+  "h": 460,
+  "title": "File:Measuring-tape.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Measuring-tape.jpg",
+  "artist": "Evan-Amos",
+  "license": "Public domain",
+  "licurl": "",
+  "kind": "Wikimedia Commons"
  }
 }

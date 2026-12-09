@@ -628,8 +628,8 @@
     "url": "https://oceanservice.noaa.gov/education/tutorial_currents/05conveyor1.html"
    },
    {
-    "label": "Argo program: global array of profiling floats",
-    "url": "https://argo.ucsd.edu/"
+    "label": "Argo (oceanography), overview of the profiling-float array",
+    "url": "https://en.wikipedia.org/wiki/Argo_(oceanography)"
    }
   ]
  },
@@ -834,8 +834,8 @@
     "url": "https://www.gutenberg.org/ebooks/20239"
    },
    {
-    "label": "romanaqueducts.info: the Nîmes aqueduct",
-    "url": "https://www.romanaqueducts.info/aquasite/nimes/index.html"
+    "label": "UNESCO World Heritage: Pont du Gard (Roman Aqueduct)",
+    "url": "https://whc.unesco.org/en/list/344/"
    },
    {
     "label": "Hive Academy aqueduct lesson sources (on the lesson page)",
@@ -858,34 +858,194 @@
   ],
   "levels": [
    {
-    "explanation": "Long ago people built a big stone bridge for water. It is in France.",
+    "title": "A bridge for water",
+    "explanation": "Long ago, people built a giant stone bridge in France. It was not for walking or riding. It was made to carry water across a river valley to a city far away.",
+    "example": "It has three rows of arches stacked on top of each other, like a giant stone wedding cake.",
+    "words": [
+     [
+      "bridge",
+      "something built to cross over a gap"
+     ],
+     [
+      "arch",
+      "a curved shape that holds up weight"
+     ]
+    ],
     "quest": "Look around and count the rows of arches.",
-    "answer": "Three tiers."
+    "answer": "Three tiers.",
+    "image": {
+     "src": "/learning/img/pont/L0.webp",
+     "w": 720,
+     "h": 278,
+     "alt": "The Pont du Gard, a stone bridge with three rows of arches",
+     "credit": "Benh LIEU SONG (Flickr)",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Pont_du_Gard_BLS.jpg"
+    }
    },
    {
-    "explanation": "The Romans built the Pont du Gard as part of a long aqueduct. Water passed along its top.",
+    "title": "Part of a Roman aqueduct",
+    "explanation": "The Romans built the Pont du Gard as part of an aqueduct, a long channel that carried spring water about 50 km to the city of Nemausus, today called Nîmes. Water flowed in a covered channel along the very top of the bridge.",
+    "example": "Modern visitors cross the river on a road bridge added next to the lowest tier in 1743.",
+    "words": [
+     [
+      "Roman",
+      "from the ancient Roman Empire"
+     ],
+     [
+      "aqueduct",
+      "a channel that carries water a long way"
+     ],
+     [
+      "channel",
+      "a narrow path for water"
+     ]
+    ],
     "quest": "Find the channel at the top. Was the main purpose to carry cars?",
-    "answer": "No. It carried water."
+    "answer": "No. It carried water.",
+    "image": {
+     "src": "/learning/img/pont/L1.webp",
+     "w": 720,
+     "h": 756,
+     "alt": "Map of the Roman aqueduct route from Uzès to Nîmes",
+     "credit": "Clem Rutter, Rochester Kent",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Aqueduct-de-nimes.svg"
+    }
    },
    {
+    "title": "Three tiers of arches",
     "explanation": "The bridge crossed a river valley on three tiers of arches. Its stone structure supported the water channel.",
+    "example": "The bottom tier has 6 arches, the middle 11, and the top originally had 47, of which 35 survive.",
+    "words": [
+     [
+      "tier",
+      "one level of a stacked structure"
+     ],
+     [
+      "span",
+      "the width of one arch"
+     ],
+     [
+      "masonry",
+      "building with stone blocks"
+     ]
+    ],
     "quest": "Select two tiers and compare their spans and heights.",
-    "answer": "Use the displayed dimensions; tiers differ in size."
+    "answer": "Use the displayed dimensions; tiers differ in size.",
+    "image": {
+     "src": "/learning/img/pont/L2.webp",
+     "w": 720,
+     "h": 404,
+     "alt": "The Hive Academy Pont du Gard walk",
+     "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
+     "license": "© Codex Hive Labs",
+     "link": "/history/pont-du-gard/"
+    }
    },
    {
+    "title": "Facts and reconstruction",
     "explanation": "Historical reconstruction combines measurements and choices. The lesson labels published facts and model details separately.",
+    "example": "Built around the middle of the 1st century AD, the bridge is about 48.8 m tall; UNESCO listed it as a World Heritage Site in 1985.",
+    "words": [
+     [
+      "published fact",
+      "a figure from a reliable source"
+     ],
+     [
+      "model detail",
+      "a choice made for the 3D scene"
+     ],
+     [
+      "World Heritage Site",
+      "a place UNESCO protects for its value to everyone"
+     ]
+    ],
     "quest": "Find a published dimension and a model-only fact.",
-    "answer": "A sourced measurement is evidence; a reconstruction choice is not a measured fact."
+    "answer": "A sourced measurement is evidence; a reconstruction choice is not a measured fact.",
+    "image": {
+     "src": "/learning/img/pont/L3.webp",
+     "w": 720,
+     "h": 540,
+     "alt": "The Pont du Gard across the Gardon river",
+     "credit": "Emanuele",
+     "license": "CC BY-SA 2.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Pont_du_Gard_Oct_2007.jpg"
+    }
    },
    {
+    "title": "Roman engineering",
     "explanation": "Analyze how Roman masonry and the aqueduct route met the engineering need. Distinguish the surviving structure from its modeled appearance.",
+    "example": "The whole aqueduct drops only about 12.6 m over roughly 50 km, an average of about 25 cm per kilometre.",
+    "words": [
+     [
+      "gradient",
+      "how steeply something slopes"
+     ],
+     [
+      "voussoir",
+      "a wedge-shaped stone in an arch"
+     ],
+     [
+      "dry stone",
+      "blocks laid without mortar"
+     ]
+    ],
     "quest": "Why can the 360° view not tell us exactly what the ancient landscape looked like?",
-    "answer": "Lighting, vegetation and scenery are reconstruction choices."
+    "answer": "Lighting, vegetation and scenery are reconstruction choices.",
+    "image": {
+     "src": "/learning/img/pont/L4.webp",
+     "w": 720,
+     "h": 540,
+     "alt": "The stone arches of the Pont du Gard up close",
+     "credit": "Vivaverdi",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Pont_du_Gard_arches.jpg"
+    }
    },
    {
+    "title": "Checking the numbers",
     "explanation": "Read the lesson's source table and investigate disagreements before treating figures as definitive. The scene is a Blender model, not a scan.",
+    "example": "Published figures for the upper tier length range around 275 m; a careful model cites which survey it follows and the uncertainty.",
+    "words": [
+     [
+      "survey",
+      "a careful measured record of a structure"
+     ],
+     [
+      "Blender",
+      "3D software used to build this scene"
+     ],
+     [
+      "validation",
+      "checking a model against real data"
+     ]
+    ],
     "quest": "How would you validate one arch measurement?",
-    "answer": "Compare the model data against a reliable survey or primary source with units and uncertainty."
+    "answer": "Compare the model data against a reliable survey or primary source with units and uncertainty.",
+    "image": {
+     "src": "/learning/img/pont/L5.webp",
+     "w": 720,
+     "h": 435,
+     "alt": "An 1804 engraving of the Pont du Gard by Clérisseau",
+     "credit": "Charles-Louis Clérisseau",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Pont-de-gard-clerisseau-1804.jpg"
+    }
+   }
+  ],
+  "sources": [
+   {
+    "label": "UNESCO World Heritage: Pont du Gard (Roman Aqueduct)",
+    "url": "https://whc.unesco.org/en/list/344/"
+   },
+   {
+    "label": "Site du Pont du Gard",
+    "url": "https://www.pontdugard.fr/en"
+   },
+   {
+    "label": "Britannica: Pont du Gard",
+    "url": "https://www.britannica.com/topic/Pont-du-Gard"
    }
   ]
  },
@@ -904,34 +1064,194 @@
   ],
   "levels": [
    {
-    "explanation": "Long ago people in Egypt built huge stone pyramids. Three famous ones stand at Giza.",
+    "title": "Giant stone mountains",
+    "explanation": "Long, long ago, people in Egypt built giant pyramids out of big stone blocks. Three famous ones stand together at Giza, near the Nile River. They are some of the oldest big buildings in the world, and you can still visit them today.",
+    "example": "The biggest pyramid is about as tall as a 40-storey building.",
+    "words": [
+     [
+      "pyramid",
+      "a building with a square base and pointed top"
+     ],
+     [
+      "Egypt",
+      "a country in North Africa"
+     ]
+    ],
     "quest": "Look around and find the three large pyramids.",
-    "answer": "Khufu, Khafre and Menkaure."
+    "answer": "Khufu, Khafre and Menkaure.",
+    "image": {
+     "src": "/learning/img/pyramids/L0.webp",
+     "w": 720,
+     "h": 478,
+     "alt": "The three great pyramids of Giza in the desert",
+     "credit": "Ricardo Liberato",
+     "license": "CC BY-SA 2.0",
+     "link": "https://commons.wikimedia.org/wiki/File:All_Gizah_Pyramids.jpg"
+    }
    },
    {
-    "explanation": "The pyramids were built as royal tombs. The Sphinx is a large stone figure nearby.",
+    "title": "Tombs for kings",
+    "explanation": "The pyramids were built as tombs for three kings, called pharaohs: Khufu, Khafre and Menkaure. Nearby is the Great Sphinx, a huge stone figure with a lion's body and a human head. Workers moved and stacked millions of stone blocks to build them.",
+    "example": "Khufu's Great Pyramid was built around 2560 BC, more than 4,500 years ago.",
+    "words": [
+     [
+      "pharaoh",
+      "a king of ancient Egypt"
+     ],
+     [
+      "tomb",
+      "a place where someone is buried"
+     ],
+     [
+      "Sphinx",
+      "a lion-bodied statue with a human head"
+     ]
+    ],
     "quest": "Find the Sphinx in the model.",
-    "answer": "It has a lion's body and a human head."
+    "answer": "It has a lion's body and a human head.",
+    "image": {
+     "src": "/learning/img/pyramids/L1.webp",
+     "w": 720,
+     "h": 478,
+     "alt": "The Great Sphinx of Giza in front of a pyramid",
+     "credit": "Taken by the uploader, w:es:Usuario:Barcex",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Great_Sphinx_of_Giza_-_20080716a.jpg"
+    }
    },
    {
+    "title": "Inside the Great Pyramid",
     "explanation": "The Giza complex includes pyramids, temples, causeways and smaller tombs. The Great Pyramid has passages and chambers.",
+    "example": "The Grand Gallery is a sloping passage about 47 m long and 8.6 m high that leads up to the King's Chamber.",
+    "words": [
+     [
+      "passage",
+      "a corridor inside a building"
+     ],
+     [
+      "chamber",
+      "a room"
+     ],
+     [
+      "causeway",
+      "a raised road linking a temple to a pyramid"
+     ]
+    ],
     "quest": "Open the Great Pyramid cutaway. Are all the spaces solid stone?",
-    "answer": "No. It includes passages, chambers and a detected void."
+    "answer": "No. It includes passages, chambers and a detected void.",
+    "image": {
+     "src": "/learning/img/pyramids/L2.webp",
+     "w": 720,
+     "h": 404,
+     "alt": "The Hive Academy Great Pyramids walk",
+     "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
+     "license": "© Codex Hive Labs",
+     "link": "/history/great-pyramids/"
+    }
    },
    {
+    "title": "Building with evidence",
     "explanation": "The site reflects ancient Egyptian royal funerary architecture. Archaeological evidence and historical estimates guide reconstructions.",
+    "example": "Papyri found in 2013 at Wadi al-Jarf, including the 'Diary of Merer', record a team shipping limestone from Tura for Khufu's pyramid.",
+    "words": [
+     [
+      "archaeology",
+      "learning about the past from things people left"
+     ],
+     [
+      "papyrus",
+      "an Egyptian writing material made from reeds"
+     ],
+     [
+      "dynasty",
+      "a line of rulers from one family"
+     ]
+    ],
     "quest": "Compare the three large pyramids and inspect their dimensions.",
-    "answer": "They have different sizes; the lesson shows measurements and model choices separately."
+    "answer": "They have different sizes; the lesson shows measurements and model choices separately.",
+    "image": {
+     "src": "/learning/img/pyramids/L3.webp",
+     "w": 720,
+     "h": 704,
+     "alt": "Map of the Giza pyramid complex with its pyramids, temples and causeways",
+     "credit": "MesserWoland",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Giza_pyramid_complex_(map).svg"
+    }
    },
    {
+    "title": "Measuring and scanning",
     "explanation": "Examine the plateau plan and distinguish published distances, estimated stone counts and reconstructed casing. The 2017 void is not proof of its purpose.",
+    "example": "Khufu's pyramid was about 146.6 m tall with a base about 230.3 m on a side, and its sides rise at about 51.8°; in 2017 muon imaging found a large void at least 30 m long above the Grand Gallery.",
+    "words": [
+     [
+      "muon imaging",
+      "seeing inside stone by counting particles from cosmic rays"
+     ],
+     [
+      "void",
+      "an empty space"
+     ],
+     [
+      "casing stones",
+      "the smooth outer layer, mostly removed later"
+     ]
+    ],
     "quest": "What can we conclude from a detected void?",
-    "answer": "A lower-density region exists according to the detection; its precise function is not established."
+    "answer": "A lower-density region exists according to the detection; its precise function is not established.",
+    "image": {
+     "src": "/learning/img/pyramids/L4.webp",
+     "w": 720,
+     "h": 504,
+     "alt": "Cross-section diagram of the Great Pyramid with its passages and chambers",
+     "credit": "Jeff Dahl",
+     "license": "CC BY-SA 4.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Great_Pyramid_Diagram.svg"
+    }
    },
    {
+    "title": "Weighing the sources",
     "explanation": "Evaluate source disagreements and model error. The modeled causeway is shorter than the published figure; rendered appearance is not photographic evidence.",
+    "example": "Estimates of about 2.3 million blocks come from dividing the pyramid's volume by an average block size, so they are calculations, not counts.",
+    "words": [
+     [
+      "primary source",
+      "evidence from the time itself"
+     ],
+     [
+      "estimate",
+      "a careful calculated guess"
+     ],
+     [
+      "uncertainty",
+      "how far a figure could be off"
+     ]
+    ],
     "quest": "Compare the model's approximately 472 m causeway with 494 m published. What is the difference?",
-    "answer": "About 22 m, roughly 4.5% of the published length."
+    "answer": "About 22 m, roughly 4.5% of the published length.",
+    "image": {
+     "src": "/learning/img/pyramids/L5.webp",
+     "w": 720,
+     "h": 442,
+     "alt": "The stepped stone blocks of Khufu's pyramid up close",
+     "credit": "Nina",
+     "license": "CC BY 2.5",
+     "link": "https://commons.wikimedia.org/wiki/File:Kheops-Pyramid.jpg"
+    }
+   }
+  ],
+  "sources": [
+   {
+    "label": "UNESCO World Heritage: Memphis and its Necropolis – the Pyramid Fields from Giza to Dahshur",
+    "url": "https://whc.unesco.org/en/list/86/"
+   },
+   {
+    "label": "Morishima et al., Nature 552, 386 (2017): Discovery of a big void in Khufu's Pyramid",
+    "url": "https://www.nature.com/articles/nature24647"
+   },
+   {
+    "label": "Britannica: Pyramids of Giza",
+    "url": "https://www.britannica.com/topic/Pyramids-of-Giza"
    }
   ]
  },
@@ -950,34 +1270,194 @@
   ],
   "levels": [
    {
-    "explanation": "The Bible tells of a special tent where God's people worshipped. It could travel with them.",
+    "title": "A tent for worship",
+    "explanation": "The Bible tells of a special tent where God's people worshipped while they travelled through the wilderness. They could take it down, carry it, and set it up again wherever they camped.",
+    "example": "Exodus 25:8 says: \"And let them make me a sanctuary; that I may dwell among them.\"",
+    "words": [
+     [
+      "tent",
+      "a shelter you can take down and carry"
+     ],
+     [
+      "worship",
+      "to honor and praise God"
+     ]
+    ],
     "quest": "Find the tent inside its court.",
-    "answer": "The tent stands within the surrounding court."
+    "answer": "The tent stands within the surrounding court.",
+    "image": {
+     "src": "/learning/img/tabernacle/L0.webp",
+     "w": 720,
+     "h": 480,
+     "alt": "A life-size model of the Tabernacle and its court at Timna Park",
+     "credit": "Mboesch",
+     "license": "CC BY-SA 4.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Timna-park-tabernacle-a.jpg"
+    }
    },
    {
-    "explanation": "Exodus describes a court, an altar, a basin and a tent with special furnishings.",
+    "title": "The court and its furnishings",
+    "explanation": "Exodus describes a fenced court made of linen curtains. Inside the court stood a bronze altar, a bronze basin for washing, and the tent itself. Inside the tent were a golden lampstand, a table, an altar of incense and, behind a veil, the ark of the covenant.",
+    "example": "The golden lampstand had seven lamps (Exodus 25:31–37).",
+    "words": [
+     [
+      "court",
+      "the fenced yard around the tent"
+     ],
+     [
+      "altar",
+      "a raised place for offerings"
+     ],
+     [
+      "veil",
+      "the curtain dividing the inner rooms"
+     ]
+    ],
     "quest": "Look inside the tent and find the veil.",
-    "answer": "It divides the inner spaces."
+    "answer": "It divides the inner spaces.",
+    "image": {
+     "src": "/learning/img/tabernacle/L1.webp",
+     "w": 720,
+     "h": 302,
+     "alt": "Plan of the Tabernacle with its court, Holy Place and Most Holy Place",
+     "credit": "Adik86",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Tabernacle_without_labels.png"
+    }
    },
    {
+    "title": "A portable sanctuary",
     "explanation": "The Tabernacle was described as a portable sanctuary. Its measurements are given in cubits, and its furnishings have different purposes.",
+    "example": "The ark of the covenant measured 2½ by 1½ by 1½ cubits (Exodus 25:10), about 1.1 × 0.7 × 0.7 m with a 44.5 cm cubit.",
+    "words": [
+     [
+      "sanctuary",
+      "a holy place set apart for worship"
+     ],
+     [
+      "cubit",
+      "a length measure, from elbow to fingertip"
+     ],
+     [
+      "ark of the covenant",
+      "the gold-covered chest in the Most Holy Place"
+     ]
+    ],
     "quest": "Find the altar, lampstand and ark in the model.",
-    "answer": "The altar, lampstand and ark are separate furnishings in the described layout."
+    "answer": "The altar, lampstand and ark are separate furnishings in the described layout.",
+    "image": {
+     "src": "/learning/img/tabernacle/L2.webp",
+     "w": 720,
+     "h": 404,
+     "alt": "The Hive Academy Tabernacle walk",
+     "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
+     "license": "© Codex Hive Labs",
+     "link": "/history/tabernacle/"
+    }
    },
    {
+    "title": "Reading the measurements",
     "explanation": "Compare the court, Holy Place and Most Holy Place in the biblical description. The model uses Scripture-tagged measurements and reconstructed choices.",
+    "example": "The court is 100 cubits by 50 cubits (Exodus 27:18), and the bronze altar is 5 by 5 cubits and 3 cubits high (Exodus 27:1).",
+    "words": [
+     [
+      "Holy Place",
+      "the outer room of the tent"
+     ],
+     [
+      "Most Holy Place",
+      "the inner room behind the veil"
+     ],
+     [
+      "reconstruction",
+      "a model built from the description"
+     ]
+    ],
     "quest": "Why is the camp layout not a measured archaeological plan?",
-    "answer": "No remains of the Tabernacle have been identified; the layout is modeled from the text and assumptions."
+    "answer": "No remains of the Tabernacle have been identified; the layout is modeled from the text and assumptions.",
+    "image": {
+     "src": "/learning/img/tabernacle/L3.webp",
+     "w": 720,
+     "h": 582,
+     "alt": "Historic plan drawings of the Tabernacle and its court",
+     "credit": "Source: http://memory.loc.gov/cgi-bin/displayPhoto.pl?path=/pnp/habshaer/ut/ut0100/ut0146/sheet&topImages=00002a.gif&topLinks=00002r.tif,000",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Tabernacle_Plans.jpg"
+    }
    },
    {
+    "title": "From cubits to metres",
     "explanation": "Study the construction descriptions and their cubit measurements. The chosen modern cubit conversion is an assumption, not a certainty.",
+    "example": "With a 44.5 cm cubit the court is about 44.5 m × 22.3 m; with a 52 cm long cubit it is about 52 m × 26 m. The cubit counts in the text stay the same either way.",
+    "words": [
+     [
+      "conversion",
+      "changing one unit into another"
+     ],
+     [
+      "assumption",
+      "a choice made where the text gives no number"
+     ],
+     [
+      "proportional",
+      "all lengths grow by the same factor"
+     ]
+    ],
     "quest": "What happens to all converted lengths if the assumed cubit is larger?",
-    "answer": "They increase proportionally, while their textual cubit counts stay the same."
+    "answer": "They increase proportionally, while their textual cubit counts stay the same.",
+    "image": {
+     "src": "/learning/img/tabernacle/L4.webp",
+     "w": 720,
+     "h": 336,
+     "alt": "An ancient Egyptian cubit measuring rod",
+     "credit": "This file was donated to Wikimedia Commons as part of a project by the Metropolitan Museum of Art. See the Image and Data Resources Open Acc",
+     "license": "CC0",
+     "link": "https://commons.wikimedia.org/wiki/File:Fragment_of_a_Cubit_Measuring_Rod_MET_102083.jpg"
+    }
    },
    {
+    "title": "Text, geometry and interpretation",
     "explanation": "Separate textual evidence, derived geometry and interpretive reconstruction. Verify the cited passages and document uncertainty in measurements and furnishings.",
+    "example": "The board count gives the tent's length: 20 boards on each side, each 1½ cubits wide (Exodus 26:16–18), a derived 30 cubits; the text does not state that total directly.",
+    "words": [
+     [
+      "derived figure",
+      "a number calculated from the text"
+     ],
+     [
+      "textual evidence",
+      "what the passage actually says"
+     ],
+     [
+      "interpretive choice",
+      "a decision made where the text is silent"
+     ]
+    ],
     "quest": "How would you assess a proposed reconstruction of the veil or camp?",
-    "answer": "Compare it with the text, record choices where the text is silent, and avoid claiming archaeological confirmation."
+    "answer": "Compare it with the text, record choices where the text is silent, and avoid claiming archaeological confirmation.",
+    "image": {
+     "src": "/learning/img/tabernacle/L5.webp",
+     "w": 720,
+     "h": 530,
+     "alt": "A historic Bible illustration of the Tabernacle reconstruction",
+     "credit": "illustrators of the 1890 Holman Bible",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Holman_The_Tabernacle_in_the_Wilderness.jpg"
+    }
+   }
+  ],
+  "sources": [
+   {
+    "label": "Exodus 25–27 and 35–40 (KJV), Bible Gateway",
+    "url": "https://www.biblegateway.com/passage/?search=Exodus+25-27&version=KJV"
+   },
+   {
+    "label": "Exodus 36–40 (KJV), Bible Gateway",
+    "url": "https://www.biblegateway.com/passage/?search=Exodus+36-40&version=KJV"
+   },
+   {
+    "label": "Britannica: Tabernacle",
+    "url": "https://www.britannica.com/topic/tabernacle-Judaism"
    }
   ]
  },
@@ -996,34 +1476,194 @@
   ],
   "levels": [
    {
-    "explanation": "The Bible tells about a house King Solomon built for the Lord. It had two great pillars.",
+    "title": "A house built for the Lord",
+    "explanation": "The Bible tells how King Solomon built a beautiful house for the Lord in Jerusalem. It was made of stone and cedar wood and covered inside with gold. Two great bronze pillars stood at its front.",
+    "example": "1 Kings 6:7 says the stones were prepared before they were brought, so no hammer or axe was heard while the house was being built.",
+    "words": [
+     [
+      "temple",
+      "a house for worship"
+     ],
+     [
+      "pillar",
+      "a tall column"
+     ]
+    ],
     "quest": "Find the two pillars in the scene.",
-    "answer": "They are Jachin and Boaz."
+    "answer": "They are Jachin and Boaz.",
+    "image": {
+     "src": "/learning/img/temple/L0.webp",
+     "w": 548,
+     "h": 900,
+     "alt": "A cedar of Lebanon tree, the wood used in the temple",
+     "credit": "Unknown authorUnknown author",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Cedar_of_Lebanon.jpg"
+    }
    },
    {
-    "explanation": "The temple had a porch, rooms and a special inner sanctuary. The Bible describes its furnishings.",
+    "title": "Porch, rooms and inner sanctuary",
+    "explanation": "The temple had a porch at the front, a main room called the Holy Place, and an inner sanctuary called the Most Holy Place. Side rooms were built around it. In the court stood a huge bronze basin called the Sea, resting on twelve bronze oxen.",
+    "example": "The pillars were named Jachin and Boaz (1 Kings 7:21).",
+    "words": [
+     [
+      "porch",
+      "the entrance hall at the front"
+     ],
+     [
+      "Most Holy Place",
+      "the inner room for the ark"
+     ],
+     [
+      "bronze Sea",
+      "a giant basin resting on twelve oxen"
+     ]
+    ],
     "quest": "Find the bronze Sea and the pillars.",
-    "answer": "The Sea is a large basin; the pillars stand near the porch."
+    "answer": "The Sea is a large basin; the pillars stand near the porch.",
+    "image": {
+     "src": "/learning/img/temple/L1.webp",
+     "w": 720,
+     "h": 607,
+     "alt": "An 1894 picture of a reconstruction of Solomon's temple",
+     "credit": "Daniel B. Shepp",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Jerusalem,_Solomon%27s_Temple._009.Holy_land_photographed._Daniel_B._Shepp._1894.jpg"
+    }
    },
    {
+    "title": "Kings and Chronicles",
     "explanation": "Kings and Chronicles describe the temple. Its house and court served worship, and the model shows the inner rooms and side chambers.",
+    "example": "The house was 60 cubits long, 20 wide and 30 high (1 Kings 6:2), and Solomon began it in the fourth year of his reign (1 Kings 6:1).",
+    "words": [
+     [
+      "Kings",
+      "the books of 1 and 2 Kings"
+     ],
+     [
+      "Chronicles",
+      "the books of 1 and 2 Chronicles"
+     ],
+     [
+      "side chambers",
+      "three storeys of rooms built against the walls"
+     ]
+    ],
     "quest": "Open the side-chamber cutaway. What do you notice?",
-    "answer": "The model shows three storeys of side chambers."
+    "answer": "The model shows three storeys of side chambers.",
+    "image": {
+     "src": "/learning/img/temple/L2.webp",
+     "w": 720,
+     "h": 404,
+     "alt": "The Hive Academy Solomon's Temple walk",
+     "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
+     "license": "© Codex Hive Labs",
+     "link": "/history/solomons-temple/"
+    }
    },
    {
+    "title": "Comparing the measurements",
     "explanation": "Compare the temple's spaces and bronze furnishings with the biblical measurements. Some figures in Kings and Chronicles differ.",
+    "example": "1 Kings 7:15 gives each pillar 18 cubits; 2 Chronicles 3:15 gives 35 cubits. 1 Kings 7:26 says the Sea held 2,000 baths; 2 Chronicles 4:5 says 3,000.",
+    "words": [
+     [
+      "parallel account",
+      "two books describing the same thing"
+     ],
+     [
+      "bath",
+      "a Hebrew measure of liquid"
+     ],
+     [
+      "figure",
+      "a number given in a source"
+     ]
+    ],
     "quest": "Find a figure where the lesson records two different values.",
-    "answer": "For example, the porch height or the Sea's capacity."
+    "answer": "For example, the porch height or the Sea's capacity.",
+    "image": {
+     "src": "/learning/img/temple/L3.webp",
+     "w": 720,
+     "h": 496,
+     "alt": "Floor plan of Solomon's temple with the porch, Holy Place and Most Holy Place",
+     "credit": "Archibald Robert Stirling Kennedy",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:EB1911_Temple_-_Ground_Plan_of_Solomon%27s_Temple.jpg"
+    }
    },
    {
+    "title": "Choosing between figures",
     "explanation": "Study the structure and source disagreements. A reconstruction must choose between some measurements or represent alternatives.",
+    "example": "1 Kings 7:23 gives the Sea 10 cubits across and a line of 30 cubits around; a model must decide how to draw a rim that matches both.",
+    "words": [
+     [
+      "alternative",
+      "another possible value"
+     ],
+     [
+      "model choice",
+      "a decision recorded in the reconstruction"
+     ],
+     [
+      "circumference",
+      "the distance around a circle"
+     ]
+    ],
     "quest": "Why should the two recorded capacities of the bronze Sea remain visible?",
-    "answer": "They are distinct textual figures; hiding one would misrepresent the source evidence."
+    "answer": "They are distinct textual figures; hiding one would misrepresent the source evidence.",
+    "image": {
+     "src": "/learning/img/temple/L4.webp",
+     "w": 341,
+     "h": 202,
+     "alt": "An illustration of the bronze Sea on twelve oxen",
+     "credit": "Johnreve",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Molten_Sea.jpg"
+    }
    },
    {
+    "title": "Auditing a reconstruction",
     "explanation": "Audit the reconstruction using Kings and Chronicles, recorded model choices and derived dimensions. No identified temple remains verify the model.",
+    "example": "The chronology note in 1 Kings 6:1 (the 480th year after the Exodus) and the seven years of building (1 Kings 6:38) are textual figures a model can cite directly.",
+    "words": [
+     [
+      "audit",
+      "a careful check of sources and choices"
+     ],
+     [
+      "chronology",
+      "the order and dates of events"
+     ],
+     [
+      "uncertainty note",
+      "a record of disagreements and the value chosen"
+     ]
+    ],
     "quest": "What should an uncertainty note include for a disputed pillar height?",
-    "answer": "Both reported figures, the relevant textual references, the adopted model value and the reason it was chosen."
+    "answer": "Both reported figures, the relevant textual references, the adopted model value and the reason it was chosen.",
+    "image": {
+     "src": "/learning/img/temple/L5.webp",
+     "w": 720,
+     "h": 421,
+     "alt": "The Temple Mount in Jerusalem today",
+     "credit": "Godot13",
+     "license": "CC BY-SA 4.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Temple_Mount_(Aerial_view,_2007)_01.jpg"
+    }
+   }
+  ],
+  "sources": [
+   {
+    "label": "1 Kings 6–7 (KJV), Bible Gateway",
+    "url": "https://www.biblegateway.com/passage/?search=1+Kings+6-7&version=KJV"
+   },
+   {
+    "label": "2 Chronicles 3–4 (KJV), Bible Gateway",
+    "url": "https://www.biblegateway.com/passage/?search=2+Chronicles+3-4&version=KJV"
+   },
+   {
+    "label": "Britannica: Temple of Jerusalem",
+    "url": "https://www.britannica.com/topic/Temple-of-Jerusalem"
    }
   ]
  },
@@ -1042,34 +1682,194 @@
   ],
   "levels": [
    {
-    "explanation": "If one cup goes with two cups, two cups go with four cups. We can make more without changing the mix.",
+    "title": "Make more of the same mix",
+    "explanation": "A recipe tells how much of each thing to use. If you want to make twice as much, you use twice as much of everything. Then it tastes the same, just more of it.",
+    "example": "If 1 scoop of lemonade powder goes with 2 cups of water, 2 scoops go with 4 cups.",
+    "words": [
+     [
+      "mix",
+      "things stirred together"
+     ],
+     [
+      "double",
+      "to make twice as much"
+     ]
+    ],
     "quest": "Try making two copies of a recipe. Does the mix change?",
-    "answer": "No, if every part is doubled."
+    "answer": "No, if every part is doubled.",
+    "image": {
+     "src": "/learning/img/ratios/L0.webp",
+     "w": 617,
+     "h": 900,
+     "alt": "A glass of lemonade",
+     "credit": "Sam Howzit",
+     "license": "CC BY 2.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Lemonade.jpg"
+    }
    },
    {
-    "explanation": "A ratio compares two amounts. To keep the same recipe, change both amounts the same way.",
+    "title": "Comparing two amounts",
+    "explanation": "A ratio compares two amounts, like 2 cups of flour to 1 cup of milk, written 2 : 1. To keep a recipe the same, you multiply both amounts by the same number. If you only add to one, the mix changes.",
+    "example": "Paint mixed 1 part blue to 1 part yellow makes green; doubling both to 2 : 2 keeps the same green.",
+    "words": [
+     [
+      "ratio",
+      "a comparison of two amounts, like 2 : 1"
+     ],
+     [
+      "part",
+      "one share of a mix"
+     ],
+     [
+      "scale",
+      "to make bigger or smaller by multiplying"
+     ]
+    ],
     "quest": "Mix blue and yellow, then double both. Does the shade stay the same?",
-    "answer": "Yes, in this model."
+    "answer": "Yes, in this model.",
+    "image": {
+     "src": "/learning/img/ratios/L1.webp",
+     "w": 720,
+     "h": 540,
+     "alt": "Kitchen measuring cups for amounts in a recipe",
+     "credit": "Estabiano",
+     "license": "CC0",
+     "link": "https://commons.wikimedia.org/wiki/File:Measuring_Cups.jpg"
+    }
    },
    {
+    "title": "Equivalent ratios",
     "explanation": "Equivalent ratios are made by multiplying or dividing both parts by the same nonzero factor.",
+    "example": "Orange juice made 3 : 5 (concentrate to water) tastes the same as 6 : 10 or 9 : 15.",
+    "words": [
+     [
+      "equivalent",
+      "worth the same"
+     ],
+     [
+      "factor",
+      "the number you multiply by"
+     ],
+     [
+      "ratio table",
+      "a table of equivalent ratios"
+     ]
+    ],
     "quest": "Compare 2:3 and 4:6. Are they equivalent?",
-    "answer": "Yes, both parts were doubled."
+    "answer": "Yes, both parts were doubled.",
+    "image": {
+     "src": "/learning/img/ratios/L2.webp",
+     "w": 720,
+     "h": 450,
+     "alt": "The Hive Academy ratios lab",
+     "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
+     "license": "© Codex Hive Labs",
+     "link": "/math/ratios/"
+    }
    },
    {
+    "title": "Tables and proportional thinking",
     "explanation": "A ratio table shows a constant proportional relationship. Adding equal amounts to both parts does not usually preserve the ratio.",
+    "example": "A map scale of 1 : 50,000 means 2 cm on the map is 1 km on the ground (2 × 50,000 cm = 100,000 cm).",
+    "words": [
+     [
+      "proportional",
+      "growing by multiplying, not adding"
+     ],
+     [
+      "cross-product",
+      "a × d compared with b × c"
+     ],
+     [
+      "map scale",
+      "the ratio of map distance to real distance"
+     ]
+    ],
     "quest": "Compare 2:3 and 4:5. Are they equivalent?",
-    "answer": "No. Their cross-products differ."
+    "answer": "No. Their cross-products differ.",
+    "image": {
+     "src": "/learning/img/ratios/L3.webp",
+     "w": 704,
+     "h": 396,
+     "alt": "A ratio table of equivalent ratios for 3 : 5",
+     "credit": "Codex Hive Labs (diagram drawn for this guide)",
+     "license": "© Codex Hive Labs",
+     "link": "/learning/img/ratios/L3.webp"
+    }
    },
    {
+    "title": "Unit rates and y = kx",
     "explanation": "For ratios a:b and c:d with positive denominators, equivalence means ad = bc. Connect this to a unit rate and y = kx.",
+    "example": "A car using 6 L per 100 km uses 0.06 L per km, so the fuel y for x km is y = 0.06x, a straight line through the origin.",
+    "words": [
+     [
+      "unit rate",
+      "the amount for one unit, like 0.06 L per km"
+     ],
+     [
+      "constant of proportionality",
+      "k in y = kx"
+     ],
+     [
+      "origin",
+      "the point (0, 0) on a graph"
+     ]
+    ],
     "quest": "Test 6:9 against 10:15.",
-    "answer": "They are equivalent because 6×15 = 9×10 = 90."
+    "answer": "They are equivalent because 6×15 = 9×10 = 90.",
+    "image": {
+     "src": "/learning/img/ratios/L4.webp",
+     "w": 704,
+     "h": 484,
+     "alt": "Graph of a straight line through the origin, showing a proportional relationship",
+     "credit": "Codex Hive Labs (diagram drawn for this guide)",
+     "license": "© Codex Hive Labs",
+     "link": "/learning/img/ratios/L4.webp"
+    }
    },
    {
+    "title": "Invariants and real mixtures",
     "explanation": "Examine the engine's ratio equivalence and its illustrative paint model. Multiplicative scaling is a mathematical invariant; the color response is a model.",
+    "example": "The golden ratio φ ≈ 1.618 is the ratio a : b with (a + b)/a = a/b; it appears in mathematics as the limit of ratios of Fibonacci numbers.",
+    "words": [
+     [
+      "invariant",
+      "something that stays the same under a change"
+     ],
+     [
+      "normalized fraction",
+      "a part divided by the whole, a/(a + b)"
+     ],
+     [
+      "golden ratio",
+      "φ = (1 + √5)/2 ≈ 1.618"
+     ]
+    ],
     "quest": "Explain why multiplying both inputs preserves a weighted mixture's normalized fractions.",
-    "answer": "a/(a+b) and b/(a+b) are unchanged when both inputs are multiplied by the same positive factor."
+    "answer": "a/(a+b) and b/(a+b) are unchanged when both inputs are multiplied by the same positive factor.",
+    "image": {
+     "src": "/learning/img/ratios/L5.webp",
+     "w": 720,
+     "h": 416,
+     "alt": "A line segment divided in the golden ratio",
+     "credit": "Traced by Stannered",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Golden_ratio_line.svg"
+    }
+   }
+  ],
+  "sources": [
+   {
+    "label": "OpenStax Prealgebra 2e, Section 5.6: Ratios and Rate",
+    "url": "https://openstax.org/books/prealgebra-2e/pages/5-6-ratios-and-rate"
+   },
+   {
+    "label": "Khan Academy: Ratios, rates and proportions",
+    "url": "https://www.khanacademy.org/math/cc-sixth-grade-math/cc-6th-ratios-prop-topic"
+   },
+   {
+    "label": "Illustrative Mathematics Grade 6, Unit 2: Introducing Ratios",
+    "url": "https://im.kendallhunt.com/MS/teachers/1/2/index.html"
    }
   ]
  },
@@ -1088,34 +1888,194 @@
   ],
   "levels": [
    {
-    "explanation": "A balanced scale has the same weight on both sides. A bag can hide a number of weights.",
+    "title": "Make it level",
+    "explanation": "A balance scale is level when both sides weigh the same. If one side is heavier, it tips down. Add or take away to make it level again.",
+    "example": "Two apples on one side and two apples on the other: the scale stays level.",
+    "words": [
+     [
+      "balance",
+      "when both sides are the same"
+     ],
+     [
+      "heavy",
+      "weighs a lot"
+     ]
+    ],
     "quest": "Try a number in the bag. Can you make the scale level?",
-    "answer": "Yes, when both sides have the same weight."
+    "answer": "Yes, when both sides have the same weight.",
+    "image": {
+     "src": "/learning/img/balance/L0.webp",
+     "w": 720,
+     "h": 484,
+     "alt": "A balance scale with two pans",
+     "credit": "Nikodem Nijaki",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Balance_scale_IMGP9755.jpg"
+    }
    },
    {
-    "explanation": "An equals sign says two amounts are the same. Take the same number from both sides to keep them equal.",
+    "title": "What equals means",
+    "explanation": "The equals sign = means both sides are the same amount. 3 + 2 = 5 is like a scale holding 3 and 2 on one side and 5 on the other. If you take the same amount off both sides, it stays balanced.",
+    "example": "5 + 1 = 4 + 2. Take 1 from both sides: 5 = 3 + 2, still equal.",
+    "words": [
+     [
+      "equal",
+      "the same amount"
+     ],
+     [
+      "equals sign",
+      "the = symbol"
+     ],
+     [
+      "both sides",
+      "the left and right of the equals sign"
+     ]
+    ],
     "quest": "Use the scale to remove equal weights. Does it stay balanced?",
-    "answer": "Yes."
+    "answer": "Yes.",
+    "image": {
+     "src": "/learning/img/balance/L1.webp",
+     "w": 720,
+     "h": 76,
+     "alt": "Robert Recorde's 1557 book, where the equals sign was first printed",
+     "credit": "Robert Recorde",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:First_Equation_Ever.png"
+    }
    },
    {
+    "title": "Finding the unknown",
     "explanation": "A letter can stand for a number we do not know. We can find it by doing the same operation to both sides.",
+    "example": "A bag plus 3 blocks balances 8 blocks. Take 3 from each side: the bag holds 5.",
+    "words": [
+     [
+      "unknown",
+      "a number we do not know yet"
+     ],
+     [
+      "variable",
+      "a letter that stands for a number, like x"
+     ],
+     [
+      "solve",
+      "to find the number that makes it true"
+     ]
+    ],
     "quest": "Solve x + 3 = 8 using the scale idea.",
-    "answer": "x = 5."
+    "answer": "x = 5.",
+    "image": {
+     "src": "/learning/img/balance/L2.webp",
+     "w": 520,
+     "h": 371,
+     "alt": "The Hive Academy balance-the-scale lab",
+     "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
+     "license": "© Codex Hive Labs",
+     "link": "/math/balance/"
+    }
    },
    {
+    "title": "Two-step equations",
     "explanation": "Collect like terms and undo operations in a linear equation. Check the answer in the original equation.",
+    "example": "2x + 3 = 11: subtract 3 to get 2x = 8, divide by 2 to get x = 4. Check: 2(4) + 3 = 11.",
+    "words": [
+     [
+      "like terms",
+      "terms with the same variable, like 2x and 5x"
+     ],
+     [
+      "inverse operation",
+      "the step that undoes another"
+     ],
+     [
+      "check",
+      "put the answer back in to test it"
+     ]
+    ],
     "quest": "Solve 2x + 3 = 11.",
-    "answer": "x = 4."
+    "answer": "x = 4.",
+    "image": {
+     "src": "/learning/img/balance/L3.webp",
+     "w": 720,
+     "h": 520,
+     "alt": "A page from al-Khwārizmī's book on algebra",
+     "credit": "Muḥammad ibn Musa al-Khwarizmi",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Bodleian_MS._Huntington_214_roll332_frame36.jpg"
+    }
    },
    {
+    "title": "Variables on both sides",
     "explanation": "Solve ax+b = cx+d by preserving equality; when a≠c, x = (d−b)/(a−c).",
+    "example": "3x + 2 = x + 10: subtract x to get 2x + 2 = 10, then 2x = 8, x = 4, matching (d − b)/(a − c) = (10 − 2)/(3 − 1).",
+    "words": [
+     [
+      "linear equation",
+      "an equation where x appears only to the first power"
+     ],
+     [
+      "coefficient",
+      "the number multiplying a variable"
+     ],
+     [
+      "equality property",
+      "doing the same to both sides keeps them equal"
+     ]
+    ],
     "quest": "Solve 3x+2 = x+10.",
-    "answer": "x = 4."
+    "answer": "x = 4.",
+    "image": {
+     "src": "/learning/img/balance/L4.webp",
+     "w": 720,
+     "h": 720,
+     "alt": "Two straight lines crossing at the solution of a linear equation",
+     "credit": "Jim.belk",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Intersecting_Lines.svg"
+    }
    },
    {
+    "title": "One, none or infinitely many",
     "explanation": "Identify the conditions for uniqueness, no solution or infinitely many solutions. The model represents weights and positive quantities; algebra can extend beyond those constraints.",
+    "example": "2x + 3 = 2x + 3 is true for every x (two identical lines); 2x + 3 = 2x + 4 is never true (two parallel lines).",
+    "words": [
+     [
+      "identity",
+      "an equation true for every value"
+     ],
+     [
+      "contradiction",
+      "an equation true for no value"
+     ],
+     [
+      "parallel lines",
+      "lines with the same slope that never meet"
+     ]
+    ],
     "quest": "Compare 2x+3=2x+3 and 2x+3=2x+4.",
-    "answer": "The first is true for all x; the second has no solution."
+    "answer": "The first is true for all x; the second has no solution.",
+    "image": {
+     "src": "/learning/img/balance/L5.webp",
+     "w": 720,
+     "h": 215,
+     "alt": "Parallel lines that never meet",
+     "credit": "Pearson Scott Foresman",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Parallel_(PSF).png"
+    }
+   }
+  ],
+  "sources": [
+   {
+    "label": "OpenStax Prealgebra 2e, Section 8.1: Solve Equations Using the Subtraction and Addition Properties of Equality",
+    "url": "https://openstax.org/books/prealgebra-2e/pages/8-1-solve-equations-using-the-subtraction-and-addition-properties-of-equality"
+   },
+   {
+    "label": "Khan Academy: Linear equations",
+    "url": "https://www.khanacademy.org/math/algebra/x2f8bb11595b61c86:solve-equations-inequalities"
+   },
+   {
+    "label": "MacTutor: al-Khwārizmī",
+    "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Al-Khwarizmi/"
    }
   ]
  },
@@ -1134,34 +2094,194 @@
   ],
   "levels": [
    {
-    "explanation": "A graph can tell a story. A line can go up, down or stay flat.",
+    "title": "Pictures that tell a story",
+    "explanation": "A graph is a picture that tells a story about numbers. When the line goes up, something is growing. When it goes down, something is shrinking. When it is flat, nothing is changing.",
+    "example": "Mark your height on a wall each birthday, and the marks climb up like a graph of you growing.",
+    "words": [
+     [
+      "graph",
+      "a picture of how numbers change"
+     ],
+     [
+      "up and down",
+      "growing and shrinking"
+     ]
+    ],
     "quest": "Find a flat part of a story graph. What does it mean?",
-    "answer": "The amount is not changing."
+    "answer": "The amount is not changing.",
+    "image": {
+     "src": "/learning/img/graphs/L0.webp",
+     "w": 720,
+     "h": 460,
+     "alt": "A tape measure, like the marks you make to see how tall you grow",
+     "credit": "Evan-Amos",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Measuring-tape.jpg"
+    }
    },
    {
-    "explanation": "A graph shows how one thing changes while another changes, such as distance over time.",
+    "title": "Change over time",
+    "explanation": "Many graphs show time going along the bottom and another amount going up the side. A line that climbs means the amount grows as time passes, and a flat part means it stopped changing for a while.",
+    "example": "On a distance-time graph of a walk to school, a flat part shows when you stopped at a crossing.",
+    "words": [
+     [
+      "axis",
+      "one of the two number lines on a graph"
+     ],
+     [
+      "time",
+      "how long something takes"
+     ],
+     [
+      "distance",
+      "how far something goes"
+     ]
+    ],
     "quest": "Choose a graph of someone stopping. What shape shows the stop?",
-    "answer": "A horizontal segment."
+    "answer": "A horizontal segment.",
+    "image": {
+     "src": "/learning/img/graphs/L1.webp",
+     "w": 704,
+     "h": 484,
+     "alt": "Distance-time graph of a walk to school with a flat part where the walker stopped",
+     "credit": "Codex Hive Labs (diagram drawn for this guide)",
+     "license": "© Codex Hive Labs",
+     "link": "/learning/img/graphs/L1.webp"
+    }
    },
    {
+    "title": "Steepness and speed",
     "explanation": "Steeper lines mean faster change when the same scales are used. A distance-time graph is not a drawing of the path.",
+    "example": "If Mia walks 3 km in 1 hour and Leo walks 6 km in 1 hour, Leo's line is twice as steep on the same axes.",
+    "words": [
+     [
+      "steep",
+      "rising quickly"
+     ],
+     [
+      "rate",
+      "how fast one thing changes compared with another"
+     ],
+     [
+      "distance-time graph",
+      "a graph of how far against how long"
+     ]
+    ],
     "quest": "Compare two rising lines. Which changes faster?",
-    "answer": "The one with the larger slope on the same axes."
+    "answer": "The one with the larger slope on the same axes.",
+    "image": {
+     "src": "/learning/img/graphs/L2.webp",
+     "w": 560,
+     "h": 399,
+     "alt": "The Hive Academy graph stories lab",
+     "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
+     "license": "© Codex Hive Labs",
+     "link": "/math/graphs/"
+    }
    },
    {
+    "title": "Slope and intercept",
     "explanation": "Slope is change in vertical value divided by change in horizontal value. An intercept is the starting value when x = 0.",
+    "example": "A taxi charges $3 to start plus $2 per mile: cost y = 2x + 3, slope 2 and intercept 3.",
+    "words": [
+     [
+      "slope",
+      "rise over run, Δy/Δx"
+     ],
+     [
+      "intercept",
+      "where the line crosses the y-axis"
+     ],
+     [
+      "y = mx + b",
+      "the slope-intercept form of a line"
+     ]
+    ],
     "quest": "Find the slope from (0,2) to (3,8).",
-    "answer": "6/3 = 2."
+    "answer": "6/3 = 2.",
+    "image": {
+     "src": "/learning/img/graphs/L3.webp",
+     "w": 685,
+     "h": 900,
+     "alt": "Diagram of slope as rise over run on a line",
+     "credit": "Oleg Alexandrov",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Slope_picture.svg"
+    }
    },
    {
+    "title": "Comparing linear models",
     "explanation": "Linear graphs can compare rates and initial fees. Their crossing point represents equal outputs at one input.",
+    "example": "Plan A costs 3 + 2t and plan B 7 + t; they are equal at t = 4, and after that plan B is cheaper.",
+    "words": [
+     [
+      "linear model",
+      "a straight-line description of a relationship"
+     ],
+     [
+      "intersection",
+      "where two lines cross"
+     ],
+     [
+      "initial value",
+      "the output when the input is zero"
+     ]
+    ],
     "quest": "Compare A = 3+2t and B = 7+t. When are they equal?",
-    "answer": "t = 4; both values are 11."
+    "answer": "t = 4; both values are 11.",
+    "image": {
+     "src": "/learning/img/graphs/L4.webp",
+     "w": 704,
+     "h": 484,
+     "alt": "Two cost lines, 3 + 2t and 7 + t, crossing at t = 4",
+     "credit": "Codex Hive Labs (diagram drawn for this guide)",
+     "license": "© Codex Hive Labs",
+     "link": "/learning/img/graphs/L4.webp"
+    }
    },
    {
+    "title": "Reading real data",
     "explanation": "Analyze piecewise linear models and the limits of interpolation. Rates have units; steepness depends on axis scaling.",
+    "example": "NOAA's Mauna Loa record shows atmospheric CO₂ rising from about 315 ppm in 1958 to over 420 ppm in the 2020s, with a yearly up-and-down wiggle on top of the trend.",
+    "words": [
+     [
+      "trend",
+      "the overall direction of the data"
+     ],
+     [
+      "interpolation",
+      "estimating between measured points"
+     ],
+     [
+      "units",
+      "what the numbers measure, like ppm or km/h"
+     ]
+    ],
     "quest": "How would you compare slopes from graphs with different units?",
-    "answer": "Convert to compatible units and calculate numerical change ratios rather than relying on visual steepness."
+    "answer": "Convert to compatible units and calculate numerical change ratios rather than relying on visual steepness.",
+    "image": {
+     "src": "/learning/img/graphs/L5.webp",
+     "w": 720,
+     "h": 720,
+     "alt": "The Keeling curve of carbon dioxide measured at Mauna Loa",
+     "credit": "Oeneis",
+     "license": "CC BY-SA 4.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Mauna_Loa_CO2_monthly_mean_concentration.svg"
+    }
+   }
+  ],
+  "sources": [
+   {
+    "label": "OpenStax Elementary Algebra 2e, Chapter 4: Graphs",
+    "url": "https://openstax.org/books/elementary-algebra-2e/pages/4-introduction"
+   },
+   {
+    "label": "Khan Academy: Slope",
+    "url": "https://www.khanacademy.org/math/algebra/x2f8bb11595b61c86:linear-equations-graphs/x2f8bb11595b61c86:slope/v/introduction-to-slope"
+   },
+   {
+    "label": "NOAA Global Monitoring Laboratory: Mauna Loa CO₂",
+    "url": "https://gml.noaa.gov/ccgg/trends/"
    }
   ]
  },
@@ -1180,34 +2300,194 @@
   ],
   "levels": [
    {
-    "explanation": "Three groups of two make six. Multiplication is a quick way to count equal groups.",
+    "title": "Equal groups",
+    "explanation": "When you have groups that are all the same size, you can count them fast. Three groups of two is two, four, six. That quick way of counting equal groups is called multiplication.",
+    "example": "An egg box holds 2 rows of 6 eggs. Count 6, 12: that is 12 eggs.",
+    "words": [
+     [
+      "group",
+      "things put together"
+     ],
+     [
+      "equal",
+      "the same amount"
+     ]
+    ],
     "quest": "Find 3 × 2 in the table.",
-    "answer": "6."
+    "answer": "6.",
+    "image": {
+     "src": "/learning/img/times/L0.webp",
+     "w": 720,
+     "h": 540,
+     "alt": "A carton of eggs in two equal rows",
+     "credit": "Schnee (User:Schneelocke)",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Eggs_in_carton.jpg"
+    }
    },
    {
-    "explanation": "A multiplication fact tells how many in equal groups. You can count by twos, threes or fives.",
+    "title": "Skip counting",
+    "explanation": "A multiplication fact like 4 × 3 = 12 means 4 groups of 3. You can find it by skip counting: 3, 6, 9, 12. Counting by twos, fives and tens is a great place to start, because those patterns are easy to hear.",
+    "example": "Count the fingers on 3 hands by fives: 5, 10, 15.",
+    "words": [
+     [
+      "multiply",
+      "to find the total of equal groups"
+     ],
+     [
+      "skip count",
+      "to count by the same jump each time"
+     ],
+     [
+      "product",
+      "the answer to a multiplication"
+     ]
+    ],
     "quest": "What is 4 groups of 3?",
-    "answer": "12."
+    "answer": "12.",
+    "image": {
+     "src": "/learning/img/times/L1.webp",
+     "w": 247,
+     "h": 145,
+     "alt": "An abacus with rows of beads for counting",
+     "credit": "Encyclopædia Britannica",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Abacus_6.png"
+    }
    },
    {
+    "title": "Turnaround facts and patterns",
     "explanation": "Products can be rearranged: 4 × 7 is the same as 7 × 4. Use patterns to learn facts.",
+    "example": "An array of 4 rows of 7 dots has the same 28 dots as 7 rows of 4: turn it sideways and nothing changes.",
+    "words": [
+     [
+      "array",
+      "objects in equal rows and columns"
+     ],
+     [
+      "commutative",
+      "order does not change the product"
+     ],
+     [
+      "square number",
+      "a number times itself, like 6 × 6"
+     ]
+    ],
     "quest": "Find the matching squares for 6 × 8 and 8 × 6.",
-    "answer": "Both are 48."
+    "answer": "Both are 48.",
+    "image": {
+     "src": "/learning/img/times/L2.webp",
+     "w": 720,
+     "h": 450,
+     "alt": "The Hive Academy multiplication trainer grid",
+     "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
+     "license": "© Codex Hive Labs",
+     "link": "/math/times-tables/"
+    }
    },
    {
+    "title": "Breaking facts apart",
     "explanation": "Break a difficult fact into easier ones using the distributive law.",
+    "example": "7 × 8 is hard to remember, but 5 × 8 = 40 and 2 × 8 = 16 are easy, and 40 + 16 = 56.",
+    "words": [
+     [
+      "distributive law",
+      "a × (b + c) = a × b + a × c"
+     ],
+     [
+      "partial product",
+      "one piece of a split-up multiplication"
+     ],
+     [
+      "factor",
+      "a number multiplied to make a product"
+     ]
+    ],
     "quest": "Find 7 × 8 as 5 × 8 plus 2 × 8.",
-    "answer": "40 + 16 = 56."
+    "answer": "40 + 16 = 56.",
+    "image": {
+     "src": "/learning/img/times/L3.webp",
+     "w": 704,
+     "h": 550,
+     "alt": "Area model of 7 × 8 split into 5 × 8 and 2 × 8",
+     "credit": "Codex Hive Labs (diagram drawn for this guide)",
+     "license": "© Codex Hive Labs",
+     "link": "/learning/img/times/L3.webp"
+    }
    },
    {
+    "title": "Patterns across the grid",
     "explanation": "Use factors, multiples, commutativity and distributivity to explain patterns across the 1–12 grid.",
+    "example": "Every product in the 9 row has digits that add to a multiple of 9: 9 × 7 = 63 and 6 + 3 = 9.",
+    "words": [
+     [
+      "multiple",
+      "the result of multiplying by a whole number"
+     ],
+     [
+      "prime",
+      "a number with exactly two factors, 1 and itself"
+     ],
+     [
+      "divisibility",
+      "whether one number divides another with no remainder"
+     ]
+    ],
     "quest": "Why is 12 × 9 equal to 12 × 10 minus 12?",
-    "answer": "Multiplication distributes over subtraction, so the result is 108."
+    "answer": "Multiplication distributes over subtraction, so the result is 108.",
+    "image": {
+     "src": "/learning/img/times/L4.webp",
+     "w": 445,
+     "h": 369,
+     "alt": "The Sieve of Eratosthenes marking the multiples of each prime",
+     "credit": "SKopp at German Wikipedia",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Sieve_of_Eratosthenes_animation.gif"
+    }
    },
    {
+    "title": "The table as a function",
     "explanation": "Analyze the multiplication table as a discrete function f(a,b)=ab and practice retrieval without confusing speed with understanding.",
+    "example": "The diagonal of the grid lists square numbers 1, 4, 9, 16 …; neighbors across it differ by one less: 5 × 7 = 35 = 6² − 1.",
+    "words": [
+     [
+      "function",
+      "a rule that gives one output for each input"
+     ],
+     [
+      "identity",
+      "a statement true for all values, like (n−1)(n+1) = n² − 1"
+     ],
+     [
+      "retrieval practice",
+      "recalling facts from memory to strengthen them"
+     ]
+    ],
     "quest": "Explain why all entries in row 6 are even.",
-    "answer": "Each is 6b = 2(3b), a multiple of two."
+    "answer": "Each is 6b = 2(3b), a multiple of two.",
+    "image": {
+     "src": "/learning/img/times/L5.webp",
+     "w": 720,
+     "h": 720,
+     "alt": "Dot pattern showing how square numbers grow",
+     "credit": "Stefan Friedrich Birkner",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Square_number_16_as_sum_of_gnomons.svg"
+    }
+   }
+  ],
+  "sources": [
+   {
+    "label": "Khan Academy: Multiplication",
+    "url": "https://www.khanacademy.org/math/arithmetic/arith-review-multiply-divide"
+   },
+   {
+    "label": "OpenStax Prealgebra 2e, Section 1.4: Multiply Whole Numbers",
+    "url": "https://openstax.org/books/prealgebra-2e/pages/1-4-multiply-whole-numbers"
+   },
+   {
+    "label": "Illustrative Mathematics K–5 curriculum",
+    "url": "https://illustrativemathematics.org/math-curriculum/k-5-math/"
    }
   ]
  },
@@ -1318,34 +2598,194 @@
   ],
   "levels": [
    {
-    "explanation": "Long ago, the Inca built stone houses high in the mountains of Peru. They made flat steps on the hillside.",
+    "title": "A town in the clouds",
+    "explanation": "High in the mountains of Peru, the Inca built a stone town on a mountain ridge. Clouds often float around it. They cut flat steps into the steep hillside so they could grow food and build safely.",
+    "example": "Machu Picchu sits about 2,430 m above sea level, so clouds often drift past it or even below it.",
+    "words": [
+     [
+      "mountain",
+      "a very high hill"
+     ],
+     [
+      "Inca",
+      "a people who ruled a large empire in South America"
+     ]
+    ],
     "quest": "Find the green steps in the mountain model. What are they called?",
-    "answer": "Terraces."
+    "answer": "Terraces.",
+    "image": {
+     "src": "/learning/img/machu-picchu/L0.webp",
+     "w": 720,
+     "h": 480,
+     "alt": "Machu Picchu's stone buildings on a green mountain ridge",
+     "credit": "Pedro Szekely at https://www.flickr.com/photos/pedrosz/",
+     "license": "CC BY-SA 2.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Machu_Picchu,_Peru.jpg"
+    }
    },
    {
-    "explanation": "The Inca built terraces to make useful land on steep hills. They also guided spring water through channels and fountains.",
+    "title": "Terraces and water",
+    "explanation": "The Inca built terraces, wide flat steps held up by stone walls, so they could farm on steep slopes. They guided water from a mountain spring through stone channels into a chain of fountains, using only gravity to make it flow.",
+    "example": "Water still runs through some of the Inca fountains today.",
+    "words": [
+     [
+      "terrace",
+      "a flat step cut into a hillside"
+     ],
+     [
+      "fountain",
+      "a place where water comes out"
+     ],
+     [
+      "gravity",
+      "the pull that makes water flow downhill"
+     ]
+    ],
     "quest": "Choose the water system. What makes water move downhill?",
-    "answer": "Gravity."
+    "answer": "Gravity.",
+    "image": {
+     "src": "/learning/img/machu-picchu/L1.webp",
+     "w": 675,
+     "h": 900,
+     "alt": "Green farming terraces stepping down the mountainside at Machu Picchu",
+     "credit": "Lindaazucena00",
+     "license": "CC BY-SA 4.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Machu_Picchu_terraces.jpg"
+    }
    },
    {
+    "title": "Buildings on a ridge",
     "explanation": "Machu Picchu has groups of stone buildings, open spaces and agricultural terraces. Stone walls and drainage helped people build on steep, rainy terrain.",
+    "example": "The Inca shaped granite blocks so closely in their finest walls that a knife blade will not fit between them.",
+    "words": [
+     [
+      "plaza",
+      "an open public space"
+     ],
+     [
+      "granite",
+      "a hard rock the Inca shaped into blocks"
+     ],
+     [
+      "drainage",
+      "ways of carrying water away"
+     ]
+    ],
     "quest": "Compare the terraces with the plaza. Why are their shapes different?",
-    "answer": "Terraces follow the hillside in steps; the plaza provides a more open space."
+    "answer": "Terraces follow the hillside in steps; the plaza provides a more open space.",
+    "image": {
+     "src": "/learning/img/machu-picchu/L2.webp",
+     "w": 720,
+     "h": 404,
+     "alt": "The Hive Academy Machu Picchu walk",
+     "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
+     "license": "© Codex Hive Labs",
+     "link": "/history/machu-picchu/"
+    }
    },
    {
+    "title": "Engineering underground",
     "explanation": "The Inca used retaining walls, foundations and water channels to make a settlement on a mountain ridge. Evidence supports a fifteenth-century occupation; the model's dimensions are illustrative.",
+    "example": "Engineer Kenneth Wright's studies estimated that about 60 % of the construction is underground, in foundations and drainage layers that help the site survive heavy rain.",
+    "words": [
+     [
+      "retaining wall",
+      "a wall that holds back soil"
+     ],
+     [
+      "foundation",
+      "the base a building stands on"
+     ],
+     [
+      "runoff",
+      "rainwater flowing over the ground"
+     ]
+    ],
     "quest": "Inspect the fountains and terraces. How do they address different water needs?",
-    "answer": "The spring-fed fountains supply water; terrace drainage helps manage rain and protect soil and structures."
+    "answer": "The spring-fed fountains supply water; terrace drainage helps manage rain and protect soil and structures.",
+    "image": {
+     "src": "/learning/img/machu-picchu/L3.webp",
+     "w": 720,
+     "h": 540,
+     "alt": "Close-fitting Inca stone walls at Machu Picchu",
+     "credit": "Adam Jones from Kelowna, BC, Canada",
+     "license": "CC BY-SA 2.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Fitted_Inca_Stonework_at_Machu_Picchu_-_Peru_(3786243214).jpg"
+    }
    },
    {
+    "title": "Dating the site",
     "explanation": "Machu Picchu is often interpreted as an estate associated with Pachacuti. Radiocarbon results published in 2021 suggest activity around 1420–1532 CE, challenging older chronologies.",
+    "example": "Radiocarbon dates from remains at Machu Picchu, published by Richard Burger and colleagues in 2021, point to occupation from about AD 1420, around two decades earlier than the date long taken from colonial documents.",
+    "words": [
+     [
+      "radiocarbon dating",
+      "measuring carbon-14 to find the age of once-living things"
+     ],
+     [
+      "chronology",
+      "the timeline of events"
+     ],
+     [
+      "estate",
+      "a royal property with buildings and lands"
+     ]
+    ],
     "quest": "Why is an occupation estimate different from a precisely known construction date?",
-    "answer": "Dated samples constrain human activity; they do not directly date every wall or prove a single founding event."
+    "answer": "Dated samples constrain human activity; they do not directly date every wall or prove a single founding event.",
+    "image": {
+     "src": "/learning/img/machu-picchu/L4.webp",
+     "w": 675,
+     "h": 900,
+     "alt": "Machu Picchu with Huayna Picchu mountain behind it",
+     "credit": "Allard Schmidt (The Netherlands)",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Peru_Machu_Picchu_Sunrise.jpg"
+    }
    },
    {
+    "title": "Testing a reconstruction",
     "explanation": "Evaluate archaeological dating, hydraulic engineering, landscape modification and competing interpretations separately. The mountains in the model come from public elevation data, but the buildings are a reconstruction with no survey coordinates or measured dimensions.",
+    "example": "UNESCO listed the Historic Sanctuary of Machu Picchu in 1983 for both its culture and its natural setting.",
+    "words": [
+     [
+      "elevation data",
+      "measured heights of the land"
+     ],
+     [
+      "coordinate system",
+      "the grid used to place features on a map"
+     ],
+     [
+      "inference",
+      "a conclusion drawn from evidence"
+     ]
+    ],
     "quest": "Design a validation of a reconstruction of the buildings on real terrain.",
-    "answer": "Use licensed survey data for the buildings, record coordinate system and uncertainty, compare measured footprints and elevations, and label inferred features separately from observations."
+    "answer": "Use licensed survey data for the buildings, record coordinate system and uncertainty, compare measured footprints and elevations, and label inferred features separately from observations.",
+    "image": {
+     "src": "/learning/img/machu-picchu/L5.webp",
+     "w": 720,
+     "h": 559,
+     "alt": "NASA ASTER satellite image of the mountains around Machu Picchu",
+     "credit": "pingnews.com",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Released_to_Public_Machu-Picchu,_Peru_(ASTER_NASA)_(2075461768).jpg"
+    }
+   }
+  ],
+  "sources": [
+   {
+    "label": "UNESCO World Heritage: Historic Sanctuary of Machu Picchu",
+    "url": "https://whc.unesco.org/en/list/274/"
+   },
+   {
+    "label": "Burger et al., Antiquity 95 (2021): New AMS dates for Machu Picchu",
+    "url": "https://doi.org/10.15184/aqy.2021.99"
+   },
+   {
+    "label": "Britannica: Machu Picchu",
+    "url": "https://www.britannica.com/place/Machu-Picchu"
    }
   ]
  },
@@ -1364,34 +2804,194 @@
   ],
   "levels": [
    {
-    "explanation": "Living things are made of cells. Cells have a thin boundary that helps keep their inside separate from the world around them.",
+    "title": "Living things are made of cells",
+    "explanation": "Every living thing is made of tiny parts called cells. Some living things, like bacteria, are just one cell. You are made of trillions of them. Each cell has a thin wrapper that keeps its insides in.",
+    "example": "A thin layer of onion skin under a microscope looks like a wall of little bricks; each brick is one cell.",
+    "words": [
+     [
+      "cell",
+      "the tiny living unit that makes up living things"
+     ],
+     [
+      "microscope",
+      "a tool that makes tiny things look big"
+     ]
+    ],
     "quest": "Choose the animal cell and select the plasma membrane. What is it for?",
-    "answer": "The membrane separates the cell's inside from the outside and controls what can pass through."
+    "answer": "The membrane separates the cell's inside from the outside and controls what can pass through.",
+    "image": {
+     "src": "/learning/img/cellular-atlas/L0.webp",
+     "w": 720,
+     "h": 540,
+     "alt": "Onion skin cells under a microscope, looking like rows of bricks",
+     "credit": "loganrickert",
+     "license": "CC BY 2.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Onion_Epidermis_Cells_W.M._40x_-_276.jpg"
+    }
    },
    {
-    "explanation": "Animal and plant cells have a nucleus. Bacteria have DNA but no membrane-bound nucleus. All three have membranes and ribosomes.",
+    "title": "Plant, animal and bacterial cells",
+    "explanation": "Animal and plant cells keep their DNA inside a nucleus. Bacteria have DNA too, but no nucleus around it. Plant cells also have a stiff cell wall and green chloroplasts that capture sunlight. All three kinds have a membrane, a watery inside called cytoplasm, and ribosomes that build proteins.",
+    "example": "Plants stand up partly because each cell's wall works like a box that the cell presses against when it is full of water.",
+    "words": [
+     [
+      "nucleus",
+      "the part that holds DNA in plant and animal cells"
+     ],
+     [
+      "membrane",
+      "the thin wrapper around a cell"
+     ],
+     [
+      "ribosome",
+      "a tiny machine that builds proteins"
+     ]
+    ],
     "quest": "Compare the animal cell, plant cell and bacterium. Find a structure all three share.",
-    "answer": "All three have a plasma membrane, cytoplasm and ribosomes. They also contain genetic material."
+    "answer": "All three have a plasma membrane, cytoplasm and ribosomes. They also contain genetic material.",
+    "image": {
+     "src": "/learning/img/cellular-atlas/L1.webp",
+     "w": 720,
+     "h": 432,
+     "alt": "Labeled diagram of a bacterial cell with DNA but no nucleus",
+     "credit": "Mariana Ruiz Villarreal, LadyofHats",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Average_prokaryote_cell-_en.svg"
+    }
    },
    {
+    "title": "Organelles and moving molecules",
     "explanation": "Organelles divide many cellular functions into specialized places. Passive diffusion moves a permeable solute down its concentration gradient; enzyme activity can saturate as substrate increases.",
+    "example": "A drop of food coloring in still water slowly spreads out by diffusion until the color is even.",
+    "words": [
+     [
+      "organelle",
+      "a part of a cell with its own job"
+     ],
+     [
+      "diffusion",
+      "spreading from more crowded to less crowded"
+     ],
+     [
+      "enzyme",
+      "a protein that speeds up a reaction"
+     ]
+    ],
     "quest": "In the diffusion lab, set both initial concentrations equal. What happens to the net flux?",
-    "answer": "Net flux is zero because there is no concentration difference. Individual molecules can still move in both directions."
+    "answer": "Net flux is zero because there is no concentration difference. Individual molecules can still move in both directions.",
+    "image": {
+     "src": "/learning/img/cellular-atlas/L2.webp",
+     "w": 720,
+     "h": 486,
+     "alt": "The Hive Academy Cellular Atlas view",
+     "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
+     "license": "© Codex Hive Labs",
+     "link": "/science/biology/"
+    }
    },
    {
+    "title": "Compartments and equilibrium",
     "explanation": "A closed pair of well-mixed compartments exchanges solute while conserving total amount. Changing conductance changes how quickly concentrations approach equilibrium, not their equilibrium value.",
+    "example": "Mixing 2 mL at 12 mM with 4 mL at 2 mM always ends near 5.33 mM; a faster exchange only gets there sooner.",
+    "words": [
+     [
+      "concentration",
+      "amount of substance per volume"
+     ],
+     [
+      "equilibrium",
+      "when net change stops"
+     ],
+     [
+      "conductance",
+      "how easily something passes between compartments"
+     ]
+    ],
     "quest": "Set concentrations to 12 and 2 mM, volumes to 2 and 4 mL. Compare the final concentration after increasing conductance.",
-    "answer": "The equilibrium concentration is (12×2 + 2×4)/(2+4) = 5.333 mM. Higher conductance gets the system there faster."
+    "answer": "The equilibrium concentration is (12×2 + 2×4)/(2+4) = 5.333 mM. Higher conductance gets the system there faster.",
+    "image": {
+     "src": "/learning/img/cellular-atlas/L3.webp",
+     "w": 720,
+     "h": 482,
+     "alt": "Labeled diagram of an animal cell and its organelles",
+     "credit": "LadyofHats (Mariana Ruiz)",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Animal_cell_structure_en.svg"
+    }
    },
    {
+    "title": "Rates in equations",
     "explanation": "With exchange conductance K, the concentration difference decays as ΔC(t)=ΔC(0) exp[−K(1/V₁+1/V₂)t]. Initial-rate enzyme kinetics is described by v=Vmax[S]/(Km+[S]) under the model assumptions.",
+    "example": "If Km = 2 mM and Vmax = 10 µmol/min, then at [S] = 6 mM the rate is 10 × 6/(2 + 6) = 7.5 µmol/min.",
+    "words": [
+     [
+      "Michaelis constant Km",
+      "the substrate level giving half the top rate"
+     ],
+     [
+      "Vmax",
+      "the top rate when the enzyme is saturated"
+     ],
+     [
+      "exponential decay",
+      "a difference shrinking by the same fraction each moment"
+     ]
+    ],
     "quest": "Set enzyme substrate concentration equal to Km, with Vmax=10 µmol/min. Predict the velocity.",
-    "answer": "At [S]=Km, v=Vmax/2=5 µmol/min. Both the curve and readout show this value."
+    "answer": "At [S]=Km, v=Vmax/2=5 µmol/min. Both the curve and readout show this value.",
+    "image": {
+     "src": "/learning/img/cellular-atlas/L4.webp",
+     "w": 720,
+     "h": 308,
+     "alt": "Michaelis–Menten curve of enzyme rate against substrate concentration",
+     "credit": "Thomas Shafee",
+     "license": "CC BY 4.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Michaelis_Menten_curve_2.svg"
+    }
    },
    {
-    "explanation": "The compartment model neglects spatial gradients, membrane potential, active pumps, volume change and metabolism. The kinetics model neglects substrate depletion and inhibition. Their predictions are conditional on the selected assumptions, not measured properties of a living cell.",
+    "title": "Models and real cells",
+    "explanation": "These models leave out spatial gradients, membrane potential, active pumps, volume change and metabolism, and the kinetics model leaves out substrate depletion and inhibition, so their answers hold only under those assumptions. Real cells are studied by measuring: fluorescence microscopy follows labeled molecules, patch-clamp records ion currents through single channels, and electron microscopy shows membranes at nanometer scale. The sodium–potassium pump, for example, moves 3 Na⁺ out and 2 K⁺ in for each ATP, which a passive diffusion model cannot show.",
+    "example": "Erwin Neher and Bert Sakmann's patch-clamp method, recognized with the 1991 Nobel Prize, records the current through one ion channel at a time.",
+    "words": [
+     [
+      "active transport",
+      "moving molecules against their gradient using energy"
+     ],
+     [
+      "membrane potential",
+      "the voltage across a membrane"
+     ],
+     [
+      "fluorescence microscopy",
+      "imaging glowing labeled molecules in cells"
+     ]
+    ],
     "quest": "Choose a biological question that cannot be answered by these experiments, then name a measurement or model extension needed.",
-    "answer": "For example, osmotic swelling requires water transport and variable compartment volume, or ion transport requires electrochemical gradients. A real enzyme experiment requires measured initial rates with defined conditions and uncertainty."
+    "answer": "For example, osmotic swelling requires water transport and variable compartment volume, or ion transport requires electrochemical gradients. A real enzyme experiment requires measured initial rates with defined conditions and uncertainty.",
+    "image": {
+     "src": "/learning/img/cellular-atlas/L5.webp",
+     "w": 512,
+     "h": 512,
+     "alt": "Cells imaged with fluorescence microscopy, with nucleus and skeleton stained in different colors",
+     "credit": "http://rsb.info.nih.gov/ij/images/",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:FluorescentCells.jpg"
+    }
+   }
+  ],
+  "sources": [
+   {
+    "label": "OpenStax Biology 2e, Chapter 4: Cell Structure",
+    "url": "https://openstax.org/books/biology-2e/pages/4-introduction"
+   },
+   {
+    "label": "NIH NHGRI glossary: Cell",
+    "url": "https://www.genome.gov/genetics-glossary/Cell"
+   },
+   {
+    "label": "Khan Academy: Enzymes and the Michaelis–Menten model",
+    "url": "https://www.khanacademy.org/test-prep/mcat/biomolecules/enzyme-kinetics/a/an-introduction-to-enzyme-kinetics"
    }
   ]
  },
@@ -1410,34 +3010,194 @@
   ],
   "levels": [
    {
-    "explanation": "DNA is a long molecule that carries instructions in living things. Its two strands twist together like a ladder.",
+    "title": "Instructions for living things",
+    "explanation": "Inside nearly every cell is a long molecule called DNA. It holds the instructions that help a living thing grow and work. That is part of why puppies grow into dogs and acorns grow into oak trees.",
+    "example": "Kittens often look like their parents because they get DNA instructions from both of them.",
+    "words": [
+     [
+      "DNA",
+      "the instruction molecule in cells"
+     ],
+     [
+      "inherit",
+      "to get something from your parents"
+     ]
+    ],
     "quest": "Select a base pair with A. Which letter is its partner?",
-    "answer": "T. A pairs with T, and C pairs with G in the DNA model."
+    "answer": "T. A pairs with T, and C pairs with G in the DNA model.",
+    "image": {
+     "src": "/learning/img/genetics-atlas/L0.webp",
+     "w": 720,
+     "h": 490,
+     "alt": "A white mother cat with her four kittens",
+     "credit": "See source page",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:White_Cat_Nursing_Four_Kittens_HQ.jpg"
+    }
    },
    {
-    "explanation": "DNA has a sugar-phosphate backbone and complementary bases. Cells can copy information into RNA, and ribosomes use groups of three RNA bases to assemble amino acids.",
+    "title": "From DNA to proteins",
+    "explanation": "DNA is written in four letters: A, T, C and G. A pairs with T, and C pairs with G. A cell copies a section of DNA into a messenger called RNA. A ribosome then reads the RNA three letters at a time and joins amino acids into a protein.",
+    "example": "The RNA word AUG means 'start here' and codes for the amino acid methionine.",
+    "words": [
+     [
+      "base pair",
+      "two DNA letters joined across the ladder"
+     ],
+     [
+      "RNA",
+      "a working copy of a DNA message"
+     ],
+     [
+      "codon",
+      "three letters that code for one amino acid"
+     ]
+    ],
     "quest": "Turn off the backbones in the DNA explorer. What remains?",
-    "answer": "The paired bases and hydrogen-bond markers remain visible if their switches are on."
+    "answer": "The paired bases and hydrogen-bond markers remain visible if their switches are on.",
+    "image": {
+     "src": "/learning/img/genetics-atlas/L1.webp",
+     "w": 720,
+     "h": 274,
+     "alt": "Diagram of RNA read in groups of three letters called codons",
+     "credit": "Madprime",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Genetic_code.svg"
+    }
    },
    {
+    "title": "Changing one letter",
     "explanation": "A substitution changes one DNA base. In a coding fragment it may change a codon, the amino acid, or a start or stop signal; some substitutions leave the peptide unchanged.",
+    "example": "Sickle cell trait comes from one DNA letter change that turns a glutamic acid into valine in the hemoglobin protein.",
+    "words": [
+     [
+      "mutation",
+      "a change in the DNA sequence"
+     ],
+     [
+      "substitution",
+      "one letter swapped for another"
+     ],
+     [
+      "peptide",
+      "a short chain of amino acids"
+     ]
+    ],
     "quest": "Open the genetic information lab, reset the example, change position 6 from T to C, and compare the peptide.",
-    "answer": "GCT becomes GCC; both code for alanine in the standard genetic code. The displayed peptide is unchanged."
+    "answer": "GCT becomes GCC; both code for alanine in the standard genetic code. The displayed peptide is unchanged.",
+    "image": {
+     "src": "/learning/img/genetics-atlas/L2.webp",
+     "w": 720,
+     "h": 449,
+     "alt": "The Hive Academy DNA and Genetics Laboratory view",
+     "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
+     "license": "© Codex Hive Labs",
+     "link": "/science/biology/genetics/"
+    }
    },
    {
+    "title": "Punnett squares",
     "explanation": "In a simple diploid single-locus model, each parent contributes one of its two alleles. A Punnett square enumerates equally likely combinations; genotype and phenotype are distinct.",
+    "example": "Two Aa parents give 1 AA : 2 Aa : 1 aa, so with complete dominance about 3 of 4 offspring show the dominant trait.",
+    "words": [
+     [
+      "allele",
+      "one version of a gene"
+     ],
+     [
+      "genotype",
+      "the pair of alleles, like Aa"
+     ],
+     [
+      "phenotype",
+      "the trait that shows"
+     ]
+    ],
     "quest": "Cross Aa with aa and calculate the genotype and phenotype proportions.",
-    "answer": "50% Aa and 50% aa; under complete dominance the expected dominant and recessive phenotypes are each 50%."
+    "answer": "50% Aa and 50% aa; under complete dominance the expected dominant and recessive phenotypes are each 50%.",
+    "image": {
+     "src": "/learning/img/genetics-atlas/L3.webp",
+     "w": 720,
+     "h": 720,
+     "alt": "A Punnett square crossing two pea plants with purple and white flowers",
+     "credit": "Madprime",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Punnett_square_mendel_flowers.svg"
+    }
    },
    {
+    "title": "DNA by the numbers",
     "explanation": "The idealized B-DNA model uses a 0.34 nm rise and about 10.5 base pairs per turn. The axial span between first and last base-pair centers is (N−1)×0.34 nm. Its pitch is about 3.57 nm.",
+    "example": "The human genome has about 3.1 billion base pairs; at 0.34 nm per pair, one cell's DNA (two copies) stretched out would be about 2 m long.",
+    "words": [
+     [
+      "rise",
+      "the axial distance between neighboring base pairs"
+     ],
+     [
+      "pitch",
+      "the length of one full helical turn"
+     ],
+     [
+      "genome",
+      "all the DNA in one set of chromosomes"
+     ]
+    ],
     "quest": "Calculate the axial span of the 18 base pairs in the default example.",
-    "answer": "17×0.34 nm = 5.78 nm. This is the modeled center-to-center span, not the total physical end-to-end molecular length."
+    "answer": "17×0.34 nm = 5.78 nm. This is the modeled center-to-center span, not the total physical end-to-end molecular length.",
+    "image": {
+     "src": "/learning/img/genetics-atlas/L4.webp",
+     "w": 720,
+     "h": 714,
+     "alt": "Labeled diagram of the DNA double helix and its bases",
+     "credit": "Zephyris",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:DNA_Structure%2BKey%2BLabelled.pn_NoBB.png"
+    }
    },
    {
+    "title": "From genes to traits",
     "explanation": "Uniform DNA geometry, first-AUG translation and complete-dominance inheritance are distinct approximations. Actual expression depends on regulatory context and RNA processing; traits can be polygenic or environment-dependent.",
+    "example": "Height is polygenic: genome studies have linked thousands of DNA variants to it, each with a small effect, alongside nutrition and environment.",
+    "words": [
+     [
+      "polygenic",
+      "influenced by many genes"
+     ],
+     [
+      "gene regulation",
+      "controlling when and how much a gene is used"
+     ],
+     [
+      "sequencing",
+      "reading the order of DNA letters"
+     ]
+    ],
     "quest": "Identify two assumptions that prevent these models from predicting a real person's phenotype.",
-    "answer": "For example, the cross assumes a single autosomal locus and complete dominance, while actual traits may involve multiple loci, environment, penetrance and other effects. The short fictional sequence is not personal genetic data."
+    "answer": "For example, the cross assumes a single autosomal locus and complete dominance, while actual traits may involve multiple loci, environment, penetrance and other effects. The short fictional sequence is not personal genetic data.",
+    "image": {
+     "src": "/learning/img/genetics-atlas/L5.webp",
+     "w": 720,
+     "h": 467,
+     "alt": "A DNA sequencing readout with colored peaks for each letter",
+     "credit": "Sjef",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:DNA_sequence.svg"
+    }
+   }
+  ],
+  "sources": [
+   {
+    "label": "NIH NHGRI: Talking Glossary of Genomic and Genetic Terms",
+    "url": "https://www.genome.gov/genetics-glossary"
+   },
+   {
+    "label": "OpenStax Biology 2e, Chapter 12: Mendel's Experiments and Heredity",
+    "url": "https://openstax.org/books/biology-2e/pages/12-introduction"
+   },
+   {
+    "label": "MedlinePlus Genetics: What is DNA?",
+    "url": "https://medlineplus.gov/genetics/understanding/basics/dna/"
    }
   ]
  },
@@ -1456,34 +3216,194 @@
   ],
   "levels": [
    {
-    "explanation": "DNA is a molecule with two strands that twist like a ladder. The colored rungs represent paired bases.",
+    "title": "A twisted ladder",
+    "explanation": "DNA looks like a ladder that has been twisted into a spiral. The two long sides are the strands. The rungs in the middle are pairs of letters that fit together like puzzle pieces.",
+    "example": "A spiral staircase is a good picture of DNA: two railings twisting around steps in the middle.",
+    "words": [
+     [
+      "DNA",
+      "the instruction molecule in cells"
+     ],
+     [
+      "spiral",
+      "a shape that twists around and around"
+     ]
+    ],
     "quest": "Select a base pair that contains A. Find its partner.",
-    "answer": "T. The letters A and T pair in DNA."
+    "answer": "T. The letters A and T pair in DNA.",
+    "image": {
+     "src": "/learning/img/dna-double-helix/L0.webp",
+     "w": 720,
+     "h": 540,
+     "alt": "A spiral staircase twisting around and around",
+     "credit": "Darnyi Zsóka",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:ITC_Miskolc,_Spiral_staircase.jpg"
+    }
    },
    {
-    "explanation": "Sugars and phosphates make the two backbones. Bases point inward toward the other strand.",
+    "title": "Backbones and bases",
+    "explanation": "Each side of the DNA ladder is a backbone made of sugar and phosphate pieces in a chain. The bases A, T, C and G stick inward from the backbones and meet in the middle. A always pairs with T, and C always pairs with G.",
+    "example": "If one strand reads A-T-G-C, the partner strand reads T-A-C-G.",
+    "words": [
+     [
+      "backbone",
+      "the sugar-phosphate chain on each side"
+     ],
+     [
+      "base",
+      "the letter part that points inward"
+     ],
+     [
+      "pair",
+      "two bases that fit together"
+     ]
+    ],
     "quest": "Tap the sugar and phosphate labels. Which color marks each part in this model?",
-    "answer": "Blue pentagons represent sugars; gold spheres represent internal phosphate groups. These are model colors, not natural molecular colors."
+    "answer": "Blue pentagons represent sugars; gold spheres represent internal phosphate groups. These are model colors, not natural molecular colors.",
+    "image": {
+     "src": "/learning/img/dna-double-helix/L1.webp",
+     "w": 720,
+     "h": 840,
+     "alt": "Chemical structure of DNA showing the backbone and the paired bases",
+     "credit": "Madprime (talk · contribs)",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:DNA_chemical_structure.svg"
+    }
    },
    {
-    "explanation": "A nucleotide contains a sugar, phosphate and base. Complementary bases meet through hydrogen bonds.",
+    "title": "Nucleotides and pairing",
+    "explanation": "A nucleotide is one unit of a strand: one sugar, one phosphate and one base. Complementary bases on the two strands meet through hydrogen bonds, which are strong enough to hold the strands together and weak enough to let them unzip when the cell copies DNA.",
+    "example": "When a cell copies its DNA, an enzyme called helicase unzips the strands so each one can be a template.",
+    "words": [
+     [
+      "nucleotide",
+      "sugar + phosphate + base"
+     ],
+     [
+      "hydrogen bond",
+      "a weak attraction that links paired bases"
+     ],
+     [
+      "template",
+      "a strand used as a pattern to build a new one"
+     ]
+    ],
     "quest": "Select a nucleotide, isolate it, then compare it with a base pair.",
-    "answer": "A nucleotide is one sugar–phosphate–base unit on a strand; a base pair consists of complementary bases on opposite strands."
+    "answer": "A nucleotide is one sugar–phosphate–base unit on a strand; a base pair consists of complementary bases on opposite strands.",
+    "image": {
+     "src": "/learning/img/dna-double-helix/L2.webp",
+     "w": 720,
+     "h": 423,
+     "alt": "The Hive Academy DNA double helix view",
+     "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
+     "license": "© Codex Hive Labs",
+     "link": "/science/biology/genetics/dna/"
+    }
    },
    {
+    "title": "Counting hydrogen bonds",
     "explanation": "Canonical A–T pairs have two hydrogen bonds and G–C pairs have three. One white dotted row represents one bond, not four.",
+    "example": "A stretch rich in G–C pairs needs more heat to separate than an A–T-rich stretch, which is why its melting temperature is higher.",
+    "words": [
+     [
+      "A–T pair",
+      "two hydrogen bonds"
+     ],
+     [
+      "G–C pair",
+      "three hydrogen bonds"
+     ],
+     [
+      "base stacking",
+      "the attraction between neighboring flat bases"
+     ]
+    ],
     "quest": "Choose an A–T pair and a G–C pair. Compare the number of bond rows.",
-    "answer": "A–T has two; G–C has three. Base stacking also contributes to stability."
+    "answer": "A–T has two; G–C has three. Base stacking also contributes to stability.",
+    "image": {
+     "src": "/learning/img/dna-double-helix/L3.webp",
+     "w": 720,
+     "h": 429,
+     "alt": "A G–C base pair with its three hydrogen bonds",
+     "credit": "Yikrazuul",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Base_pair_GC.svg"
+    }
    },
    {
-    "explanation": "The schematic B-DNA model uses a rise of 0.34 nm between neighboring pairs and about 10.5 pairs per turn. The original fragment has 18 pairs.",
+    "title": "Helix geometry",
+    "explanation": "The schematic B-DNA model uses a rise of 0.34 nm between neighboring pairs and about 10.5 pairs per turn, so one turn is about 3.4–3.6 nm and the helix is about 2 nm wide. The two backbones are not evenly spaced, which leaves a wider major groove and a narrower minor groove where proteins read the bases. The original fragment in this lesson has 18 pairs.",
+    "example": "18 pairs at 10.5 pairs per turn is about 1.7 turns.",
+    "words": [
+     [
+      "B-DNA",
+      "the common right-handed form of DNA in cells"
+     ],
+     [
+      "major groove",
+      "the wider gap where many proteins read DNA"
+     ],
+     [
+      "helical turn",
+      "one full twist of the double helix"
+     ]
+    ],
     "quest": "Calculate the axial distance between the centers of the first and last base pairs.",
-    "answer": "(18−1) × 0.34 nm = 5.78 nm. This is a modeled axial span, not the length along a curved backbone."
+    "answer": "(18−1) × 0.34 nm = 5.78 nm. This is a modeled axial span, not the length along a curved backbone.",
+    "image": {
+     "src": "/learning/img/dna-double-helix/L4.webp",
+     "w": 233,
+     "h": 433,
+     "alt": "A 3D model of B-DNA showing the major and minor grooves",
+     "credit": "84user adapting file originally uploaded by Richard Wheeler (Zephyris) at en.wikipedia",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:DNA_orbit_animated_static_thumb.png"
+    }
    },
    {
-    "explanation": "The model preserves base identities and an idealized helix, but colors, badges, connector thickness and the presentation spin are not measured molecular dynamics. Terminal phosphate markers are omitted.",
+    "title": "How the structure was found",
+    "explanation": "The double helix was worked out in 1953 by James Watson and Francis Crick, using X-ray diffraction data from Rosalind Franklin and Raymond Gosling and from Maurice Wilkins's group. Today DNA structures are solved by X-ray crystallography, NMR and cryo-electron microscopy and deposited in the Protein Data Bank. This lesson's model keeps base identities and an idealized helix; its colors, badges, connector thickness and spin are presentation choices, not measured molecular dynamics, and terminal phosphate markers are omitted.",
+    "example": "PDB entry 1BNA, the Dickerson–Drew dodecamer (1981), was the first crystal structure to show a full turn of B-DNA atom by atom.",
+    "words": [
+     [
+      "X-ray crystallography",
+      "finding atom positions from X-ray diffraction"
+     ],
+     [
+      "Protein Data Bank",
+      "the public archive of 3D molecular structures"
+     ],
+     [
+      "molecular dynamics",
+      "simulating atoms moving under forces over time"
+     ]
+    ],
     "quest": "Identify two differences between this teaching model and an atomistic molecular simulation.",
-    "answer": "For example, atoms and chemical bond lengths are not explicitly resolved, and the rotation is a presentation animation rather than time evolution from intermolecular forces."
+    "answer": "For example, atoms and chemical bond lengths are not explicitly resolved, and the rotation is a presentation animation rather than time evolution from intermolecular forces.",
+    "image": {
+     "src": "/learning/img/dna-double-helix/L5.webp",
+     "w": 720,
+     "h": 710,
+     "alt": "Atomic model of the Dickerson–Drew B-DNA dodecamer",
+     "credit": "Dcrjsr",
+     "license": "CC BY 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:1bna_naba_ribbon_v.png"
+    }
+   }
+  ],
+  "sources": [
+   {
+    "label": "Watson and Crick, Nature 171, 737 (1953)",
+    "url": "https://www.nature.com/articles/171737a0"
+   },
+   {
+    "label": "NIH NHGRI: Deoxyribonucleic Acid (DNA) Fact Sheet",
+    "url": "https://www.genome.gov/about-genomics/fact-sheets/Deoxyribonucleic-Acid-Fact-Sheet"
+   },
+   {
+    "label": "RCSB PDB-101: DNA",
+    "url": "https://pdb101.rcsb.org/motm/23"
    }
   ]
  },
@@ -1507,34 +3427,194 @@
   ],
   "levels": [
    {
+    "title": "Chains that fold",
     "explanation": "A protein is a long chain of tiny building blocks called amino acids. The chain folds up into a shape, and the shape lets the protein do a job.",
+    "example": "Hair, nails and the spider silk in a web are all made of proteins.",
+    "words": [
+     [
+      "protein",
+      "a folded chain that does a job in the body"
+     ],
+     [
+      "amino acid",
+      "one building block of a protein"
+     ]
+    ],
     "quest": "Open Amino acids, pick tryptophan and find its side chain.",
-    "answer": "The side chain is the part that is different in each amino acid. The other atoms are the same in all of them."
+    "answer": "The side chain is the part that is different in each amino acid. The other atoms are the same in all of them.",
+    "image": {
+     "src": "/learning/img/protein-architecture/L0.webp",
+     "w": 720,
+     "h": 541,
+     "alt": "A spider web with drops of dew, made of protein silk",
+     "credit": "Luc Viatour",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Spider_web_Luc_Viatour.jpg"
+    }
    },
    {
+    "title": "Twenty building blocks",
     "explanation": "There are twenty kinds of amino acid, joined by peptide bonds. The chain folds into helices, sheets and loops, and then into one shape. An enzyme is a protein with a pocket that does a chemical job.",
+    "example": "The enzyme amylase in your saliva starts breaking down the starch in bread while you chew.",
+    "words": [
+     [
+      "peptide bond",
+      "the link between amino acids"
+     ],
+     [
+      "helix",
+      "a spiral shape in a protein chain"
+     ],
+     [
+      "enzyme",
+      "a protein that speeds up a chemical job"
+     ]
+    ],
     "quest": "In Structural layers, choose Secondary. Find a helix and a strand in the model.",
-    "answer": "The helix is the blue spiral and the strands are the gold arrows. Loops join them."
+    "answer": "The helix is the blue spiral and the strands are the gold arrows. Loops join them.",
+    "image": {
+     "src": "/learning/img/protein-architecture/L1.webp",
+     "w": 516,
+     "h": 900,
+     "alt": "Diagram of the four levels of protein structure",
+     "credit": "LadyofHats",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Main_protein_structure_levels_en.svg"
+    }
    },
    {
+    "title": "Four levels of structure",
     "explanation": "Proteins have four levels of structure: the sequence, local shapes (helices and sheets), the fold of one chain, and the way chains join. Oily side chains hide in the middle and charged ones stay on the surface. Enzymes use a pocket built by the fold.",
+    "example": "Hemoglobin, which carries oxygen in blood, is four chains fitted together: that joining is its quaternary structure.",
+    "words": [
+     [
+      "tertiary structure",
+      "the full fold of one chain"
+     ],
+     [
+      "quaternary structure",
+      "how several chains fit together"
+     ],
+     [
+      "hydrophobic core",
+      "the oily middle of a folded protein"
+     ]
+    ],
     "quest": "In Protein folding, colour the enzyme by Burial. Where are the buried amino acids?",
-    "answer": "Mostly in the middle. About two thirds of the nonpolar amino acids are buried, against about two fifths of the charged ones."
+    "answer": "Mostly in the middle. About two thirds of the nonpolar amino acids are buried, against about two fifths of the charged ones.",
+    "image": {
+     "src": "/learning/img/protein-architecture/L2.webp",
+     "w": 720,
+     "h": 423,
+     "alt": "The Hive Academy Protein Architecture view",
+     "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
+     "license": "© Codex Hive Labs",
+     "link": "/science/biology/proteins/"
+    }
    },
    {
+    "title": "Measuring a real structure",
     "explanation": "Measured on the real 1PWC structure: peptide bonds average 1.33 Å, 68% of nonpolar amino acids are buried against 39% of charged ones, and penicillin G is bonded to serine 62 at 1.43 Å, with 11 enzyme residues within 4 Å of it.",
+    "example": "Penicillin works by bonding to serine in bacterial enzymes that build cell walls; 1PWC shows that bond at atomic detail.",
+    "words": [
+     [
+      "active site",
+      "the pocket where the chemical job happens"
+     ],
+     [
+      "ångström",
+      "10⁻¹⁰ m, about the size of an atom"
+     ],
+     [
+      "covalent bond",
+      "a shared-electron bond between atoms"
+     ]
+    ],
     "quest": "In Enzymes, read the table of amino acids that touch the medicine. Which is closest, and why?",
-    "answer": "Serine 62, at 1.43 Å: it is the covalent bond. Hydrogen-bond and charge-pair partners follow at about 2.4 to 2.8 Å."
+    "answer": "Serine 62, at 1.43 Å: it is the covalent bond. Hydrogen-bond and charge-pair partners follow at about 2.4 to 2.8 Å.",
+    "image": {
+     "src": "/learning/img/protein-architecture/L3.webp",
+     "w": 720,
+     "h": 729,
+     "alt": "Ribbon model of the protein myoglobin, the first protein structure solved by X-ray crystallography",
+     "credit": "→AzaToth",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Myoglobin.png"
+    }
    },
    {
+    "title": "Binding and folding in equations",
     "explanation": "Fraction bound is θ = [L]/(Kd+[L]) and ΔG° = RT ln(Kd/1 M). Levinthal's count shows why folding cannot be a random search. HIV protease is a dimer that hides 3,618 Å² of surface when its two chains join, and its two Asp25 residues form one shared active site.",
+    "example": "A 100-amino-acid chain with just 3 shapes per residue has about 3¹⁰⁰ ≈ 5 × 10⁴⁷ conformations, far too many to search one by one.",
+    "words": [
+     [
+      "dissociation constant Kd",
+      "the ligand level that fills half the sites"
+     ],
+     [
+      "free energy ΔG°",
+      "the energy change that sets how tightly things bind"
+     ],
+     [
+      "Levinthal's paradox",
+      "why folding cannot be a random search"
+     ]
+    ],
     "quest": "In Molecular binding, set free ligand and Kd both to 2 µM. What are the occupancy and the binding free energy?",
-    "answer": "50% occupied, and ΔG° = −7.8 kcal/mol (−32.5 kJ/mol) at 25 °C."
+    "answer": "50% occupied, and ΔG° = −7.8 kcal/mol (−32.5 kJ/mol) at 25 °C.",
+    "image": {
+     "src": "/learning/img/protein-architecture/L4.webp",
+     "w": 720,
+     "h": 747,
+     "alt": "Energy landscape funnel showing how a protein chain folds to its native shape",
+     "credit": "Thomas Splettstoesser (www.scistyle.com)",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Folding_funnel_schematic.svg"
+    }
    },
    {
+    "title": "What structures can and cannot tell",
     "explanation": "Every number is computed from deposited heavy-atom coordinates and checked against Biopython and freesasa. A crystal structure is one snapshot: nothing here simulates folding, catalysis or binding over time. Contacts are distance tests, hydrogens are absent, the dimer's secondary structure is assigned from backbone angles, and the binding model is generic.",
+    "example": "John Kendrew's myoglobin structure (1958) and Max Perutz's hemoglobin work earned the 1962 Nobel Prize in Chemistry; the 2024 prize honored computational protein design and AlphaFold structure prediction.",
+    "words": [
+     [
+      "crystal structure",
+      "atom positions measured from a protein crystal"
+     ],
+     [
+      "cryo-EM",
+      "imaging frozen molecules with electrons"
+     ],
+     [
+      "structure prediction",
+      "computing a fold from the amino-acid sequence"
+     ]
+    ],
     "quest": "Name two things the covalent bond in this structure cannot tell you about the reaction.",
-    "answer": "For example, which groups are protonated, the order and speed of the steps, and how tightly the free drug binds before it reacts."
+    "answer": "For example, which groups are protonated, the order and speed of the steps, and how tightly the free drug binds before it reacts.",
+    "image": {
+     "src": "/learning/img/protein-architecture/L5.webp",
+     "w": 600,
+     "h": 900,
+     "alt": "A cryo-electron microscope used to determine protein structures",
+     "credit": "Hiramano92",
+     "license": "CC BY-SA 4.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Titan_Krios_University_of_Leeds.jpg"
+    }
+   }
+  ],
+  "sources": [
+   {
+    "label": "RCSB PDB-101: Guide to Understanding PDB Data",
+    "url": "https://pdb101.rcsb.org/learn/guide-to-understanding-pdb-data/introduction"
+   },
+   {
+    "label": "OpenStax Biology 2e, Section 3.4: Proteins",
+    "url": "https://openstax.org/books/biology-2e/pages/3-4-proteins"
+   },
+   {
+    "label": "RCSB PDB entry 1PWC",
+    "url": "https://www.rcsb.org/structure/1PWC"
    }
   ]
  },
@@ -1555,34 +3635,198 @@
   ],
   "levels": [
    {
-    "explanation": "Living cells use ATP to help do work. In many cells, tiny machines in mitochondria help make ATP again after it is used.",
+    "title": "Energy for living",
+    "explanation": "Your body needs energy to run, think and grow. That energy comes from food. Inside your cells, food is turned into a tiny energy packet called ATP. Little parts called mitochondria help make ATP again and again.",
+    "example": "When you run, your muscle cells use ATP very fast, and you breathe harder to bring in oxygen to make more.",
+    "words": [
+     [
+      "energy",
+      "what lets living things move and grow"
+     ],
+     [
+      "ATP",
+      "a tiny energy packet cells use"
+     ],
+     [
+      "mitochondria",
+      "the parts of a cell that make most ATP"
+     ]
+    ],
     "quest": "Find ATP synthase in the membrane picture and select it.",
-    "answer": "ATP synthase is the machine with a membrane-embedded region and a head facing the matrix. Its shape and colors are illustrative."
+    "answer": "ATP synthase is the machine with a membrane-embedded region and a head facing the matrix. Its shape and colors are illustrative.",
+    "image": {
+     "src": "/learning/img/cellular-metabolism/L0.webp",
+     "w": 720,
+     "h": 492,
+     "alt": "Runners in a street race, using energy from their food",
+     "credit": "Wilfredo Rodríguez (Wilfredor)",
+     "license": "CC0",
+     "link": "https://commons.wikimedia.org/wiki/File:Runners_in_a_race,_Vieux-Limoilou.jpg"
+    }
    },
    {
+    "title": "ATP, the energy coin",
     "explanation": "ATP contains adenine, ribose and three phosphate groups. When ATP is hydrolyzed to ADP and inorganic phosphate, the reaction can be coupled to cellular work.",
+    "example": "Your body recycles roughly its own weight in ATP every day, because each molecule is used and rebuilt many times.",
+    "words": [
+     [
+      "ATP",
+      "adenosine triphosphate, with three phosphate groups"
+     ],
+     [
+      "ADP",
+      "adenosine diphosphate, with two"
+     ],
+     [
+      "hydrolysis",
+      "breaking a bond with water"
+     ]
+    ],
     "quest": "Use the molecule controls to show hydrolysis. What changes?",
-    "answer": "The terminal phosphate is shown separated as inorganic phosphate. ADP has two phosphate groups; the diagram is not a molecular reaction mechanism."
+    "answer": "The terminal phosphate is shown separated as inorganic phosphate. ADP has two phosphate groups; the diagram is not a molecular reaction mechanism.",
+    "image": {
+     "src": "/learning/img/cellular-metabolism/L1.webp",
+     "w": 720,
+     "h": 355,
+     "alt": "The structure of the ATP molecule with its three phosphate groups",
+     "credit": "NEUROtiker",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Adenosintriphosphat_protoniert.svg"
+    }
    },
    {
+    "title": "The proton gradient",
     "explanation": "Electron transport pumps protons across the inner mitochondrial membrane at complexes I, III and IV. Complex II supplies electrons but does not pump protons. The electrochemical gradient can drive ATP synthase as protons return to the matrix.",
+    "example": "Peter Mitchell proposed in 1961 that a proton gradient drives ATP synthesis (chemiosmosis); he received the 1978 Nobel Prize in Chemistry.",
+    "words": [
+     [
+      "electron transport chain",
+      "protein complexes that pass electrons along"
+     ],
+     [
+      "proton gradient",
+      "more protons on one side of a membrane"
+     ],
+     [
+      "ATP synthase",
+      "the turning machine that makes ATP"
+     ]
+    ],
     "quest": "Toggle the proton flow demonstration. Which way do the protons return through ATP synthase?",
-    "answer": "From the intermembrane-space side toward the matrix. The animation shows the direction, not measured trajectories or rates."
+    "answer": "From the intermembrane-space side toward the matrix. The animation shows the direction, not measured trajectories or rates.",
+    "image": {
+     "src": "/learning/img/cellular-metabolism/L2.webp",
+     "w": 720,
+     "h": 423,
+     "alt": "The Hive Academy Cellular Metabolism view",
+     "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
+     "license": "© Codex Hive Labs",
+     "link": "/science/biology/metabolism/"
+    }
    },
    {
+    "title": "ATP yield per glucose",
     "explanation": "Complete glucose oxidation produces ATP equivalents directly and via electron carriers. Different ways of transferring cytosolic NADH electrons can change conventional ATP yield estimates; actual cells vary.",
+    "example": "Hard sprinting can outpace oxygen supply, so muscles lean on glycolysis with lactate, which gives only 2 ATP per glucose but very quickly.",
+    "words": [
+     [
+      "glycolysis",
+      "splitting glucose into two pyruvates in the cytoplasm"
+     ],
+     [
+      "NADH",
+      "an electron carrier made while food is broken down"
+     ],
+     [
+      "fermentation",
+      "regenerating NAD⁺ without oxygen"
+     ]
+    ],
     "quest": "Compare the two shuttles in the aerobic scenario and then select glycolysis with lactate fermentation.",
-    "answer": "The model gives 32 or 30 ATP equivalents per glucose for the two aerobic shuttles, and 2 for glycolysis with lactate fermentation. Fermentation regenerates NAD⁺ without extra ATP."
+    "answer": "The model gives 32 or 30 ATP equivalents per glucose for the two aerobic shuttles, and 2 for glycolysis with lactate fermentation. Fermentation regenerates NAD⁺ without extra ATP.",
+    "image": {
+     "src": "/learning/img/cellular-metabolism/L3.webp",
+     "w": 720,
+     "h": 509,
+     "alt": "Overview diagram of cellular respiration from glycolysis to the electron transport chain",
+     "credit": "RegisFrey",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:CellRespiration.svg"
+    }
    },
    {
+    "title": "Proton-motive force",
     "explanation": "The downhill proton energy per mole is FΔψ+RT ln(10)ΔpH, with Δψ=ψ outside−ψ matrix and ΔpH=pH matrix−pH outside. Multiplying by the effective proton-to-ATP ratio and subtracting the selected synthesis demand gives the energy margin.",
+    "example": "At Δψ = 150 mV, one mole of protons crossing carries FΔψ ≈ 96,485 × 0.150 ≈ 14.5 kJ, before adding the pH term.",
+    "words": [
+     [
+      "proton-motive force",
+      "the voltage and pH push on protons"
+     ],
+     [
+      "Faraday constant",
+      "96,485 coulombs per mole of charge"
+     ],
+     [
+      "Gibbs energy",
+      "energy available to do work"
+     ]
+    ],
     "quest": "At 310 K, Δψ=150 mV, ΔpH=0.5, ratio 3, and demand 50 kJ/mol, decide whether ideal forward coupling is favorable.",
-    "answer": "Available proton energy is about 17.44 kJ/mol H⁺, or 52.32 kJ/mol ATP at ratio 3. The margin is about +2.32 kJ/mol. This permits ideal forward synthesis thermodynamically; it does not predict rate."
+    "answer": "Available proton energy is about 17.44 kJ/mol H⁺, or 52.32 kJ/mol ATP at ratio 3. The margin is about +2.32 kJ/mol. This permits ideal forward synthesis thermodynamically; it does not predict rate.",
+    "image": {
+     "src": "/learning/img/cellular-metabolism/L4.webp",
+     "w": 515,
+     "h": 900,
+     "alt": "Diagram of ATP synthase with its membrane rotor and catalytic head",
+     "credit": "Mitochondriale_Elektronentransportkette.svg: Klaus Hoffmeier derivative work: Matt (talk)",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:ATP-Synthase.svg"
+    }
    },
    {
+    "title": "Measuring real mitochondria",
     "explanation": "The membrane scene, ATP-equivalent bookkeeping, transformed Gibbs-energy approximation, and ideal coupling calculation are separate models. They omit dynamic respiration, proton leaks, membrane transport costs, pH/Mg-dependent speciation and kinetic constraints.",
+    "example": "Paul Boyer and John Walker shared the 1997 Nobel Prize in Chemistry for showing how ATP synthase turns as it makes ATP.",
+    "words": [
+     [
+      "respirometry",
+      "measuring oxygen use by cells or mitochondria"
+     ],
+     [
+      "proton leak",
+      "protons crossing without making ATP"
+     ],
+     [
+      "kinetic model",
+      "equations for how fast reactions run"
+     ]
+    ],
     "quest": "What additional measurements and model terms would be required to predict ATP production in a particular mitochondrion?",
-    "answer": "Measure membrane potential, pH gradient, oxygen consumption, substrate and nucleotide concentrations, coupling stoichiometry, transport and proton leak, then use a calibrated kinetic model with uncertainty. A positive energy margin is insufficient to determine a production rate."
+    "answer": "Measure membrane potential, pH gradient, oxygen consumption, substrate and nucleotide concentrations, coupling stoichiometry, transport and proton leak, then use a calibrated kinetic model with uncertainty. A positive energy margin is insufficient to determine a production rate.",
+    "image": {
+     "src": "/learning/img/cellular-metabolism/L5.webp",
+     "w": 640,
+     "h": 480,
+     "alt": "Electron micrograph of mitochondria in a mammalian lung cell",
+     "credit": "Louisa Howard",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Mitochondria,_mammalian_lung_-_TEM.jpg"
+    }
+   }
+  ],
+  "sources": [
+   {
+    "label": "OpenStax Biology 2e, Chapter 7: Cellular Respiration",
+    "url": "https://openstax.org/books/biology-2e/pages/7-introduction"
+   },
+   {
+    "label": "RCSB PDB-101 Molecule of the Month: ATP Synthase",
+    "url": "https://pdb101.rcsb.org/motm/72"
+   },
+   {
+    "label": "Nobel Prize in Chemistry 1997 (Boyer, Walker, Skou)",
+    "url": "https://www.nobelprize.org/prizes/chemistry/1997/summary/"
    }
   ]
  },
@@ -1603,34 +3847,194 @@
   ],
   "levels": [
    {
-    "explanation": "Cells can make new cells. Before dividing, a cell copies its DNA so its new cells can receive genetic information.",
+    "title": "One cell becomes two",
+    "explanation": "Cells make new cells by splitting in two. Before a cell splits, it copies its DNA, so each new cell gets a full set of instructions. That is how you grow, and how a cut on your knee heals.",
+    "example": "A frog's egg divides into 2 cells, then 4, then 8, and keeps going until it becomes a tadpole.",
+    "words": [
+     [
+      "divide",
+      "to split into two"
+     ],
+     [
+      "copy",
+      "to make one more just like it"
+     ]
+    ],
     "quest": "Play the mitosis stages. How many cells are there at the end?",
-    "answer": "Two daughter cells."
+    "answer": "Two daughter cells.",
+    "image": {
+     "src": "/learning/img/cellular-development/L0.webp",
+     "w": 720,
+     "h": 480,
+     "alt": "Frog eggs in water, each one starting to divide into new cells",
+     "credit": "Geoff Gallice from Gainesville, FL, USA",
+     "license": "CC BY 2.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Frog_eggs.jpg"
+    }
    },
    {
+    "title": "Chromosomes and sisters",
     "explanation": "Chromosomes hold DNA. A copied chromosome contains two sister chromatids that are still joined. Mitosis separates the sisters.",
+    "example": "Human body cells have 46 chromosomes; after copying, each one is two sister chromatids joined at a centromere.",
+    "words": [
+     [
+      "chromosome",
+      "a packaged DNA molecule"
+     ],
+     [
+      "sister chromatids",
+      "the two joined copies of a chromosome"
+     ],
+     [
+      "mitosis",
+      "division into two matching cells"
+     ]
+    ],
     "quest": "Compare G1 and S phase complete with two homologous pairs.",
-    "answer": "Both have four chromosomes; DNA molecules increase from four to eight."
+    "answer": "Both have four chromosomes; DNA molecules increase from four to eight.",
+    "image": {
+     "src": "/learning/img/cellular-development/L1.webp",
+     "w": 720,
+     "h": 125,
+     "alt": "Diagram of the stages of mitosis",
+     "credit": "Ali Zifan",
+     "license": "CC BY-SA 4.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Mitosis_Stages.svg"
+    }
    },
    {
+    "title": "Meiosis makes sex cells",
     "explanation": "Meiosis separates homologous chromosomes first and sister chromatids second. A diploid cell produces haploid products in this idealized model.",
+    "example": "In humans, meiosis turns one 46-chromosome cell into four egg or sperm cells with 23 each; fertilization brings the number back to 46.",
+    "words": [
+     [
+      "meiosis",
+      "two divisions that halve the chromosome number"
+     ],
+     [
+      "haploid",
+      "one set of chromosomes (n)"
+     ],
+     [
+      "homologous pair",
+      "matching chromosomes from mother and father"
+     ]
+    ],
     "quest": "At the end of meiosis I, how many chromosome sets does each cell have?",
-    "answer": "One set (n). Each chromosome still has two chromatids, giving 2C DNA."
+    "answer": "One set (n). Each chromosome still has two chromatids, giving 2C DNA.",
+    "image": {
+     "src": "/learning/img/cellular-development/L2.webp",
+     "w": 720,
+     "h": 423,
+     "alt": "The Hive Academy Cellular Development view",
+     "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
+     "license": "© Codex Hive Labs",
+     "link": "/science/biology/development/"
+    }
    },
    {
+    "title": "Semiconservative copying",
     "explanation": "DNA replication is semiconservative: each new duplex receives an old template strand and a newly synthesized strand. Chromosome number counts joined centromeres, not the number of DNA duplexes.",
+    "example": "Meselson and Stahl (1958) grew bacteria in heavy nitrogen, then light; after one round all DNA was half-heavy, exactly as semiconservative copying predicts.",
+    "words": [
+     [
+      "semiconservative",
+      "each new DNA keeps one old strand"
+     ],
+     [
+      "duplex",
+      "a double-stranded DNA molecule"
+     ],
+     [
+      "centromere",
+      "where sister chromatids are joined"
+     ]
+    ],
     "quest": "Start with one duplex and choose three ideal replication rounds. Count total duplexes and the fraction of original strands.",
-    "answer": "Eight duplexes and sixteen strands, of which two are original: 12.5%."
+    "answer": "Eight duplexes and sixteen strands, of which two are original: 12.5%.",
+    "image": {
+     "src": "/learning/img/cellular-development/L3.webp",
+     "w": 720,
+     "h": 622,
+     "alt": "Diagram of the Meselson–Stahl experiment",
+     "credit": "LadyofHats",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Meselson-stahl_experiment_diagram_en.svg"
+    }
    },
    {
+    "title": "Counting combinations",
     "explanation": "Independent assortment gives 2^n possible whole-chromosome origin combinations across meioses before considering crossing over. Reciprocal crossover between nonsister chromatids produces exchanged segments.",
+    "example": "With 23 chromosome pairs, one parent can make 2²³ ≈ 8.4 million chromosome combinations, and two parents give about 70 trillion before crossing over.",
+    "words": [
+     [
+      "independent assortment",
+      "each pair lines up independently"
+     ],
+     [
+      "crossing over",
+      "swapping segments between homologous chromatids"
+     ],
+     [
+      "recombination",
+      "new combinations of alleles"
+     ]
+    ],
     "quest": "Set n=23 in the assortment experiment. How many combinations are possible, ignoring recombination?",
-    "answer": "2^23 = 8,388,608. This is a count across possible meioses, not a count of products from one division."
+    "answer": "2^23 = 8,388,608. This is a count across possible meioses, not a count of products from one division.",
+    "image": {
+     "src": "/learning/img/cellular-development/L4.webp",
+     "w": 720,
+     "h": 558,
+     "alt": "Diagram of crossing over between paired chromosomes",
+     "credit": "See source page",
+     "license": "Public domain",
+     "link": "https://commons.wikimedia.org/wiki/File:Morgan_crossover_1.jpg"
+    }
    },
    {
-    "explanation": "The discrete stage model conserves chromatid DNA after replication and models ideal segregation. It excludes replication timing, spindle dynamics, nondisjunction, mutation, gene conversion and unequal cytokinesis. A transient chromosome count in an undivided anaphase cell is not a stable ploidy designation.",
+    "title": "Watching real cells divide",
+    "explanation": "This stage model conserves chromatid DNA after replication and shows ideal segregation; it leaves out replication timing, spindle dynamics, nondisjunction, mutation, gene conversion and unequal cytokinesis. Researchers watch real division with live-cell microscopy and measure DNA content per cell with flow cytometry, where G1 cells show 2C and G2 cells 4C. Errors in segregation, called nondisjunction, explain conditions such as trisomy 21, in which a cell carries three copies of chromosome 21.",
+    "example": "In onion root tips, a classic classroom sample, you can find cells at every mitotic stage on one slide.",
+    "words": [
+     [
+      "flow cytometry",
+      "measuring DNA in thousands of single cells"
+     ],
+     [
+      "nondisjunction",
+      "chromosomes failing to separate"
+     ],
+     [
+      "spindle",
+      "the fibers that pull chromosomes apart"
+     ]
+    ],
     "quest": "Explain why anaphase chromosome count can double without additional DNA synthesis.",
-    "answer": "Once sister chromatids separate, they are counted as individual chromosomes; DNA content is unchanged until it is distributed between cells. A real study would require appropriate microscopy and DNA-content measurements."
+    "answer": "Once sister chromatids separate, they are counted as individual chromosomes; DNA content is unchanged until it is distributed between cells. A real study would require appropriate microscopy and DNA-content measurements.",
+    "image": {
+     "src": "/learning/img/cellular-development/L5.webp",
+     "w": 720,
+     "h": 460,
+     "alt": "Micrograph of onion root tip cells in several stages of mitosis",
+     "credit": "Doc. RNDr. Josef Reischig, CSc.",
+     "license": "CC BY-SA 3.0",
+     "link": "https://commons.wikimedia.org/wiki/File:Mitosis_(261_13)_Pressed;_root_meristem_of_onion_(cells_in_prophase,_metaphase,_anaphase,_telophase).jpg"
+    }
+   }
+  ],
+  "sources": [
+   {
+    "label": "OpenStax Biology 2e, Chapter 10: Cell Reproduction",
+    "url": "https://openstax.org/books/biology-2e/pages/10-introduction"
+   },
+   {
+    "label": "OpenStax Biology 2e, Chapter 11: Meiosis and Sexual Reproduction",
+    "url": "https://openstax.org/books/biology-2e/pages/11-introduction"
+   },
+   {
+    "label": "Meselson and Stahl, PNAS 44, 671 (1958)",
+    "url": "https://www.pnas.org/doi/10.1073/pnas.44.7.671"
    }
   ]
  }
