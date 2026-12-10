@@ -21,6 +21,7 @@ jobs:
         run: |
           node science/oceans/tests/physics.mjs
           node science/oceans/tests/physics-recovery.mjs
+          node science/oceans/tests/vertical-mixing.mjs
           node science/oceans/cfd/test-wake.mjs
           node science/oceans/tests/predict-fixture.mjs
           node science/oceans/tests/wave-gpu-emulation.mjs
