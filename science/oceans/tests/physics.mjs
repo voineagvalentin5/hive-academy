@@ -299,3 +299,15 @@ import {regionalForcing} from '../forcing-preprocess.mjs';
  assert.throws(()=>regionalForcing(samples.map(r=>({...r,east:null}))));
  console.log('V25 preprocessor: complete coverage',result.requested,'nodes; missing profile rejected; forcing units verified');
 }
+
+import {pairedSkill} from '../validation-skill.mjs';
+{
+ const pair=(id,a,b)=>({obs:{id,u:0,v:0,T:10,S:null},model:{u:a,v:0,T:11,S:35},prior:{u:b,v:0,T:12,S:35}});
+ const rows=[...Array.from({length:10},()=>pair('a',1,2)),pair('b',3,2)];
+ const r=pairedSkill(rows);assert.equal(r.n,11);assert.equal(r.platforms,2);assert(Math.abs(r.sampleWeighted.skill-(1-19/44))<1e-12);assert.equal(r.platformWeighted.skill,-.25);assert.equal(r.interval,null);
+ assert.equal(pairedSkill(rows,'temperature').sampleWeighted.skill,.75);assert.equal(pairedSkill(rows,'salinity').n,0);
+ const many=Array.from({length:6},(_,i)=>pair(String(i),1,2));const c=pairedSkill(many);assert.equal(c.interval.low,.75);assert.equal(c.interval.high,.75);assert.equal(c.interval.replicates,1000);
+ assert.equal(pairedSkill([pair('a',1,0)]).sampleWeighted.skill,null);
+ assert.equal(pairedSkill([{...pair('a',1,2),prior:null}]).n,0);
+ console.log('V26 paired skill and whole-platform uncertainty verified');
+}
