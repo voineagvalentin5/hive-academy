@@ -67,6 +67,12 @@ The ocean code is vendored, not imported, because `science/oceans/` is not on th
   conceptual, as upstream; there is no artificial locomotion.
 - After PR #38 merges, swap the vendored copies for imports from `../../oceans/` (same file names).
 
+## Topics and Hive Astra handoff (`embed.js`, `embed.css`)
+
+A **Learn about** chooser above the globe (Geology, Atmosphere, Oceans, Water, Weather) switches on the matching layers (it selects by manifest category, so new layers in a category appear automatically) on top of the base look (imagery, atmosphere, stars). `?topic=geology` does the same on load.
+**Oceans slot:** the Oceans topic switches on the ids in `OCEAN_ON` at the top of `embed.js` (currently `ocean-observed-currents` and `ocean-currents`, only those that exist in the manifest). To feature a new ocean layer, add its id there or set `window.EarthAtlasTopics = { oceans: [...] }`. The ocean layer code itself is untouched.
+Hive Astra (astra.codex-hive.com) opens this page in a frame with `?embed=astra&from=<hive astra url>&view=lat,lon,d&time=ISO`. `embed=astra` hides the Academy chrome and shows **Back to Hive Astra**; `view` and `time` (already supported) match the camera and the sun direction. The page tells the parent `hive-astra:atlas-ready` and, on Back, `hive-astra:back` with its state, and posts only to the origin of `from`. Without a parent frame, Back navigates to `from`.
+
 ## URL options
 
 `?layers=imagery,atmosphere,plates&view=35.7,139.7,2.2&time=2026-03-20T12:00:00Z&quality=low|medium|high`.
