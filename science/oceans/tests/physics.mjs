@@ -167,3 +167,26 @@ import {unifiedOcean} from '../unified-model.mjs';
  assert.throws(()=>driven.step(-1));
  console.log('Unified momentum/tracer regression:',{hours:b.seconds/3600,speed:b.peakSpeed,volume:b.volumeResidual,heat:b.heatResidual,salt:b.saltResidual,mechanicalRelative:b.energyResidual/b.densityWork});
 }
+
+import {stratifiedOcean} from '../stratified-model.mjs';
+{
+ const sg=regionalGrid({nx:16,ny:12}),m=stratifiedOcean(sg,{wind:0,dragDays:0,shearDays:0,mixDays:0});
+ for(let i=0;i<1000;i++)m.step();
+ const d=m.diagnostics();assert(d.peakShear>0);assert(d.layerResidual.every(x=>Math.abs(x)<1e-12));assert(Math.abs(d.heatResidual)<1e-10);assert(Math.abs(d.saltResidual)<1e-10);assert(Math.abs(d.energyResidual/d.energy0)<1e-5);assert(d.lastCFL<=.2);
+ const rest=stratifiedOcean(sg,{wind:0,dragDays:0,shearDays:0,mixDays:0,initial:'uniform'});rest.step();assert.equal(rest.diagnostics().peakSpeed,0);
+ const forced=stratifiedOcean(imported,{wind:.1,dragDays:2,shearDays:2,mixDays:1,initial:'rest'});
+ for(let i=0;i<500;i++)forced.step();
+ const fd=forced.diagnostics();assert(fd.work>0);assert(fd.loss>0);assert(Math.abs(fd.energyResidual/fd.work)<1e-5);assert(Math.abs(fd.heatResidual)<1e-10);assert(Math.abs(fd.saltResidual)<1e-10);assert(fd.layerResidual.every(x=>Math.abs(x)<1e-12));
+ // Independent two-cell modal solution: d'' = -M d, d is right minus left thickness.
+ const L=100000,H1=200,H2=1000,area=L*L,g=9.80665,gp=g*2/1025;
+ const two={nx:2,ny:1,cells:[0,1].map(i=>({i,j:0,lat:0,wet:true,area,H:H1+H2,upper:H1,deep:H2})),edges:[{a:0,b:1,axis:0,width:L,distance:L}]};
+ const wave=stratifiedOcean(two,{jump:2,rotation:0,wind:0,dragDays:0,shearDays:0,mixDays:0,initial:'internal',amplitude:5});
+ const a=wave.diagnostics(),x=a.h[0][1]-a.h[0][0],y=a.h[1][1]-a.h[1][0],k=2/(L*L),aa=k*H1*g,bb=aa,cc=k*H2*g,dd=k*H2*(g+gp);
+ const disc=Math.sqrt((aa-dd)**2+4*bb*cc),fast=(aa+dd+disc)/2,slow=(aa+dd-disc)/2;
+ const px=((aa-slow)*x+bb*y)/disc,py=(cc*x+(dd-slow)*y)/disc;
+ for(let i=0;i<2000;i++)wave.step(30);
+ const b=wave.diagnostics(),cf=Math.cos(Math.sqrt(fast)*b.seconds),cs=Math.cos(Math.sqrt(slow)*b.seconds);
+ const err=Math.max(Math.abs(b.h[0][1]-b.h[0][0]-(px*cf+(x-px)*cs)),Math.abs(b.h[1][1]-b.h[1][0]-(py*cf+(y-py)*cs)));
+ assert(err<1e-6);assert(slow>0&&slow<fast);assert(Math.abs(b.energyResidual/b.energy0)<1e-5);assert.throws(()=>wave.step(0));
+ console.log('Stratified regression:',{hours:d.seconds/3600,relativeEnergy:d.energyResidual/d.energy0,layerResidual:d.layerResidual,heat:d.heatResidual,salt:d.saltResidual,modalError:err,internalSpeed:Math.sqrt(slow/k),externalSpeed:Math.sqrt(fast/k)});
+}
