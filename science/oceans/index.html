@@ -15,6 +15,7 @@
 <link rel="modulepreload" href="/tour/vendor/build/three.module.js">
 <link rel="modulepreload" href="/tour/vendor/build/three.core.js">
 <link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/science/matter/illumination.css">
 <link rel="stylesheet" href="app.css">
 <script type="importmap">{"imports":{"three":"/tour/vendor/build/three.module.js"}}</script>
 <link rel="stylesheet" href="/learning/depth.css"><script src="/learning/depth.js" defer></script></head>
@@ -38,12 +39,12 @@
       <div class="pagehead__copy">
         <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Science · Ocean currents</p>
         <h1>Rivers in the <span class="gold">ocean.</span></h1>
-        <p class="lede">A Blue Marble globe with the great ocean currents running across it. Warm currents are orange and cold currents are blue. Turn the globe, and tap a current.</p>
+        <p class="lede">Explore the Ocean Dynamics Atlas: follow warm and cold surface currents, reveal deep circulation and experiment with the physical mechanisms that move seawater.</p>
       </div>
       <picture class="pagehead__badge"><source type="image/webp" srcset="/assets/badges/oceans-256.webp 1x, /assets/badges/oceans-512.webp 2x"><img src="/assets/badges/oceans-256.png" srcset="/assets/badges/oceans-256.png 1x, /assets/badges/oceans-512.png 2x" width="256" height="256" alt="Hive Academy Oceans badge" decoding="async"></picture>
     </div>
-    <p class="note note--full">Every path here is a simplified sketch. Real currents are wide, they wiggle, and they shift with the seasons and the weather. The moving dots show which way the water goes, not how fast. This is a classroom picture, not a chart for sailing.</p>
-    <p class="note note--short">Paths are simplified sketches. Dots show direction, not speed.</p>
+    <p class="note note--full">Every path here is a simplified sketch. Real currents are wide, they wiggle, and they shift with the seasons and the weather. Animated ribbons and tracers show flow direction, not measured speed. This is a classroom picture, not a chart for sailing.</p>
+    <p class="note note--short">Schematic paths and animated direction; not measured velocities.</p>
   </header>
 
   <div class="studio wrap">
@@ -51,21 +52,74 @@
       <div class="globe">
         <canvas id="scene" tabindex="0" aria-label="Globe of the major ocean currents. Warm currents are orange and cold currents are blue. Drag to turn, scroll or pinch to zoom, click or tap a current."></canvas>
         <div class="labels" id="labels" aria-hidden="true"></div>
-        <p class="legend" aria-hidden="true"><span class="legend__i legend__i--warm"></span>Warm <span class="legend__i legend__i--cold"></span>Cold</p>
-        <p class="scale-badge">Simplified paths · direction, not speed</p>
+        <p class="legend" id="schematic-legend" aria-hidden="true"><span class="legend__i legend__i--warm"></span>Warm <span class="legend__i legend__i--cold"></span>Cold <span class="legend__i legend__i--deep"></span>Deep</p>
+        <p class="legend" id="data-legend" hidden><span class="legend__i legend__i--cold"></span>0 m/s <span class="data-gradient"></span><span class="legend__i legend__i--warm"></span>≥1.2 m/s</p>
+        <p class="scale-badge" id="globe-scale">Schematic paths · direction only</p>
+        <p id="data-clock" class="data-clock" hidden></p>
         <p class="boot" id="boot">Loading the 3D view. If it does not appear, the text lesson further down describes every current.</p>
       </div>
       <aside id="card" class="glass" aria-live="polite">
         <p class="eyebrow" data-slot="kicker">Ocean currents</p>
         <h2 id="card-title">Turn the globe.</h2>
-        <p data-slot="blurb">Tap a current, or press Next current. The moving dots show which way the water flows.</p>
+        <p data-slot="blurb">Tap a current, or press Next current. Follow the animated stream to see which way water flows.</p>
         <dl class="facts" data-slot="facts" hidden></dl>
       </aside>
     </div>
     <aside class="graphpanel" aria-labelledby="why-title">
-      <h2 id="why-title">What pushes the water?</h2>
-      <p id="why">Surface currents are pushed mostly by steady winds, such as the trade winds. Earth’s spin bends them, and the continents steer them. That makes big loops called gyres. In the northern hemisphere they turn clockwise, and in the southern hemisphere they turn counterclockwise.</p>
-      <p class="graphpanel__desc">Deep currents are different. They move because cold, salty water is heavier than warm or fresher water, so it sinks.</p>
+      <p class="eyebrow">OCEAN DYNAMICS ATLAS / 01</p>
+      <h2 id="why-title">Reveal and inspect</h2>
+      <h3>Circulation source</h3>
+      <div class="atlas-controls" role="group" aria-label="Circulation source">
+        <button type="button" class="btn btn--ghost" id="schematic-mode" aria-pressed="true">Schematic</button>
+        <button type="button" class="btn btn--ghost" id="data-mode" aria-pressed="false" disabled>Velocity field</button>
+      </div>
+      <div class="atlas-controls">
+        <button type="button" class="btn btn--ghost" id="velocity-load">Load historical OSCAR</button>
+        <a id="velocity-download" href="https://coastwatch.pfeg.noaa.gov/erddap/griddap/jplOscar.html" target="_blank" rel="noopener">Download CSV</a>
+      </div>
+      <label class="atlas-label" for="velocity-file">Import a velocity snapshot (CSV)</label>
+      <input type="file" id="velocity-file" accept=".csv,text/csv">
+      <p id="velocity-status" class="atlas-note" aria-live="polite">No velocity dataset loaded. Schematic circulation is active.</p>
+      <details><summary>Velocity data and method</summary><p>ESR OSCAR legacy 1/3° five-day surface-current product via NOAA ERDDAP. The request subsamples approximately every 2° and uses one historical snapshot, not current conditions or OSCAR v2.0. Import CSV with time, latitude, longitude, u and v (m/s), optional depth, and a units row. The grid must be regular; particles follow a frozen field with bilinear interpolation and spherical midpoint integration. Missing corners stop transport; this is a coarse validity mask, not coastline-resolved hydrodynamics. Model time advances one simulated day per display second at 1×. Particles are reseeded after reaching invalid cells or exceeding their lifetime.</p><p><a href="https://coastwatch.pfeg.noaa.gov/erddap/griddap/jplOscar.html">Source metadata</a> · <a href="https://podaac.jpl.nasa.gov/dataset/OSCAR_L4_OC_FINAL_V2.0">Newer NASA OSCAR v2.0 product</a></p></details>
+      <h3>Terrain surface</h3>
+      <div class="atlas-controls"><button type="button" class="btn btn--ghost" id="atlas-terrain" aria-pressed="false" disabled>3D relief</button><a href="#relief-title">Load ETOPO below</a></div>
+      <label class="atlas-label" for="terrain-exaggeration">Vertical exaggeration <output id="terrain-exaggeration-out">100×</output></label>
+      <input id="terrain-exaggeration" type="range" min="1" max="150" step="1" value="100" disabled>
+      <p id="terrain-status" class="atlas-note" aria-live="polite">No terrain grid loaded. Relief is optional and independent of current velocities.</p>
+      <div class="atlas-controls" role="group" aria-label="Circulation layers">
+        <button type="button" class="btn btn--ghost hive-illuminate" data-ocean-layer="surface" aria-pressed="true">Surface</button>
+        <button type="button" class="btn btn--ghost hive-illuminate" data-ocean-layer="deep" aria-pressed="false">Deep X-ray</button>
+        <button type="button" class="btn btn--ghost hive-illuminate" data-ocean-layer="all" aria-pressed="false">Combined</button>
+      </div>
+      <p id="atlas-status" class="atlas-status" aria-live="polite">Surface circulation · opaque Earth</p>
+      <div class="atlas-controls">
+        <button type="button" id="atlas-isolate" class="btn btn--ghost" aria-pressed="false" disabled>Isolate selected</button>
+        <button type="button" id="atlas-all" class="btn btn--ghost">Show all</button>
+      </div>
+      <label class="atlas-label" for="atlas-spacing">Depth separation <output id="atlas-spacing-out">0%</output></label>
+      <input type="range" id="atlas-spacing" min="0" max="100" value="0" disabled>
+      <p class="atlas-note">X-ray mode reveals exaggerated radial layers, not bathymetry. In Combined mode, schematic arrows indicate rising and sinking branches of overturning circulation. Their locations are illustrative, not observed exchange sites.</p>
+      <h3>Explore an ocean basin</h3>
+      <div class="atlas-controls" role="group" aria-label="Regional camera presets">
+        <button type="button" class="btn btn--ghost" data-ocean-region="world">Global</button>
+        <button type="button" class="btn btn--ghost" data-ocean-region="atlantic">Atlantic</button>
+        <button type="button" class="btn btn--ghost" data-ocean-region="pacific">Pacific</button>
+        <button type="button" class="btn btn--ghost" data-ocean-region="indian">Indian</button>
+        <button type="button" class="btn btn--ghost" data-ocean-region="southern">Southern</button>
+      </div>
+      <label class="atlas-label" for="atlas-pace">Animation rate <output id="atlas-pace-out">1.0×</output></label>
+      <input id="atlas-pace" type="range" min=".2" max="2" step=".2" value="1">
+      <div class="atlas-controls" role="group" aria-label="Flow display">
+        <button type="button" class="btn btn--ghost" id="atlas-pause" aria-pressed="false">Pause flow</button>
+        <button type="button" class="btn btn--ghost" id="atlas-cutaway" aria-pressed="false">Hemisphere cutaway</button>
+        <button type="button" class="btn btn--ghost" id="atlas-shine" aria-pressed="true">Ocean reflections</button>
+        <button type="button" class="btn btn--ghost" id="atlas-tracers" aria-pressed="true">Particle trails</button>
+        <button type="button" class="btn btn--ghost" id="atlas-labels" aria-pressed="false">Show labels</button>
+      </div>
+      <p class="atlas-note">Stream widths, tracer lanes and animation rates are illustrative; particles follow schematic routes, not measured velocities. Reduce motion overrides animation rate.</p>
+      <h3>What pushes the water?</h3>
+      <p id="why">Surface currents are pushed mostly by steady winds, such as the trade winds. Earth’s spin bends them, and the continents steer them. That makes big loops called gyres. Subtropical gyres generally turn clockwise in the Northern Hemisphere and counterclockwise in the Southern Hemisphere; subpolar gyres can rotate in the opposite direction.</p>
+      <p class="graphpanel__desc">Deep currents are different. Density differences, winds and mixing help drive the overturning circulation. Cold, salty water tends to be denser, but sinking depends on the surrounding water.</p>
     </aside>
   </div>
 
@@ -85,12 +139,317 @@
     </div>
   </div>
 
+  <section class="ocean-lab wrap" aria-labelledby="lab-title">
+    <div class="graphpanel">
+      <p class="eyebrow">QUANTITATIVE EXPERIMENT / 02</p>
+      <h2 id="lab-title">Why does seawater sink?</h2>
+      <p>Compare two water parcels at the same reference pressure. Adjust their temperatures and salinities to see how their estimated densities differ.</p>
+      <div class="atlas-controls" role="group" aria-label="Water parcel presets">
+        <button type="button" class="btn btn--ghost" data-preset="polar">Polar cooling</button>
+        <button type="button" class="btn btn--ghost" data-preset="fresh">Freshwater cap</button>
+        <button type="button" class="btn btn--ghost" data-preset="equal">Equal parcels</button>
+      </div>
+      <div class="parcel-grid">
+        <div><h3>Parcel A</h3><label for="ta">Temperature <output id="ta-out"></output></label><input id="ta" type="range" min="0" max="30" value="20" step=".5"><label for="sa">Salinity <output id="sa-out"></output></label><input id="sa" type="range" min="30" max="38" value="35" step=".1"></div>
+        <div><h3>Parcel B</h3><label for="tb">Temperature <output id="tb-out"></output></label><input id="tb" type="range" min="0" max="30" value="4" step=".5"><label for="sb">Salinity <output id="sb-out"></output></label><input id="sb" type="range" min="30" max="38" value="35" step=".1"></div>
+      </div>
+      <details><summary>Model and assumptions</summary><p>Linearized equation of state: ρ = 1025[1 − 0.0002(T − 10) + 0.00076(S − 35)] kg/m³, with T in °C and S an illustrative salinity in g/kg. Coefficients are constant classroom approximations. This is not TEOS-10, an ocean model or a prediction of sinking rate. Real density depends nonlinearly on temperature, salinity and pressure.</p></details>
+    </div>
+    <div class="graphpanel">
+      <p class="eyebrow">PARCEL INSPECTOR</p>
+      <div class="parcel-tank" role="img" id="parcel-tank" aria-label="Water parcel density ordering"><div id="parcel-a" class="parcel parcel-a">A <strong id="rho-a"></strong></div><div id="parcel-b" class="parcel parcel-b">B <strong id="rho-b"></strong></div></div>
+      <p id="density-result" aria-live="polite"></p>
+      <p class="atlas-note">The diagram orders parcels by density only; it does not solve mixing, convection or fluid motion.</p>
+    </div>
+  </section>
+  <section class="ocean-lab wrap" aria-labelledby="wind-title">
+    <div class="graphpanel">
+      <p class="eyebrow">QUANTITATIVE EXPERIMENT / 03</p>
+      <h2 id="wind-title">Wind, rotation and upwelling</h2>
+      <p>Explore the idealized, depth-integrated Ekman transport caused by wind stress on a rotating Earth.</p>
+      <label class="atlas-label" for="wind-lat">Latitude <output id="wind-lat-out"></output></label><input id="wind-lat" type="range" min="-70" max="70" step="1" value="35">
+      <label class="atlas-label" for="wind-stress">Wind stress <output id="wind-stress-out"></output></label><input id="wind-stress" type="range" min="0" max=".3" step=".01" value=".1">
+      <label class="atlas-label" for="wind-dir">Direction wind pushes toward <output id="wind-dir-out"></output></label><input id="wind-dir" type="range" min="0" max="359" step="1" value="180">
+      <label class="atlas-label" for="wind-coast">Idealized coastline</label><select id="wind-coast"><option value="east">Land east of water</option><option value="west">Land west of water</option><option value="none">Open ocean</option></select>
+      <details><summary>Model and assumptions</summary><p>f = 2Ω sin φ; (Mₑ, Mₙ) = (τₙ, −τₑ)/(ρf), with Ω = 7.292115 × 10⁻⁵ rad/s and ρ = 1025 kg/m³. Transport is in m²/s (volume flux per unit width). This steady, idealized model assumes a deep ocean and uniform wind stress; it excludes the near-equatorial band |φ| &lt; 5°. Offshore transport favors upwelling at a coast; onshore transport favors downwelling. No vertical speed, gyre or eddy is solved.</p></details>
+    </div>
+    <div class="graphpanel">
+      <p class="eyebrow">TRANSPORT INSPECTOR</p>
+      <svg id="wind-diagram" viewBox="0 0 300 240" role="img" aria-label="Wind and Ekman transport arrows" style="width:100%;height:auto;background:#142439;border-radius:12px">
+        <defs><marker id="wind-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7Z" fill="#efc374"/></marker><marker id="transport-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7Z" fill="#62c8ff"/></marker></defs>
+        <rect id="wind-land" x="246" y="0" width="54" height="240" fill="#655743"/><text id="wind-land-label" x="270" y="25" text-anchor="middle" fill="#fff" font-size="11">LAND</text>
+        <path d="M150 35V205M65 120H235" stroke="#536a83" stroke-dasharray="4 4"/><text x="150" y="22" text-anchor="middle" fill="#c7d7e8" font-size="12">N</text><text x="235" y="111" fill="#c7d7e8" font-size="12">E</text>
+        <line id="wind-vector" x1="150" y1="120" x2="150" y2="180" stroke="#efc374" stroke-width="3" marker-end="url(#wind-arrow)"/>
+        <line id="transport-vector" x1="150" y1="120" x2="90" y2="120" stroke="#62c8ff" stroke-width="3" marker-end="url(#transport-arrow)"/>
+        <circle cx="150" cy="120" r="4" fill="#fff"/>
+      </svg>
+      <p><span style="color:#efc374">Gold: wind stress</span> · <span style="color:#62c8ff">Blue: transport</span> (arrows normalized for direction).</p>
+      <p id="wind-result" aria-live="polite"></p>
+      <p class="atlas-note">A local transport calculation, not a global current or weather forecast.</p>
+    </div>
+  </section>
+  <section class="ocean-lab wrap" aria-labelledby="eddy-title">
+    <div class="graphpanel">
+      <p class="eyebrow">QUANTITATIVE EXPERIMENT / 04</p>
+      <h2 id="eddy-title">Inside an ocean eddy</h2>
+      <p>Watch passive tracers follow a prescribed rotating velocity field. Eddies are rotating bodies of water that can transport heat and other properties. This laboratory illustrates kinematics, not eddy formation or turbulence.</p>
+      <div class="atlas-controls" role="group" aria-label="Eddy presets">
+        <button class="btn btn--ghost" type="button" data-eddy-preset="vortex">Pure vortex</button><button class="btn btn--ghost" type="button" data-eddy-preset="jet">Uniform jet</button><button class="btn btn--ghost" type="button" data-eddy-preset="interaction">Jet + vortex</button><button class="btn btn--ghost" type="button" data-eddy-preset="clockwise">Reverse rotation</button>
+      </div>
+      <label class="atlas-label" for="eddy-jet">Eastward jet <output id="eddy-jet-out"></output></label><input id="eddy-jet" type="range" min="0" max="5" step=".25" value="2">
+      <label class="atlas-label" for="eddy-spin">Angular rate at center <output id="eddy-spin-out"></output></label><input id="eddy-spin" type="range" min="-.08" max=".08" step=".005" value=".06">
+      <label class="atlas-label" for="eddy-radius">Gaussian radius <output id="eddy-radius-out"></output></label><input id="eddy-radius" type="range" min="20" max="90" step="5" value="60">
+      <div class="atlas-controls"><button class="btn btn--ghost" type="button" id="eddy-play" aria-pressed="false">Play</button><button class="btn btn--ghost" type="button" id="eddy-step">Single step</button><button class="btn btn--ghost" type="button" id="eddy-reset">Reset tracers</button></div>
+      <details><summary>Model and assumptions</summary><p>u = U − Ωy exp(−r²/R²), v = Ωx exp(−r²/R²). Here x and y are km, U is km/h, Ω is rad/h and R is km. Fourth-order Runge–Kutta integrates passive tracers with Δt = 0.25 h. This steady planar field is analytically divergence-free. Particles are visually reintroduced across domain edges; this is not a physically periodic solution or a Navier–Stokes solver. Colors identify instantaneous radial position, not temperature.</p></details>
+    </div>
+    <div class="graphpanel">
+      <p class="eyebrow">LAGRANGIAN TRACER VIEW</p>
+      <canvas id="eddy-canvas" aria-label="Analytic jet and vortex with particle trajectories"></canvas>
+      <div class="eddy-metrics"><div><span>Elapsed model time</span><strong id="eddy-clock">0 h</strong></div><div><span>Peak vortex-only speed</span><strong id="eddy-speed">—</strong></div><div><span>Vortex rotation</span><strong id="eddy-direction">—</strong></div></div>
+      <p class="atlas-note">Gold tracers lie inside the Gaussian radius; blue tracers outside. Arrows show local analytic velocity. This regional experiment is independent of the schematic global atlas.</p>
+    </div>
+  </section>
+  <section class="ocean-lab wrap" aria-labelledby="depth-title">
+    <div class="graphpanel">
+      <p class="eyebrow">OCEAN STRUCTURE / 05</p><h2 id="depth-title">Descend through the ocean</h2>
+      <p>Explore representative water columns, then compare temperature, hydrostatic pressure and light attenuation as depth increases. Profiles are schematic and do not represent an actual ocean station.</p>
+      <div class="atlas-controls" role="group" aria-label="Depth presets"><button type="button" class="btn btn--ghost" data-water-depth="0">Surface</button><button type="button" class="btn btn--ghost" data-water-depth="200">200 m</button><button type="button" class="btn btn--ghost" data-water-depth="1000">1 km</button><button type="button" class="btn btn--ghost" data-water-depth="4000">4 km</button><button type="button" class="btn btn--ghost" data-water-depth="11000">11 km</button></div>
+      <label class="atlas-label" for="water-depth">Depth <output id="water-depth-out"></output></label><input type="range" id="water-depth" min="0" max="11000" step="10" value="500">
+      <label class="atlas-label" for="water-profile">Illustrative temperature profile</label><select id="water-profile"><option value="tropical">Tropical</option><option value="temperate">Temperate</option><option value="polar">Polar</option></select>
+      <label class="atlas-label" for="water-light">Light attenuation coefficient <output id="water-light-out"></output></label><input id="water-light" type="range" min=".015" max=".12" step=".005" value=".045">
+      <div class="eddy-metrics"><div><span>Depth zone</span><strong id="water-zone"></strong></div><div><span>Temperature</span><strong id="water-temp"></strong></div><div><span>Absolute pressure</span><strong id="water-pressure"></strong></div><div><span>Relative irradiance</span><strong id="water-light-value"></strong></div></div>
+      <details><summary>Model and assumptions</summary><p>Temperature is piecewise-linear from illustrative profiles. Pressure is P = P₀ + ρgz, using ρ = 1025 kg/m³, g = 9.80665 m/s², P₀ = 101325 Pa. Relative light is exp(−Kz), using a constant illustrative attenuation coefficient. Real attenuation is wavelength- and water-dependent. The conventional depth zones are not universal boundaries for actual light penetration or the thermocline. The deepest depths occur only in trenches.</p></details>
+    </div>
+    <div class="graphpanel">
+      <p class="eyebrow">WATER COLUMN SECTION · DEPTH IN METERS</p><svg id="depth-svg" viewBox="0 0 470 450" role="img" aria-label="Ocean depth zones and temperature profile"></svg>
+      <p class="atlas-note">Gold: representative temperature profile. Cyan: selected depth. This full-depth column is a conceptual section, not bathymetry.</p>
+    </div>
+  </section>
+  <section class="ocean-lab wrap" aria-labelledby="relief-title">
+    <div class="graphpanel">
+      <p class="eyebrow">OBSERVED-DATA EXPLORER / 06</p><h2 id="relief-title">Beneath the currents: global relief</h2>
+      <p>Load a coarse point-sampled grid of NOAA NCEI's ETOPO 2022 elevation model to explore continental shelves, ocean basins and underwater relief. The source-backed map also builds a 3D relief mesh in the main globe when complete grid cells are available. Relief is vertically exaggerated; missing cells remain empty.</p>
+      <div class="atlas-controls"><button class="btn btn--ghost" type="button" id="relief-load">Load NOAA relief</button><a id="relief-download" href="https://oceanwatch.pifsc.noaa.gov/erddap/griddap/ETOPO_2022_v1_60s.html" target="_blank" rel="noopener">Download source CSV</a></div>
+      <label for="relief-file" class="atlas-label">Or import the downloaded CSV</label><input type="file" id="relief-file" accept=".csv,text/csv">
+      <p id="relief-status" aria-live="polite">No relief data loaded. This optional explorer requires a successful NOAA request or a valid local CSV.</p>
+      <p class="atlas-note">Source: <a href="https://www.ncei.noaa.gov/products/etopo-global-relief-model">NOAA NCEI ETOPO 2022</a>, 60 arc-second ice-surface grid, sampled at approximately 2° intervals. Ice surface is not bedrock. Elevations are referenced to EGM2008; interpolation and fine-scale trench depths are not represented.</p>
+      <p class="atlas-note">For a future daily-product integration: <a href="https://podaac.jpl.nasa.gov/dataset/OSCAR_L4_OC_FINAL_V2.0">NASA PO.DAAC OSCAR v2.0</a> daily surface-current estimates on a 0.25° grid. Not loaded in this lesson.</p>
+    </div>
+    <div class="graphpanel">
+      <p class="eyebrow">ETOPO RELIEF MAP · OPTIONAL SOURCE DATA</p>
+      <canvas id="relief-canvas" width="720" height="360" hidden aria-label="Coarse map of land elevation and ocean depth"></canvas>
+      <div class="relief-key"><span>Deep ocean</span><span>Shallow water</span><span>Land</span><span>High terrain</span></div>
+      <p id="relief-inspect" aria-live="polite">Load a dataset to inspect individual elevation samples.</p>
+      <p class="atlas-note">No synthetic map is shown if data is unavailable. Not suitable for navigation.</p>
+    </div>
+  </section>
+  <section class="ocean-lab wrap" aria-labelledby="basin-title">
+    <div class="graphpanel"><p class="eyebrow">NUMERICAL CIRCULATION / 07</p><h2 id="basin-title">How a western boundary current emerges</h2>
+      <p>Inspired by <a href="https://dereklomas.me/blog/simulating-ocean-currents">Derek Lomas's ocean circulation simulator</a>, this independent idealized Stommel model solves the steady linear barotropic vorticity balance on a square beta-plane basin. No current paths are prescribed.</p>
+      <label class="atlas-label" for="basin-wind">Wind forcing <output id="basin-wind-out">1</output></label><input id="basin-wind" type="range" min="0" max="2" step=".1" value="1">
+      <label class="atlas-label" for="basin-beta">Planetary vorticity gradient <output id="basin-beta-out">1</output></label><input id="basin-beta" type="range" min="0" max="2" step=".1" value="1">
+      <label class="atlas-label" for="basin-friction">Linear friction <output id="basin-friction-out">0.035</output></label><input id="basin-friction" type="range" min=".015" max=".12" step=".005" value=".035">
+      <div class="atlas-controls"><button type="button" class="btn btn--ghost" id="basin-run">Solve basin</button><button type="button" class="btn btn--ghost" id="basin-reset">Reset solver</button><a href="https://amoc-pi.vercel.app/" target="_blank" rel="noopener">Explore Lomas's full global simulator</a></div>
+      <p id="basin-status" aria-live="polite"></p>
+      <details><summary>Equation and assumptions</summary><p>ε∇²ψ + βψₓ = −W sin(πy), with ψ = 0 at the boundaries, u = −ψᵧ and v = ψₓ. All quantities are nondimensional. Finite differences and first-order upwind advection on a 49 × 49 grid are relaxed toward a steady solution; numerical diffusion limits boundary-layer accuracy. This is not a time-dependent, spherical, nonlinear or AMOC solver.</p></details>
+    </div>
+    <div class="graphpanel"><p class="eyebrow">COMPUTED VELOCITIES · IDEALIZED BASIN</p><canvas id="basin-canvas" width="520" height="420" aria-label="Computed circulation arrows and streamfunction in a square ocean basin"></canvas>
+      <div class="eddy-metrics"><div><span>Max discrete residual</span><strong id="basin-residual"></strong></div><div><span>Relaxation iterations</span><strong id="basin-iterations"></strong></div><div><span>West/east peak meridional speed</span><strong id="basin-ratio"></strong></div></div>
+      <p class="atlas-note">Color: normalized streamfunction; arrows: velocity direction and relative magnitude. West is left. Set beta to zero to compare symmetric circulation.</p>
+    </div>
+  </section>
+  <section class="ocean-lab wrap" aria-labelledby="wave-title">
+    <div class="graphpanel"><p class="eyebrow">SPECTRAL OCEAN SURFACE / 08</p><h2 id="wave-title">From wind to moving waves</h2>
+      <p>Inspired by <a href="https://github.com/BarthPaleologue/WebTide">WebTide</a> and Jerry Tessendorf's spectral wave synthesis. Our independent Three.js implementation computes a Phillips-spectrum surface with inverse FFT, deep-water dispersion, horizontal displacement and a compression-based foam proxy.</p>
+      <label class="atlas-label" for="wave-wind">Wind speed (m/s) <output id="wave-wind-out">10</output></label><input id="wave-wind" type="range" min="0" max="20" step="1" value="10">
+      <label class="atlas-label" for="wave-direction">Wind axis (°) <output id="wave-direction-out">0</output></label><input id="wave-direction" type="range" min="0" max="180" step="15" value="0">
+      <label class="atlas-label" for="wave-chop">Horizontal displacement factor <output id="wave-chop-out">0.7</output></label><input id="wave-chop" type="range" min="0" max="1.5" step=".1" value=".7">
+      <div class="atlas-controls"><button type="button" class="btn btn--ghost" id="wave-play">Play waves</button><button type="button" class="btn btn--ghost" id="wave-gpu-toggle">Try WebGPU</button><a href="https://barthpaleologue.github.io/WebTide/" target="_blank" rel="noopener">Open original WebTide GPU demo</a><a href="https://barthpaleologue.github.io/WebTide/planet.html" target="_blank" rel="noopener">Spherical demo</a></div>
+      <p id="wave-status" aria-live="polite">Initializing spectral surface.</p>
+      <details><summary>Model and assumptions</summary><p>Deep-water dispersion ω² = g|k|; directional Phillips spectrum; Hermitian time-dependent spectrum; inverse 2D FFT on a 100 m periodic tile. The symmetric directional spectrum is an axis rather than a signed wind direction. 4σ is an approximate significant wave-height indicator derived from instantaneous variance, not a forecast. Foam is a visual proxy from the horizontal displacement Jacobian, not a breaking-wave simulation. The spectral coefficient is illustrative; no measured sea state is used. Optional WebGPU compute evolves the same seeded spectrum and performs three batched inverse FFTs. It is enabled only after comparison against the CPU reference. GPU results are read back for the existing Three.js WebGL mesh; this is not a zero-copy GPU renderer, and acceleration is device-dependent.</p></details>
+    </div>
+    <div class="graphpanel"><p class="eyebrow">THREE.JS SPECTRAL WATER · CPU / WEBGPU FFT</p><canvas id="wave-canvas" aria-label="Three-dimensional animated ocean wave surface"></canvas>
+      <div class="eddy-metrics"><div><span>Estimated 4σ wave height</span><strong id="wave-height">—</strong></div><div><span>Model time</span><strong id="wave-time">—</strong></div><div><span>Spectral grid</span><strong id="wave-grid">—</strong></div><div><span>Active compute backend</span><strong id="wave-backend">CPU FFT</strong></div><div><span>Compute + readback time</span><strong id="wave-compute">—</strong></div><div><span>CPU/GPU max difference</span><strong id="wave-parity">Not tested</strong></div></div>
+      <p class="atlas-note">Surface gravity waves are distinct from the slow circulation of water around ocean basins. The two experiments are not dynamically coupled.</p>
+    </div>
+  </section>
+  <section class="ocean-lab wrap" aria-labelledby="vort-title">
+    <div class="graphpanel">
+      <p class="eyebrow">TIME-DEPENDENT CIRCULATION / 09</p><h2 id="vort-title">Watch currents and eddies evolve</h2>
+      <p>A nonlinear barotropic vorticity experiment, independently implemented following the physical direction of <a href="https://dereklomas.me/blog/simulating-ocean-currents">Derek Lomas's global circulation simulator</a>. Explore how rotation, forcing, friction and interacting eddies change a regional flow.</p>
+      <div class="atlas-controls"><button class="btn btn--ghost" data-vort-preset="rossby" type="button">Rossby wave</button><button class="btn btn--ghost" data-vort-preset="inviscid" type="button">Inviscid eddies</button><button class="btn btn--ghost" data-vort-preset="forced" type="button">Driven jet</button><button class="btn btn--ghost" data-vort-preset="rest" type="button">Start from rest</button></div>
+      <label class="atlas-label" for="vort-initial">Initial condition</label><select id="vort-initial"><option value="eddies">Interacting modes</option><option value="rossby">Single Rossby mode</option><option value="jet">Perturbed jet</option><option value="rest">Rest</option></select>
+      <label class="atlas-label" for="vort-beta">Beta effect <output id="vort-beta-out">1</output></label><input id="vort-beta" type="range" min="0" max="4" step=".1" value="1">
+      <label class="atlas-label" for="vort-viscosity">Viscosity <output id="vort-viscosity-out">0.002</output></label><input id="vort-viscosity" type="range" min="0" max=".04" step=".001" value=".002">
+      <label class="atlas-label" for="vort-drag">Linear drag <output id="vort-drag-out">0.01</output></label><input id="vort-drag" type="range" min="0" max=".2" step=".01" value=".01">
+      <label class="atlas-label" for="vort-wind">Vorticity forcing <output id="vort-wind-out">0.08</output></label><input id="vort-wind" type="range" min="0" max=".3" step=".01" value=".08">
+      <label><input type="checkbox" id="vort-nonlinear" checked> Include nonlinear advection</label>
+      <label class="atlas-label" for="vort-view">Inspect field</label><select id="vort-view"><option value="vorticity">Vorticity</option><option value="streamfunction">Streamfunction</option><option value="speed">Speed</option></select>
+      <div class="atlas-controls"><button class="btn btn--ghost" type="button" id="vort-play" aria-pressed="false">Run simulation</button><button class="btn btn--ghost" type="button" id="vort-step">Single step</button><button class="btn btn--ghost" type="button" id="vort-reset">Reset</button></div>
+      <p id="vort-status" class="atlas-note"></p>
+      <details><summary>Numerical formulation and limitations</summary><p>∂ζ/∂t = −J(ψ,ζ) − βψₓ + ν∇²ζ − rζ + F, with ζ = ∇²ψ. The model uses the three-form Arakawa Jacobian, a discrete FFT Poisson inversion and adaptive fourth-order Runge–Kutta time integration. Periodic boundaries on a square 2π × 2π nondimensional beta-plane; no continents, vertical layers or real-world forcing. Particles use midpoint transport through the most recent velocity snapshot. This is not a global ocean or AMOC prediction.</p><p>Discrete energy is −mean(ψζ)/2 and enstrophy is mean(ζ²)/2. In the unforced inviscid case, their drift indicates numerical error; with forcing or dissipation, these quantities physically change. The CFL and diffusion limits are conservative step heuristics, not a proof of stability for every parameter setting.</p><p>Background: <a href="https://wcd.copernicus.org/articles/4/61/2023/">Rossby waves and barotropic vorticity</a>; <a href="https://doi.org/10.3390/fluids7060200">periodic beta-plane flows and topography</a>.</p></details>
+    </div>
+    <div class="graphpanel"><p class="eyebrow">NONLINEAR SOLVER · REGIONAL EXPERIMENT</p><canvas id="vorticity-canvas" aria-label="Evolving vorticity field, passive particles and velocity arrows"></canvas>
+      <p class="atlas-note">Blue: negative signed field; orange: positive signed field or speed. White: passive tracers and velocity arrows. Colors are normalized to the current frame.</p>
+      <div class="eddy-metrics"><div><span>Model time</span><strong id="vort-time"></strong></div><div><span>Steps</span><strong id="vort-steps"></strong></div><div><span>Advective CFL</span><strong id="vort-cfl"></strong></div><div><span>Discrete energy</span><strong id="vort-energy"></strong></div><div><span>Enstrophy</span><strong id="vort-enstrophy"></strong></div><div><span>Poisson residual</span><strong id="vort-residual"></strong></div><div><span>Energy change from start</span><strong id="vort-drift"></strong></div></div>
+    </div>
+  </section>
+  <section class="ocean-lab wrap" aria-labelledby="thermo-title">
+    <div class="graphpanel">
+      <p class="eyebrow">COUPLED OCEAN PHYSICS / 11</p><h2 id="thermo-title">Temperature, salt and overturning</h2>
+      <p>Explore how cooling and freshwater redistribution change seawater density and the strength or direction of an idealized overturning loop. Temperature and salinity are transported by the flow, and their density contrast in turn changes that flow.</p>
+      <div class="atlas-controls"><button class="btn btn--ghost" type="button" data-thermo-preset="baseline">Baseline</button><button class="btn btn--ghost" type="button" data-thermo-preset="fresh">Freshwater stress</button><button class="btn btn--ghost" type="button" data-thermo-preset="closed">Closed heat/salt budget</button><button class="btn btn--ghost" type="button" data-thermo-preset="reversed">Reversed initial flow</button></div>
+      <label class="atlas-label" for="thermo-initial">Initial condition</label><select id="thermo-initial"><option value="normal">Warm low latitude / cold high latitude</option><option value="reversed">Fresh high latitude</option><option value="uniform">Uniform water</option></select>
+      <label class="atlas-label" for="thermo-strength">Density-flow coupling (Sv per kg/m³) <output id="thermo-strength-out">12</output></label><input id="thermo-strength" type="range" min="0" max="30" step="1" value="12">
+      <label class="atlas-label" for="thermo-mix">Vertical exchange (Sv) <output id="thermo-mix-out">2</output></label><input id="thermo-mix" type="range" min="0" max="20" step="1" value="2">
+      <label class="atlas-label" for="thermo-thermal">Surface thermal restoration (years; 0 = off) <output id="thermo-thermal-out">5</output></label><input id="thermo-thermal" type="range" min="0" max="20" step="1" value="5">
+      <label class="atlas-label" for="thermo-fresh">High-latitude freshwater equivalent (Sv) <output id="thermo-fresh-out">0.15</output></label><input id="thermo-fresh" type="range" min="0" max="2" step=".05" value=".15">
+      <label class="atlas-label" for="thermo-warm">Low-latitude surface target (°C) <output id="thermo-warm-out">24</output></label><input id="thermo-warm" type="range" min="0" max="35" step="1" value="24">
+      <label class="atlas-label" for="thermo-cold">High-latitude surface target (°C) <output id="thermo-cold-out">3</output></label><input id="thermo-cold" type="range" min="-2" max="20" step="1" value="3">
+      <div class="atlas-controls"><button class="btn btn--ghost" type="button" id="thermo-run" aria-pressed="false">Run circulation</button><button class="btn btn--ghost" type="button" id="thermo-step">Advance one year</button><button class="btn btn--ghost" type="button" id="thermo-reset">Reset</button></div>
+      <p class="atlas-note" id="thermo-status"></p>
+      <details><summary>Physical closure and budget assumptions</summary><p>Four fixed-volume, well-mixed boxes (10, 5, 30, 45 × 10¹⁵ m³) form a closed ring. Linear reference density ρ = 1025[1 − 0.0002(T − 10) + 0.00076(S − 35)] kg/m³. Overturning q = K(ρhigh − ρlow). Positive q represents high-latitude sinking; negative q reverses the entire loop. Advective transport uses the upstream concentration. Prescribed symmetric vertical exchange, surface temperature restoration and equal/opposite virtual salt fluxes are integrated with adaptive Heun time steps. The fixed-volume freshwater approximation does not represent actual water mass addition. Salt content is globally conserved; heat changes only through imposed surface restoration. Density is a linear classroom EOS, not TEOS-10. No convection-resolving physics, ocean geometry, wind forcing, ice or observed AMOC calibration.</p><p>Budget residuals use volume-weighted temperature (10¹⁵ m³ °C) and salinity (10¹⁵ m³ g/kg), not absolute thermodynamic energy or mass. Heat transport uses fixed density and heat capacity. Reference concept: <a href="https://oceanservice.noaa.gov/education/tutorial_currents/05conveyor1.html">NOAA global conveyor belt</a>.</p></details>
+    </div>
+    <div class="graphpanel"><p class="eyebrow">DENSITY-DRIVEN OVERTURNING · IDEALIZED FOUR-BOX MODEL</p><canvas id="thermo-canvas" aria-label="Four coupled ocean boxes, circulation arrows, temperature, salinity and density"></canvas>
+      <p class="atlas-note">Box color represents temperature. The arrows represent the signed model transport, not mapped ocean currents.</p>
+      <div class="eddy-metrics"><div><span>Overturning</span><strong id="thermo-flow"></strong></div><div><span>Direction</span><strong id="thermo-direction"></strong></div><div><span>Model time</span><strong id="thermo-time"></strong></div><div><span>Northward heat transport</span><strong id="thermo-heat"></strong></div><div><span>Surface density contrast</span><strong id="thermo-density"></strong></div><div><span>Deep−surface density (low / high)</span><strong id="thermo-stratification"></strong></div><div><span>Heat budget residual</span><strong id="thermo-heat-budget"></strong></div><div><span>Salt budget residual</span><strong id="thermo-salt-budget"></strong></div></div>
+    </div>
+  </section>
+  <section class="ocean-lab wrap" aria-labelledby="immersion-title">
+    <div class="graphpanel"><p class="eyebrow">IMMERSIVE OBSERVATION / 12</p><h2 id="immersion-title">Step inside the ocean</h2><p>Visit six stationary observation stations from the surface to an 8,000 m hadal trench. Explore the spectral surface and conceptual underwater environments, with depth, temperature, pressure and solar-light instruments.</p><a class="btn btn--ghost" href="immersion.html">Open ocean observation stations →</a></div>
+    <div class="graphpanel"><p class="eyebrow">DESKTOP · MOBILE · WEBXR</p><p>Drag to look around on a screen, or use head tracking in a compatible immersive VR browser. Controller triggers cycle observation stations without continuous artificial movement. The immersive mode is a prototype and has not yet been verified on a physical headset.</p><p class="atlas-note">Reference physics are reused from the atlas. Underwater scenery is illustrative, not observed geography or an operational diving simulator.</p></div>
+  </section>
+  <section class="ocean-lab wrap" aria-labelledby="coupled-title">
+    <div class="graphpanel"><p class="eyebrow">UNIFIED REGIONAL OCEAN / 13</p><h2 id="coupled-title">Coupled ocean dynamics</h2>
+      <p>Study how terrain-limited transport, temperature, salinity, density and vertical exchange interact in a shared two-layer regional state. Load relief and optional historical velocity data using the atlas controls above, or use a clearly labeled synthetic basin.</p>
+      <div class="atlas-controls"><button type="button" class="btn btn--ghost" id="coupled-demo" aria-pressed="true">Synthetic basin</button><button type="button" class="btn btn--ghost" id="coupled-use-data" aria-pressed="false" disabled>Use loaded relief</button></div>
+      <p id="coupled-inputs" class="atlas-note"></p><p id="coupled-source" class="atlas-note"></p>
+      <label class="atlas-label" for="coupled-region">Geographic region (for data mode)</label><select id="coupled-region"><option value="atlantic">North Atlantic</option><option value="pacific">North Pacific</option><option value="indian">Indian Ocean</option></select>
+      <label><input id="coupled-use-velocity" type="checkbox" checked> Include loaded velocity as frozen surface forcing (data mode only)</label>
+      <label class="atlas-label" for="coupled-initial">Initial reference fields</label><select id="coupled-initial"><option value="gradient">Latitude-dependent temperature and salinity</option><option value="uniform">Uniform water</option></select>
+      <label class="atlas-label" for="coupled-density">Density-gradient coupling (m/s per kg/m³ per 100 km) <output id="coupled-density-out">0.025</output></label><input id="coupled-density" type="range" min="0" max=".1" step=".005" value=".025">
+      <label class="atlas-label" for="coupled-velocity-scale">Frozen velocity multiplier <output id="coupled-velocity-scale-out">0.15</output></label><input id="coupled-velocity-scale" type="range" min="0" max="1" step=".05" value=".15">
+      <label class="atlas-label" for="coupled-mixing">Vertical mixing time (days; 0 = off) <output id="coupled-mixing-out">180</output></label><input id="coupled-mixing" type="range" min="0" max="720" step="30" value="180">
+      <label class="atlas-label" for="coupled-restore">Surface temperature restoration (days; 0 = off) <output id="coupled-restore-out">90</output></label><input id="coupled-restore" type="range" min="0" max="360" step="30" value="90">
+      <label class="atlas-label" for="coupled-fresh">High-latitude virtual freshening (g/kg per year, scaled by latitude) <output id="coupled-fresh-out">0</output></label><input id="coupled-fresh" type="range" min="0" max="2" step=".1" value="0">
+      <div class="atlas-controls"><button type="button" id="coupled-run" class="btn btn--ghost" aria-pressed="false">Run model</button><button type="button" id="coupled-step" class="btn btn--ghost">Advance 10 days</button><button type="button" id="coupled-reset" class="btn btn--ghost">Reset</button></div>
+      <p id="coupled-status" class="atlas-note" aria-live="polite"></p>
+      <details><summary>Model formulation and limits</summary><p>Each wet geographic cell has a fixed upper layer (up to 200 m) and a deep layer; areas are calculated on a spherical Earth. A face transport combines a prescribed density-gradient velocity closure and, when selected, a scaled imported surface velocity component. The deep return is equal and opposite. Net horizontal divergence is closed by a vertical return flux in each cell, so both layer volumes remain fixed. Upwind finite-volume tracer transport, symmetric vertical mixing (enhanced for unstable reference density), and adaptive two-stage Heun stepping update temperature and salinity. External temperature restoration and virtual salt removal are tracked separately in the volume-normalized budgets.</p><p>This is a reduced transport model, not a rotating momentum or primitive-equation solver. The return flow and density closure are assumptions, not observations; the vorticity and wave solvers remain separate validation laboratories. Reference temperature and salinity are synthetic even with loaded relief and velocity. No flow crosses excluded cells or the region boundaries. Bathymetry is coarse center sampling, not coastline-resolving geometry. Missing velocity contributes no external forcing; density-driven transport can still occur. Imported source provenance is not independently verified. No forecast or operational guidance.</p></details>
+    </div>
+    <div class="graphpanel"><p class="eyebrow">SHARED TWO-LAYER STATE · CONSERVATIVE TRACER TRANSPORT</p>
+      <label class="atlas-label" for="coupled-field">Field</label><select id="coupled-field"><option value="temperature">Temperature (°C)</option><option value="salinity">Salinity (g/kg)</option><option value="density">Reference density (kg/m³)</option><option value="depth">Total depth (m)</option></select>
+      <canvas id="coupled-canvas" tabindex="0" aria-label="Upper and deep ocean fields and opposite horizontal transport arrows. Click or use arrow keys to inspect a cell."></canvas>
+      <p class="atlas-note">White arrows show signed face transport; gold outline marks selected cell. Land/shallow cells are brown; unknown relief is dark gray.</p><p id="coupled-inspect" aria-live="polite"></p>
+      <div class="eddy-metrics"><div><span>Model time</span><strong id="coupled-time"></strong></div><div><span>Wet cells</span><strong id="coupled-wet"></strong></div><div><span>Imported velocity faces</span><strong id="coupled-coverage"></strong></div><div><span>Peak horizontal face flow</span><strong id="coupled-transport"></strong></div><div><span>Peak vertical return</span><strong id="coupled-vertical"></strong></div><div><span>Stage CFL bound</span><strong id="coupled-cfl"></strong></div><div><span>Temperature budget residual (°C)</span><strong id="coupled-heat"></strong></div><div><span>Salinity budget residual (g/kg)</span><strong id="coupled-salt"></strong></div><div><span>Relative volume imbalance rate</span><strong id="coupled-volume"></strong></div></div>
+    </div>
+  </section>
+  <section class="ocean-lab wrap" aria-labelledby="momentum-title">
+    <div class="graphpanel"><p class="eyebrow">ROTATING OCEAN MOMENTUM / 14</p><h2 id="momentum-title">How pressure, wind and rotation move water</h2>
+      <p>Run a time-dependent linear barotropic shallow-water experiment on the same geographic wet-cell grid used by the coupled tracer laboratory. Surface elevation and horizontal momentum evolve together.</p>
+      <div class="atlas-controls"><button class="btn btn--ghost" type="button" id="momentum-demo" aria-pressed="true">Synthetic basin</button><button class="btn btn--ghost" type="button" id="momentum-import" aria-pressed="false" disabled>Use loaded relief</button></div>
+      <p id="momentum-inputs" class="atlas-note"></p><p id="momentum-source" class="atlas-note"></p>
+      <label class="atlas-label" for="momentum-region">Region</label><select id="momentum-region"><option value="atlantic">North Atlantic</option><option value="pacific">North Pacific</option><option value="indian">Indian Ocean</option></select>
+      <label class="atlas-label" for="momentum-initial">Initial state</label><select id="momentum-initial"><option value="rest">Rest</option><option value="pulse">Surface elevation pulse</option><option value="uniform">Uniform elevated surface</option><option value="snapshot">Scaled imported velocity snapshot</option></select>
+      <label class="atlas-label" for="momentum-rotation">Planetary rotation multiplier <output id="momentum-rotation-out">1</output></label><input type="range" id="momentum-rotation" min="0" max="2" step=".1" value="1">
+      <label class="atlas-label" for="momentum-drag">Linear drag time (days; 0 = off) <output id="momentum-drag-out">5</output></label><input type="range" id="momentum-drag" min="0" max="30" step="1" value="5">
+      <label class="atlas-label" for="momentum-east">Eastward wind stress (N/m²) <output id="momentum-east-out">0.06</output></label><input type="range" id="momentum-east" min="-.3" max=".3" step=".01" value=".06">
+      <label class="atlas-label" for="momentum-north">Northward wind stress (N/m²) <output id="momentum-north-out">0</output></label><input type="range" id="momentum-north" min="-.3" max=".3" step=".01" value="0">
+      <label class="atlas-label" for="momentum-amplitude">Initial elevation amplitude (m) <output id="momentum-amplitude-out">0.2</output></label><input type="range" id="momentum-amplitude" min=".05" max="1" step=".05" value=".2">
+      <div class="atlas-controls"><button class="btn btn--ghost" id="momentum-run" type="button" aria-pressed="false">Run momentum</button><button class="btn btn--ghost" id="momentum-step" type="button">Advance one hour</button><button class="btn btn--ghost" id="momentum-reset" type="button">Reset</button></div>
+      <p id="momentum-status" class="atlas-note" aria-live="polite"></p>
+      <details><summary>Equations and assumptions</summary><p>Linear depth-integrated continuity: ηₜ = −∇·(H u). Momentum: uₜ = −g∇η − f k×u + τ/(ρH) − r u, with f = 2Ω sin(latitude). Cell areas and face widths use spherical geometry; rest face depth is the shallower neighboring depth. Wet internal faces carry normal velocities; excluded cells and outer boundaries have zero flux. A mass-weighted skew-adjoint Coriolis approximation preserves the discrete energy inner product, with reduced accuracy near coasts and coarse cells. RK4 uses a conservative linear operator time-step bound.</p><p>Energy includes the linear free-surface potential and depth-integrated kinetic terms, with explicit wind input and drag loss. This is a regional linear model, not a nonlinear primitive-equation or stratified solver. No tides, open boundaries, wetting/drying, wave breaking, real atmospheric forcing or direct coupling to V13 tracers yet. The imported velocity initial state is scaled by 0.15 and interpreted as depth-averaged for experimentation, not measured barotropic flow. Synthetic terrain is not geography.</p></details>
+    </div>
+    <div class="graphpanel"><p class="eyebrow">FREE-SURFACE MODEL · ROTATING FLUID DYNAMICS</p>
+      <label class="atlas-label" for="momentum-field">Display</label><select id="momentum-field"><option value="elevation">Surface elevation anomaly</option><option value="speed">Speed</option><option value="depth">Rest depth</option></select>
+      <canvas id="momentum-canvas" tabindex="0" aria-label="Regional sea surface elevation and computed horizontal velocity arrows"></canvas>
+      <p class="atlas-note">White arrows represent computed center-averaged velocity. Click or use arrow keys to inspect cells. Land and missing relief are excluded.</p><p id="momentum-inspect" aria-live="polite"></p>
+      <div class="eddy-metrics"><div><span>Model time</span><strong id="momentum-time"></strong></div><div><span>Peak center speed</span><strong id="momentum-speed"></strong></div><div><span>Peak elevation anomaly</span><strong id="momentum-height"></strong></div><div><span>Peak face transport</span><strong id="momentum-transport"></strong></div><div><span>Time step / bound</span><strong id="momentum-dt"></strong></div><div><span>Mean sea-level residual</span><strong id="momentum-mass"></strong></div><div><span>Mechanical energy / area</span><strong id="momentum-energy"></strong></div><div><span>Wind work / area</span><strong id="momentum-work"></strong></div><div><span>Drag loss / area</span><strong id="momentum-loss"></strong></div><div><span>Energy budget residual</span><strong id="momentum-budget"></strong></div></div>
+    </div>
+  </section>
+  <section class="ocean-lab wrap" aria-labelledby="unified-title">
+    <div class="graphpanel"><p class="eyebrow">SHARED DIGITAL OCEAN / 15</p><h2 id="unified-title">One state, moving water and transported tracers</h2><p>Free-surface elevation, horizontal momentum, temperature and salinity evolve on the same clock. The same face flux changes water volume and transports heat and salt; density gradients feed back into momentum.</p>
+      <div class="atlas-controls"><button class="btn btn--ghost" type="button" id="unified-demo" aria-pressed="true">Synthetic basin</button><button class="btn btn--ghost" type="button" id="unified-import" aria-pressed="false" disabled>Use loaded relief</button></div>
+      <p id="unified-inputs" class="atlas-note"></p><p id="unified-source" class="atlas-note"></p>
+      <label class="atlas-label" for="unified-region">Region</label><select id="unified-region"><option value="atlantic">North Atlantic</option><option value="pacific">North Pacific</option><option value="indian">Indian Ocean</option></select>
+      <label class="atlas-label" for="unified-initial">Momentum initial state</label><select id="unified-initial"><option value="rest">Rest</option><option value="pulse">Elevation pulse</option><option value="snapshot">Scaled imported velocity</option></select>
+      <label class="atlas-label" for="unified-tracers">Initial tracer field</label><select id="unified-tracers"><option value="gradient">Latitude-dependent reference fields</option><option value="uniform">Uniform temperature and salinity</option></select>
+      <label class="atlas-label" for="unified-feedback">Density-pressure feedback multiplier <output id="unified-feedback-out">0.1</output></label><input id="unified-feedback" type="range" min="0" max="1" step=".05" value=".1">
+      <label class="atlas-label" for="unified-rotation">Planetary rotation multiplier <output id="unified-rotation-out">1</output></label><input id="unified-rotation" type="range" min="0" max="2" step=".1" value="1">
+      <label class="atlas-label" for="unified-wind">Eastward wind stress (N/m²) <output id="unified-wind-out">0.06</output></label><input id="unified-wind" type="range" min="-.3" max=".3" step=".01" value=".06">
+      <label class="atlas-label" for="unified-drag">Drag time (days; 0 = off) <output id="unified-drag-out">5</output></label><input id="unified-drag" type="range" min="0" max="30" step="1" value="5">
+      <label class="atlas-label" for="unified-restore">Temperature restoration (days; 0 = off) <output id="unified-restore-out">0</output></label><input id="unified-restore" type="range" min="0" max="360" step="30" value="0">
+      <label class="atlas-label" for="unified-fresh">Virtual freshening (g/kg/year, latitude scaled) <output id="unified-fresh-out">0</output></label><input id="unified-fresh" type="range" min="0" max="2" step=".1" value="0">
+      <div class="atlas-controls"><button class="btn btn--ghost" type="button" id="unified-run" aria-pressed="false">Run model</button><button class="btn btn--ghost" type="button" id="unified-step">Advance one hour</button><button class="btn btn--ghost" type="button" id="unified-reset">Reset</button></div><p id="unified-status" class="atlas-note" aria-live="polite"></p>
+      <details><summary>Scientific formulation and limits</summary><p>V14 linear rotating shallow-water momentum and continuity are reused directly. Conservative depth-mean tracer inventories are (H+η)T and (H+η)S. Their upwind face fluxes use the same H-face times normal velocity as continuity. All variables advance through shared RK4 stages with linear momentum and tracer CFL bounds. A reduced horizontal hydrostatic density-gradient acceleration, −γgH-face∇ρ/(2ρ₀), represents tunable feedback. Its mechanical work is tracked separately; this is not a closed total thermodynamic energy model. Temperature and salinity source budgets use the initial water volume for normalization.</p><p>This is a single depth-mean layer with linear momentum and approximate density pressure, not V13’s two-layer overturning model or a primitive-equation solver. V13, nonlinear vorticity and spectral waves remain independent references. No observed temperature or salinity, open boundaries, tides, vertical stratification, nonlinear momentum advection or wave-current coupling. Imported surface velocity is scaled by 0.15 and used only as an approximate depth-mean initial state. 3D geometry is vertically exaggerated, and the optional XR tabletop has not been tested on a physical headset.</p></details>
+    </div>
+    <div class="graphpanel"><p class="eyebrow">SHARED STATE · MAP AND 3D INSPECTOR</p>
+      <label class="atlas-label" for="unified-field">Display field</label><select id="unified-field"><option value="temperature">Temperature</option><option value="salinity">Salinity</option><option value="density">Reference density</option><option value="speed">Velocity magnitude</option><option value="elevation">Surface elevation</option><option value="depth">Seabed depth</option></select>
+      <canvas id="unified-map" tabindex="0" aria-label="Shared state field and velocity map; click or use arrow keys to inspect wet cells"></canvas>
+      <p class="atlas-note">Blue to orange represents low to high field values; white arrows are model velocities. Map and 3D use the same data, time and selection. <span id="unified-range"></span></p>
+      <div class="atlas-controls"><button class="btn btn--ghost" type="button" id="unified-3d">Open 3D ocean</button><button class="btn btn--ghost" type="button" id="unified-xr" disabled>Enter VR tabletop</button></div>
+      <div id="unified-scene" hidden><canvas id="unified-three" aria-label="Interactive regional ocean surface and exaggerated seabed"></canvas><p class="atlas-note">Drag to orbit, scroll to zoom, click a water cell to inspect. In VR the trigger cycles wet cells.</p></div>
+      <p id="unified-inspect" aria-live="polite"></p>
+      <div class="eddy-metrics"><div><span>Shared model time</span><strong id="unified-time"></strong></div><div><span>Peak speed</span><strong id="unified-speed"></strong></div><div><span>Peak elevation</span><strong id="unified-height"></strong></div><div><span>Relative volume residual</span><strong id="unified-volume"></strong></div><div><span>Temperature budget</span><strong id="unified-heat"></strong></div><div><span>Salinity budget</span><strong id="unified-salt"></strong></div><div><span>Density pressure work</span><strong id="unified-work"></strong></div><div><span>Mechanical budget residual</span><strong id="unified-energy"></strong></div><div><span>Tracer CFL</span><strong id="unified-cfl"></strong></div></div>
+    </div>
+  </section>
+  <section class="ocean-lab wrap" aria-labelledby="strat-title">
+    <div class="graphpanel"><p class="eyebrow">STRATIFIED OCEAN DYNAMICS / 16</p><h2 id="strat-title">Internal waves and vertical shear</h2><p>Two dynamically moving layers share a free surface and internal interface. Compare layer velocities, inspect internal wave propagation and observe conservative exchange of temperature and salt.</p>
+    <div class="atlas-controls"><button class="btn btn--ghost" id="strat-demo" aria-pressed="true" type="button">Synthetic basin</button><button class="btn btn--ghost" id="strat-import" aria-pressed="false" disabled type="button">Use loaded relief</button></div><p id="strat-source" class="atlas-note"></p>
+    <label class="atlas-label" for="strat-region">Region</label><select id="strat-region"><option value="atlantic">North Atlantic</option><option value="pacific">North Pacific</option><option value="indian">Indian Ocean</option></select>
+    <label class="atlas-label" for="strat-initial">Initial state</label><select id="strat-initial"><option value="internal">Internal interface pulse</option><option value="surface">Surface pulse</option><option value="rest">Rest with tracer gradients</option><option value="uniform">Uniform tracers at rest</option></select>
+    <label class="atlas-label" for="strat-jump">Fixed reference density jump (kg/m³) <output id="strat-jump-out">2</output></label><input id="strat-jump" type="range" min=".2" max="5" step=".2" value="2">
+    <label class="atlas-label" for="strat-rotation">Rotation multiplier <output id="strat-rotation-out">1</output></label><input id="strat-rotation" type="range" min="0" max="2" step=".1" value="1">
+    <label class="atlas-label" for="strat-wind">Upper-layer wind stress (N/m²) <output id="strat-wind-out">0.06</output></label><input id="strat-wind" type="range" min="-.3" max=".3" step=".01" value=".06">
+    <label class="atlas-label" for="strat-drag">Bottom drag time (days; 0 off) <output id="strat-drag-out">5</output></label><input id="strat-drag" type="range" min="0" max="30" step="1" value="5">
+    <label class="atlas-label" for="strat-shear">Interlayer shear relaxation (days; 0 off) <output id="strat-shear-out">10</output></label><input id="strat-shear" type="range" min="0" max="60" step="1" value="10">
+    <label class="atlas-label" for="strat-mix">Tracer mixing time (days; 0 off) <output id="strat-mix-out">180</output></label><input id="strat-mix" type="range" min="0" max="360" step="30" value="180">
+    <div class="atlas-controls"><button class="btn btn--ghost" id="strat-run" aria-pressed="false" type="button">Run model</button><button class="btn btn--ghost" id="strat-step" type="button">Advance one hour</button><button class="btn btn--ghost" id="strat-reset" type="button">Reset</button></div><p id="strat-status" class="atlas-note" aria-live="polite"></p>
+    <details><summary>Model equations and limits</summary><p>Linear two-layer Boussinesq shallow water, with fixed reference density jump and reduced gravity g′ = g Δρ/ρ₀. Each layer conserves volume via its own face transports. Both feel the free-surface pressure gradient; the lower layer also feels the internal-interface gradient. Wind acts on the upper layer, drag on the lower, and interlayer stress is equal and opposite in the reference face-mass metric. RK4 integrates the common state with conservative upwind tracer fluxes and symmetric interlayer tracer exchange. Mechanical energy includes free-surface and interface potential energy and both kinetic energies.</p><p>The temperature and salinity tracers are passive with respect to the fixed reference density jump; mixing does not alter g′. No nonlinear momentum advection, entrainment, vertical mass exchange, tides, open boundaries or observed tracer assimilation. This is an idealized layered experiment, not an ocean forecast. Geographic mode samples imported rest bathymetry; it does not infer real stratification.</p></details></div>
+    <div class="graphpanel"><p class="eyebrow">TWO LAYERS · MOVING INTERFACE</p><label class="atlas-label" for="strat-field">Map field</label><select id="strat-field"><option value="velocity">Speed</option><option value="temperature">Temperature</option><option value="salinity">Salinity</option><option value="interface">Interface displacement (same field on both maps)</option></select><label class="atlas-label" for="strat-row">Cross-section row <output id="strat-row-out">1</output></label><input id="strat-row" type="range" min="0" max="15" step="1" value="0"><canvas id="strat-canvas" aria-label="Upper and lower ocean maps and cross section with moving layer interface"></canvas><p class="atlas-note">White arrows are layer velocities. The cross-section exaggerates surface and interface displacements 20 times. Brown is excluded land, dark gray missing coverage.</p>
+    <div class="eddy-metrics"><div><span>Model time</span><strong id="strat-time"></strong></div><div><span>Peak interface displacement</span><strong id="strat-interface"></strong></div><div><span>Peak surface displacement</span><strong id="strat-surface"></strong></div><div><span>Peak speed</span><strong id="strat-speed"></strong></div><div><span>Peak face shear</span><strong id="strat-diff"></strong></div><div><span>Reduced gravity</span><strong id="strat-gp"></strong></div><div><span>Relative layer volume residuals</span><strong id="strat-volume"></strong></div><div><span>Temperature budget</span><strong id="strat-heat"></strong></div><div><span>Salinity budget</span><strong id="strat-salt"></strong></div><div><span>Mechanical energy residual</span><strong id="strat-energy"></strong></div></div></div>
+  </section>
+  <section class="ocean-lab wrap" aria-labelledby="active-title">
+    <div class="graphpanel"><p class="eyebrow">ACTIVE STRATIFICATION / 17</p><h2 id="active-title">Evolving density and nonlinear currents</h2><p>Temperature and salinity now modify the internal restoring force and approximate horizontal hydrostatic pressure gradients. Compare the active model with the fixed-density linear reference, and enable variable-thickness transport and nonlinear velocity advection.</p>
+    <div class="atlas-controls"><button class="btn btn--ghost" id="active-demo" aria-pressed="true" type="button">Synthetic basin</button><button class="btn btn--ghost" id="active-import" aria-pressed="false" disabled type="button">Use loaded relief</button></div><p id="active-source" class="atlas-note"></p>
+    <label><input id="active-feedback" type="checkbox" checked> Active temperature–salinity density feedback</label><label><input id="active-advection" type="checkbox" checked> Nonlinear transport and velocity advection</label><label class="atlas-label" for="active-region">Region</label><select id="active-region"><option value="atlantic">North Atlantic</option><option value="pacific">North Pacific</option><option value="indian">Indian Ocean</option></select>
+    <label class="atlas-label" for="active-initial">Initial state</label><select id="active-initial"><option value="internal">Internal interface pulse</option><option value="surface">Surface pulse</option><option value="rest">Rest with tracer gradients</option><option value="uniform">Uniform tracers at rest</option></select>
+    <label class="atlas-label" for="active-jump">Reference density jump (kg/m³; fixed mode) <output id="active-jump-out">2</output></label><input id="active-jump" type="range" min=".2" max="5" step=".2" value="2">
+    <label class="atlas-label" for="active-rotation">Rotation multiplier <output id="active-rotation-out">1</output></label><input id="active-rotation" type="range" min="0" max="2" step=".1" value="1">
+    <label class="atlas-label" for="active-wind">Upper-layer wind stress (N/m²) <output id="active-wind-out">0.06</output></label><input id="active-wind" type="range" min="-.3" max=".3" step=".01" value=".06">
+    <label class="atlas-label" for="active-drag">Bottom drag time (days; 0 off) <output id="active-drag-out">5</output></label><input id="active-drag" type="range" min="0" max="30" step="1" value="5">
+    <label class="atlas-label" for="active-shear">Interlayer shear relaxation (days; 0 off) <output id="active-shear-out">10</output></label><input id="active-shear" type="range" min="0" max="60" step="1" value="10">
+    <label class="atlas-label" for="active-mix">Tracer mixing time (days; 0 off) <output id="active-mix-out">180</output></label><input id="active-mix" type="range" min="0" max="360" step="30" value="180">
+    <div class="atlas-controls"><button class="btn btn--ghost" id="active-run" aria-pressed="false" type="button">Run model</button><button class="btn btn--ghost" id="active-step" type="button">Advance one hour</button><button class="btn btn--ghost" id="active-reset" type="button">Reset</button></div><p id="active-status" class="atlas-note" aria-live="polite"></p>
+    <details><summary>Model equations and limits</summary><p>Experimental weakly nonlinear extension of V16. Reduced gravity g′ = g(ρ₂−ρ₁)/ρ₀ is recomputed from the layer-average linear seawater equation of state during each RK4 stage. Approximate horizontal layer-averaged hydrostatic density-gradient terms use local layer thickness and interface displacement relative to rest geometry. Optional nonlinear face fluxes use the shallower instantaneous neighboring layer thickness; reconstructed cell velocities are advected in an upwind velocity form and projected back to faces. Heat, salt and layer volume use consistent fluxes. Interlayer stress and tracer mixing follow V16.</p><p>Not a fully nonlinear, energy- or momentum-conserving primitive-equation solver. Linear-reference energy diagnostics explicitly account for active pressure and nonlinear correction work; this is not total thermodynamic energy conservation. Terrain-following pressure-gradient errors, spatial truncation and loss of hyperbolicity are not comprehensively resolved. Density inversions stop the model rather than being silently clipped; no entrainment or convection-resolving physics. No observed tracer fields, tides or open boundaries. Disable both switches to recover the V16 numerical reference. The reference density jump slider sets the fixed-mode restoring force and linear-reference energy metric only. Background: <a href="https://journals.ametsoc.org/view/journals/phoc/52/11/JPO-D-21-0318.1.xml">two-layer shallow-water dynamics</a>.</p></details></div>
+    <div class="graphpanel"><p class="eyebrow">ACTIVE TWO-LAYER STATE · MOVING INTERFACE</p><label class="atlas-label" for="active-field">Map field</label><select id="active-field"><option value="velocity">Speed</option><option value="temperature">Temperature</option><option value="salinity">Salinity</option><option value="density">Reference density</option><option value="interface">Interface displacement (same field on both maps)</option></select><label class="atlas-label" for="active-row">Cross-section row <output id="active-row-out">1</output></label><input id="active-row" type="range" min="0" max="15" step="1" value="0"><canvas id="active-canvas" aria-label="Upper and lower ocean maps and cross section with moving layer interface"></canvas><p class="atlas-note">White arrows are layer velocities. The cross-section exaggerates surface and interface displacements 20 times. Brown is excluded land, dark gray missing coverage.</p>
+    <div class="eddy-metrics"><div><span>Model time</span><strong id="active-time"></strong></div><div><span>Peak interface displacement</span><strong id="active-interface"></strong></div><div><span>Peak surface displacement</span><strong id="active-surface"></strong></div><div><span>Peak speed</span><strong id="active-speed"></strong></div><div><span>Peak face shear</span><strong id="active-diff"></strong></div><div><span>Reduced gravity range</span><strong id="active-gp"></strong></div><div><span>Relative layer volume residuals</span><strong id="active-volume"></strong></div><div><span>Temperature budget</span><strong id="active-heat"></strong></div><div><span>Salinity budget</span><strong id="active-salt"></strong></div><div><span>Linear-reference energy residual</span><strong id="active-energy"></strong></div><div><span>Active pressure work</span><strong id="active-work"></strong></div><div><span>Nonlinear correction work</span><strong id="active-nonlinear-work"></strong></div></div></div>
+  </section>
+  <section class="ocean-lab wrap" aria-labelledby="bench-title">
+    <div class="graphpanel"><p class="eyebrow">SCIENTIFIC BENCHMARKING / 18</p><h2 id="bench-title">Compare the model with independent data</h2><p>Capture a V17 model state, align it with timestamped samples and compare on the same spatial and depth support. The experiment is a diagnostic, not an operational forecast.</p>
+    <label class="atlas-label" for="bench-start">Assigned model start (UTC; not an observed initialization)</label><input id="bench-start" type="datetime-local" value="2024-01-01T00:00" step="1">
+    <div class="atlas-controls"><button class="btn btn--ghost" id="bench-baseline" type="button">Capture time-zero baseline</button><button class="btn btn--ghost" id="bench-clear-baseline" type="button">Clear baseline</button><button class="btn btn--ghost" id="bench-capture" type="button">Capture current V17 state</button></div>
+    <p id="bench-baseline-label" class="atlas-note">No persistence baseline.</p><p id="bench-snapshot" class="atlas-note">No state captured.</p>
+    <label class="atlas-label" for="bench-kind">Comparison type</label><select id="bench-kind"><option value="synthetic">Synthetic diagnostic</option><option value="observation">Held-out observations</option><option value="estimate">External gridded estimate</option></select>
+    <label class="atlas-label" for="bench-source">Dataset name, version, source URL, QC and sampling description</label><textarea id="bench-source" rows="3" placeholder="Document source and processing"></textarea>
+    <label><input id="bench-heldout" type="checkbox"> I confirm these samples were not used to initialize, tune or select the model being scored.</label>
+    <label class="atlas-label" for="bench-tolerance">Maximum timestamp difference (hours)</label><input id="bench-tolerance" type="number" min="0" max="48" step=".5" value="3">
+    <label class="atlas-label" for="bench-file">Normalized QC-screened sample CSV</label><input id="bench-file" type="file" accept=".csv,text/csv"><p id="bench-file-label" class="atlas-note">No samples loaded.</p>
+    <div class="atlas-controls"><button class="btn btn--ghost" id="bench-template" type="button">CSV template</button><button class="btn btn--ghost" id="bench-fixture" type="button">Synthetic offset test</button><button class="btn btn--ghost" id="bench-run" type="button">Run comparison</button><button class="btn btn--ghost" id="bench-export" type="button" disabled>Export reproducible JSON</button></div><p id="bench-status" class="atlas-note" aria-live="polite"></p>
+    <details><summary>Sources, quality control and format</summary><p>Candidate independent velocity observations: <a href="https://www.aoml.noaa.gov/phod/gdp/hourly_data.php">NOAA Global Drifter Program</a> (screen drogue status, quality and depth representativeness). Independent tracer observations: <a href="https://argo.ucsd.edu/data/data-from-gdacs/">Argo GDAC</a> (use appropriate adjusted variables and QC; convert pressure to depth and reconcile salinity convention). External estimated currents: <a href="https://data.nasa.gov/dataset/ocean-surface-current-analyses-real-time-oscar-surface-currents-final-0-25-degree-version--dffa2">NASA OSCAR v2</a> (daily upper-30 m mean, not direct observations). No data downloaded automatically. Convert screened samples to id,time,latitude,longitude,depth_m,u_m_s,v_m_s,temperature_c,salinity_g_kg. UTC ISO timestamps ending in Z, positive depth, east/north m/s, blanks for missing measurements; both velocity components required together. ID should identify the drifter or float to expose repeated samples. For practical salinity, document the approximation when using g/kg in the linear teaching EOS.</p><p>Real-data mode requires imported geographic relief and user-declared held-out provenance; this does not verify independence or QC. V17 has idealized initialization and forcing, not observation-matched initialization. This is a point-to-containing-cell/layer diagnostic, not data assimilation or a forecast skill assessment. All matched samples receive equal weight; repeated samples from one platform are correlated. Direction error excludes speeds below 0.02 m/s. Zero-velocity skill is 1 − MSE(model)/MSE(zero); negative means worse than zero. Persistence uses only pairs matched in both snapshots, with identical grid/configuration and start time. Report includes raw matched rows, model state, metadata, source-file hash where supported and exclusion counts.</p></details>
+    </div><div class="graphpanel"><p class="eyebrow">VALIDATION REPORT · NOT A FORECAST</p><p id="bench-summary">Run comparison to update results.</p><div class="eddy-metrics" id="bench-metrics"></div></div>
+  </section>
+  <section class="ocean-lab wrap" aria-labelledby="digital-title"><div class="graphpanel"><p class="eyebrow">IMMERSIVE COMPUTATIONAL OCEAN / 19</p><h2 id="digital-title">Explore the evolving digital ocean</h2><p>Run the active two-layer solver in a dedicated 3D workspace. Inspect computed currents, temperature, salinity, internal interfaces and terrain using layer isolation, cross-section cuts and exploded views.</p><a class="btn btn--ghost" href="digital-ocean.html">Open Digital Ocean →</a></div><div class="graphpanel"><p class="eyebrow">ONE COMPUTATIONAL STATE · MULTIPLE VIEWS</p><p>The regional map, 3D geometry and scientific instruments share a single local model. Optional WebXR tabletop inspection uses controller triggers to select cells. The page runs a separate V17 experiment, with its own clock and terrain import.</p><p class="atlas-note">Idealized two-layer model, not an observed ocean forecast. Physical headset compatibility remains unverified.</p></div></section>
   <section class="sources wrap" aria-labelledby="sources-title">
     <h2 id="sources-title" class="section-title"><span class="hex" aria-hidden="true"></span>Sources</h2>
-    <p>Locations, directions and temperatures are textbook-level descriptions, simplified for a classroom. The paths on the globe are hand-drawn sketches, not survey data. Sizes, speeds and loop times are left approximate on purpose.</p>
+    <p>Locations, directions and temperatures are textbook-level descriptions, simplified for a classroom. The paths on the globe are hand-drawn sketches, not survey data. Stream widths and animation speeds are illustrative, not calibrated quantities. Loop times are broad educational estimates.</p>
     <p>The surface picture is NASA’s public-domain Blue Marble land, ocean and ice mosaic (<a href="https://visibleearth.nasa.gov/collection/1484/blue-marble">NASA Visible Earth</a>). NASA does not endorse this lesson.</p>
     <ul>
       <li><a href="https://oceanservice.noaa.gov/education/tutorial_currents/welcome.html">NOAA National Ocean Service, Currents tutorial.</a> What drives surface and deep currents, gyres and the global conveyor belt.</li>
+      <li><a href="https://www.noaa.gov/jetstream/ocean/circulations/jetstream-max-major-ocean-currents">NOAA JetStream, Major Ocean Currents.</a> Reference for the global schematic circulation and directions.</li>
+      <li><a href="https://www.gfdl.noaa.gov/ocean-mesoscale-eddies/">NOAA GFDL, Ocean Mesoscale Eddies.</a> Scientific context for rotating ocean currents and their role in transport.</li>
+      <li><a href="https://www.noaa.gov/jetstream/ocean/layers-of-ocean">NOAA JetStream, Layers of the Ocean.</a> Conventional depth zones.</li>
+      <li><a href="https://oceanservice.noaa.gov/facts/thermocline.html">NOAA, What is a thermocline?</a> Temperature gradients in the ocean.</li>
+      <li><a href="https://oceanservice.noaa.gov/facts/light_travel.html">NOAA, How far does light travel in the ocean?</a> Light and depth.</li>
       <li><a href="https://oceanservice.noaa.gov/facts/gulfstream.html">NOAA National Ocean Service, “What is the Gulf Stream?”</a> Path and character of the Gulf Stream.</li>
       <li><a href="https://oceanservice.noaa.gov/facts/upwelling.html">NOAA National Ocean Service, “What is upwelling?”</a> Why cold, nutrient-rich water rises along some coasts.</li>
     </ul>
@@ -179,11 +538,65 @@
         <p class="water">Water: Warm.</p>
         <p class="fact">It carries tropical water, and young reef fish, farther south than they would otherwise go.</p>
       </section>
+      <section class="lesson" data-current="atlantic-nec" data-kind="warm">
+        <h3>North Equatorial Current (Atlantic)</h3>
+        <p class="where"><span class="approx">Approximate.</span> Flows west from the eastern tropical Atlantic toward the Caribbean.</p>
+        <p class="water">Water: Relatively warm in this schematic.</p>
+        <p class="fact">Connects the eastern subtropical Atlantic to the western boundary current system.</p>
+      </section>
+      <section class="lesson" data-current="atlantic-sec" data-kind="warm">
+        <h3>South Equatorial Current (Atlantic)</h3>
+        <p class="where"><span class="approx">Approximate.</span> Flows west across the tropical South Atlantic toward Brazil.</p>
+        <p class="water">Water: Relatively warm in this schematic.</p>
+        <p class="fact">Part of the supply of water to the Brazil Current and other western Atlantic branches.</p>
+      </section>
+      <section class="lesson" data-current="south-atlantic" data-kind="cold">
+        <h3>South Atlantic Current</h3>
+        <p class="where"><span class="approx">Approximate.</span> Flows east across the southern South Atlantic.</p>
+        <p class="water">Water: Relatively cool in this schematic; variable in reality.</p>
+        <p class="fact">Forms the southern limb of the South Atlantic subtropical gyre; its temperature varies.</p>
+      </section>
+      <section class="lesson" data-current="north-pacific" data-kind="warm">
+        <h3>North Pacific Current</h3>
+        <p class="where"><span class="approx">Approximate.</span> Flows east across the midlatitude North Pacific from the Kuroshio extension toward North America.</p>
+        <p class="water">Water: Relatively warm in this schematic.</p>
+        <p class="fact">Feeds branches including the Alaska and California current systems.</p>
+      </section>
+      <section class="lesson" data-current="pacific-sec" data-kind="warm">
+        <h3>South Equatorial Current (Pacific)</h3>
+        <p class="where"><span class="approx">Approximate.</span> Flows west across the tropical Pacific toward the western Pacific.</p>
+        <p class="water">Water: Relatively warm in this schematic.</p>
+        <p class="fact">Trade winds sustain this broad tropical current.</p>
+      </section>
+      <section class="lesson" data-current="south-pacific" data-kind="cold">
+        <h3>South Pacific Current</h3>
+        <p class="where"><span class="approx">Approximate.</span> Flows east across the southern Pacific toward South America.</p>
+        <p class="water">Water: Relatively cool in this schematic; variable in reality.</p>
+        <p class="fact">Represents the southern return branch of the subtropical South Pacific circulation; temperatures vary.</p>
+      </section>
+      <section class="lesson" data-current="indian-sec" data-kind="warm">
+        <h3>South Equatorial Current (Indian Ocean)</h3>
+        <p class="where"><span class="approx">Approximate.</span> Flows west across the tropical southern Indian Ocean toward Madagascar.</p>
+        <p class="water">Water: Relatively warm in this schematic.</p>
+        <p class="fact">Supplies branches of the western Indian Ocean circulation.</p>
+      </section>
+      <section class="lesson" data-current="south-indian" data-kind="cold">
+        <h3>South Indian Ocean Current</h3>
+        <p class="where"><span class="approx">Approximate.</span> Flows east across the southern Indian Ocean.</p>
+        <p class="water">Water: Relatively cool in this schematic; variable in reality.</p>
+        <p class="fact">Represents the southern limb of the Indian Ocean subtropical gyre, with variable water temperatures.</p>
+      </section>
+      <section class="lesson" data-current="west-australian" data-kind="cold">
+        <h3>West Australian Current</h3>
+        <p class="where"><span class="approx">Approximate.</span> Broad northward offshore circulation west of Australia.</p>
+        <p class="water">Water: Relatively cool in this schematic; variable in reality.</p>
+        <p class="fact">Distinct from the warm Leeuwin Current that flows poleward near the coast.</p>
+      </section>
       <section class="lesson" data-current="conveyor" data-kind="deep">
         <h3>Deep-ocean conveyor belt</h3>
         <p class="where"><span class="approx">Approximate.</span> A slow loop that links all the oceans. Cold, salty water sinks in the North Atlantic and flows south deep down. It travels east around Antarctica, rises in the Indian and Pacific oceans, and returns as warm surface water.</p>
         <p class="water">Water: Cold and deep, then warm at the surface.</p>
-        <p class="fact">Driven by differences in temperature and salt, not by wind. One trip around is thought to take hundreds of years, often given as about 1,000.</p>
+        <p class="fact">Driven by buoyancy differences, winds and mixing; the conveyor is a simplified picture of a complex three-dimensional circulation. One trip around is thought to take hundreds of years, often given as about 1,000.</p>
       </section>
     </details>
   </div>
@@ -199,6 +612,22 @@
   </div>
 </footer>
 <script type="module" src="app.js"></script>
+<script type="module" src="density-lab.mjs"></script>
+<script type="module" src="wind-lab.mjs"></script>
+<script type="module" src="eddy-lab.mjs"></script>
+<script type="module" src="depth-lab.mjs"></script>
+<script type="module" src="relief-lab.mjs"></script>
+<script type="module" src="basin-lab.mjs"></script>
+<script type="module" src="wave-lab.mjs"></script>
+<script type="module" src="velocity-lab.mjs"></script>
+<script type="module" src="vorticity-lab.mjs"></script>
+<script type="module" src="thermohaline-lab.mjs"></script>
+<script type="module" src="coupled-lab.mjs"></script>
+<script type="module" src="momentum-lab.mjs"></script>
+<script type="module" src="unified-lab.mjs"></script>
+<script type="module" src="stratified-lab.mjs"></script>
+<script type="module" src="active-lab.mjs"></script>
+<script type="module" src="benchmark-lab.mjs"></script>
 <script src="/feedback.js" defer></script>
 </body>
 </html>

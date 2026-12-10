@@ -1,0 +1,46 @@
+name: Ocean Atlas browser smoke
+on:
+  pull_request:
+    paths:
+      - 'science/oceans/**'
+      - '.github/workflows/ocean-atlas-smoke.yml'
+  push:
+    branches: [ocean-dynamics-atlas]
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Numerical physics regression
+        run: |
+          node science/oceans/tests/physics.mjs
+          node science/oceans/tests/predict-fixture.mjs
+          node science/oceans/tests/wave-gpu-emulation.mjs
+      - name: Install browser test tools outside site tree
+        run: |
+          npm install --prefix "$RUNNER_TEMP/ocean-test" --no-package-lock playwright@1.56.1
+          "$RUNNER_TEMP/ocean-test/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Test desktop and mobile
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 > /tmp/ocean-http.log 2>&1 &
+          export OCEAN_PLAYWRIGHT="$RUNNER_TEMP/ocean-test/node_modules/playwright"
+          node science/oceans/tests/browser-smoke.cjs
+      - name: Actual WebGPU shader regression (software adapter)
+        run: |
+          python3 -m http.server 8001 --bind 127.0.0.1 > /tmp/ocean-gpu-http.log 2>&1 &
+          export OCEAN_BASE_URL=http://127.0.0.1:8001
+          export OCEAN_PLAYWRIGHT="$RUNNER_TEMP/ocean-test/node_modules/playwright"
+          node science/oceans/tests/wave-gpu-browser.cjs
+          node science/oceans/tests/momentum-gpu-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ocean-atlas-screenshots
+          path: ocean-*.png
+          if-no-files-found: ignore
