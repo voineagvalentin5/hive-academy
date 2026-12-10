@@ -18,12 +18,16 @@ export function makeGrid(rows,keys){
  for(const p of rows){const i=Math.round((unwrap(p.lon)-lon[0])/dx),j=Math.round((round(p.lat)-lat[0])/dy),k=j*nx+i;if(seen.has(k))throw Error('Duplicate grid cell');seen.add(k);keys.forEach((name,a)=>arrays[a][k]=p[name]);}
  function sample(la,lo){
    if(!Number.isFinite(la)||!Number.isFinite(lo))return null;
-   let x=(((wrap(lo)-lon[0]+360)%360))/dx,y=(la-lat[0])/dy;
+   let east=(wrap(lo)-lon[0]+360)%360;
+   // Claude's edge fix: snap rounded lattice coordinates before domain rejection.
+   if(360-east<1.1e-5)east-=360;
+   let x=east/dx,y=(la-lat[0])/dy;
+   if(Math.abs(x-Math.round(x))*dx<1.1e-5)x=Math.round(x);if(Math.abs(y-Math.round(y))*dy<1.1e-5)y=Math.round(y);
    if(periodic)x=((x%nx)+nx)%nx;else if(x< -1e-8||x>nx-1+1e-8)return null;
    if(y< -1e-8||y>ny-1+1e-8)return null;
    x=Math.max(0,periodic?x:Math.min(nx-1,x));y=Math.max(0,Math.min(ny-1,y));
    // Coordinates are normalized to five decimal places; snap exact lattice samples.
-   if(Math.abs(x-Math.round(x))*dx<1.1e-5)x=Math.round(x);if(periodic)x%=nx;if(Math.abs(y-Math.round(y))*dy<1.1e-5)y=Math.round(y);
+   if(periodic)x%=nx;
    const i=Math.floor(x),j=Math.min(ny-2,Math.floor(y)),i1=periodic?(i+1)%nx:Math.min(nx-1,i+1),f=x-i,g=y-j;
    const idx=[j*nx+i,j*nx+i1,(j+1)*nx+i,(j+1)*nx+i1];
    const weights=[(1-f)*(1-g),f*(1-g),(1-f)*g,f*g];
