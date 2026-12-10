@@ -135,3 +135,5 @@ body.no-webgl #scene,body.no-webgl .labels{display:none}
 #depth-svg{width:100%;height:auto;display:block;max-height:520px}#water-profile{width:100%;padding:10px;background:#171b23;color:var(--text);border:1px solid var(--line);border-radius:8px}
 
 #relief-canvas{width:100%;height:auto;border:1px solid var(--line);border-radius:10px;cursor:crosshair}#relief-canvas[hidden]{display:none}.relief-key{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:10px;text-align:center;margin-top:10px}.relief-key span{padding:8px 3px;border-radius:5px;background:#081332}.relief-key span:nth-child(2){background:#125f92}.relief-key span:nth-child(3){background:#606f53}.relief-key span:nth-child(4){background:#baa98a;color:#111}#relief-file{max-width:100%;font-size:12px}
+
+#basin-canvas,#wave-canvas{display:block;width:100%;aspect-ratio:13/10;height:auto;border:1px solid var(--line);border-radius:12px;background:#101a29}#wave-canvas{aspect-ratio:16/10;min-height:240px}
