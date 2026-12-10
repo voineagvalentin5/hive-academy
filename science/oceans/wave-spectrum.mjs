@@ -34,5 +34,7 @@ export function waveSpectrum(n=64,tile=100,wind=10,direction=0,seed=42){
  let maxImag=0,sum=0,mean=0;for(let i=0;i<re.length;i++){maxImag=Math.max(maxImag,Math.abs(im[i]),Math.abs(xi[i]),Math.abs(yi[i]));sum+=re[i]**2;mean+=re[i]}
  return {height:re,dx:xr,dy:yr,maxImag,mean:mean/re.length,rms:Math.sqrt(sum/re.length)};
  }
- return {n,tile,frame};
+ // Packed initial conditions shared by CPU and GPU backends; copy to protect the reference state.
+ function packedSeed(){const out=new Float32Array(n*n*4);for(let i=0;i<n*n;i++){out[i*4]=ar[i];out[i*4+1]=ai[i];out[i*4+2]=kx[i];out[i*4+3]=ky[i]}return out}
+ return {n,tile,frame,packedSeed};
 }
