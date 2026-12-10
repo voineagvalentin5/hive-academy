@@ -144,3 +144,26 @@ assert(Math.abs(os.eta[1]-H/length*Math.sin(freq*os.seconds)/freq)<1e-6);
 console.log('Rotating momentum regression:',{energyRelative:p1.energyResidual/p0.energy,meanSeaLevelResidual:p1.massResidual,forcedBudgetRelative:wm.energyResidual/wm.windWork,oscillatorError:Math.abs(os.u[0]-expected)});
 
 }
+
+import {unifiedOcean} from '../unified-model.mjs';
+{
+ const ug=regionalGrid({nx:16,ny:12});
+ const uniformFlow=unifiedOcean(ug,{windEast:0,dragDays:0,densityFeedback:0,initial:'pulse',tracers:'uniform'});
+ for(let i=0;i<500;i++)uniformFlow.step();
+ const a=uniformFlow.diagnostics();
+ assert(a.T.every((x,i)=>!ug.cells[i].wet||Math.abs(x-10)<1e-10));
+ assert(a.S.every((x,i)=>!ug.cells[i].wet||Math.abs(x-35)<1e-10));
+ assert(Math.abs(a.volumeResidual)<1e-12);assert(Math.abs(a.heatResidual)<1e-10);assert(Math.abs(a.saltResidual)<1e-10);
+ const active=unifiedOcean(ug,{windEast:0,dragDays:0,densityFeedback:.1,initial:'rest'});
+ const passive=unifiedOcean(ug,{windEast:0,dragDays:0,densityFeedback:0,initial:'rest'});
+ for(let i=0;i<500;i++){active.step();passive.step()}
+ const b=active.diagnostics(),c=passive.diagnostics();
+ assert(b.peakSpeed>0);assert.equal(c.peakSpeed,0);assert(b.densityWork>0);
+ assert(Math.abs(b.energyResidual)/b.densityWork<1e-5);assert(Math.abs(b.heatResidual)<1e-10);assert(Math.abs(b.saltResidual)<1e-10);assert(Math.abs(b.volumeResidual)<1e-12);assert(b.lastCFL<=.2);
+ const driven=unifiedOcean(imported,{initial:'snapshot',restoreDays:30,freshening:.5,windEast:.1});
+ for(let i=0;i<300;i++)driven.step();
+ const d=driven.diagnostics();
+ assert(d.peakSpeed>0);assert(d.saltInput<0);assert(Math.abs(d.saltResidual)<1e-10);assert(Math.abs(d.heatResidual)<1e-10);assert(Math.abs(d.volumeResidual)<1e-12);
+ assert.throws(()=>driven.step(-1));
+ console.log('Unified momentum/tracer regression:',{hours:b.seconds/3600,speed:b.peakSpeed,volume:b.volumeResidual,heat:b.heatResidual,salt:b.saltResidual,mechanicalRelative:b.energyResidual/b.densityWork});
+}
