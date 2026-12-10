@@ -124,6 +124,11 @@ data-mode badge and source.
 
 ## 6. Mounting the Ocean Dynamics Atlas as a layer (adapter plan)
 
+> **Status (Earth Atlas v1.1):** steps for `ocean-currents` (schematic), the V11 overturning model
+> (`ocean-overturning`, numerical) and the wave engine (`ocean-waves`, numerical, drawn on the globe surface through
+> `globe.setOceanWaves()`) are done, using vendored copies in `layers/ocean/` (see `layers/ocean/UPSTREAM.md`).
+> The observed OSCAR velocity and ETOPO relief layers below are still to do.
+
 The ocean branch (`ocean-dynamics-atlas`, PR #38, `science/oceans/`) can plug in **without rewriting its solvers**:
 
 1. **Same frame, same radius unit.** Ocean's `ll(lat, lon, r)` is identical to `core.latLonToVector3`. Its globe uses

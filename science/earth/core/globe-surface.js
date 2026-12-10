@@ -14,12 +14,15 @@ export function createGlobeSurface(quality) {
     uDay: { value: blank }, uNight: { value: dark }, uHasImagery: { value: 0 }, uSun: { value: new THREE.Vector3(1, 0, 0) },
     uCamKm: { value: new THREE.Vector3(0, 0, 3 * ATMO.PR) }, uAtmo: { value: 0 }, uSunI: { value: ATMO.SUN_I }, uNightI: { value: 1 },
     uDim: { value: 1 }, uFlatLight: { value: 0 },
+    // optional ocean-surface hook (used by the ocean-waves layer): wave-slope texture, its tiling, Cox-Munk wind speed
+    uWaves: { value: dark }, uWaveOn: { value: 0 }, uWaveRep: { value: new THREE.Vector2(2048, 1024) }, uWaveAmp: { value: 0.4 }, uWind: { value: 7 }, uWaveFoam: { value: 1 },
   };
   const mat = new THREE.ShaderMaterial({
     defines: { ASTEPS: quality === 'low' ? 6 : quality === 'medium' ? 8 : 12 },
     uniforms,
     vertexShader: `varying vec3 vP; varying vec2 vUv; void main(){ vP = position; vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: `uniform sampler2D uDay; uniform sampler2D uNight; uniform float uHasImagery; uniform vec3 uSun; uniform vec3 uCamKm; uniform float uAtmo; uniform float uSunI; uniform float uNightI; uniform float uDim; uniform float uFlatLight;
+      uniform sampler2D uWaves; uniform float uWaveOn; uniform vec2 uWaveRep; uniform float uWaveAmp; uniform float uWind; uniform float uWaveFoam;
       varying vec3 vP; varying vec2 vUv;
       ${SCATTER_GLSL}
       void main(){
@@ -38,7 +41,26 @@ export function createGlobeSurface(quality) {
         vec3 surf = alb * (E / 3.14159 + amb);
         vec3 r = reflect(d, n); float fr = 0.02 + 0.98 * pow(1.0 - max(dot(-d, n), 0.0), 5.0);
         float rs = max(dot(r, s), 0.0);
+        if (uWaveOn > 0.5) {
+          // wave layer: slopes from the FFT wave texture (two tilings, crossed) tilt the normal; a Cox-Munk (1954)
+          // slope distribution for the chosen wind speed gives the broad glint seen from orbit
+          vec3 east = normalize(vec3(n.z, 0.0, -n.x) + vec3(1e-6, 0.0, 0.0)); vec3 north = cross(n, east);
+          vec2 w1 = vUv * uWaveRep; vec2 w2 = mat2(0.8, -0.6, 0.6, 0.8) * vUv * uWaveRep * 0.37;
+          vec4 t1 = texture2D(uWaves, w1), t2 = texture2D(uWaves, w2);
+          vec2 sl = ((t1.rg - 0.5) + (t2.rg - 0.5) * 0.7) * 2.0 * uWaveAmp;
+          float px = length(fwidth(w1)); float near = 1.0 - smoothstep(0.04, 0.3, px);
+          vec3 nw = normalize(n - (east * sl.x + north * sl.y) * near);
+          vec3 v = -d; vec3 hv = normalize(s + v); float c = max(dot(hv, nw), 1e-3); float c2 = c * c;
+          float sig2 = (0.003 + 0.00512 * uWind) * mix(1.0, 0.22, near); float P = exp(-(1.0 - c2) / (c2 * sig2)) / (3.14159 * sig2 * c2 * c2);
+          float fw = 0.02 + 0.98 * pow(1.0 - max(dot(v, hv), 0.0), 5.0);
+          float g = fw * P / (4.0 * max(dot(n, v), 0.05) * max(ndl, 0.05)) * max(ndl, 0.0);
+          float frw = 0.02 + 0.98 * pow(1.0 - max(dot(v, nw), 0.0), 5.0);
+          float foam = t1.b * near * uWaveFoam * smoothstep(5.0, 14.0, uWind);
+          surf = mix(surf, (E / 3.14159 + amb) * 0.6, foam * 0.5 * ocean);
+          surf += ocean * (uSunI * ts * g * 2.4 * smoothstep(0.0, 0.05, ndl) + vec3(0.05, 0.09, 0.16) * frw * smoothstep(-0.1, 0.2, ndl));
+        } else {
         surf += ocean * (uSunI * ts * (pow(rs, 1400.0) * 1.6 + pow(rs, 90.0) * 0.035) * smoothstep(0.0, 0.05, ndl) + vec3(0.05, 0.09, 0.16) * fr * smoothstep(-0.1, 0.2, ndl));
+        }
         // Black Marble also records faint moonlit terrain (~0.1-0.2); keep only the artificial lights bright
         vec3 lights = (vec3(1.0, 0.72, 0.42) * pow(clamp((nl - 0.16) / 0.84, 0.0, 1.0), 1.4) * 3.0 + vec3(0.5, 0.55, 0.7) * nl * 0.025) * uNightI * (1.0 - smoothstep(-0.07, 0.02, ndl));
         surf += lights;
@@ -60,6 +82,8 @@ export function createGlobeSurface(quality) {
     setCamera(localPos) { uniforms.uCamKm.value.copy(localPos).multiplyScalar(ATMO.PR); },
     setSun(v) { uniforms.uSun.value.copy(v); },
     setFlatLight(x) { uniforms.uFlatLight.value = x; },
+    /** ocean-surface hook: wave-slope texture (or null to switch off), tiling across the globe, Cox-Munk wind (m/s) */
+    setOceanWaves(tex, { rep, amp, wind, foam } = {}) { uniforms.uWaves.value = tex || dark; uniforms.uWaveOn.value = tex ? 1 : 0; if (rep) uniforms.uWaveRep.value.set(rep, rep / 2); if (amp != null) uniforms.uWaveAmp.value = amp; if (wind != null) uniforms.uWind.value = wind; if (foam != null) uniforms.uWaveFoam.value = foam; },
     dispose() { geo.dispose(); mat.dispose(); blank.dispose(); dark.dispose(); },
     kmPerUnit: EARTH_RADIUS_KM,
   };

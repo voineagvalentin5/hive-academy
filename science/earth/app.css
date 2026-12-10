@@ -106,3 +106,17 @@
   .ea-layer__s,.ea-legend,.ea-layer__src{margin-left:0}
 }
 @media (prefers-reduced-motion:reduce){.dot{animation:none}}
+/* ocean layers */
+.ea-label--ocean{font-size:11px;color:#e9f6ff;background:#0a2a4acc;padding:2px 6px;border-radius:6px}
+.ea-label--ocean.ea-label--warm{color:#ffe2c9;background:#4a2410cc}
+.ea-label--ocean.ea-label--cold{color:#d8ecff;background:#0c2c50cc}
+.ea-legend__small{font-size:12px;line-height:1.5;opacity:.85}
+.ea-ocean-ctl{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.ea-ocean-ctl .ea-btn{padding:4px 10px;font-size:12px}
+.ea-ocean-ctl .ea-btn[aria-pressed=true]{outline:2px solid #ffd36b}
+.ea-ocean-boxes{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:6px 0}
+.ea-ocean-box{display:block;border-radius:6px;padding:4px 6px;font-size:11px;color:#0b1420;line-height:1.35}
+.ea-ocean-box b{display:block;font-size:11px}
+.ea-legend input[type=range]{vertical-align:middle;width:130px}
+.ea-ocean-box,[data-ot-read]{font-variant-numeric:tabular-nums}
+[data-ot-read]{min-height:4.6em}

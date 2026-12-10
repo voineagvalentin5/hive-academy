@@ -17,7 +17,7 @@ async def main():
         pg.on('console', lambda m: errors.append(m.type + ': ' + m.text) if m.type == 'error' else None)
         pg.on('pageerror', lambda e: errors.append('pageerror ' + str(e)))
         pg.on('request', lambda r: external.append(r.url) if urlparse(r.url).netloc not in ('', urlparse(BASE).netloc) and urlparse(r.url).scheme.startswith('http') else None)
-        await pg.goto(BASE + 'science/earth/?test&time=2026-12-09T15:00:00Z&layers=imagery,atmosphere,stars,plates,earthquakes'); await pg.wait_for_function('window.__earthReady === true', timeout=120000)
+        await pg.goto(BASE + 'science/earth/?test&time=2026-12-09T15:00:00Z&layers=' + os.environ.get('LAYERS', 'imagery,atmosphere,stars,plates,earthquakes')); await pg.wait_for_function('window.__earthReady === true', timeout=120000)
         await pg.wait_for_function("!document.getElementById('ea-vr').hidden", timeout=20000)
         rep['supported'] = await pg.evaluate('__earth.xr.supported'); rep['button_visible'] = await pg.evaluate("!document.getElementById('ea-vr').hidden")
         await pg.click('#ea-vr'); await asyncio.sleep(3)

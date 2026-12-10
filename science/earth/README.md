@@ -19,6 +19,9 @@ The page is not linked from the Science hub yet.
 | Rivers & lakes | observed | Natural Earth v5 1:50m rivers + lake centerlines, lakes + reservoirs | Public domain | 420 KB |
 | Global winds & pressure belts | schematic | Three-cell teaching model; belts shift with the subsolar latitude; no weather data | © Codex Hive Labs | code |
 | Latitude & longitude grid | analytical | Graticule, equator, tropics, polar circles (23.44°) | © Codex Hive Labs | code |
+| Surface ocean currents | schematic | Ocean Dynamics Atlas current paths (22 currents, hand-drawn after textbook maps), vendored from PR #38 @ 7e46bd2 | © Codex Hive Labs | code |
+| Thermohaline overturning (conveyor belt) | numerical | Ocean Dynamics Atlas **V11** four-box heat/salt model (after Stommel 1961) run live; conveyor path schematic after Broecker (1991) | © Codex Hive Labs | code |
+| Ocean waves & sun glint | numerical | Ocean Dynamics Atlas V6 FFT spectrum + V10 WebGPU FFT (CPU fallback); Cox & Munk (1954) glint | © Codex Hive Labs | code |
 
 ### Data decisions
 
@@ -30,6 +33,20 @@ The page is not linked from the Science hub yet.
 - **No live weather APIs.** The wind layer is schematic and says so.
 - Snapshots are rebuilt with `tools/build_data.py` (raw downloads → simplified, rounded JSON). Rebuilding changes the
   snapshot date shown in the UI.
+
+## Ocean layers (from the Ocean Dynamics Atlas, PR #38)
+
+The ocean code is vendored, not imported, because `science/oceans/` is not on this branch yet: see
+[`layers/ocean/UPSTREAM.md`](layers/ocean/UPSTREAM.md) for the exact upstream commit (7e46bd2, V11) and file hashes.
+`CURRENTS` now lives in `layers/ocean/currents.mjs` (the export this README used to ask for).
+
+- **Waves:** the V10 WebGPU FFT runs when `navigator.gpu` works; otherwise (Quest Browser, older iPhones, any GPU error)
+  the V6 CPU FFT is used. Either way the result becomes a small WebGL texture, so drawing never needs WebGPU.
+  `?waves=cpu` forces the CPU path. The globe shader gained one optional hook for this, `globe.setOceanWaves()`.
+- **Overturning:** the box model starts from a 300-year spin-up of today-like forcing; presets: Today-like,
+  Meltwater pulse (the loop weakens, then reverses within a few hundred model years), Reversed start.
+- After PR #38 merges, swap the vendored copies for imports from `../../oceans/` (same file names) and add the
+  observed OSCAR velocity and ETOPO relief layers described in LAYER_CONTRACT §6.
 
 ## URL options
 
@@ -48,6 +65,7 @@ appears on a table in front of you; thumbstick left/right turns it, up/down scal
 python3 -m http.server 8931 --bind 127.0.0.1    # from the repo root
 node science/earth/tests/coords.test.mjs        # 67 checks: frame, texture alignment, inverses, distances, Sun, GMST
 node science/earth/tests/alignment.test.mjs     # 26 checks: quakes vs boundaries, plates, volcanoes, rivers
+node science/earth/tests/ocean.test.mjs         # 66 checks: vendored ocean files unchanged, V11 budgets + reversal, waves, current paths
 python3 science/earth/tests/browser.py http://127.0.0.1:8931/ OUT_DIR [desktop,ipad,phone]
 python3 science/earth/tests/xr_quest.py http://127.0.0.1:8931/ OUT_DIR path/to/iwer.min.js   # iwer 2.x, test-only, not shipped
 ```
