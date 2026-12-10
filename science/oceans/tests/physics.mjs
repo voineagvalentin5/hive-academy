@@ -65,3 +65,16 @@ for(let i=0;i<400;i++)refined.step(.025);
 const errC=Math.abs(coarse.diagnostics().q-refined.diagnostics().q),errF=Math.abs(fine.diagnostics().q-refined.diagnostics().q);
 assert(errF<errC);assert(errC/errF>3);assert.throws(()=>uniform.step(0));
 console.log('Thermohaline budgets and reversal passed:',{baseline:tb.q,fresh:tf.q,heatResidual:tb.heatResidual,saltResidual:tb.saltResidual,refinementRatio:errC/errF});
+
+import {stations,stationPhysics,seabedHeight} from '../immersion-model.mjs';
+assert.equal(stations.length,6);
+for(let i=0;i<stations.length;i++){
+ const p=stationPhysics(i);assert.equal(p.depth,stations[i].depth);assert(p.pressure>0);assert(p.irradiance>=0&&p.irradiance<=1);
+ if(i){const q=stationPhysics(i-1);assert(p.pressure>q.pressure);assert(p.irradiance<q.irradiance)}
+}
+assert.equal(stationPhysics(0).irradiance,1);
+assert(Math.abs(stationPhysics(5).pressure-80.515855)<.01);
+assert(stationPhysics(1,'polar').temperature<stationPhysics(1,'tropical').temperature);
+assert(seabedHeight(15,0,true)>seabedHeight(0,0,true));
+assert.throws(()=>stationPhysics(6));
+console.log('Immersive station reference physics passed');
