@@ -10,6 +10,9 @@ function install(csv,origin){
  const parsed=parseRelief(csv);
  samples=parsed;draw();$('relief-status').textContent=parsed.length.toLocaleString()+' valid samples · '+origin+' · coarse point-sampled map, not navigation data.';
  canvas.hidden=false;$('relief-inspect').textContent='Select the map to inspect the nearest valid elevation sample.';
+ let state=null,err=null;
+ document.dispatchEvent(new CustomEvent('ocean-relief-ready',{detail:{rows:parsed,origin,accept:s=>state=s,reject:e=>err=e}}));
+ $('terrain-status').textContent=state?state.terrainCells.toLocaleString()+' complete grid cells mapped onto the 3D globe · '+origin+'. Vertical exaggeration is adjustable.': '2D map loaded; 3D terrain unavailable: '+(err?.message||'WebGL globe unavailable');
 }
 $('relief-load').addEventListener('click',async()=>{
  const b=$('relief-load');b.disabled=true;$('relief-status').textContent='Requesting NOAA ETOPO 2022 sampled relief…';
