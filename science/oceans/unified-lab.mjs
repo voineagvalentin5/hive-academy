@@ -23,12 +23,13 @@ function draw(){
  if(canvas.width!==Math.round(w*dp)||canvas.height!==Math.round(h*dp)){canvas.width=Math.round(w*dp);canvas.height=Math.round(h*dp)}
  ctx.setTransform(dp,0,0,dp,0,0);ctx.fillStyle='#101b29';ctx.fillRect(0,0,w,h);const cw=w/g.nx,ch=h/g.ny;
  for(let i=0;i<g.cells.length;i++){const c=g.cells[i],x=c.i*cw,y=(g.ny-1-c.j)*ch;
- const z=field==='temperature'?(d.T[i]+2)/32:field==='salinity'?(d.S[i]-32)/6:field==='density'?(d.rho[i]-1021)/9:field==='speed'?Math.hypot(d.ux[i],d.uy[i])/Math.max(.02,d.peakSpeed):.5+d.eta[i]/(2*Math.max(.02,d.maxEta)),a=Math.max(0,Math.min(1,z));
+ const z=field==='temperature'?(d.T[i]+2)/32:field==='salinity'?(d.S[i]-32)/6:field==='density'?(d.rho[i]-1021)/9:field==='speed'?Math.hypot(d.ux[i],d.uy[i])/Math.max(.02,d.peakSpeed):field==='depth'?c.H/6000:.5+d.eta[i]/(2*Math.max(.02,d.maxEta)),a=Math.max(0,Math.min(1,z));
  ctx.fillStyle=c.wet?'rgb('+Math.round(20+195*a)+','+Math.round(70+65*a)+','+Math.round(160-110*a)+')':c.known?'#776b54':'#242631';ctx.fillRect(x,y,cw+.4,ch+.4);
  const s=Math.hypot(d.ux[i],d.uy[i]);if(c.wet&&s>Math.max(1e-8,.035*d.peakSpeed)){const l=Math.min(cw,ch)*.8*Math.sqrt(s/Math.max(.02,d.peakSpeed)),dx=d.ux[i]/s*l,dy=-d.uy[i]/s*l,px=x+cw/2,py=y+ch/2;ctx.strokeStyle='#ebf4ff';ctx.beginPath();ctx.moveTo(px-dx/2,py-dy/2);ctx.lineTo(px+dx/2,py+dy/2);ctx.lineTo(px+dx*.1-dy*.25,py+dy*.1+dx*.25);ctx.moveTo(px+dx/2,py+dy/2);ctx.lineTo(px+dx*.1+dy*.25,py+dy*.1-dx*.25);ctx.stroke()}
  if(i===selected){ctx.strokeStyle='#ffd58c';ctx.lineWidth=2;ctx.strokeRect(x,y,cw,ch);ctx.lineWidth=1}
  }}
  view?.update(d,field,selected);
+ $('unified-range').textContent=({temperature:'−2 to 30 °C',salinity:'32 to 38 g/kg',density:'1021 to 1030 kg/m³',speed:'0 to '+Math.max(.02,d.peakSpeed).toFixed(3)+' m/s',elevation:'±'+Math.max(.02,d.maxEta).toFixed(3)+' m',depth:'0 to 6000 m'})[field];
  $('unified-time').textContent=(d.seconds/3600).toFixed(2)+' h';$('unified-speed').textContent=d.peakSpeed.toFixed(4)+' m/s';$('unified-height').textContent=d.maxEta.toFixed(4)+' m';$('unified-volume').textContent=d.volumeResidual.toExponential(2);$('unified-heat').textContent=d.heatResidual.toExponential(2)+' °C';$('unified-salt').textContent=d.saltResidual.toExponential(2)+' g/kg';$('unified-work').textContent=(d.densityWork*1025).toExponential(2)+' J/m²';$('unified-energy').textContent=(d.energyResidual*1025).toExponential(2)+' J/m²';$('unified-cfl').textContent=d.lastCFL.toFixed(5);
  if(selected>=0){const c=g.cells[selected];$('unified-inspect').textContent=(usingData?c.lat.toFixed(2)+'°, '+c.lon.toFixed(2)+'°':'Teaching cell '+(c.i+1)+', '+(c.j+1))+' · '+d.depth[selected].toFixed(1)+' m water column · '+d.T[selected].toFixed(3)+' °C · '+d.S[selected].toFixed(3)+' g/kg · '+d.rho[selected].toFixed(3)+' kg/m³ · '+d.eta[selected].toFixed(4)+' m elevation'}
 }
