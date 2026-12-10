@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {streamlineSet,relativeVorticity} from './streamline-model.mjs';
+import {filamentMesh} from './filament-renderer.mjs';
 // Separate scientific context overlay. Static streamlines show direction geometry, not transport time.
 export function flowFieldVisual(R,ll,small){
  const group=new THREE.Group();let mesh=null,field=null,grid=null,paths=0,mode='speed',showPaths=true,showField=true,textureMesh=null,worker=null,textureState='idle',showTexture=true,textureStats=null;
@@ -10,16 +11,8 @@ export function flowFieldVisual(R,ll,small){
  function make(pos,colors,alpha,index){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('shade',new THREE.Float32BufferAttribute(colors,3));g.setAttribute('opacity',new THREE.Float32BufferAttribute(alpha,1));g.setIndex(index);return new THREE.Mesh(g,material())}
  function install(g){
   grid=g;clear(mesh);clear(field);mesh=field=null;buildTexture(g);
-  const lines=streamlineSet(g,{limit:small?420:1000,steps:small?20:30,stepKm:Math.max(5,Math.min(28,Math.min(g.dx,g.dy)*30))});paths=lines.length;
-  const coords=[],colors=[],alpha=[],index=[],side=new THREE.Vector3(),tangent=new THREE.Vector3();
-  for(const path of lines){const start=coords.length/3,p=path.map(q=>ll(q.lat,q.lon,R+.012));
-   for(let i=0;i<p.length;i++){const q=path[i],f=i/(p.length-1),fade=Math.pow(Math.sin(Math.PI*f),.6),width=(small?.0010:.0008)*(1+.5*Math.min(1,q.speed)),c=speedColor(q.speed);
-    tangent.copy(p[Math.min(i+1,p.length-1)]).sub(p[Math.max(0,i-1)]);side.crossVectors(p[i],tangent).normalize();
-    for(const k of [-1,0,1]){const v=p[i].clone().addScaledVector(side,k*width).setLength(R+.012);coords.push(v.x,v.y,v.z);colors.push(c.r,c.g,c.b);alpha.push(fade*(k===0?.48:0))}
-    if(i<p.length-1){const a=start+3*i,b=a+3;index.push(a,b,a+1,a+1,b,b+1,a+1,b+1,a+2,a+2,b+1,b+2)}
-   }
-  }
-  mesh=make(coords,colors,alpha,index);mesh.renderOrder=2;mesh.visible=showPaths;group.add(mesh);rebuildField();
+  const lines=streamlineSet(g,{limit:small?700:1800,steps:small?24:40,stepKm:Math.max(5,Math.min(28,Math.min(g.dx,g.dy)*30))});paths=lines.length;
+  mesh=filamentMesh(lines,ll,R,speedColor,{width:small?1.15:1.05});mesh.visible=showPaths;group.add(mesh);rebuildField();
  }
  function disposeTexture(){if(worker){worker.terminate();worker=null}if(textureMesh){group.remove(textureMesh);textureMesh.material.map.dispose();textureMesh.material.dispose();textureMesh.geometry.dispose();textureMesh=null}textureStats=null}
  function buildTexture(g){disposeTexture();textureState='pending';if(typeof Worker==='undefined'){textureState='unavailable';return}
@@ -29,7 +22,7 @@ export function flowFieldVisual(R,ll,small){
  const lonSpan=g.dx*(g.periodic?g.nx:g.nx-1),latSpan=g.dy*(g.ny-1),nx=Math.ceil(lonSpan/1.5),ny=Math.ceil(latSpan/1.5),pos=[],uv=[],idx=[];
  for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const x=i/nx,y=j/ny,v=ll(g.lat[0]+y*latSpan,g.lon[0]+x*lonSpan,R+.010);pos.push(v.x,v.y,v.z);uv.push(x,y);if(i<nx&&j<ny){const a=j*(nx+1)+i,b=a+nx+1;idx.push(a,a+1,b,a+1,b+1,b)}}
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(idx);
- textureMesh=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));textureMesh.renderOrder=2;textureMesh.visible=showTexture;group.add(textureMesh);textureState='ready';textureStats={width,height,wet,mean};
+ textureMesh=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:texture,transparent:true,opacity:.42,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));textureMesh.renderOrder=2;textureMesh.visible=showTexture;group.add(textureMesh);textureState='ready';textureStats={width,height,wet,mean};
  document.dispatchEvent(new Event('ocean-flow-texture-ready'));
  };worker.onerror=()=>{if(worker===current){worker.terminate();worker=null;textureState='failed';document.dispatchEvent(new Event('ocean-flow-texture-ready'))}};
  worker.postMessage({grid:{nx:g.nx,ny:g.ny,dx:g.dx,dy:g.dy,periodic:g.periodic,lat0:g.lat[0],lon0:g.lon[0],u:g.arrays[0],v:g.arrays[1]},options:{width,height,steps:small?10:16}});
@@ -49,5 +42,5 @@ export function flowFieldVisual(R,ll,small){
    }
   }field=make(coords,colors,alpha,index);field.renderOrder=1;field.visible=showField;group.add(field);
  }
- return {group,install,setMode(v){if(v!==mode&&['none','speed','vorticity'].includes(v)){mode=v;rebuildField()}},show(visible,streamlines=true,texture=true){group.visible=visible;showPaths=streamlines;showField=visible;showTexture=texture;if(mesh)mesh.visible=showPaths;if(field)field.visible=showField;if(textureMesh)textureMesh.visible=showTexture},stats:()=>({paths,textureState,textureVisible:!!textureMesh?.visible&&group.visible,textureStats,streamlinesVisible:!!mesh?.visible&&group.visible,fieldVisible:!!field?.visible&&group.visible,field:mode,fieldTriangles:(field?.geometry.index.count||0)/3})};
+ return {group,install,animate(clock,enabled){if(mesh){mesh.material.uniforms.phase.value=clock*2.5;mesh.material.uniforms.motion.value=enabled?1:0}},setMode(v){if(v!==mode&&['none','speed','vorticity'].includes(v)){mode=v;rebuildField()}},show(visible,streamlines=true,texture=true){group.visible=visible;showPaths=streamlines;showField=visible;showTexture=texture;if(mesh)mesh.visible=showPaths;if(field)field.visible=showField;if(textureMesh)textureMesh.visible=showTexture},stats:()=>({paths,filamentStyle:'screen-space-aa',filamentWidth:mesh?.material.uniforms.width.value??0,textureState,textureVisible:!!textureMesh?.visible&&group.visible,textureStats,streamlinesVisible:!!mesh?.visible&&group.visible,fieldVisible:!!field?.visible&&group.visible,field:mode,fieldTriangles:(field?.geometry.index.count||0)/3})};
 }
