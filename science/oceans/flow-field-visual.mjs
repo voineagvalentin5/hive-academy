@@ -11,8 +11,8 @@ export function flowFieldVisual(R,ll,small){
  function make(pos,colors,alpha,index){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('shade',new THREE.Float32BufferAttribute(colors,3));g.setAttribute('opacity',new THREE.Float32BufferAttribute(alpha,1));g.setIndex(index);return new THREE.Mesh(g,material())}
  function install(g){
   grid=g;clear(mesh);clear(field);mesh=field=null;buildTexture(g);
-  const lines=streamlineSet(g,{limit:small?700:1800,steps:small?24:40,stepKm:Math.max(5,Math.min(28,Math.min(g.dx,g.dy)*30))});paths=lines.length;
-  mesh=filamentMesh(lines,ll,R,speedColor,{width:small?1.15:1.05});mesh.visible=showPaths;group.add(mesh);rebuildField();
+  const global=g.periodic,lines=streamlineSet(g,{limit:global?(small?1450:2900):(small?420:1050),steps:global?(small?34:46):(small?24:40),stepKm:global?40:Math.max(5,Math.min(28,Math.min(g.dx,g.dy)*30))});paths=lines.length;
+  mesh=filamentMesh(lines,ll,R,speedColor,{width:small?1.15:1.05,opacity:global?.72:.55});mesh.visible=showPaths;group.add(mesh);rebuildField();
  }
  function disposeTexture(){if(worker){worker.terminate();worker=null}if(textureMesh){group.remove(textureMesh);textureMesh.material.map.dispose();textureMesh.material.dispose();textureMesh.geometry.dispose();textureMesh=null}textureStats=null}
  function buildTexture(g){disposeTexture();textureState='pending';if(typeof Worker==='undefined'){textureState='unavailable';return}
@@ -22,7 +22,7 @@ export function flowFieldVisual(R,ll,small){
  const lonSpan=g.dx*(g.periodic?g.nx:g.nx-1),latSpan=g.dy*(g.ny-1),nx=Math.ceil(lonSpan/1.5),ny=Math.ceil(latSpan/1.5),pos=[],uv=[],idx=[];
  for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const x=i/nx,y=j/ny,v=ll(g.lat[0]+y*latSpan,g.lon[0]+x*lonSpan,R+.010);pos.push(v.x,v.y,v.z);uv.push(x,y);if(i<nx&&j<ny){const a=j*(nx+1)+i,b=a+nx+1;idx.push(a,a+1,b,a+1,b+1,b)}}
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(idx);
- textureMesh=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:texture,transparent:true,opacity:.42,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));textureMesh.renderOrder=2;textureMesh.visible=showTexture;group.add(textureMesh);textureState='ready';textureStats={width,height,wet,mean};
+ textureMesh=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:texture,transparent:true,opacity:g.periodic?.68:.28,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));textureMesh.renderOrder=2;textureMesh.visible=showTexture;group.add(textureMesh);textureState='ready';textureStats={width,height,wet,mean};
  document.dispatchEvent(new Event('ocean-flow-texture-ready'));
  };worker.onerror=()=>{if(worker===current){worker.terminate();worker=null;textureState='failed';document.dispatchEvent(new Event('ocean-flow-texture-ready'))}};
  worker.postMessage({grid:{nx:g.nx,ny:g.ny,dx:g.dx,dy:g.dy,periodic:g.periodic,lat0:g.lat[0],lon0:g.lon[0],u:g.arrays[0],v:g.arrays[1]},options:{width,height,steps:small?10:16}});
