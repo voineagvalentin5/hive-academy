@@ -44,6 +44,7 @@ jobs:
           export OCEAN_PLAYWRIGHT="$RUNNER_TEMP/ocean-test/node_modules/playwright"
           node science/oceans/tests/browser-smoke.cjs
           node science/oceans/cfd/browser-test.cjs
+          node science/oceans/tests/depth-browser.cjs
       - name: Actual WebGPU shader regression (software adapter)
         run: |
           python3 -m http.server 8001 --bind 127.0.0.1 > /tmp/ocean-gpu-http.log 2>&1 &
