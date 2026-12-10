@@ -9,6 +9,7 @@ import {parseInitial,prepareInitial} from '../initial-data.mjs';
 import {parseForcing,forcingSeries} from '../forcing-data.mjs';
 import {activeOcean} from '../active-model.mjs';
 import {captureSnapshot,parseBenchmark,benchmark} from '../benchmark-model.mjs';
+import {pairedSkill} from '../validation-skill.mjs';
 const [configPath,out]=process.argv.slice(2);if(!configPath||!out)throw Error('Usage: predict.mjs experiment.json report.json');
 const config=JSON.parse(fs.readFileSync(configPath,'utf8')),hashes={};
 function read(name){const b=fs.readFileSync(path.resolve(path.dirname(configPath),config[name]));hashes[name]=createHash('sha256').update(b).digest('hex');return b.toString('utf8')}
@@ -20,5 +21,6 @@ const rows=parseBenchmark(read('validation'));if(rows.some(r=>r.ms<=Date.parse(i
 const opts={initial:'data',initialData:initial,forcing},model=activeOcean(grid,opts),metadata={source:'imported',origin:config.reliefSource,start:initial.time,options:{initialSource:config.initialSource,forcingSource:config.forcingSource,hashes,model:'V17+V20+V21',nx:grid.nx,ny:grid.ny}};
 const baseline=captureSnapshot(grid,model.diagnostics(),metadata);let left=config.hours*3600;while(left>1e-7)left-=model.step(left);
 const d=model.diagnostics(),snapshot=captureSnapshot(grid,d,metadata),result=benchmark(snapshot,rows,{kind:config.kind,source:config.source,heldOut:!!config.heldOut,toleranceHours:config.toleranceHours??3,baseline});
-fs.writeFileSync(out,JSON.stringify({schema:1,config,hashes,baseline,snapshot,result,budgets:{volume:d.layerResidual,heat:d.heatResidual,salt:d.saltResidual}},null,2));
+const skill=['velocity','temperature','salinity'].map(field=>pairedSkill(result.matched,field));
+fs.writeFileSync(out,JSON.stringify({schema:2,config,hashes,baseline,snapshot,result,skill,budgets:{volume:d.layerResidual,heat:d.heatResidual,salt:d.saltResidual}},null,2));
 console.log('Matched',result.metrics.n,'of',result.total,'samples. Output:',out);
