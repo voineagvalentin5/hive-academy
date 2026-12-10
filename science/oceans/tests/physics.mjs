@@ -236,3 +236,20 @@ import {parseBenchmark,benchmark,captureSnapshot,template as benchTemplate} from
  const check=benchmark(captured,fixture);assert.equal(check.metrics.n,1);assert(Math.abs(check.metrics.velocity.vectorRMSE-.1)<1e-12);assert(Math.abs(check.metrics.temperature.rmse-1)<1e-12);assert(Math.abs(check.metrics.salinity.rmse-.2)<1e-12);
  console.log('V18 benchmark matching, baseline, provenance and known-offset metrics passed');
 }
+
+import {oceanGeometry,fieldValue,cellReading} from '../digital-ocean-model.mjs';
+{
+ const g=regionalGrid({nx:12,ny:8}),m=activeOcean(g,{wind:0}),d=m.diagnostics(),i=g.cells.findIndex(c=>c.wet),raw=Array.from(d.interface);
+ const rows=oceanGeometry(g,d),r=rows[i];
+ assert.equal(rows.length,g.cells.length);assert(r.upper.visible&&r.lower.visible);assert(r.upper.top>r.upper.bottom);assert(r.lower.top>r.lower.bottom);
+ assert(Math.abs(r.rawTop-d.eta[i]*20/2200)<1e-12);
+ assert(Math.abs(r.rawInterface-(-g.cells[i].upper+20*d.interface[i])/2200)<1e-12);
+ const exploded=oceanGeometry(g,d,{spacing:1})[i];assert(Math.abs(exploded.upper.bottom-r.upper.bottom-1)<1e-12);assert.equal(exploded.lower.top,r.lower.top);
+ const lower=oceanGeometry(g,d,{mode:'lower'});assert(lower.filter(x=>x.wet).every(x=>!x.upper.visible&&x.lower.visible));
+ const terrain=oceanGeometry(g,d,{mode:'terrain'});assert(terrain.filter(x=>x.wet).every(x=>!x.upper.visible&&!x.lower.visible));
+ const cut=oceanGeometry(g,d,{cut:.5});assert(cut.every((x,k)=>x.visible===((g.cells[k].j+.5)/g.ny<=.5)));
+ const reading=cellReading(g,d,i);assert.equal(reading.interfaceDepth,d.h[0][i]);assert.equal(reading.layers[1].temperature,d.T[1][i]);assert.equal(reading.depth,d.h[0][i]+d.h[1][i]);assert.equal(cellReading(g,d,-1),null);
+ for(const field of ['temperature','salinity','density','speed','interface']){const a=fieldValue(d,i,0,field);assert(a.fraction>=0&&a.fraction<=1);assert(Number.isFinite(a.value))}
+ assert(raw.every((x,k)=>x===d.interface[k]));assert.throws(()=>oceanGeometry(g,d,{spacing:-1}));
+ console.log('V19 visualization transforms and shared cell readings passed');
+}
