@@ -11,7 +11,7 @@ import { createEarthVisual } from './globe-visual.mjs';
 
 const R = 1.4;
 // Atlas state follows the Cellular Atlas pattern: selection, isolation, layer visibility and spacing.
-const atlas = { layer: 'surface', isolate: false, spacing: 0, pace: 1, paused: false, labels: false, tracers: true, relief: true, clouds: true, streamlines:true, fieldMode:'speed', cutaway: false, mode:'schematic', terrain:false, velocityReady:false, terrainReady:false };
+const atlas = { layer: 'surface', isolate: false, spacing: 0, pace: 1, paused: false, labels: false, tracers: true, relief: true, clouds: true, streamlines:true, texture:true, fieldMode:'speed', cutaway: false, mode:'schematic', terrain:false, velocityReady:false, terrainReady:false };
 const D = Math.PI / 180;
 const COLORS = { warm: 0xff8a3d, cold: 0x57b3ff, deep: 0xa78bfa };
 // Widths are visual weights, not measured widths.
@@ -200,7 +200,7 @@ function syncAtlas() {
   $('atlas-spacing').value = String(atlas.spacing);
   $('atlas-spacing-out').textContent = atlas.spacing + '%';
   const data=atlas.mode==='velocity';
-  $('flow-inspector').hidden=!data;$('atlas-streamlines').disabled=!data;$('atlas-focus-field').disabled=!data;$('atlas-field').disabled=!data;$('vorticity-legend').hidden=!data||atlas.fieldMode!=='vorticity';
+  $('flow-inspector').hidden=!data;$('atlas-streamlines').disabled=!data;$('atlas-texture').disabled=!data;$('atlas-focus-field').disabled=!data;$('atlas-field').disabled=!data;$('vorticity-legend').hidden=!data||atlas.fieldMode!=='vorticity';
   $('data-mode').setAttribute('aria-pressed',String(data));
   $('data-mode').disabled=!atlas.velocityReady;
   $('schematic-mode').setAttribute('aria-pressed',String(!data));
@@ -515,7 +515,7 @@ function init3D() {
       const xray = atlas.layer !== 'surface'&&!data;
       const terrain=atlas.terrain&&atlas.layer==='surface'&&atlas.terrainReady;
       earthVisual.setMode({xray,cutaway:atlas.cutaway,terrain,reflections:atlas.relief,showClouds:atlas.clouds,plane:cutPlane});
-      dataGlobe.show(data,terrain,atlas.tracers,atlas.streamlines,atlas.fieldMode);
+      dataGlobe.show(data,terrain,atlas.tracers,atlas.streamlines,atlas.fieldMode,atlas.texture);
       globe.renderOrder=0;
       depthShell.visible = xray&&!atlas.cutaway;
       updateZones();
@@ -625,6 +625,7 @@ function init3D() {
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); running = false; fail('The 3D view stopped.'); });
   new ResizeObserver(() => { resize(); poke(); }).observe(globeEl);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) poke(); });
+  document.addEventListener('ocean-flow-texture-ready',()=>poke());
   resize();
   placeFlows(0);
   sceneApi.highlight(null);
@@ -664,6 +665,7 @@ $('atlas-cutaway')?.addEventListener('click',()=>{atlas.mode='schematic';atlas.c
 $('atlas-shine')?.addEventListener('click',()=>{atlas.relief=!atlas.relief;$('atlas-shine').setAttribute('aria-pressed',String(atlas.relief));sceneApi?.highlight(current)});
 $('atlas-clouds')?.addEventListener('click',()=>{atlas.clouds=!atlas.clouds;$('atlas-clouds').setAttribute('aria-pressed',String(atlas.clouds));sceneApi?.highlight(current)});
 $('atlas-focus-field')?.addEventListener('click',()=>sceneApi?.focusField());
+$('atlas-texture')?.addEventListener('click',()=>{atlas.texture=!atlas.texture;$('atlas-texture').setAttribute('aria-pressed',String(atlas.texture));sceneApi?.highlight(current)});
 $('atlas-streamlines')?.addEventListener('click',()=>{atlas.streamlines=!atlas.streamlines;$('atlas-streamlines').setAttribute('aria-pressed',String(atlas.streamlines));sceneApi?.highlight(current)});
 $('atlas-field')?.addEventListener('change',e=>{atlas.fieldMode=e.target.value;syncAtlas();sceneApi?.highlight(current)});
 $('atlas-tracers')?.addEventListener('click',()=>{atlas.tracers=!atlas.tracers;$('atlas-tracers').setAttribute('aria-pressed',String(atlas.tracers));sceneApi?.highlight(current)});
