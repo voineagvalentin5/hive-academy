@@ -36,13 +36,14 @@ export function unifiedView(canvas,onSelect){
    const u=d.ux[i],w=-d.uy[i],speed=Math.hypot(u,w),len=Math.min(dx,dz)*.8*Math.sqrt(speed/max),ax=speed?u/speed*len:0,az=speed?w/speed*len:0,Y=y+.06,X=x+ax,Z=z+az;
    a.setXYZ(k*6,x,Y,z);a.setXYZ(k*6+1,X,Y,Z);a.setXYZ(k*6+2,X,Y,Z);a.setXYZ(k*6+3,X-ax*.35-az*.25,Y,Z-az*.35+ax*.25);a.setXYZ(k*6+4,X,Y,Z);a.setXYZ(k*6+5,X-ax*.35+az*.25,Y,Z-az*.35-ax*.25);
   }
-  water.instanceMatrix.needsUpdate=true;water.instanceColor.needsUpdate=true;a.needsUpdate=true;
-  marker.visible=grid.cells[sel]?.wet||false;if(marker.visible){const [x,z]=position(grid.cells[sel]);marker.position.set(x,d.eta[sel]*etaScale/2200+.04,z);marker.scale.set(dx,.10,dz)}
+  water.instanceMatrix.needsUpdate=true;water.instanceColor.needsUpdate=true;water.computeBoundingSphere();a.needsUpdate=true;
+  water.visible=f!=='depth';arrows.visible=f!=='depth';
+  marker.visible=grid.cells[sel]?.wet||false;if(marker.visible){const [x,z]=position(grid.cells[sel]);marker.position.set(x,f==='depth'?-grid.cells[sel].H/2200+.04:d.eta[sel]*etaScale/2200+.04,z);marker.scale.set(dx,.10,dz)}
   render();
  }
  canvas.addEventListener('pointerdown',e=>{if(session)return;drag={x:e.clientX,y:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId)});
  canvas.addEventListener('pointermove',e=>{if(!drag||session)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>2)drag.moved=true;if(drag.moved){yaw-=dx*.007;pitch=Math.max(.15,Math.min(1.45,pitch+dy*.006));drag.x=e.clientX;drag.y=e.clientY;render()}});
- canvas.addEventListener('pointerup',e=>{if(drag&&!drag.moved&&water){const r=canvas.getBoundingClientRect();pointer.set(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height);ray.setFromCamera(pointer,camera);const hit=ray.intersectObject(water)[0];if(hit)onSelect(wet[hit.instanceId])}drag=null});
+ canvas.addEventListener('pointerup',e=>{if(drag&&!drag.moved&&water){const r=canvas.getBoundingClientRect();pointer.set(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height);ray.setFromCamera(pointer,camera);const hit=ray.intersectObject(field==='depth'?terrain:water)[0];if(hit)onSelect(field==='depth'?hit.instanceId:wet[hit.instanceId])}drag=null});
  for(const event of ['pointercancel','lostpointercapture'])canvas.addEventListener(event,()=>drag=null);
  canvas.addEventListener('wheel',e=>{e.preventDefault();distance=Math.max(6,Math.min(23,distance+e.deltaY*.01));render()},{passive:false});
  const observer=new ResizeObserver(render);observer.observe(canvas);
