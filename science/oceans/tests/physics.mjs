@@ -311,3 +311,21 @@ import {pairedSkill} from '../validation-skill.mjs';
  assert.equal(pairedSkill([{...pair('a',1,2),prior:null}]).n,0);
  console.log('V26 paired skill and whole-platform uncertainty verified');
 }
+
+import {streamline,streamlineSet,relativeVorticity} from '../streamline-model.mjs';
+{
+ const rows=[];for(let la=-4;la<=4;la++)for(let lo=-4;lo<=4;lo++)rows.push({lat:la,lon:lo,u:.5,v:0});
+ const g={...makeGrid(rows,['u','v']),wet:rows};
+ const p=streamline(g,0,0,{stepKm:20,steps:8});
+ assert.equal(p.length,17);assert(p.every(x=>Math.abs(x.lat)<1e-12));assert(p.at(-1).lon>0&&p.at(-1).lon<2);assert(p[0].lon>358&&p[0].lon<360);
+ assert(Math.abs(relativeVorticity(g,0,0))<1e-15);
+ const vortex=rows.map(r=>({...r,u:-.1*r.lat,v:.1*r.lon})),vg={...makeGrid(vortex,['u','v']),wet:vortex};
+ const expected=.1*(1+Math.cos(Math.PI/180))/(6371000*Math.PI/180);
+ assert(Math.abs(relativeVorticity(vg,0,0)-expected)<1e-12);
+ const arc=streamline(vg,1,0,{stepKm:8,steps:12});assert(arc.length>20);assert(arc.at(-1).lon>359);
+ const masked=rows.map(r=>({...r,u:r.lon===1?NaN:r.u,v:r.lon===1?NaN:r.v})),mg={...makeGrid(masked,['u','v']),wet:masked.filter(x=>Number.isFinite(x.u))};
+ assert(streamline(mg,0,0,{stepKm:20,steps:8}).every(x=>x.lon===0||x.lon>358));
+ assert.equal(relativeVorticity(mg,0,0),null);assert.equal(streamline(g,0,10).length,0);
+ const a=streamlineSet(g,{limit:15,seed:42}),b=streamlineSet(g,{limit:15,seed:42});assert.deepEqual(a,b);assert(a.length>0&&a.length<=15);
+ console.log('Globe flow: analytical direction, vorticity, masks and deterministic seeding verified');
+}
