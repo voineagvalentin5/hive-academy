@@ -294,6 +294,27 @@
       <div class="eddy-metrics"><div><span>Model time</span><strong id="vort-time"></strong></div><div><span>Steps</span><strong id="vort-steps"></strong></div><div><span>Advective CFL</span><strong id="vort-cfl"></strong></div><div><span>Discrete energy</span><strong id="vort-energy"></strong></div><div><span>Enstrophy</span><strong id="vort-enstrophy"></strong></div><div><span>Poisson residual</span><strong id="vort-residual"></strong></div><div><span>Energy change from start</span><strong id="vort-drift"></strong></div></div>
     </div>
   </section>
+  <section class="ocean-lab wrap" aria-labelledby="thermo-title">
+    <div class="graphpanel">
+      <p class="eyebrow">COUPLED OCEAN PHYSICS / 11</p><h2 id="thermo-title">Temperature, salt and overturning</h2>
+      <p>Explore how cooling and freshwater redistribution change seawater density and the strength or direction of an idealized overturning loop. Temperature and salinity are transported by the flow, and their density contrast in turn changes that flow.</p>
+      <div class="atlas-controls"><button class="btn btn--ghost" type="button" data-thermo-preset="baseline">Baseline</button><button class="btn btn--ghost" type="button" data-thermo-preset="fresh">Freshwater stress</button><button class="btn btn--ghost" type="button" data-thermo-preset="closed">Closed heat/salt budget</button><button class="btn btn--ghost" type="button" data-thermo-preset="reversed">Reversed initial flow</button></div>
+      <label class="atlas-label" for="thermo-initial">Initial condition</label><select id="thermo-initial"><option value="normal">Warm low latitude / cold high latitude</option><option value="reversed">Fresh high latitude</option><option value="uniform">Uniform water</option></select>
+      <label class="atlas-label" for="thermo-strength">Density-flow coupling (Sv per kg/m³) <output id="thermo-strength-out">12</output></label><input id="thermo-strength" type="range" min="0" max="30" step="1" value="12">
+      <label class="atlas-label" for="thermo-mix">Vertical exchange (Sv) <output id="thermo-mix-out">2</output></label><input id="thermo-mix" type="range" min="0" max="20" step="1" value="2">
+      <label class="atlas-label" for="thermo-thermal">Surface thermal restoration (years; 0 = off) <output id="thermo-thermal-out">5</output></label><input id="thermo-thermal" type="range" min="0" max="20" step="1" value="5">
+      <label class="atlas-label" for="thermo-fresh">High-latitude freshwater equivalent (Sv) <output id="thermo-fresh-out">0.15</output></label><input id="thermo-fresh" type="range" min="0" max="2" step=".05" value=".15">
+      <label class="atlas-label" for="thermo-warm">Low-latitude surface target (°C) <output id="thermo-warm-out">24</output></label><input id="thermo-warm" type="range" min="0" max="35" step="1" value="24">
+      <label class="atlas-label" for="thermo-cold">High-latitude surface target (°C) <output id="thermo-cold-out">3</output></label><input id="thermo-cold" type="range" min="-2" max="20" step="1" value="3">
+      <div class="atlas-controls"><button class="btn btn--ghost" type="button" id="thermo-run" aria-pressed="false">Run circulation</button><button class="btn btn--ghost" type="button" id="thermo-step">Advance one year</button><button class="btn btn--ghost" type="button" id="thermo-reset">Reset</button></div>
+      <p class="atlas-note" id="thermo-status"></p>
+      <details><summary>Physical closure and budget assumptions</summary><p>Four fixed-volume, well-mixed boxes (10, 5, 30, 45 × 10¹⁵ m³) form a closed ring. Linear reference density ρ = 1025[1 − 0.0002(T − 10) + 0.00076(S − 35)] kg/m³. Overturning q = K(ρhigh − ρlow). Positive q represents high-latitude sinking; negative q reverses the entire loop. Advective transport uses the upstream concentration. Prescribed symmetric vertical exchange, surface temperature restoration and equal/opposite virtual salt fluxes are integrated with adaptive Heun time steps. The fixed-volume freshwater approximation does not represent actual water mass addition. Salt content is globally conserved; heat changes only through imposed surface restoration. Density is a linear classroom EOS, not TEOS-10. No convection-resolving physics, ocean geometry, wind forcing, ice or observed AMOC calibration.</p><p>Budget residuals use volume-weighted temperature (10¹⁵ m³ °C) and salinity (10¹⁵ m³ g/kg), not absolute thermodynamic energy or mass. Heat transport uses fixed density and heat capacity. Reference concept: <a href="https://oceanservice.noaa.gov/education/tutorial_currents/05conveyor1.html">NOAA global conveyor belt</a>.</p></details>
+    </div>
+    <div class="graphpanel"><p class="eyebrow">DENSITY-DRIVEN OVERTURNING · IDEALIZED FOUR-BOX MODEL</p><canvas id="thermo-canvas" aria-label="Four coupled ocean boxes, circulation arrows, temperature, salinity and density"></canvas>
+      <p class="atlas-note">Box color represents temperature. The arrows represent the signed model transport, not mapped ocean currents.</p>
+      <div class="eddy-metrics"><div><span>Overturning</span><strong id="thermo-flow"></strong></div><div><span>Direction</span><strong id="thermo-direction"></strong></div><div><span>Model time</span><strong id="thermo-time"></strong></div><div><span>Northward heat transport</span><strong id="thermo-heat"></strong></div><div><span>Surface density contrast</span><strong id="thermo-density"></strong></div><div><span>Deep−surface density (low / high)</span><strong id="thermo-stratification"></strong></div><div><span>Heat budget residual</span><strong id="thermo-heat-budget"></strong></div><div><span>Salt budget residual</span><strong id="thermo-salt-budget"></strong></div></div>
+    </div>
+  </section>
   <section class="sources wrap" aria-labelledby="sources-title">
     <h2 id="sources-title" class="section-title"><span class="hex" aria-hidden="true"></span>Sources</h2>
     <p>Locations, directions and temperatures are textbook-level descriptions, simplified for a classroom. The paths on the globe are hand-drawn sketches, not survey data. Stream widths and animation speeds are illustrative, not calibrated quantities. Loop times are broad educational estimates.</p>
@@ -476,6 +497,7 @@
 <script type="module" src="wave-lab.mjs"></script>
 <script type="module" src="velocity-lab.mjs"></script>
 <script type="module" src="vorticity-lab.mjs"></script>
+<script type="module" src="thermohaline-lab.mjs"></script>
 <script src="/feedback.js" defer></script>
 </body>
 </html>
