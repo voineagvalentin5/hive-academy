@@ -199,7 +199,7 @@ function syncAtlas() {
   $('atlas-spacing').value = String(atlas.spacing);
   $('atlas-spacing-out').textContent = atlas.spacing + '%';
   const data=atlas.mode==='velocity';
-  $('atlas-streamlines').disabled=!data;$('atlas-field').disabled=!data;$('vorticity-legend').hidden=!data||atlas.fieldMode!=='vorticity';
+  $('atlas-streamlines').disabled=!data;$('atlas-focus-field').disabled=!data;$('atlas-field').disabled=!data;$('vorticity-legend').hidden=!data||atlas.fieldMode!=='vorticity';
   $('data-mode').setAttribute('aria-pressed',String(data));
   $('data-mode').disabled=!atlas.velocityReady;
   $('schematic-mode').setAttribute('aria-pressed',String(!data));
@@ -537,7 +537,7 @@ function init3D() {
     },
     installVelocity(grid,origin,focus=false){
       const state=dataGlobe.installVelocity(grid,origin);atlas.velocityReady=true;
-      atlas.mode='velocity';atlas.layer='surface';atlas.cutaway=false;atlas.isolate=false;atlas.tracers=true;select(null,{camera:false});if(focus){atlas.terrain=false;syncAtlas();this.highlight(null);this.region('historical')}
+      atlas.mode='velocity';atlas.layer='surface';atlas.cutaway=false;atlas.isolate=false;atlas.tracers=true;select(null,{camera:false});if(focus){atlas.terrain=false;syncAtlas();this.highlight(null);this.focusField()}
       $('atlas-cutaway').setAttribute('aria-pressed','false');$('atlas-tracers').setAttribute('aria-pressed','true');return state;
     },
     installTerrain(rows,origin){
@@ -556,6 +556,7 @@ function init3D() {
       const v=REGIONS[key];if(!v)return;
       target.lat=v[0];target.lon=v[1];target.radius=v[2];if(reduce)Object.assign(view,target);poke();
     },
+    focusField(){const b=dataGlobe.bounds();if(!b)return;target.lat=Math.max(-78,Math.min(78,b.lat));target.lon=b.lon;target.radius=Math.max(1.77,Math.min(5.05,1.4+1.8*Math.sin(Math.min(90,b.span/2)*D)));if(reduce)Object.assign(view,target);poke()},
     refresh(){poke();},
     zoom(factor) {
       target.radius = Math.min(8, Math.max(1.77, target.radius * factor));
@@ -658,6 +659,7 @@ $('terrain-exaggeration').addEventListener('input',e=>{const v=Number(e.target.v
 $('atlas-cutaway')?.addEventListener('click',()=>{atlas.mode='schematic';atlas.cutaway=!atlas.cutaway;if(atlas.cutaway&&atlas.layer==='surface')atlas.layer='all';syncAtlas();$('atlas-cutaway').setAttribute('aria-pressed',String(atlas.cutaway));sceneApi?.highlight(current)});
 $('atlas-shine')?.addEventListener('click',()=>{atlas.relief=!atlas.relief;$('atlas-shine').setAttribute('aria-pressed',String(atlas.relief));sceneApi?.highlight(current)});
 $('atlas-clouds')?.addEventListener('click',()=>{atlas.clouds=!atlas.clouds;$('atlas-clouds').setAttribute('aria-pressed',String(atlas.clouds));sceneApi?.highlight(current)});
+$('atlas-focus-field')?.addEventListener('click',()=>sceneApi?.focusField());
 $('atlas-streamlines')?.addEventListener('click',()=>{atlas.streamlines=!atlas.streamlines;$('atlas-streamlines').setAttribute('aria-pressed',String(atlas.streamlines));sceneApi?.highlight(current)});
 $('atlas-field')?.addEventListener('change',e=>{atlas.fieldMode=e.target.value;syncAtlas();sceneApi?.highlight(current)});
 $('atlas-tracers')?.addEventListener('click',()=>{atlas.tracers=!atlas.tracers;$('atlas-tracers').setAttribute('aria-pressed',String(atlas.tracers));sceneApi?.highlight(current)});
