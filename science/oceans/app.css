@@ -131,3 +131,5 @@ body.no-webgl #scene,body.no-webgl .labels{display:none}
 .eddy-metrics>div{display:flex;flex-direction:column;gap:5px;padding:9px;border:1px solid var(--line);border-radius:8px;min-width:0}
 .eddy-metrics span{font-size:11px;color:var(--muted)}.eddy-metrics strong{font-size:13px;color:var(--gold2);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 @media(max-width:480px){.eddy-metrics{grid-template-columns:1fr}.eddy-metrics>div{flex-direction:row;justify-content:space-between;align-items:center}}
+
+#depth-svg{width:100%;height:auto;display:block;max-height:520px}#water-profile{width:100%;padding:10px;background:#171b23;color:var(--text);border:1px solid var(--line);border-radius:8px}
