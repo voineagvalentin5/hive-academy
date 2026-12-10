@@ -153,3 +153,5 @@ body.no-webgl #scene,body.no-webgl .labels{display:none}
 #strat-canvas{display:block;width:100%;height:clamp(440px,55vw,580px);border:1px solid var(--line);border-radius:12px;background:#101b29}#strat-region,#strat-initial,#strat-field{width:100%;padding:9px;background:#171b23;color:var(--text);border:1px solid var(--line);border-radius:8px}
 
 #active-canvas{display:block;width:100%;height:clamp(440px,55vw,580px);border:1px solid var(--line);border-radius:12px;background:#101b29}#active-region,#active-initial,#active-field{width:100%;padding:9px;background:#171b23;color:var(--text);border:1px solid var(--line);border-radius:8px}#active-feedback,#active-advection{accent-color:#c99a4b}
+
+#bench-kind,#bench-source,#bench-start,#bench-tolerance{box-sizing:border-box;width:100%;padding:9px;background:#171b23;color:var(--text);border:1px solid var(--line);border-radius:8px}#bench-file{max-width:100%}#bench-summary{font-size:13px;line-height:1.6;color:var(--muted)}#bench-metrics strong{overflow-wrap:anywhere}
