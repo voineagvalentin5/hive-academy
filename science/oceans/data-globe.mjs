@@ -34,8 +34,9 @@ export function createDataGlobe(scene,R,ll,small){
   return count;
  }
  function installVelocity(g,source){
+  const previousGrid=grid,previousParticles=particles,previousOrigin=origin,previousSeconds=modelSeconds;
   grid=g;origin=source;modelSeconds=0;particles=Array.from({length:n},seed);
-  if(!particles.some(Boolean)){grid=null;throw Error('No valid four-corner wet interpolation cells found')}
+  if(!particles.some(Boolean)){grid=previousGrid;particles=previousParticles;origin=previousOrigin;modelSeconds=previousSeconds;throw Error('No valid four-corner wet interpolation cells found')}
   paint();return state();
  }
  function advance(seconds){
