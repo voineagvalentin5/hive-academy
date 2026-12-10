@@ -2,24 +2,38 @@ import * as THREE from 'three';
 import {streamlineSet,relativeVorticity} from './streamline-model.mjs';
 // Separate scientific context overlay. Static streamlines show direction geometry, not transport time.
 export function flowFieldVisual(R,ll,small){
- const group=new THREE.Group();let mesh=null,field=null,grid=null,paths=0,mode='speed',showPaths=true,showField=true;
+ const group=new THREE.Group();let mesh=null,field=null,grid=null,paths=0,mode='speed',showPaths=true,showField=true,textureMesh=null,worker=null,textureState='idle',showTexture=true,textureStats=null;
  const cold=new THREE.Color(0x237dba),mid=new THREE.Color(0x64cdd7),fast=new THREE.Color(0xffc76e),neg=new THREE.Color(0x548fe9),pos=new THREE.Color(0xea8f64),neutral=new THREE.Color(0x385771),col=new THREE.Color();
  function speedColor(v){return v<.45?col.copy(cold).lerp(mid,v/.45):col.copy(mid).lerp(fast,Math.min(1,(v-.45)/.75))}
  function clear(o){if(o){group.remove(o);o.geometry.dispose();o.material.dispose()}}
  const material=()=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false,vertexShader:'attribute vec3 shade;attribute float opacity;varying vec3 c;varying float a;void main(){c=shade;a=opacity;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 c;varying float a;void main(){gl_FragColor=vec4(c,a);\n#include <colorspace_fragment>\n}'});
  function make(pos,colors,alpha,index){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('shade',new THREE.Float32BufferAttribute(colors,3));g.setAttribute('opacity',new THREE.Float32BufferAttribute(alpha,1));g.setIndex(index);return new THREE.Mesh(g,material())}
  function install(g){
-  grid=g;clear(mesh);clear(field);mesh=field=null;
+  grid=g;clear(mesh);clear(field);mesh=field=null;buildTexture(g);
   const lines=streamlineSet(g,{limit:small?420:1000,steps:small?20:30,stepKm:Math.max(5,Math.min(28,Math.min(g.dx,g.dy)*30))});paths=lines.length;
   const coords=[],colors=[],alpha=[],index=[],side=new THREE.Vector3(),tangent=new THREE.Vector3();
   for(const path of lines){const start=coords.length/3,p=path.map(q=>ll(q.lat,q.lon,R+.012));
-   for(let i=0;i<p.length;i++){const q=path[i],f=i/(p.length-1),fade=Math.pow(Math.sin(Math.PI*f),.6),width=(small?.0019:.0015)*(1+.65*Math.min(1,q.speed)),c=speedColor(q.speed);
+   for(let i=0;i<p.length;i++){const q=path[i],f=i/(p.length-1),fade=Math.pow(Math.sin(Math.PI*f),.6),width=(small?.0010:.0008)*(1+.5*Math.min(1,q.speed)),c=speedColor(q.speed);
     tangent.copy(p[Math.min(i+1,p.length-1)]).sub(p[Math.max(0,i-1)]);side.crossVectors(p[i],tangent).normalize();
-    for(const k of [-1,0,1]){const v=p[i].clone().addScaledVector(side,k*width).setLength(R+.012);coords.push(v.x,v.y,v.z);colors.push(c.r,c.g,c.b);alpha.push(fade*(k===0?.65:0))}
+    for(const k of [-1,0,1]){const v=p[i].clone().addScaledVector(side,k*width).setLength(R+.012);coords.push(v.x,v.y,v.z);colors.push(c.r,c.g,c.b);alpha.push(fade*(k===0?.48:0))}
     if(i<p.length-1){const a=start+3*i,b=a+3;index.push(a,b,a+1,a+1,b,b+1,a+1,b+1,a+2,a+2,b+1,b+2)}
    }
   }
   mesh=make(coords,colors,alpha,index);mesh.renderOrder=2;mesh.visible=showPaths;group.add(mesh);rebuildField();
+ }
+ function disposeTexture(){if(worker){worker.terminate();worker=null}if(textureMesh){group.remove(textureMesh);textureMesh.material.map.dispose();textureMesh.material.dispose();textureMesh.geometry.dispose();textureMesh=null}textureStats=null}
+ function buildTexture(g){disposeTexture();textureState='pending';if(typeof Worker==='undefined'){textureState='unavailable';return}
+ const width=g.periodic?(small?512:1024):(small?384:640),height=g.periodic?(small?256:512):width;
+ try{worker=new Worker(new URL('./lic-worker.mjs',import.meta.url),{type:'module'});const current=worker;worker.onmessage=e=>{if(worker!==current)return;current.terminate();worker=null;if(!e.data.ok){textureState='failed';return}
+ const {tex,width,height,wet,mean}=e.data,texture=new THREE.DataTexture(tex,width,height,THREE.RGBAFormat);texture.colorSpace=THREE.SRGBColorSpace;texture.wrapS=g.periodic?THREE.RepeatWrapping:THREE.ClampToEdgeWrapping;texture.minFilter=THREE.LinearFilter;texture.magFilter=THREE.LinearFilter;texture.needsUpdate=true;
+ const lonSpan=g.dx*(g.periodic?g.nx:g.nx-1),latSpan=g.dy*(g.ny-1),nx=Math.ceil(lonSpan/1.5),ny=Math.ceil(latSpan/1.5),pos=[],uv=[],idx=[];
+ for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const x=i/nx,y=j/ny,v=ll(g.lat[0]+y*latSpan,g.lon[0]+x*lonSpan,R+.010);pos.push(v.x,v.y,v.z);uv.push(x,y);if(i<nx&&j<ny){const a=j*(nx+1)+i,b=a+nx+1;idx.push(a,a+1,b,a+1,b+1,b)}}
+ const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));geo.setIndex(idx);
+ textureMesh=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));textureMesh.renderOrder=2;textureMesh.visible=showTexture;group.add(textureMesh);textureState='ready';textureStats={width,height,wet,mean};
+ document.dispatchEvent(new Event('ocean-flow-texture-ready'));
+ };worker.onerror=()=>{if(worker===current){worker.terminate();worker=null;textureState='failed';document.dispatchEvent(new Event('ocean-flow-texture-ready'))}};
+ worker.postMessage({grid:{nx:g.nx,ny:g.ny,dx:g.dx,dy:g.dy,periodic:g.periodic,lat0:g.lat[0],lon0:g.lon[0],u:g.arrays[0],v:g.arrays[1]},options:{width,height,steps:small?10:16}});
+ }catch(e){textureState='failed'}
  }
  function rebuildField(){clear(field);field=null;if(!grid||mode==='none')return;const g=grid,coords=[],colors=[],alpha=[],index=[],stride=Math.max(1,Math.ceil(Math.max(g.nx,g.ny)/360));
   // Subdivide each supported grid tile; all four native corners of each sampled subcell must be valid.
@@ -35,5 +49,5 @@ export function flowFieldVisual(R,ll,small){
    }
   }field=make(coords,colors,alpha,index);field.renderOrder=1;field.visible=showField;group.add(field);
  }
- return {group,install,setMode(v){if(v!==mode&&['none','speed','vorticity'].includes(v)){mode=v;rebuildField()}},show(visible,streamlines=true){group.visible=visible;showPaths=streamlines;showField=visible;if(mesh)mesh.visible=showPaths;if(field)field.visible=showField},stats:()=>({paths,streamlinesVisible:!!mesh?.visible&&group.visible,fieldVisible:!!field?.visible&&group.visible,field:mode,fieldTriangles:(field?.geometry.index.count||0)/3})};
+ return {group,install,setMode(v){if(v!==mode&&['none','speed','vorticity'].includes(v)){mode=v;rebuildField()}},show(visible,streamlines=true,texture=true){group.visible=visible;showPaths=streamlines;showField=visible;showTexture=texture;if(mesh)mesh.visible=showPaths;if(field)field.visible=showField;if(textureMesh)textureMesh.visible=showTexture},stats:()=>({paths,textureState,textureVisible:!!textureMesh?.visible&&group.visible,textureStats,streamlinesVisible:!!mesh?.visible&&group.visible,fieldVisible:!!field?.visible&&group.visible,field:mode,fieldTriangles:(field?.geometry.index.count||0)/3})};
 }
