@@ -20,6 +20,7 @@ jobs:
       - name: Numerical physics regression
         run: |
           node science/oceans/tests/physics.mjs
+          node science/oceans/cfd/test-wake.mjs
           node science/oceans/tests/predict-fixture.mjs
           node science/oceans/tests/wave-gpu-emulation.mjs
       - uses: actions/setup-python@v5
@@ -38,6 +39,7 @@ jobs:
           python3 -m http.server 8000 --bind 127.0.0.1 > /tmp/ocean-http.log 2>&1 &
           export OCEAN_PLAYWRIGHT="$RUNNER_TEMP/ocean-test/node_modules/playwright"
           node science/oceans/tests/browser-smoke.cjs
+          node science/oceans/cfd/browser-test.cjs
       - name: Actual WebGPU shader regression (software adapter)
         run: |
           python3 -m http.server 8001 --bind 127.0.0.1 > /tmp/ocean-gpu-http.log 2>&1 &
