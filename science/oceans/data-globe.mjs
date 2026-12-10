@@ -86,5 +86,5 @@ export function createDataGlobe(scene,R,ll,small){
  function state(){return {loaded:!!grid,...field.stats(),origin,time:grid?.time,depth:grid?.depth,nx:grid?.nx,ny:grid?.ny,wet:grid?.wet.length,active:particles.filter(Boolean).length,modelDays:modelSeconds/86400,terrainLoaded:!!terrain,terrainOrigin,terrainCells:terrain?.geometry.index.count/6||0,exaggeration}}
  function probe(lat,lon){const v=grid?.sample(lat,lon);if(!v)return null;return {lat,lon,u:v[0],v:v[1],speed:Math.hypot(...v),bearing:(Math.atan2(v[0],v[1])*180/Math.PI+360)%360,vorticity:relativeVorticity(grid,lat,lon)}}
  function bounds(){if(!grid)return null;return {lat:(grid.lat[0]+grid.lat.at(-1))/2,lon:(grid.lon[0]+grid.lon.at(-1))/2,span:Math.max(grid.lat.at(-1)-grid.lat[0],grid.periodic?360:grid.lon.at(-1)-grid.lon[0])}}
- return {installVelocity,installTerrain,setExaggeration,show,advance,state,bounds,probe};
+ return {installVelocity,installTerrain,setExaggeration,show,advance,state,bounds,probe,animate:(clock,enabled)=>field.animate(clock,enabled)};
 }
