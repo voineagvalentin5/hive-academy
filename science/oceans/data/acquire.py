@@ -37,7 +37,7 @@ def depth_bounds(ds, allow_inferred=False):
         raise ValueError("Invalid depth bounds")
     return b,method
 
-def extract(nc, request, allow_inferred=False, max_offset=.13, source_label="Local NetCDF; user supplied provenance"):
+def extract(nc, request, allow_inferred=False, max_offset=.13, source_label="Local NetCDF; user supplied provenance",teos_temperature=None):
     with xr.open_dataset(nc,decode_times=True,mask_and_scale=True) as ds:
         if ds.sizes.get("time")!=1: raise ValueError("Require exactly one source time")
         for coord in ("latitude","longitude","depth"):
@@ -46,6 +46,12 @@ def extract(nc, request, allow_inferred=False, max_offset=.13, source_label="Loc
             if set(ds[v].dims)!={"time","depth","latitude","longitude"} or str(ds[v].attrs.get("units","")).strip().lower() not in units:
                 raise ValueError("Unexpected dimensions or units: "+v)
         bounds,method=depth_bounds(ds,allow_inferred)
+        if teos_temperature is not None:
+            import gsw
+            if teos_temperature not in ("potential","in_situ"): raise ValueError("Declare source temperature type")
+            if str(ds["so"].attrs.get("standard_name","")) not in ("sea_water_practical_salinity","sea_water_salinity"): raise ValueError("TEOS conversion requires declared practical salinity source")
+            expected={"potential":"sea_water_potential_temperature","in_situ":"sea_water_temperature"}[teos_temperature]
+            if ds["thetao"].attrs.get("standard_name")!=expected: raise ValueError("Source temperature metadata disagrees with requested conversion")
         date=np.datetime_as_string(np.datetime64(ds.time.values[0]),unit="s")+"Z"
         lat=np.asarray(ds.latitude.values,dtype=float);lon=np.asarray(ds.longitude.values,dtype=float)
         if len(lat)<2 or len(lon)<2 or not np.all(np.isfinite(lat)) or not np.all(np.isfinite(lon)): raise ValueError("Invalid coordinates")
@@ -58,10 +64,17 @@ def extract(nc, request, allow_inferred=False, max_offset=.13, source_label="Loc
             # Nearest column only; never search farther for a wet substitute.
             col=ds[list(VARIABLES)].isel(time=0,latitude=j,longitude=i)
             vals=np.stack([np.asarray(col[v].values,dtype=float) for v in VARIABLES],axis=1)
+            if teos_temperature is not None:
+                # Convert native source levels, before any layer-mean operation.
+                pressure=gsw.p_from_z(-np.asarray(ds.depth.values,dtype=float),float(lat[j]))
+                SA=gsw.SA_from_SP(vals[:,1],pressure,float(lon[i]),float(lat[j]))
+                CT=gsw.CT_from_pt(SA,vals[:,0]) if teos_temperature=="potential" else gsw.CT_from_t(SA,vals[:,0],pressure)
+                good=np.isfinite(SA)&np.isfinite(CT)&(SA>=20)&(SA<=42)&(CT>=-2.5)&(CT<=35)&(gsw.infunnel(SA,CT,np.zeros_like(pressure))==1)
+                vals[:,0]=np.where(good,CT,np.nan);vals[:,1]=np.where(good,SA,np.nan)
             bins=[[float(a),float(b),*[float(x) if np.isfinite(x) else None for x in row]] for (a,b),row in zip(bounds,vals)]
             profiles.append({"id":p["id"],"bins":bins,"sourceLat":float(lat[j]),"sourceLon":float(lon[i]),"offsetDeg":float(off)})
             offsets.append(float(off))
-        return {"time":date,"profiles":profiles,"source":{"label":source_label,"sha256":sha(nc),"horizontal":"nearest source column; no wet substitution","maximumOffsetDegrees":max_offset,"largestMatchedOffsetDegrees":max(offsets,default=None),"vertical":method,"temperature":"potential temperature treated as model temperature","salinity":"source practical salinity treated as model g/kg approximation"}}
+        return {"time":date,"profiles":profiles,"source":{"label":source_label,"sha256":sha(nc),"horizontal":"nearest source column; no wet substitution","maximumOffsetDegrees":max_offset,"largestMatchedOffsetDegrees":max(offsets,default=None),"vertical":method,"tracerKind":"CT_SA" if teos_temperature else "legacy","temperature":"GSW Conservative Temperature from "+teos_temperature if teos_temperature else "potential temperature treated as model temperature","salinity":"GSW Absolute Salinity from Practical Salinity at native pressure/location" if teos_temperature else "source practical salinity treated as model g/kg approximation","gswVersion":gsw.__version__ if teos_temperature else None}}
 
 def fetch_relief(path):
     if path.exists(): raise FileExistsError(path)
@@ -81,6 +94,7 @@ def main():
     p.add_argument("--download",action="store_true")
     p.add_argument("--infer-depth-bounds",action="store_true")
     p.add_argument("--max-offset",type=float,default=.13)
+    p.add_argument("--teos-temperature",choices=["potential","in_situ"],help="Explicit source temperature convention; requires CF practical salinity metadata and GSW")
     p.add_argument("--source-label",default="Local NetCDF; user supplied provenance")
     a=p.parse_args()
     if not 0<a.max_offset<=.5: p.error("max offset must be >0 and <=0.5 degrees")
@@ -102,7 +116,7 @@ def main():
     cli=pathlib.Path(__file__).resolve().parents[1]/"tests"/"prepare-data.mjs"
     req=a.out/"requests.json"
     subprocess.run(["node",str(cli),"request",str(relief),str(req),str(cfg)],check=True)
-    payload=extract(nc,json.loads(req.read_text()),a.infer_depth_bounds,a.max_offset,label)
+    payload=extract(nc,json.loads(req.read_text()),a.infer_depth_bounds,a.max_offset,label,a.teos_temperature)
     payload["source"]["reliefURL"]=ETOPO if a.download and not a.relief else None
     profiles=a.out/"profiles.json";profiles.write_text(json.dumps(payload,allow_nan=False))
     subprocess.run(["node",str(cli),"assemble",str(relief),str(req),str(profiles),str(a.out/"initial.csv")],check=True)
