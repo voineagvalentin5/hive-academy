@@ -139,3 +139,5 @@ body.no-webgl #scene,body.no-webgl .labels{display:none}
 #basin-canvas,#wave-canvas{display:block;width:100%;aspect-ratio:13/10;height:auto;border:1px solid var(--line);border-radius:12px;background:#101a29}#wave-canvas{aspect-ratio:16/10;min-height:240px}
 
 .legend[hidden],.data-clock[hidden]{display:none}.data-gradient{width:56px;height:4px;background:linear-gradient(90deg,#4cb5eb,#ffc66e);border-radius:3px}.data-clock{position:absolute;z-index:3;top:52px;right:12px;margin:0;padding:6px 9px;background:rgba(17,18,22,.82);border-radius:8px;color:#dceaf6;font-size:11px;pointer-events:none}#terrain-exaggeration{width:100%;accent-color:#c99a4b}#velocity-file{max-width:100%;font-size:12px}.graphpanel details{margin:8px 0 14px;font-size:12px;color:var(--muted)}.graphpanel details summary{cursor:pointer;color:var(--gold2)}
+
+#vorticity-canvas{display:block;width:100%;height:auto;aspect-ratio:5/4;min-height:240px;background:#101b29;border:1px solid var(--line);border-radius:12px}#vort-view,#vort-initial{width:100%;padding:9px;background:#171b23;color:var(--text);border:1px solid var(--line);border-radius:8px}#vort-nonlinear{accent-color:#c99a4b}
