@@ -85,10 +85,11 @@ def run(out):
         (out/"experiment.json").write_text(json.dumps(config,indent=2))
         status["phase"]="simulation"
         subprocess.run(["node",str(cli.parent/"predict.mjs"),str(out/"experiment.json"),str(out/"report.json")],check=True)
-        status["phase"]="scored"
         report=json.loads((out/"report.json").read_text())
         status["matched"]=report["result"]["metrics"]["n"]
         status["skill"]=report.get("skill")
+        if not status["matched"]: raise ValueError("No observations matched in space, depth and time")
+        status["phase"]="scored"
     except Exception as e:
         status["error"]=str(e)
     finally:
