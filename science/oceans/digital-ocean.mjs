@@ -1,0 +1,39 @@
+import {regionalGrid} from './coupled-region.mjs';
+import {activeOcean} from './active-model.mjs';
+import {parseRelief} from './relief-data.mjs';
+import {makeGrid} from './velocity-grid.mjs';
+import {oceanGeometry,fieldValue,cellReading} from './digital-ocean-model.mjs';
+const $=id=>document.getElementById(id),map=$('digital-map'),ctx=map.getContext('2d'),small=matchMedia('(max-width:700px)').matches;
+let model,view=null,relief=null,origin='',source='synthetic',selected=-1,playing=false,raf=0,last=0,xr=false;
+const val=id=>Number($(id).value),status=s=>$('digital-status').textContent=s;
+function options(){return {field:$('digital-field').value,mode:$('digital-layer').value,spacing:val('digital-spacing'),exaggeration:val('digital-exag'),cut:val('digital-cut')/100,arrows:$('digital-arrows').checked}}
+function sync(){$('digital-run').textContent=playing?'Pause':'Run model';$('digital-run').setAttribute('aria-pressed',String(playing));if((!playing||document.hidden)&&raf){cancelAnimationFrame(raf);raf=0}if(playing&&!document.hidden&&!raf){last=0;raf=requestAnimationFrame(tick)}}
+function reset(use=source==='imported'){playing=false;sync();try{if(use&&!relief)throw Error('Import relief first');const grid=regionalGrid({nx:small?18:24,ny:small?12:16,region:$('digital-region').value,relief:use?relief:null});const next=activeOcean(grid,{initial:$('digital-initial').value,wind:val('digital-wind'),mixDays:val('digital-mix'),active:$('digital-active').checked,nonlinear:$('digital-nonlinear').checked});
+ model=next;source=use?'imported':'synthetic';selected=grid.cells.findIndex(c=>c.wet);if(view)view.setGrid(grid);$('digital-source').textContent=use?'Imported relief: '+origin+' · synthetic initial tracers and idealized forcing':'Synthetic basin · not geographic observations';draw();status('Ready. Model paused.')}catch(e){status('Cannot initialize: '+e.message)}}
+function select(i){if(model.grid.cells[i]?.wet){selected=i;draw()}}
+function draw(){if(!model)return;const g=model.grid,d=model.diagnostics(),o=options(),r=cellReading(g,d,selected);if(view)view.update(d,o,selected);
+ if(ctx){const w=map.clientWidth||300,h=map.clientHeight||180,dp=Math.min(devicePixelRatio||1,2);if(map.width!==Math.round(w*dp)||map.height!==Math.round(h*dp)){map.width=Math.round(w*dp);map.height=Math.round(h*dp)}ctx.setTransform(dp,0,0,dp,0,0);ctx.fillStyle='#101b29';ctx.fillRect(0,0,w,h);const dx=w/g.nx,dz=h/g.ny,l=o.mode==='lower'?1:0;
+ for(const row of oceanGeometry(g,d,o)){const c=g.cells[row.i],x=c.i*dx,y=(g.ny-1-c.j)*dz,v=c.wet?fieldValue(d,row.i,l,o.field).fraction:0;ctx.fillStyle=!row.visible?'#202832':!c.wet?c.known?'#77654c':'#292d36':o.mode==='terrain'?'#466277':'rgb('+Math.round(20+210*v)+','+Math.round(65+70*v)+','+Math.round(165-110*v)+')';ctx.fillRect(x,y,dx+.2,dz+.2);if(row.i===selected){ctx.strokeStyle='#ffdb95';ctx.lineWidth=2;ctx.strokeRect(x+1,y+1,dx-2,dz-2)}}}
+ $('digital-time').textContent=(d.seconds/3600).toFixed(2)+' h';$('digital-speed').textContent=d.peakSpeed.toFixed(4)+' m/s';$('digital-shear').textContent=d.peakShear.toFixed(4)+' m/s';$('digital-interface').textContent=d.maxInterface.toFixed(4)+' m';$('digital-heat').textContent=d.heatResidual.toExponential(2);$('digital-salt').textContent=d.saltResidual.toExponential(2);$('digital-volume').textContent=d.layerResidual.map(x=>x.toExponential(2)).join(' / ');
+ if(r){$('digital-cell').textContent=source==='imported'?r.lat.toFixed(2)+'°, '+r.lon.toFixed(2)+'°':'Teaching cell '+(selected+1);$('digital-depth').textContent=r.depth.toFixed(1)+' m';$('digital-interface-depth').textContent=r.interfaceDepth.toFixed(2)+' m';$('digital-gravity').textContent=r.reducedGravity.toFixed(5)+' m/s²';const range=fieldValue(d,selected,0,o.field);$('digital-range').textContent=range.min.toFixed(3)+' — '+range.max.toFixed(3)+' '+range.unit;
+ for(let l=0;l<2;l++){const q=r.layers[l];$('digital-t'+l).textContent=q.temperature.toFixed(2)+' °C';$('digital-s'+l).textContent=q.salinity.toFixed(3)+' g/kg';$('digital-rho'+l).textContent=q.density.toFixed(3)+' kg/m³';$('digital-u'+l).textContent=q.east.toFixed(4)+' / '+q.north.toFixed(4)+' m/s'}}
+ $('digital-geometry').textContent=view?'Displayed cells: '+view.stats().upper+' upper / '+view.stats().lower+' lower · '+view.stats().clamped+' visually clamped interfaces':'2D fallback · model still active';
+}
+function advance(seconds){let count=0;while(seconds>1e-7){seconds-=model.step(seconds);if(++count>20000)throw Error('Step budget exceeded')}}
+function tick(now){raf=0;if(!playing||document.hidden)return;try{if(!last||now-last>=120){last=now;advance(val('digital-pace')*60);draw()}raf=requestAnimationFrame(tick)}catch(e){playing=false;sync();draw();status('Solver stopped: '+e.message)}}
+$('digital-run').onclick=()=>{playing=!playing;sync();status(playing?'Running shared physical state':'Paused')};$('digital-step').onclick=()=>{playing=false;sync();try{advance(3600);draw();status('Advanced one model hour')}catch(e){draw();status(e.message)}};
+$('digital-reset').onclick=()=>reset();$('digital-demo').onclick=()=>reset(false);$('digital-import').onclick=()=>reset(true);
+for(const id of ['digital-region','digital-initial','digital-active','digital-nonlinear'])$(id).onchange=()=>reset();
+for(const id of ['digital-wind','digital-mix'])$(id).oninput=()=>{$(id+'-out').textContent=$(id).value;reset()};
+for(const id of ['digital-cut','digital-spacing','digital-exag','digital-pace'])$(id).oninput=()=>{$(id+'-out').textContent=$(id).value;draw()};
+for(const id of ['digital-field','digital-layer','digital-arrows'])$(id).onchange=draw;
+$('digital-next').onclick=()=>{if(view)view.nextCell();else{const g=model.grid,rows=oceanGeometry(g,model.diagnostics(),options()).filter(r=>r.visible&&r.wet).map(r=>r.i);if(rows.length)select(rows[(rows.indexOf(selected)+1)%rows.length])}};
+$('digital-camera').onclick=()=>view?.reset();
+map.addEventListener('click',e=>{const b=map.getBoundingClientRect(),g=model.grid;select((g.ny-1-Math.floor((e.clientY-b.top)/b.height*g.ny))*g.nx+Math.floor((e.clientX-b.left)/b.width*g.nx))});
+map.addEventListener('keydown',e=>{const g=model.grid,delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:g.nx,ArrowDown:-g.nx}[e.key];if(!delta)return;e.preventDefault();for(let i=selected+delta;i>=0&&i<g.cells.length;i+=delta)if(g.cells[i].wet){select(i);break}});
+$('digital-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>20000000)throw Error('Relief CSV exceeds 20 MB');const next=makeGrid(parseRelief(await f.text()),['z']);relief=next;origin=f.name;$('digital-import').disabled=false;status('Relief ready. Choose region and use loaded relief.')}catch(e){status('Import failed: '+e.message)}};
+$('digital-xr').onclick=async()=>{try{await view.toggleXR()}catch(e){status('VR unavailable: '+e.message)}};
+document.addEventListener('visibilitychange',sync);new ResizeObserver(draw).observe(map);
+window.__oceanDigitalStats=()=>{const d=model.diagnostics();return {source,seconds:d.seconds,wet:model.grid.wet,selected,layerResidual:d.layerResidual,heatResidual:d.heatResidual,saltResidual:d.saltResidual,view:view?.stats()||null}};
+reset(false);
+(async()=>{try{if(new URLSearchParams(location.search).get('nowebgl')==='1')throw Error('Requested fallback');const {digitalView}=await import('./digital-ocean-view.mjs');view=digitalView($('digital-scene'),select,active=>{xr=active;$('digital-xr').textContent=active?'Exit VR':'Enter VR';status(active?'VR tabletop · trigger selects next visible cell':'Desktop view')});view.setGrid(model.grid);draw();$('digital-camera').disabled=false;if(navigator.xr&&await navigator.xr.isSessionSupported('immersive-vr'))$('digital-xr').disabled=false}catch(e){$('digital-scene-wrap').hidden=true;view=null;status('3D unavailable; simulation and instruments remain active. '+e.message);draw()}})();
