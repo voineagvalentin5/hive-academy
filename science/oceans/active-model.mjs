@@ -56,7 +56,7 @@ export function activeOcean(grid,options={}){
   activePower+=(mass[0][k]*s[2][k]*upper+mass[1][k]*s[3][k]*lower)/A;
  }
  const rate=mixing?.[i]?Math.max(0,.5*(mixing[i].momentumRate+mixing[j].momentumRate)):shear;
- maxRate=Math.max(maxRate,rate);const kappa=rate*mass[0][k]*mass[1][k]/(mass[0][k]+mass[1][k]),du=s[2][k]-s[3][k];d[2][k]-=kappa*du/mass[0][k];d[3][k]+=kappa*du/mass[1][k];loss+=kappa*du*du/A;
+ if(mixing)maxRate=Math.max(maxRate,rate);const kappa=rate*mass[0][k]*mass[1][k]/(mass[0][k]+mass[1][k]),du=s[2][k]-s[3][k];d[2][k]-=kappa*du/mass[0][k];d[3][k]+=kappa*du/mass[1][k];loss+=kappa*du*du/A;
  for(let l=0;l<2;l++){const q0=section[l][k]*s[2+l][k],q=nonlinear?e.width*Math.min(f.h[l][i],f.h[l][j])*s[2+l][k]:q0,donor=q>=0?i:j,receiver=q>=0?j:i;
  if(nonlinear){const dq=q-q0;d[l][i]-=dq/area[i];d[l][j]+=dq/area[j];
   // Advective velocity form: incoming upwind transport of velocity differences.
