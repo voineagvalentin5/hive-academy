@@ -77,10 +77,16 @@ export default {
       <p class="ea-legend__row"><label>Freshwater forcing <input type="range" min="0" max="1.8" step="0.05" value="${fresh}" data-ot-fresh aria-label="Freshwater forcing in sverdrups"> <output data-ot-fresh-out>${fresh.toFixed(2)} Sv</output></label></p>
       <div class="ea-ocean-boxes" data-ot-boxes></div><p class="ea-legend__row ea-legend__small" data-ot-read></p>`;
     h.querySelector('[data-ot-run]').addEventListener('click', (e) => { running = !running; e.currentTarget.textContent = running ? 'Pause model' : 'Run model'; e.currentTarget.setAttribute('aria-pressed', String(running)); core.requestRender(); });
-    for (const b of h.querySelectorAll('[data-ot-preset]')) b.addEventListener('click', () => { preset = b.dataset.otPreset; fresh = PRESETS[preset].freshwater; h.querySelector('[data-ot-fresh]').value = fresh; h.querySelector('[data-ot-fresh-out]').textContent = fresh.toFixed(2) + ' Sv'; for (const x of h.querySelectorAll('[data-ot-preset]')) x.setAttribute('aria-pressed', String(x === b)); this.reset(); core.requestRender(); });
-    const f = h.querySelector('[data-ot-fresh]'); f.addEventListener('input', () => { fresh = Number(f.value); h.querySelector('[data-ot-fresh-out]').textContent = fresh.toFixed(2) + ' Sv'; const d = model.diagnostics(); const P = PRESETS[preset]; model = thermohalineModel({ strength: 12, mixing: 2, thermal: P.thermal, freshwater: fresh, warmTarget: 24, coldTarget: 3, initialT: d.T, initialS: d.S }); err = null; running = true; diag = model.diagnostics(); this.refresh(); });
+    for (const b of h.querySelectorAll('[data-ot-preset]')) b.addEventListener('click', () => this.setPreset(b.dataset.otPreset));
+    const f = h.querySelector('[data-ot-fresh]'); f.addEventListener('input', () => this.setFreshwater(Number(f.value)));
     this.refresh();
   },
+  // shared by the page controls and the VR ocean lab console
+  setPreset(k) { if (!PRESETS[k]) return; preset = k; fresh = PRESETS[k].freshwater; running = true; this.syncControls(); this.reset(); core.requestRender(); },
+  setFreshwater(v) { fresh = Math.max(0, Math.min(1.8, Math.round(v * 20) / 20)); const d = model.diagnostics(), P = PRESETS[preset]; model = thermohalineModel({ strength: 12, mixing: 2, thermal: P.thermal, freshwater: fresh, warmTarget: 24, coldTarget: 3, initialT: d.T, initialS: d.S }); err = null; running = true; diag = model.diagnostics(); this.syncControls(); this.refresh(); },
+  syncControls() { if (!host) return; const f = host.querySelector('[data-ot-fresh]'); if (f) f.value = fresh; const o = host.querySelector('[data-ot-fresh-out]'); if (o) o.textContent = fresh.toFixed(2) + ' Sv';
+    for (const x of host.querySelectorAll('[data-ot-preset]')) x.setAttribute('aria-pressed', String(x.dataset.otPreset === preset)); const r = host.querySelector('[data-ot-run]'); if (r) { r.textContent = running ? 'Pause model' : 'Run model'; r.setAttribute('aria-pressed', String(running)); } },
+  presets() { return Object.fromEntries(Object.entries(PRESETS).map(([k, p]) => [k, p.label])); },
   refresh() {
     if (!host || !diag) return; const d = diag, c = new THREE.Color();
     const bx = host.querySelector('[data-ot-boxes]'); if (bx) bx.innerHTML = [1, 0, 2, 3].map((i) => `<span class="ea-ocean-box" style="background:#${tColor(d.T[i], c).getHexString()}"><b>${esc(BOX[i])}</b>${d.T[i].toFixed(1)} °C · ${d.S[i].toFixed(2)} g/kg</span>`).join('');

@@ -1,5 +1,6 @@
 // WebXR immersive-vr for the shared core (Quest 3/3S). The Earth group becomes a 0.7 m tabletop globe in front of
 // the learner; thumbsticks turn and resize it, the trigger points and inspects (result on a floating panel).
+// The VR ocean lab console (layers/ocean/xr-ocean-lab.js) is loaded on the first session and sits beside the globe.
 import * as THREE from 'three';
 export class XRSupport extends EventTarget {
   constructor(core, layerManager) {
@@ -24,19 +25,23 @@ export class XRSupport extends EventTarget {
     c.xrActive = true; c.orbit.enabled = false; this.prevQuality = c.quality; if (c.quality === 'high') this.lm.setQuality('medium');
     c.earth.position.set(0, 1.25, -1.1); c.earth.scale.setScalar(this.scale); c.earth.rotation.set(0, 0, 0);
     this.orient(); this.panel.visible = false; this.dispatchEvent(new Event('change'));
+    try { if (!this.lab) { const { OceanLab } = await import('../layers/ocean/xr-ocean-lab.js'); this.lab = new OceanLab(c, this.lm, this); } if (this.session) this.lab.show(); }
+    catch (err) { console.warn('ocean lab', err); }
   }
   orient() { // turn the Earth so the orbit view's longitude faces the learner, plus the thumbstick yaw
     const lon = this.core.orbit.lon * Math.PI / 180; this.core.earth.rotation.set(0, -Math.PI / 2 - lon + this.yaw, 0); }
-  onEnd() { const c = this.core; this.session = null; c.xrActive = false; c.orbit.enabled = true; c.earth.position.set(0, 0, 0); c.earth.scale.setScalar(1); c.earth.rotation.set(0, 0, 0); this.panel.visible = false; if (this.prevQuality !== c.quality) this.lm.setQuality(this.prevQuality); c.resize(); c.requestRender(); this.dispatchEvent(new Event('change')); }
+  onEnd() { const c = this.core; this.session = null; this.lab?.hide(); c.xrActive = false; c.orbit.enabled = true; c.earth.position.set(0, 0, 0); c.earth.scale.setScalar(1); c.earth.rotation.set(0, 0, 0); this.panel.visible = false; if (this.prevQuality !== c.quality) this.lm.setQuality(this.prevQuality); c.resize(); c.requestRender(); this.dispatchEvent(new Event('change')); }
   frame(dt) {
-    if (!this.core.xrActive) return false; this.frames++;
+    if (!this.core.xrActive) return false; this.frames++; this.lab?.frame(dt);
     for (const c of this.controllers) { const gp = c.userData.source?.gamepad; if (!gp) continue; const ax = gp.axes.length >= 4 ? [gp.axes[2], gp.axes[3]] : [gp.axes[0] || 0, gp.axes[1] || 0];
+      if (this.lab?.mode === 'station') continue;
       if (Math.abs(ax[0]) > 0.15) { this.yaw += ax[0] * dt * 1.6; this.orient(); }
       if (Math.abs(ax[1]) > 0.15) { this.scale = Math.max(0.15, Math.min(0.9, this.scale * Math.exp(-ax[1] * dt * 1.2))); this.core.earth.scale.setScalar(this.scale); } }
     return true;
   }
   select(ctrl) {
     const o = new THREE.Vector3(), d = new THREE.Vector3(0, 0, -1); ctrl.getWorldPosition(o); d.transformDirection(ctrl.matrixWorld);
+    if (this.lab?.ray(o, d) || this.lab?.mode === 'station') return;
     const hit = this.core.pickRay(o, d, 900); if (!hit) { this.panel.visible = false; return; }
     hit.kmPerPx = 25; const info = this.core.inspect(hit, 30); this.lastSelect = info; this.showPanel(info);
   }

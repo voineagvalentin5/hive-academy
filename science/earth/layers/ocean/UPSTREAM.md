@@ -12,6 +12,8 @@ imports from `../../oceans/` (same file names) and this folder shrinks to the ad
 | `wave-spectrum.mjs` | `science/oceans/wave-spectrum.mjs` (V6) | one header comment line added | `55fcc2bbb2bafc203085b0a6ebfa355ffe30bb6abe87092d7647c29c3cffcfdd` |
 | `wave-gpu.mjs` | `science/oceans/wave-gpu.mjs` (V10) | one header comment line added | `c2c16d5074c2ec6e4b0b47ce3a0abd3a573053af8514eb9425573c331e9e13ae` |
 | `flow-model.mjs` | `science/oceans/flow-model.mjs` (`ribbonTracer`) | one header comment line added | `0c0d301bbaee7ea41b68b10c9620c29fc16e483ccee74d34d7617a9115650a19` |
+| `depth-model.mjs` | `science/oceans/depth-model.mjs` (V12 reference water column: zones, profiles, pressure, light) | one header comment line added (pinned to **c260a28**) | `004c8c6ae16b271197b3263417fcc29099228184351f00a655583d70c6afa79f` |
+| `immersion-model.mjs` | `science/oceans/immersion-model.mjs` (V12 six observation stations, conceptual seabed) | one header comment line added (pinned to **c260a28**) | `f30180766dd43013928c28d69c59725c490bb1888e2baa8c98f7109c7f4387ef` |
 | `currents.mjs` | `CURRENTS` + `WIDTHS` from `science/oceans/app.js`, names/text from `science/oceans/index.html` | moved into an importable module (the "CURRENTS export" from LAYER_CONTRACT §6) | – |
 
 `tests/ocean.test.mjs` checks that the four vendored solver files still match these hashes byte for byte (after the
@@ -20,3 +22,13 @@ header line), so any local edit is caught.
 Earth-side adapters (new code, not upstream): `paths.js` (even-speed tracer sampling along great circles),
 `wave-field.js` (FFT → slope texture; WebGPU backend with automatic CPU fallback; rendering stays WebGL2), and the
 three layers `../ocean-currents.js` (schematic), `../ocean-overturning.js` (numerical), `../ocean-waves.js` (numerical).
+
+## Update, 10 Dec 2026: V12 (pinned to c260a28)
+
+The ocean branch moved on to **c260a28** (`c260a283485ec1db200b0847830b74542075a444`, 10 Dec 2026 04:56 EST): V12 immersive
+observation stations (81b6e3f → 4d96340), V13 two-layer regional model and V14 rotating shallow-water lab. The four
+files above are byte-identical at c260a28. V12's two model files were added; V12's page code (`immersion.mjs`) was not
+copied — `xr-ocean-lab.js` re-implements its station scenery inside the Earth Atlas XR session (same station list,
+same depth physics, same conceptual seabed function) and adds the V11 conveyor controls, wave/glint controls and
+hand input. V13/V14 are not mounted. Upstream's live NOAA loaders (`relief-data.mjs`, `velocity-grid.mjs`) were not
+used: their data is baked instead (`../../data/ocean/`, read by `grids.js`).

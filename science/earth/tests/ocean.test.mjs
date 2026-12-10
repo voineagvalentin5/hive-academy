@@ -30,4 +30,29 @@ for (const cur of CURRENTS) for (const part of cur.parts) {
   if (!part.closed) { pointAt(p, 1, 0, 1, o, 0); const b = xyzToLatLon(...o); const L = part.pts.at(-1); ok(distanceKm(b.lat, b.lon, L[0], L[1]) < 1, `${cur.id} path ends at its last waypoint`); }
 }
 const t = ribbonTracer(3, 20, 1, 0.1); ok(t.u >= 0 && t.u < 1 && Math.abs(t.lane) <= 1 && t.fade >= 0 && t.fade <= 1, 'tracer in range');
+// ---- V12 stations vendored unchanged (upstream c260a28) + reference physics
+{ const H12 = { 'depth-model.mjs': '004c8c6ae16b271197b3263417fcc29099228184351f00a655583d70c6afa79f', 'immersion-model.mjs': 'f30180766dd43013928c28d69c59725c490bb1888e2baa8c98f7109c7f4387ef' };
+  for (const [f, h] of Object.entries(H12)) { const s = readFileSync(new URL('../layers/ocean/' + f, import.meta.url), 'utf8'); const body = s.slice(s.indexOf('\n') + 1); ok(s.startsWith('// Vendored unchanged') && s.includes('c260a28') && createHash('sha256').update(body).digest('hex') === h, `${f} matches upstream c260a28`); }
+  const { stations, stationPhysics } = await import('../layers/ocean/immersion-model.mjs'); const { pressure, zoneAt } = await import('../layers/ocean/depth-model.mjs');
+  ok(stations.length === 6 && stations.map((x) => x.depth).join() === '0,40,500,2000,4500,8000', 'six V12 stations at 0-8000 m');
+  const t = stationPhysics(5, 'tropical'); ok(Math.abs(t.pressure - (101325 + 1025 * 9.80665 * 8000) / 1e6) < 1e-9 && t.pressure > 80 && t.pressure < 81, `trench pressure ${t.pressure.toFixed(2)} MPa`);
+  ok(stationPhysics(0).irradiance === 1 && stationPhysics(2).irradiance < 1e-9, 'light: full at surface, ~0 at 500 m'); ok(zoneAt(4500).name.startsWith('Abyssal') && pressure(0) > 0.1 && pressure(0) < 0.102, 'zones and surface pressure'); }
+// ---- baked observed grids: ETOPO 2022 seafloor + OSCAR 2008-2017 mean currents
+{ const { sampleGrid } = await import('../layers/ocean/grids.js');
+  const load = (n) => { const meta = JSON.parse(readFileSync(new URL(`../data/ocean/${n}.json`, import.meta.url))); const b = readFileSync(new URL(`../data/ocean/${meta.file}`, import.meta.url)); return { meta, data: new Int16Array(b.buffer, b.byteOffset, b.byteLength / 2), bytes: b }; };
+  const E = load('etopo2022_30m'), O = load('oscar_2008_2017_mean_1deg');
+  for (const g of [E, O]) ok(createHash('sha256').update(g.bytes).digest('hex') === g.meta.sha256, `${g.meta.file} matches its recorded SHA-256`);
+  ok(E.meta.width === 720 && E.meta.height === 360 && E.data.length === 720 * 360, 'ETOPO grid 720x360');
+  const z = (la, lo) => sampleGrid(E.meta, E.data, la, lo);
+  ok(z(11.5, 143) < -7000, `Mariana Trench area deeper than 7 km (${z(11.5, 143)?.toFixed(0)} m)`); ok(z(-30, -14) > -3500 && z(-30, -14) < -1500, `Mid-Atlantic Ridge crest shallower than the basins (${z(-30, -14)?.toFixed(0)} m)`);
+  ok(z(-42, -48) < -4500, `Argentine Basin abyssal plain deeper than 4.5 km (${z(-42, -48)?.toFixed(0)} m)`); ok(z(28, 86.9) > 3000, `Himalaya above 3 km (${z(28, 86.9)?.toFixed(0)} m)`); ok(z(52, -1) > -200 && z(55, 3) > -200, 'North Sea is shelf (< 200 m)');
+  ok(Math.abs(z(0, 179.9) - z(0, -179.9)) < 1500, 'longitude wraps across the date line'); ok(E.meta.min < -10000 && E.meta.max > 6000, 'grid keeps the extremes');
+  const v = (la, lo) => { const u = sampleGrid(O.meta, O.data, la, lo, 0), w = sampleGrid(O.meta, O.data, la, lo, 1); return u == null || w == null ? null : [u / 100, w / 100]; };
+  ok(O.meta.fields >= 120 && O.meta.first.startsWith('2008') && O.data.length === 2 * O.meta.width * O.meta.height, `OSCAR mean of ${O.meta.fields} fields from ${O.meta.first}`);
+  const gs = v(38, -70); ok(gs && gs[0] > 0.4, `Gulf Stream flows east > 40 cm/s (${gs && (gs[0] * 100).toFixed(0)})`); const ku = v(35, 142); ok(ku && ku[0] > 0.25, `Kuroshio flows east (${ku && (ku[0] * 100).toFixed(0)} cm/s)`);
+  const dr = v(-58, -65); ok(dr && dr[0] > 0.1, `Antarctic Circumpolar Current flows east through Drake Passage (${dr && (dr[0] * 100).toFixed(0)} cm/s)`); const sec = v(0, -120); ok(sec && sec[0] < -0.1, `South Equatorial Current flows west (${sec && (sec[0] * 100).toFixed(0)} cm/s)`);
+  ok(v(48, 10) === null && v(-20, 135) === null, 'no currents on land (Europe, Australia)'); ok(O.meta.maxSpeed < 2.5 && O.meta.meanSpeed > 0.03 && O.meta.meanSpeed < 0.2, 'speeds physically plausible'); }
+// ---- VR ocean lab module: no network, no trackers, only local imports
+{ const s = readFileSync(new URL('../layers/ocean/xr-ocean-lab.js', import.meta.url), 'utf8'); ok(!/https?:\/\//.test(s.replace(/\/\/.*$/gm, '')) && !/fetch\(|XMLHttpRequest|sendBeacon/.test(s), 'VR lab makes no network requests');
+  ok([...s.matchAll(/from '([^']+)'/g)].every((m) => m[1] === 'three' || m[1].startsWith('./')), 'VR lab imports only three + local modules'); }
 console.log(`${pass}/${pass + fail} ocean checks passed`); process.exit(fail ? 1 : 0);

@@ -29,9 +29,11 @@ export default {
     host.innerHTML = `<p class="ea-legend__row"><label>Wind speed <input type="range" min="3" max="20" step="1" value="${wind}" data-ow-wind aria-label="Wind speed for the wave model"> <output data-ow-out>${wind} m/s</output></label></p>
       <p class="ea-legend__row ea-legend__small" data-ow-info></p>`;
     const r = host.querySelector('[data-ow-wind]'), o = host.querySelector('[data-ow-out]');
-    r.addEventListener('input', () => { wind = Number(r.value); o.textContent = wind + ' m/s'; field.setWind(wind); apply(); core.requestRender(); this.info(); });
+    r.addEventListener('input', () => this.setWind(Number(r.value)));
     this.info();
   },
+  setWind(w) { wind = Math.max(3, Math.min(20, Math.round(w))); field.setWind(wind); apply(); core.requestRender(); const r = hostEl?.querySelector('[data-ow-wind]'), o = hostEl?.querySelector('[data-ow-out]'); if (r) r.value = wind; if (o) o.textContent = wind + ' m/s'; this.info(); },
+  get wind() { return wind; },
   info() { const el = hostEl?.querySelector('[data-ow-info]'); if (el) el.textContent = `Wave solver: ${field.backend === 'webgpu' ? 'WebGPU compute FFT' : 'CPU FFT (WebGL fallback)'} · ${field.n}×${field.n} grid · ${field.tile} m tile · rms height ${field.rms ? field.rms.toFixed(2) : '–'} m. Stronger wind: rougher sea, wider glint${wind >= 10 ? ', whitecaps' : ''}.`; },
   setQuality() { apply(); },
   stats() { return { backend: field.backend, n: field.n, frames: field.frames, wind, gpuError: field.lastError }; },

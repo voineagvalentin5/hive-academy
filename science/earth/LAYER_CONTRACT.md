@@ -127,7 +127,12 @@ data-mode badge and source.
 > **Status (Earth Atlas v1.1):** steps for `ocean-currents` (schematic), the V11 overturning model
 > (`ocean-overturning`, numerical) and the wave engine (`ocean-waves`, numerical, drawn on the globe surface through
 > `globe.setOceanWaves()`) are done, using vendored copies in `layers/ocean/` (see `layers/ocean/UPSTREAM.md`).
-> The observed OSCAR velocity and ETOPO relief layers below are still to do.
+> **v1.2 (Dec 10, 2026):** the observed layers are done too, as baked static grids rather than the upstream live
+> loaders (`relief-data.mjs` / `velocity-grid.mjs` fetch NOAA at runtime, which the Academy's 0-external-request rule
+> forbids): `ocean-observed-currents` (OSCAR 2008–2017 mean, 1°) and `ocean-seafloor` (ETOPO 2022, 0.5°, drawn through
+> `globe.setBathymetry()`), both read by `layers/ocean/grids.js`. The V12 observation stations (`immersion-model.mjs`,
+> `depth-model.mjs`, vendored @ c260a28) drive the VR ocean lab (`layers/ocean/xr-ocean-lab.js`), loaded by `core/xr.js`
+> on the first VR session. V13 (two-layer regional model) and V14 (rotating shallow water) are not mounted yet.
 
 The ocean branch (`ocean-dynamics-atlas`, PR #38, `science/oceans/`) can plug in **without rewriting its solvers**:
 

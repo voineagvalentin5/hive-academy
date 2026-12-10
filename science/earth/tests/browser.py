@@ -34,6 +34,8 @@ SHOTS = [  # name, layers, view (lat, lon, d), time
     ('15_ocean_conveyor', 'imagery,atmosphere,stars,ocean-currents,ocean-overturning', (10, -30, 3.2), '2026-12-09T14:00:00Z'),
     ('16_ocean_glint_orbit', 'imagery,atmosphere,stars,ocean-waves', (-5, -150, 3.4), '2026-12-09T22:00:00Z'),
     ('17_ocean_waves_close', 'imagery,atmosphere,stars,ocean-waves', (-8, -148, 1.15), '2026-12-09T22:00:00Z'),
+    ('18_ocean_seafloor', 'imagery,atmosphere,stars,ocean-seafloor', (10, -160, 3.0), '2026-12-09T22:00:00Z'),
+    ('19_ocean_observed_currents', 'imagery,atmosphere,stars,ocean-observed-currents', (30, -55, 2.4), '2026-12-09T14:00:00Z'),
 ]
 async def run_device(p, name, opts):
     b = await p.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
@@ -49,7 +51,7 @@ async def run_device(p, name, opts):
     t0 = time.time(); await pg.goto(BASE + 'science/earth/?test&time=2026-12-09T15:00:00Z'); await pg.wait_for_function('window.__earthReady === true', timeout=120000)
     rep['ready_s'] = round(time.time() - t0, 2); await asyncio.sleep(0.5)
     st = await pg.evaluate('__earth.state()'); rep['default_layers'] = st['layers']; rep['quality'] = st['quality']
-    rep['checks']['lazy_default'] = not any(s in u for u in requests for s in ('layers/plates.js', 'earthquakes.json', 'water.json', 'volcanoes.json', 'layers/winds.js', 'ocean-currents.js', 'ocean-overturning.js', 'ocean-waves.js', 'thermohaline-model.mjs'))
+    rep['checks']['lazy_default'] = not any(s in u for u in requests for s in ('layers/plates.js', 'earthquakes.json', 'water.json', 'volcanoes.json', 'layers/winds.js', 'ocean-currents.js', 'ocean-overturning.js', 'ocean-waves.js', 'thermohaline-model.mjs', 'etopo2022_30m', 'oscar_2008_2017', 'xr-ocean-lab.js', 'ocean-seafloor.js', 'ocean-observed-currents.js'))
     rep['first_load_requests'] = len(requests)
     rep['first_load_kb'] = await pg.evaluate("Math.round(performance.getEntriesByType('resource').reduce((a,e)=>a+(e.transferSize||e.encodedBodySize||0),0)/1024)")
     rep['checks']['noindex'] = await pg.evaluate("document.querySelector('meta[name=robots]').content.includes('noindex') && document.querySelector('meta[name=googlebot]').content.includes('noindex')")
@@ -96,6 +98,15 @@ async def run_device(p, name, opts):
     await pg.click('[data-layer="ocean-overturning"] [data-ot-preset=today]')
     ocean['mode_labels'] = {'ok': await pg.evaluate("['ocean-currents:schematic','ocean-overturning:numerical','ocean-waves:numerical'].every(x=>{const [id,m]=x.split(':');return document.querySelector(`[data-layer=\"${id}\"] .ea-mode--${m}`)})")}
     await pg.evaluate(f"(async()=>{{for(const id of {json.dumps(OC)}) await __earth.enable(id,false);}})()")
+    # observed ocean layers (baked ETOPO 2022 seafloor, OSCAR 2008-2017 mean currents)
+    await pg.evaluate("__earth.enable('ocean-seafloor')"); await pg.wait_for_function("__earth.state().layers.includes('ocean-seafloor')", timeout=60000)
+    await pg.evaluate('__earth.flyTo(25,-60,1.8,0)'); await asyncio.sleep(0.2); r = await pg.evaluate('__earth.inspectAt(25,-60)'); b_ = (r or {}).get('best') or {}
+    ocean['seafloor_nares_plain'] = {'title': b_.get('title'), 'ok': b_.get('layer') == 'ocean-seafloor' and 'Sea floor' in (b_.get('title') or '')}
+    await pg.evaluate("__earth.enable('ocean-observed-currents')"); await pg.wait_for_function("__earth.state().layers.includes('ocean-observed-currents')", timeout=60000)
+    await pg.evaluate('__earth.flyTo(38,-70,1.8,0)'); await asyncio.sleep(0.5); r = await pg.evaluate('__earth.inspectAt(38,-70)'); b_ = (r or {}).get('best') or {}
+    ocean['oscar_gulf_stream'] = {'title': b_.get('title'), 'ok': b_.get('layer') == 'ocean-observed-currents' and 'east' in (b_.get('title') or '')}
+    ocean['observed_labels'] = {'ok': await pg.evaluate("['ocean-seafloor','ocean-observed-currents'].every(id=>document.querySelector(`[data-layer=\"${id}\"] .ea-mode--observed`) && document.querySelector(`[data-layer=\"${id}\"] .ea-layer__src`).textContent.includes('Date'))")}
+    await pg.evaluate("(async()=>{for(const id of ['ocean-seafloor','ocean-observed-currents']) await __earth.enable(id,false);})()")
     rep['ocean'] = ocean; rep['checks']['ocean_layers'] = all(v['ok'] for v in ocean.values())
     rep['checks']['mode_badges'] = await pg.evaluate("[...document.querySelectorAll('.ea-layer')].every(r=>r.querySelector('.ea-mode'))")
     await pg.click('[data-toggle=winds]'); await pg.wait_for_function("__earth.state().layers.includes('winds')", timeout=30000); rep['checks']['toggle_ui'] = True
@@ -103,7 +114,7 @@ async def run_device(p, name, opts):
     before = await pg.inner_text('#ea-sunread'); await pg.evaluate("(()=>{const h=document.getElementById('ea-hour');h.value='3';h.dispatchEvent(new Event('input'))})()"); await asyncio.sleep(0.2)
     rep['checks']['time_slider'] = before != await pg.inner_text('#ea-sunread')
     stage = await pg.query_selector('#ea-stage')
-    shots = SHOTS if name == 'desktop' else [s for s in SHOTS if s[0] in ('02_atmosphere_stars_day', '06_earthquakes_ring_of_fire', '08_rivers_lakes_africa', '10_winds_schematic', '12_everything', '15_ocean_conveyor', '16_ocean_glint_orbit', '17_ocean_waves_close')]
+    shots = SHOTS if name == 'desktop' else [s for s in SHOTS if s[0] in ('02_atmosphere_stars_day', '06_earthquakes_ring_of_fire', '08_rivers_lakes_africa', '10_winds_schematic', '12_everything', '15_ocean_conveyor', '16_ocean_glint_orbit', '18_ocean_seafloor', '17_ocean_waves_close')]
     for sname, layers, (la, lo, d), t in shots:
         want = sorted(set(layers.split(',')))
         await pg.evaluate(f"(async()=>{{const w={json.dumps(want)};for(const e of __earth.lm.entries){{await __earth.enable(e.id, w.includes(e.id));}}__earth.setTime('{t}');__earth.flyTo({la},{lo},{d},0);}})()")
