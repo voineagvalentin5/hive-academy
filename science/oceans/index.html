@@ -91,6 +91,8 @@
       <input id="atlas-pace" type="range" min=".2" max="2" step=".2" value="1">
       <div class="atlas-controls" role="group" aria-label="Flow display">
         <button type="button" class="btn btn--ghost" id="atlas-pause" aria-pressed="false">Pause flow</button>
+        <button type="button" class="btn btn--ghost" id="atlas-cutaway" aria-pressed="false">Hemisphere cutaway</button>
+        <button type="button" class="btn btn--ghost" id="atlas-shine" aria-pressed="true">Ocean reflections</button>
         <button type="button" class="btn btn--ghost" id="atlas-tracers" aria-pressed="true">Particle trails</button>
         <button type="button" class="btn btn--ghost" id="atlas-labels" aria-pressed="false">Show labels</button>
       </div>
@@ -187,6 +189,22 @@
       <p class="atlas-note">Gold tracers lie inside the Gaussian radius; blue tracers outside. Arrows show local analytic velocity. This regional experiment is independent of the schematic global atlas.</p>
     </div>
   </section>
+  <section class="ocean-lab wrap" aria-labelledby="depth-title">
+    <div class="graphpanel">
+      <p class="eyebrow">OCEAN STRUCTURE / 05</p><h2 id="depth-title">Descend through the ocean</h2>
+      <p>Explore representative water columns, then compare temperature, hydrostatic pressure and light attenuation as depth increases. Profiles are schematic and do not represent an actual ocean station.</p>
+      <div class="atlas-controls" role="group" aria-label="Depth presets"><button type="button" class="btn btn--ghost" data-water-depth="0">Surface</button><button type="button" class="btn btn--ghost" data-water-depth="200">200 m</button><button type="button" class="btn btn--ghost" data-water-depth="1000">1 km</button><button type="button" class="btn btn--ghost" data-water-depth="4000">4 km</button><button type="button" class="btn btn--ghost" data-water-depth="11000">11 km</button></div>
+      <label class="atlas-label" for="water-depth">Depth <output id="water-depth-out"></output></label><input type="range" id="water-depth" min="0" max="11000" step="10" value="500">
+      <label class="atlas-label" for="water-profile">Illustrative temperature profile</label><select id="water-profile"><option value="tropical">Tropical</option><option value="temperate">Temperate</option><option value="polar">Polar</option></select>
+      <label class="atlas-label" for="water-light">Light attenuation coefficient <output id="water-light-out"></output></label><input id="water-light" type="range" min=".015" max=".12" step=".005" value=".045">
+      <div class="eddy-metrics"><div><span>Depth zone</span><strong id="water-zone"></strong></div><div><span>Temperature</span><strong id="water-temp"></strong></div><div><span>Absolute pressure</span><strong id="water-pressure"></strong></div><div><span>Relative irradiance</span><strong id="water-light-value"></strong></div></div>
+      <details><summary>Model and assumptions</summary><p>Temperature is piecewise-linear from illustrative profiles. Pressure is P = P₀ + ρgz, using ρ = 1025 kg/m³, g = 9.80665 m/s², P₀ = 101325 Pa. Relative light is exp(−Kz), using a constant illustrative attenuation coefficient. Real attenuation is wavelength- and water-dependent. The conventional depth zones are not universal boundaries for actual light penetration or the thermocline. The deepest depths occur only in trenches.</p></details>
+    </div>
+    <div class="graphpanel">
+      <p class="eyebrow">WATER COLUMN SECTION · DEPTH IN METERS</p><svg id="depth-svg" viewBox="0 0 470 450" role="img" aria-label="Ocean depth zones and temperature profile"></svg>
+      <p class="atlas-note">Gold: representative temperature profile. Cyan: selected depth. This full-depth column is a conceptual section, not bathymetry.</p>
+    </div>
+  </section>
   <section class="sources wrap" aria-labelledby="sources-title">
     <h2 id="sources-title" class="section-title"><span class="hex" aria-hidden="true"></span>Sources</h2>
     <p>Locations, directions and temperatures are textbook-level descriptions, simplified for a classroom. The paths on the globe are hand-drawn sketches, not survey data. Stream widths and animation speeds are illustrative, not calibrated quantities. Loop times are broad educational estimates.</p>
@@ -195,6 +213,9 @@
       <li><a href="https://oceanservice.noaa.gov/education/tutorial_currents/welcome.html">NOAA National Ocean Service, Currents tutorial.</a> What drives surface and deep currents, gyres and the global conveyor belt.</li>
       <li><a href="https://www.noaa.gov/jetstream/ocean/circulations/jetstream-max-major-ocean-currents">NOAA JetStream, Major Ocean Currents.</a> Reference for the global schematic circulation and directions.</li>
       <li><a href="https://www.gfdl.noaa.gov/ocean-mesoscale-eddies/">NOAA GFDL, Ocean Mesoscale Eddies.</a> Scientific context for rotating ocean currents and their role in transport.</li>
+      <li><a href="https://www.noaa.gov/jetstream/ocean/layers-of-ocean">NOAA JetStream, Layers of the Ocean.</a> Conventional depth zones.</li>
+      <li><a href="https://oceanservice.noaa.gov/facts/thermocline.html">NOAA, What is a thermocline?</a> Temperature gradients in the ocean.</li>
+      <li><a href="https://oceanservice.noaa.gov/facts/light_travel.html">NOAA, How far does light travel in the ocean?</a> Light and depth.</li>
       <li><a href="https://oceanservice.noaa.gov/facts/gulfstream.html">NOAA National Ocean Service, “What is the Gulf Stream?”</a> Path and character of the Gulf Stream.</li>
       <li><a href="https://oceanservice.noaa.gov/facts/upwelling.html">NOAA National Ocean Service, “What is upwelling?”</a> Why cold, nutrient-rich water rises along some coasts.</li>
     </ul>
@@ -360,6 +381,7 @@
 <script type="module" src="density-lab.mjs"></script>
 <script type="module" src="wind-lab.mjs"></script>
 <script type="module" src="eddy-lab.mjs"></script>
+<script type="module" src="depth-lab.mjs"></script>
 <script src="/feedback.js" defer></script>
 </body>
 </html>
