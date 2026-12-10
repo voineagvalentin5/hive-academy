@@ -205,6 +205,24 @@
       <p class="atlas-note">Gold: representative temperature profile. Cyan: selected depth. This full-depth column is a conceptual section, not bathymetry.</p>
     </div>
   </section>
+  <section class="ocean-lab wrap" aria-labelledby="relief-title">
+    <div class="graphpanel">
+      <p class="eyebrow">OBSERVED-DATA EXPLORER / 06</p><h2 id="relief-title">Beneath the currents: global relief</h2>
+      <p>Load a coarse point-sampled grid of NOAA NCEI's ETOPO 2022 elevation model to explore continental shelves, ocean basins and underwater relief. This is a separate measured/compiled data view, not the schematic current globe.</p>
+      <div class="atlas-controls"><button class="btn btn--ghost" type="button" id="relief-load">Load NOAA relief</button><a id="relief-download" href="https://oceanwatch.pifsc.noaa.gov/erddap/griddap/ETOPO_2022_v1_60s.html" target="_blank" rel="noopener">Download source CSV</a></div>
+      <label for="relief-file" class="atlas-label">Or import the downloaded CSV</label><input type="file" id="relief-file" accept=".csv,text/csv">
+      <p id="relief-status" aria-live="polite">No relief data loaded. This optional explorer requires a successful NOAA request or a valid local CSV.</p>
+      <p class="atlas-note">Source: <a href="https://www.ncei.noaa.gov/products/etopo-global-relief-model">NOAA NCEI ETOPO 2022</a>, 60 arc-second ice-surface grid, sampled at approximately 2° intervals. Ice surface is not bedrock. Elevations are referenced to EGM2008; interpolation and fine-scale trench depths are not represented.</p>
+      <p class="atlas-note">For future current-field integration: <a href="https://podaac.jpl.nasa.gov/dataset/OSCAR_L4_OC_FINAL_V2.0">NASA PO.DAAC OSCAR v2.0</a> daily surface-current estimates on a 0.25° grid. Not loaded in this lesson.</p>
+    </div>
+    <div class="graphpanel">
+      <p class="eyebrow">ETOPO RELIEF MAP · OPTIONAL SOURCE DATA</p>
+      <canvas id="relief-canvas" width="720" height="360" hidden aria-label="Coarse map of land elevation and ocean depth"></canvas>
+      <div class="relief-key"><span>Deep ocean</span><span>Shallow water</span><span>Land</span><span>High terrain</span></div>
+      <p id="relief-inspect" aria-live="polite">Load a dataset to inspect individual elevation samples.</p>
+      <p class="atlas-note">No synthetic map is shown if data is unavailable. Not suitable for navigation.</p>
+    </div>
+  </section>
   <section class="sources wrap" aria-labelledby="sources-title">
     <h2 id="sources-title" class="section-title"><span class="hex" aria-hidden="true"></span>Sources</h2>
     <p>Locations, directions and temperatures are textbook-level descriptions, simplified for a classroom. The paths on the globe are hand-drawn sketches, not survey data. Stream widths and animation speeds are illustrative, not calibrated quantities. Loop times are broad educational estimates.</p>
@@ -382,6 +400,7 @@
 <script type="module" src="wind-lab.mjs"></script>
 <script type="module" src="eddy-lab.mjs"></script>
 <script type="module" src="depth-lab.mjs"></script>
+<script type="module" src="relief-lab.mjs"></script>
 <script src="/feedback.js" defer></script>
 </body>
 </html>
