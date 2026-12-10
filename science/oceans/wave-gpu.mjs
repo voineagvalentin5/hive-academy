@@ -2,7 +2,7 @@
 const initShader=`
 struct Params { n:u32, bits:u32, time:f32, chop:f32 }
 @group(0) @binding(0) var<storage,read> seed:array<vec4f>;
-@group(0) @binding(1) var<storage,read_write> out:array<vec2f>;
+@group(0) @binding(1) var<storage,read_write> outputField:array<vec2f>;
 @group(0) @binding(2) var<uniform> p:Params;
 fn rev(x:u32)->u32 { return reverseBits(x) >> (32u-p.bits); }
 @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) id:vec3u){
@@ -12,8 +12,8 @@ fn rev(x:u32)->u32 { return reverseBits(x) >> (32u-p.bits); }
  let phase=sqrt(9.81*k)*p.time;let c=cos(phase);let s=sin(phase);
  let z=vec2f((a.x+b.x)*c-(a.y+b.y)*s,(a.x-b.x)*s+(a.y-b.y)*c);
  let q=rev(y)*n+rev(x);
- out[q]=z;out[nn+q]=vec2f(0.0);out[2u*nn+q]=vec2f(0.0);
- if(k>0.0){let d=vec2f(z.y,-z.x)*p.chop/k;out[nn+q]=d*a.z;out[2u*nn+q]=d*a.w;}
+ outputField[q]=z;outputField[nn+q]=vec2f(0.0);outputField[2u*nn+q]=vec2f(0.0);
+ if(k>0.0){let d=vec2f(z.y,-z.x)*p.chop/k;outputField[nn+q]=d*a.z;outputField[2u*nn+q]=d*a.w;}
 }`;
 const fftShader=`
 struct Stage { n:u32, span:u32, axis:u32, unused:u32 }
@@ -23,13 +23,13 @@ struct Stage { n:u32, span:u32, axis:u32, unused:u32 }
 @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) id:vec3u){
  let n=p.n;let nn=n*n;let i=id.x;if(i>=3u*nn){return;}
  let layer=i/nn;let q=i%nn;let x=q%n;let y=q/n;
- let pos=select(y,x,p.axis==0u);let fixed=select(x,y,p.axis==0u);
- let half=p.span/2u;let j=pos%half;let base=(pos/p.span)*p.span+j;
- let a=select(base*n+fixed,fixed*n+base,p.axis==0u)+layer*nn;
- let b=select((base+half)*n+fixed,fixed*n+base+half,p.axis==0u)+layer*nn;
+ let pos=select(y,x,p.axis==0u);let otherCoord=select(x,y,p.axis==0u);
+ let halfSpan=p.span/2u;let j=pos%halfSpan;let base=(pos/p.span)*p.span+j;
+ let a=select(base*n+otherCoord,otherCoord*n+base,p.axis==0u)+layer*nn;
+ let b=select((base+halfSpan)*n+otherCoord,otherCoord*n+base+halfSpan,p.axis==0u)+layer*nn;
  let angle=6.28318530718*f32(j)/f32(p.span);let w=vec2f(cos(angle),sin(angle));let z=src[b];
  let v=vec2f(z.x*w.x-z.y*w.y,z.x*w.y+z.y*w.x);
- dst[i]=select(src[a]+v,src[a]-v,(pos%p.span)>=half);
+ dst[i]=select(src[a]+v,src[a]-v,(pos%p.span)>=halfSpan);
 }`;
 export function decodeWave(data,n){
  const nn=n*n,arrays=[new Float64Array(nn),new Float64Array(nn),new Float64Array(nn)];
