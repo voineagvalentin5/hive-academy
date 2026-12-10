@@ -1,0 +1,23 @@
+/* Earth Atlas · topic chooser (always) and Hive Astra embed mode (?embed=astra). Added with the Hive Astra "Learn more about Earth" dive. */
+.ea-topics{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 2px}
+.ea-topics[hidden]{display:none}
+.ea-topics__h{font:700 11px/1 var(--head);letter-spacing:.14em;text-transform:uppercase;color:var(--gold2,#e0a526);margin-right:2px}
+.ea-topics .ea-chip[aria-pressed="true"]{background:linear-gradient(180deg,#e2b768,#c99a4b);color:#16130d;border-color:transparent}
+.ea-topics__note{flex-basis:100%;margin:0;font-size:13px;color:#d6d1c8;min-height:1.2em}
+.ea-back{display:none;margin-right:6px}
+html.ea-embed .ea-back,html.ea-from .ea-back{display:inline-flex}
+html.ea-embed .bc,html.ea-embed .hive-depth,html.ea-embed .pagehead,html.ea-embed .foot,html.ea-embed .skip,html.ea-embed .ea-preview,html.ea-embed #feedback-fab,html.ea-embed [id^="feedback"]{display:none!important}
+html.ea-embed body{background:#05060b}
+html.ea-embed .ea.wrap{max-width:none;padding:10px 12px 0;gap:12px;grid-template-columns:minmax(0,1fr) minmax(300px,340px)}
+html.ea-embed .ea-stage{height:calc(100vh - 210px);height:calc(100dvh - 210px);min-height:300px}
+html.ea-embed .ea-side{max-height:calc(100dvh - 20px);top:10px;overflow:auto}
+html.ea-embed .ea-credits{padding:6px 14px 0;font-size:12px}
+@media (max-width:980px){
+  html.ea-embed .ea.wrap{grid-template-columns:1fr;padding:8px 8px 0}
+  html.ea-embed .ea-stage{height:52dvh;min-height:260px}
+  html.ea-embed .ea-side{position:static;max-height:none}
+  .ea-topics{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px;scroll-snap-type:x proximity}
+  .ea-topics .ea-chip,.ea-topics .ea-back{flex:none;scroll-snap-align:start}
+  .ea-topics__h{display:none}
+  .ea-topics__note{flex:none;white-space:nowrap}
+}

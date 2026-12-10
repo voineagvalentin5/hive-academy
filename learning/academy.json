@@ -4037,5 +4037,123 @@
     "url": "https://www.pnas.org/doi/10.1073/pnas.44.7.671"
    }
   ]
+ },
+ {
+  "id": "earth-atlas",
+  "title": "Earth Atlas",
+  "url": "/science/earth/",
+  "subject": "Science",
+  "vocabulary": [
+   "layer",
+   "tectonic plate",
+   "earthquake",
+   "volcano",
+   "atmosphere",
+   "data"
+  ],
+  "levels": [
+   {
+    "title": "One Earth, many layers",
+    "explanation": "The Earth Atlas is one globe you can dress in different layers, like putting on and taking off clothes. One layer shows the land and sea from space. Others show the air, the stars, rivers, and the places where the ground shakes.",
+    "example": "Switch on Rivers & lakes and the long blue lines of the Amazon and the Nile appear.",
+    "words": [
+     [
+      "layer",
+      "one kind of information you can switch on or off"
+     ],
+     [
+      "globe",
+      "a round model of the Earth"
+     ]
+    ],
+    "quest": "Turn on the Rivers & lakes layer and find the Nile.",
+    "answer": "In northeast Africa, flowing north to the Mediterranean Sea."
+   },
+   {
+    "title": "Day, night and the stars",
+    "explanation": "The Sun can only light half of the Earth at a time. When you move the time slider, the bright day side and the dark night side slide around the globe, and city lights twinkle on the night side. The real stars turn in the sky too.",
+    "example": "At 12:00 UTC it is midday near London and midnight on the other side of the world, over the Pacific Ocean.",
+    "words": [
+     [
+      "night side",
+      "the half of Earth facing away from the Sun"
+     ],
+     [
+      "UTC",
+      "a world clock everyone can share"
+     ]
+    ],
+    "quest": "Press Play and watch. Which way does the night side move?",
+    "answer": "From east to west, because the Earth spins toward the east."
+   },
+   {
+    "title": "A cracked shell",
+    "explanation": "Earth's hard outer shell is broken into giant pieces called tectonic plates. They move a few centimetres a year. Where plates push, pull or slide past each other, most earthquakes and volcanoes happen.",
+    "example": "Japan sits where several plates meet, so it has many earthquakes and volcanoes, like Mount Fuji.",
+    "words": [
+     [
+      "tectonic plate",
+      "a giant moving piece of Earth's outer shell"
+     ],
+     [
+      "boundary",
+      "the edge where two plates meet"
+     ]
+    ],
+    "quest": "Turn on plate boundaries and earthquakes. Where do most dots sit?",
+    "answer": "Along the plate boundaries, especially around the Pacific Ocean (the Ring of Fire)."
+   },
+   {
+    "title": "Reading the map like a scientist",
+    "explanation": "Every layer has a badge. Observed means real measurements, with a source and a date. Analytical means calculated from a physics formula. Numerical means a computer simulation. Schematic means a simplified teaching drawing. Scientists always check which kind of information they are looking at.",
+    "example": "The earthquake dots are Observed: each one is a real event recorded by the U.S. Geological Survey. The wind arrows are Schematic: a sketch of the average pattern, not today's winds.",
+    "words": [
+     [
+      "observed",
+      "measured in the real world"
+     ],
+     [
+      "schematic",
+      "a simplified drawing that explains an idea"
+     ]
+    ],
+    "quest": "Find a layer with a Schematic badge. What does it show?",
+    "answer": "Global winds & pressure belts: the trade winds, westerlies and polar easterlies."
+   },
+   {
+    "title": "Measuring plates and quakes",
+    "explanation": "Tap a plate boundary to read its relative speed in millimetres per year. Earthquake dots are sized by magnitude and coloured by depth: shallow quakes are red, deeper ones yellow, and the deepest, down to about 700 km, are blue. Deep quakes happen where an old ocean plate dives into the mantle.",
+    "example": "In Bird's model the Mid-Atlantic Ridge opens at about 10 to 35 mm a year, while the East Pacific Rise between the Pacific and Nazca plates spreads at more than 120 mm a year.",
+    "words": [
+     [
+      "magnitude",
+      "a number for how much energy an earthquake releases"
+     ],
+     [
+      "subduction",
+      "one plate diving beneath another"
+     ]
+    ],
+    "quest": "Tap two different boundaries and compare their speeds. Which type moves faster?",
+    "answer": "Spreading ridges in the Pacific are among the fastest; the Mid-Atlantic Ridge and most continental boundaries are slower."
+   },
+   {
+    "title": "Models, data and honest maps",
+    "explanation": "The Earth Atlas mixes datasets with different ages and methods: a 2003 plate model compiled from many observations, a dated snapshot of earthquakes, a physics model of sunlight in clear air, and a schematic of the global winds. A good researcher asks where each layer comes from, what it leaves out, and whether it is up to date before drawing conclusions.",
+    "example": "About 95% of shallow M6.5+ significant earthquakes since 1990 in the snapshot lie within 300 km of a plate boundary in Bird's 2003 model, but the boundaries are generalised and some quakes happen inside plates.",
+    "words": [
+     [
+      "dataset",
+      "an organised collection of measurements"
+     ],
+     [
+      "provenance",
+      "where data came from and how it was made"
+     ]
+    ],
+    "quest": "Open the sources list. Which layer is oldest, and which is a snapshot that will go out of date?",
+    "answer": "The star catalogue (1991) is oldest; the earthquake list is a snapshot dated 9 December 2026."
+   }
+  ]
  }
 ]

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="googlebot" content="noindex, nofollow">
+<title>Earth Atlas · Science · Hive Academy</title>
+<meta name="description" content="One interactive Earth with layers you can switch on: NASA imagery, a physically based atmosphere, real stars, plate boundaries, earthquakes, volcanoes, rivers and a schematic wind map. Every layer says whether it is observed data, a model or a sketch.">
+<meta name="theme-color" content="#111216">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/montserrat-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="/tour/vendor/build/three.module.js">
+<link rel="modulepreload" href="/tour/vendor/build/three.core.js">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="app.css">
+<script src="embed.js"></script>
+<link rel="modulepreload" href="main.js">
+<script type="importmap">{"imports":{"three":"/tour/vendor/build/three.module.js"}}</script>
+<link rel="stylesheet" href="/learning/depth.css"><script src="/learning/depth.js" defer></script></head>
+<body>
+<a class="skip" href="#content">Skip to the Earth Atlas</a>
+<nav class="bc bc--deep" aria-label="Breadcrumb">
+  <div class="bc__in">
+    <ol class="bc__list">
+      <li class="bc__item bc__item--home"><a href="https://codex-hive.com" aria-label="Codex Hive Labs, codex-hive.com"><picture><source type="image/webp" srcset="/chl-assets/codex-hive-mark-1x.webp 1x, /chl-assets/codex-hive-mark-2x.webp 2x, /chl-assets/codex-hive-mark-3x.webp 3x"><img src="/chl-assets/codex-hive-mark-1x.png" srcset="/chl-assets/codex-hive-mark-1x.png 1x, /chl-assets/codex-hive-mark-2x.png 2x, /chl-assets/codex-hive-mark-3x.png 3x" width="26" height="32" alt="" decoding="async"></picture><span class="bc__t">Codex Hive <span class="bc__labs">Labs</span></span></a></li>
+      <li class="bc__item bc__item--academy"><a href="/" aria-label="Hive Academy"><span class="bc__t">Hive Academy</span><span class="bc__dots" aria-hidden="true">…</span></a></li>
+      <li class="bc__item bc__item--module"><a href="/science/">Science</a></li>
+      <li class="bc__item bc__item--extra"><span class="cur" aria-current="page">Earth Atlas</span></li>
+    </ol>
+    <span class="bc__badge">Preview</span>
+  </div>
+</nav>
+
+<section class="hive-depth" id="hive-depth" data-lesson="earth-atlas" aria-label="Learning depth"><p class="hd-kicker">HIVE ACADEMY · UNIVERSAL LEARNING</p><p>Loading six learning depths. <a href="/learning/">Explore all guides.</a></p></section><div id="hive-original-lesson"></div><main id="content">
+  <header class="pagehead wrap">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Science · Earth Atlas <span class="ea-preview">Early preview</span></p>
+    <h1>One Earth. <span class="gold">Every layer.</span></h1>
+    <p class="lede">Rocks, air, water and sky on a single globe. Switch layers on and off, scrub through time, and tap anywhere to see what is there and where the data comes from.</p>
+    <p class="ea-modes" aria-label="What the data badges mean"><span class="ea-mode ea-mode--observed">Observed</span> real measurements, with source and date · <span class="ea-mode ea-mode--analytical">Analytical</span> computed from physics · <span class="ea-mode ea-mode--numerical">Numerical</span> simulated · <span class="ea-mode ea-mode--schematic">Schematic</span> a teaching sketch</p>
+  </header>
+
+  <div class="ea wrap" id="ea">
+    <div class="ea-main">
+      <div class="ea-stage" id="ea-stage">
+        <canvas id="ea-canvas" tabindex="0" aria-label="Interactive Earth. Drag to turn, scroll or pinch to zoom, arrow keys to turn, plus and minus to zoom. Click or tap to inspect a place."></canvas>
+        <div class="ea-labels" id="ea-labels" aria-hidden="true"></div>
+        <p class="ea-boot" id="ea-boot">Loading the globe…</p>
+        <div class="ea-ctrl" role="group" aria-label="View controls">
+          <button type="button" class="ea-iconbtn" id="ea-zin" aria-label="Zoom in">+</button>
+          <button type="button" class="ea-iconbtn" id="ea-zout" aria-label="Zoom out">−</button>
+          <button type="button" class="ea-iconbtn" id="ea-reset" aria-label="Reset view">⟲</button>
+        </div>
+        <button type="button" class="ea-btn ea-btn--gold ea-vr" id="ea-vr" hidden>Enter VR</button>
+      </div>
+      <div class="ea-time" role="group" aria-label="Time">
+        <button type="button" class="ea-btn" id="ea-play" aria-pressed="false">Play</button>
+        <label class="ea-field"><span>Speed</span><select id="ea-rate"><option value="60">1 minute / s</option><option value="3600" selected>1 hour / s</option><option value="86400">1 day / s</option><option value="604800">1 week / s</option></select></label>
+        <label class="ea-field"><span>Date (UTC)</span><input type="date" id="ea-date" min="1990-01-01" max="2030-12-31"></label>
+        <label class="ea-field ea-field--grow"><span>Time of day <output id="ea-hour-out"></output></span><input type="range" id="ea-hour" min="0" max="23.99" step="0.05" aria-label="Time of day, UTC"></label>
+        <button type="button" class="ea-btn ea-btn--ghost" id="ea-now">Now</button>
+        <p class="ea-sunread" id="ea-sunread" aria-live="polite"></p>
+      </div>
+      <nav class="ea-regions" id="ea-regions" aria-label="Fly to a region"><span class="ea-regions__h">Fly to</span></nav>
+    </div>
+    <aside class="ea-side">
+      <section class="ea-panel" aria-labelledby="ea-layers-h"><h2 id="ea-layers-h" class="ea-panel__h">Layers</h2><div id="ea-layers"></div></section>
+      <section class="ea-panel ea-panel--insp" aria-labelledby="ea-insp-h"><h2 id="ea-insp-h" class="ea-panel__h">Inspector</h2><div id="ea-inspector" aria-live="polite"></div></section>
+    </aside>
+  </div>
+  <p class="wrap ea-credits" id="ea-credits"></p>
+
+  <section class="wrap ea-about" aria-labelledby="ea-about-h">
+    <h2 id="ea-about-h">About the Earth Atlas</h2>
+    <p>Each layer is its own small program that plugs into one shared globe, camera, clock and inspector, and it only downloads when you switch it on. Every layer carries a badge that says what kind of information it is, so a drawing is never mistaken for a measurement. The time slider moves the Sun, day and night and the stars together; earthquakes can follow it too.</p>
+    <details class="ea-sources" open>
+      <summary>Sources, dates and licences</summary>
+      <ul>
+        <li><b>Blue Marble &amp; night lights</b> (observed): NASA Visible Earth / Earth Observatory Blue Marble composite (day) and Black Marble 2016 by Joshua Stevens using Suomi NPP VIIRS data from Miguel Román, NASA GSFC (night). Public domain; use does not imply NASA endorsement.</li>
+        <li><b>Atmosphere &amp; sunlight</b> (analytical): original Codex Hive Labs single-scattering shaders (Rayleigh and Mie scattering, coefficients from Bruneton &amp; Neyret 2008). A physics model of clear air, not real clouds or haze.</li>
+        <li><b>Real stars</b> (observed): Yale Bright Star Catalogue, 5th revised edition (Hoffleit &amp; Warren 1991), NASA ADC / CDS VizieR V/50. 9,096 stars, J2000 positions; turned with Greenwich sidereal time.</li>
+        <li><b>Tectonic plate boundaries</b> (observed, compiled dataset): Bird, P. (2003), An updated digital model of plate boundaries, <i>Geochemistry, Geophysics, Geosystems</i> 4(3):1027, doi:10.1029/2001GC000252 (PB2002). GeoJSON conversion by Hugo Ahlenius, Nordpil, github.com/fraxen/tectonicplates. Open Data Commons Attribution License (ODC-BY 1.0). Relative velocities are model values from the same work.</li>
+        <li><b>Significant earthquakes</b> (observed): U.S. Geological Survey, ANSS Comprehensive Earthquake Catalog (ComCat), events with significance 600 or more from 1 January 1990. Snapshot taken 9 December 2026; it does not update by itself. Public domain.</li>
+        <li><b>Volcanoes</b> (observed): NOAA National Centers for Environmental Information, Global Volcano Location Database (doi:10.7289/V5TB14V7), via the NCEI Hazard Service, snapshot 9 December 2026. Public domain.</li>
+        <li><b>Rivers &amp; lakes</b> (observed): Made with Natural Earth, 1:50m rivers + lake centerlines and lakes + reservoirs (v5). Public domain. Simplified for the web.</li>
+        <li><b>Surface ocean currents</b> (schematic): hand-drawn approximate paths of 22 major currents from the Codex Hive Labs Ocean Dynamics Atlas, after standard textbook maps. Not measured velocities.</li>
+        <li><b>Thermohaline overturning</b> (numerical): the Ocean Dynamics Atlas V11 four-box heat-and-salt model (after Stommel 1961, <i>Tellus</i> 13:224), run live in your browser with conserved heat and salt budgets. The conveyor-belt path is a schematic placement after Broecker (1991). A teaching model, not a climate prediction.</li>
+        <li><b>Ocean waves &amp; sun glint</b> (numerical): the Ocean Dynamics Atlas FFT wave engine (V6 spectral waves, V10 WebGPU FFT with a CPU fallback), after Tessendorf (2001); glint width from the Cox &amp; Munk (1954) wind–slope law. Wave pattern drawn far larger than real waves so it can be seen from space.</li>
+        <li><b>Observed surface currents</b> (observed): OSCAR surface currents from ESR / NASA (Bonjean &amp; Lagerloef 2002), averaged over 130 five-day fields from 2008 to 2017 on a 1° grid, via NOAA PIFSC OceanWatch ERDDAP. Free to use and redistribute. Baked into the page's own files; nothing is fetched from NOAA while you use it.</li>
+        <li><b>Seafloor depth</b> (observed): NOAA NCEI ETOPO 2022 Global Relief Model (doi:10.25921/fd45-gt74), sampled every 0.5°. Public domain.</li>
+        <li><b>VR ocean lab</b>: the Ocean Dynamics Atlas V12 observation stations (six depths, reference temperature, pressure and light; scenery is conceptual) plus the V11 conveyor and wave controls, inside the WebXR view.</li>
+        <li><b>Global winds &amp; pressure belts</b> (schematic): a Codex Hive Labs drawing of the classic three-cell model. No weather data.</li>
+        <li><b>Grid</b> (analytical): computed latitude and longitude, tropics and polar circles from the 23.44° axial tilt.</li>
+      </ul>
+      <p>Everything is stored with this page. The atlas makes no requests to other websites, sets no cookies and loads no trackers.</p>
+    </details>
+  </section>
+  <p id="stats" class="sr-only">3D stats pending.</p>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__inner">
+    <div class="foot__brand">
+      <img src="/assets/brand/academy-wordmark-dark-360.webp" width="240" height="35" alt="Hive Academy, a Codex Hive division">
+    </div>
+    <p>© 2026 Codex Hive Labs LLC · <a href="https://codex-hive.com">codex-hive.com</a></p>
+  </div>
+</footer>
+<script type="module" src="main.js"></script>
+<script src="/feedback.js" defer></script>
+</body>
+</html>
