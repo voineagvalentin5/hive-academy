@@ -47,6 +47,7 @@ const assert=require('node:assert/strict');
  assert.equal(await page.locator('#basin-iterations').textContent(),'0');
  await page.waitForFunction(()=>document.querySelector('#wave-grid').textContent.includes('×'));
  await page.locator('#wave-play').click();
+ await page.locator('#wave-canvas').scrollIntoViewIfNeeded();
  await page.waitForFunction(()=>parseFloat(document.querySelector('#wave-time').textContent)>0);
  await page.locator('#wave-play').click();
  await page.locator('[data-vort-preset="inviscid"]').click();
