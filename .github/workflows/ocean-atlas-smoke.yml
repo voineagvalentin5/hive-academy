@@ -20,6 +20,7 @@ jobs:
       - name: Numerical physics regression
         run: |
           node science/oceans/tests/physics.mjs
+          node science/oceans/tests/predict-fixture.mjs
           node science/oceans/tests/wave-gpu-emulation.mjs
       - name: Install browser test tools outside site tree
         run: |
