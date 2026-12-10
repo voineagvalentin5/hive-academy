@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {streamlineSet,relativeVorticity} from './streamline-model.mjs';
 // Separate scientific context overlay. Static streamlines show direction geometry, not transport time.
 export function flowFieldVisual(R,ll,small){
- const group=new THREE.Group();let mesh=null,field=null,grid=null,paths=0,mode='speed';
+ const group=new THREE.Group();let mesh=null,field=null,grid=null,paths=0,mode='speed',showPaths=true,showField=true;
  const cold=new THREE.Color(0x237dba),mid=new THREE.Color(0x64cdd7),fast=new THREE.Color(0xffc76e),neg=new THREE.Color(0x548fe9),pos=new THREE.Color(0xea8f64),neutral=new THREE.Color(0x385771),col=new THREE.Color();
  function speedColor(v){return v<.45?col.copy(cold).lerp(mid,v/.45):col.copy(mid).lerp(fast,Math.min(1,(v-.45)/.75))}
  function clear(o){if(o){group.remove(o);o.geometry.dispose();o.material.dispose()}}
@@ -19,7 +19,7 @@ export function flowFieldVisual(R,ll,small){
     if(i<p.length-1){const a=start+3*i,b=a+3;index.push(a,b,a+1,a+1,b,b+1,a+1,b+1,a+2,a+2,b+1,b+2)}
    }
   }
-  mesh=make(coords,colors,alpha,index);mesh.renderOrder=2;group.add(mesh);rebuildField();
+  mesh=make(coords,colors,alpha,index);mesh.renderOrder=2;mesh.visible=showPaths;group.add(mesh);rebuildField();
  }
  function rebuildField(){clear(field);field=null;if(!grid||mode==='none')return;const g=grid,coords=[],colors=[],alpha=[],index=[],stride=Math.max(1,Math.ceil(Math.max(g.nx,g.ny)/360));
   // Subdivide each supported grid tile; all four native corners of each sampled subcell must be valid.
@@ -33,7 +33,7 @@ export function flowFieldVisual(R,ll,small){
    for(let y=0;y<=nv;y++)for(let x=0;x<=nu;x++){const u=x/nu,v=y/nv,p=ll(lat0+(lat1-lat0)*v,lon0+(lon1-lon0)*u,R+.004),value=(1-v)*((1-u)*values[0]+u*values[1])+v*((1-u)*values[2]+u*values[3]),c=mode==='vorticity'?col.copy(neutral).lerp(value<0?neg:pos,Math.min(1,Math.abs(value)/.00002)):speedColor(value);coords.push(p.x,p.y,p.z);colors.push(c.r,c.g,c.b);alpha.push(mode==='vorticity'?.15+.45*Math.min(1,Math.abs(value)/.00002):.10+.26*Math.min(1,value/1.2));
     if(y<nv&&x<nu){const a=start+y*(nu+1)+x,b=a+nu+1;index.push(a,a+1,b,a+1,b+1,b)}
    }
-  }field=make(coords,colors,alpha,index);field.renderOrder=1;group.add(field);
+  }field=make(coords,colors,alpha,index);field.renderOrder=1;field.visible=showField;group.add(field);
  }
- return {group,install,setMode(v){if(v!==mode&&['none','speed','vorticity'].includes(v)){mode=v;rebuildField()}},show(visible){group.visible=visible},stats:()=>({paths,field:mode,fieldTriangles:(field?.geometry.index.count||0)/3})};
+ return {group,install,setMode(v){if(v!==mode&&['none','speed','vorticity'].includes(v)){mode=v;rebuildField()}},show(visible,streamlines=true){group.visible=visible;showPaths=streamlines;showField=visible;if(mesh)mesh.visible=showPaths;if(field)field.visible=showField},stats:()=>({paths,streamlinesVisible:!!mesh?.visible&&group.visible,fieldVisible:!!field?.visible&&group.visible,field:mode,fieldTriangles:(field?.geometry.index.count||0)/3})};
 }
