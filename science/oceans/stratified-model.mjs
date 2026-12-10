@@ -1,0 +1,56 @@
+import {momentumModel,GRAVITY,RHO} from './momentum-model.mjs';
+import {density} from './thermohaline-model.mjs';
+// Linear Boussinesq two-layer shallow water with a fixed reference density jump.
+// Moving interface, separate layer momenta and conservative passive tracer inventories.
+export function stratifiedOcean(grid,options={}){
+ const {jump=2,rotation=1,wind=.06,dragDays=5,shearDays=10,mixDays=180,initial='internal',amplitude=1}=options;
+ if(![jump,rotation,wind,dragDays,shearDays,mixDays,amplitude].every(Number.isFinite)||jump<=0||jump>10||rotation<0||rotation>2||Math.abs(wind)>1||dragDays<0||dragDays>100||shearDays<0||mixDays<0||amplitude<0||amplitude>5||!['internal','surface','rest','uniform'].includes(initial))throw Error('invalid stratified parameters');
+ const N=grid.cells.length,E=grid.edges.length,gp=GRAVITY*jump/RHO,area=Float64Array.from(grid.cells,c=>c.wet?c.area:0),A=area.reduce((s,x)=>s+x,0);
+ const H=[Float64Array.from(grid.cells,c=>c.wet?c.upper:0),Float64Array.from(grid.cells,c=>c.wet?c.deep:0)];
+ const layers=H.map((h,l)=>momentumModel({...grid,cells:grid.cells.map((c,i)=>({...c,H:h[i]}))},{rotation,windEast:l?0:wind,windNorth:0,dragDays:l?dragDays:0}));
+ const section=layers.map(m=>m.section),mass=layers.map(m=>m.mass),state0=Array.from({length:8},(_,i)=>new Float64Array(i===2||i===3?E:N));
+ let state=state0,seconds=0,steps=0,lastDt=0,lastCFL=0,work=0,loss=0;
+ for(let i=0;i<N;i++)if(area[i]){
+ const c=grid.cells[i],p=amplitude*Math.exp(-((c.i/Math.max(1,grid.nx-1)-.42)**2+(c.j/Math.max(1,grid.ny-1)-.5)**2)/.025);
+ if(initial==='internal'){state[0][i]=-p;state[1][i]=p}else if(initial==='surface')state[0][i]=p;
+ for(let l=0;l<2;l++){const h=H[l][i]+state[l][i],T=initial==='uniform'?10:l?4:25-20*Math.abs(c.lat)/90,S=initial==='uniform'?35:l?35:34.8;state[4+l][i]=h*T;state[6+l][i]=h*S}
+ }
+ const V0=H.map((h,l)=>h.reduce((s,x,i)=>s+area[i]*(x+state[l][i]),0)),V=V0[0]+V0[1],sum=a=>a.reduce((s,x,i)=>s+area[i]*x,0);
+ const heat0=(sum(state[4])+sum(state[5]))/V,salt0=(sum(state[6])+sum(state[7]))/V;
+ const shear=shearDays?1/(shearDays*86400):0,mix=mixDays?1/(mixDays*86400):0;
+ const dtBound=Math.min(...layers.map(m=>m.stableDt))*.5;
+ function fields(s){const h=[new Float64Array(N),new Float64Array(N)],T=h.map(a=>a.slice()),S=h.map(a=>a.slice()),rho=h.map(a=>a.slice());
+ for(let l=0;l<2;l++)for(let i=0;i<N;i++)if(area[i]){const d=H[l][i]+s[l][i];if(!Number.isFinite(d)||Math.abs(s[l][i])>.15*H[l][i])throw Error('linear layer thickness limit');h[l][i]=d;T[l][i]=s[4+l][i]/d;S[l][i]=s[6+l][i]/d;if(!Number.isFinite(T[l][i])||!Number.isFinite(S[l][i])||T[l][i]<-5||T[l][i]>45||S[l][i]<=0||S[l][i]>=50)throw Error('tracer range exceeded');rho[l][i]=density(T[l][i],S[l][i])}
+ return {h,T,S,rho}}
+ function energy(s){let e=0;for(let i=0;i<N;i++)e+=.5*area[i]*(GRAVITY*(s[0][i]+s[1][i])**2+gp*s[1][i]**2);for(let l=0;l<2;l++)for(let k=0;k<E;k++)e+=.5*mass[l][k]*s[2+l][k]**2;return e/A}
+ const energy0=energy(state);fields(state);
+ function rhs(s){
+ const f=fields(s),eta=Float64Array.from(s[0],(x,i)=>x+s[1][i]),b=layers.map((m,l)=>m.tendency(eta,s[2+l])),d=[b[0].dh,b[1].dh,b[0].dv,b[1].dv,...Array.from({length:4},()=>new Float64Array(N))],out=H.map(a=>new Float64Array(N));
+ let loss=b[0].loss+b[1].loss,maxRate=0;
+ for(let k=0;k<E;k++){const e=grid.edges[k],i=e.a,j=e.b;
+ d[3][k]-=gp*(s[1][j]-s[1][i])/e.distance;
+ const kappa=shear*mass[0][k]*mass[1][k]/(mass[0][k]+mass[1][k]),du=s[2][k]-s[3][k];d[2][k]-=kappa*du/mass[0][k];d[3][k]+=kappa*du/mass[1][k];loss+=kappa*du*du/A;
+ for(let l=0;l<2;l++){const q=section[l][k]*s[2+l][k],donor=q>=0?i:j;out[l][donor]+=Math.abs(q)/(area[donor]*f.h[l][donor]);
+ for(const [offset,field] of [[4,f.T],[6,f.S]]){const flux=q*field[l][donor];d[offset+l][i]-=flux/area[i];d[offset+l][j]+=flux/area[j]}}
+ }
+ for(let i=0;i<N;i++)if(area[i]){const exchange=mix*Math.min(f.h[0][i],f.h[1][i]);for(const [offset,field] of [[4,f.T],[6,f.S]]){const flux=exchange*(field[1][i]-field[0][i]);d[offset][i]+=flux;d[offset+1][i]-=flux}for(let l=0;l<2;l++)maxRate=Math.max(maxRate,out[l][i]+exchange/f.h[l][i])}
+ return {d,work:b[0].work+b[1].work,loss,maxRate};
+ }
+ const add=(s,a,dt)=>s.map((v,j)=>Float64Array.from(v,(x,i)=>x+dt*a.d[j][i]));
+ function step(request=600){
+ if(!Number.isFinite(request)||request<=0)throw Error('invalid step');
+ const a=rhs(state);let dt=Math.min(request,dtBound,900,.2/Math.max(1e-12,a.maxRate),.2/Math.max(1e-12,shear));let next,b,c,d,rate;
+ for(let i=0;i<16;i++){b=rhs(add(state,a,dt/2));c=rhs(add(state,b,dt/2));d=rhs(add(state,c,dt));rate=Math.max(a.maxRate,b.maxRate,c.maxRate,d.maxRate);if(dt*rate>.2){dt*=.5;continue}next=state.map((v,j)=>Float64Array.from(v,(x,k)=>x+dt*(a.d[j][k]+2*b.d[j][k]+2*c.d[j][k]+d.d[j][k])/6));break}
+ if(!next)throw Error('CFL bound');fields(next);if(next[2].some(v=>!Number.isFinite(v)||Math.abs(v)>20)||next[3].some(v=>!Number.isFinite(v)||Math.abs(v)>20))throw Error('velocity limit');
+ const integrate=k=>dt*(a[k]+2*b[k]+2*c[k]+d[k])/6;work+=integrate('work');loss+=integrate('loss');state=next;seconds+=dt;steps++;lastDt=dt;lastCFL=dt*rate;return dt;
+ }
+ function diagnostics(){
+ const f=fields(state),eta=Float64Array.from(state[0],(x,i)=>x+state[1][i]),ux=H.map(a=>new Float64Array(N)),uy=H.map(a=>new Float64Array(N)),cx=new Uint16Array(N),cy=new Uint16Array(N);
+ let peakShear=0,peakSpeed=0,maxInterface=0,maxEta=0;
+ for(let k=0;k<E;k++){const e=grid.edges[k],v=e.axis===0?ux:uy,c=e.axis===0?cx:cy;for(const i of [e.a,e.b]){c[i]++;for(let l=0;l<2;l++)v[l][i]+=state[2+l][k]}peakShear=Math.max(peakShear,Math.abs(state[2][k]-state[3][k]))}
+ for(let i=0;i<N;i++){for(let l=0;l<2;l++){if(cx[i])ux[l][i]/=cx[i];if(cy[i])uy[l][i]/=cy[i];peakSpeed=Math.max(peakSpeed,Math.hypot(ux[l][i],uy[l][i]))}maxInterface=Math.max(maxInterface,Math.abs(state[1][i]));maxEta=Math.max(maxEta,Math.abs(eta[i]))}
+ const en=energy(state);
+ return {...f,eta,interface:state[1].slice(),u:state.slice(2,4).map(a=>a.slice()),ux,uy,seconds,steps,lastDt,lastCFL,dtBound,gp,peakShear,peakSpeed,maxInterface,maxEta,layerResidual:H.map((h,l)=>(sum(f.h[l])-V0[l])/V0[l]),heatResidual:(sum(state[4])+sum(state[5]))/V-heat0,saltResidual:(sum(state[6])+sum(state[7]))/V-salt0,energy:en,energy0,work,loss,energyResidual:en-energy0-work+loss};
+ }
+ return {grid,step,diagnostics};
+}
