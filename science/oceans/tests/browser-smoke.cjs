@@ -12,7 +12,7 @@ const assert=require('node:assert/strict');
  await page.waitForFunction(()=>window.__oceanStats().calls>0);
  const initial=await page.evaluate(()=>window.__oceanStats());
  assert.equal(initial.bands,25);assert(initial.tracers>0);assert.equal(initial.visual,'cinematic-earth-v1');
- await page.waitForFunction(()=>window.__oceanStats().clouds);
+ await page.waitForFunction(()=>window.__oceanStats().clouds&&window.__oceanStats().assetsReady,{},{timeout:30000});
  await page.locator('#atlas-clouds').click();assert.equal((await page.evaluate(()=>window.__oceanStats())).clouds,false);
  await page.locator('#atlas-clouds').click();assert.equal((await page.evaluate(()=>window.__oceanStats())).clouds,true);
  await page.locator('#scene').screenshot({path:'ocean-globe-overview-'+viewport.width+'.png'});
