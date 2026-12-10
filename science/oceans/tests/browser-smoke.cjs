@@ -50,7 +50,7 @@ const assert=require('node:assert/strict');
  await page.locator('#atlas-field').selectOption('vorticity');assert.equal((await page.evaluate(()=>window.__oceanStats())).data.field,'vorticity');assert(await page.locator('#vorticity-legend').isVisible());
  await page.locator('#scene').screenshot({path:'ocean-globe-vorticity-'+viewport.width+'.png'});
  await page.locator('#atlas-field').selectOption('none');assert.equal((await page.evaluate(()=>window.__oceanStats())).data.fieldTriangles,0);
- await page.locator('#atlas-streamlines').click();assert.equal(await page.locator('#atlas-streamlines').getAttribute('aria-pressed'),'false');await page.locator('#atlas-streamlines').click();await page.locator('#atlas-field').selectOption('speed');
+ await page.locator('#atlas-streamlines').click();assert.equal(await page.locator('#atlas-streamlines').getAttribute('aria-pressed'),'false');await page.locator('#atlas-field').selectOption('speed');const separate=await page.evaluate(()=>window.__oceanStats().data);assert(!separate.streamlinesVisible&&separate.fieldVisible);await page.locator('#atlas-streamlines').click();
  await page.locator('#scene').screenshot({path:'ocean-globe-velocity-'+viewport.width+'.png'});page.off('console',globeConsole);assert.deepEqual(globeShaderErrors,[]);
  await page.locator('#velocity-historical').click();
  await page.waitForFunction(()=>window.__oceanStats().data.wet===2601&&window.__oceanStats().dataMode==='velocity');
