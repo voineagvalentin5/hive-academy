@@ -2,12 +2,12 @@ import {regionalGrid} from './coupled-region.mjs';
 import {makeGrid} from './velocity-grid.mjs';
 import {activeOcean} from './active-model.mjs';
 const $=id=>document.getElementById(id),canvas=$('active-canvas'),ctx=canvas.getContext('2d'),small=matchMedia('(max-width:700px)').matches;
-let model,relief=null,origin='',data=false,playing=false,visible=true,raf=0,last=0,row=0;
+let model,configuration=null,modelOrigin='',relief=null,origin='',data=false,playing=false,visible=true,raf=0,last=0,row=0;
 const val=id=>Number($(id).value);
 function sync(){$('active-run').textContent=playing?'Pause model':'Run model';$('active-run').setAttribute('aria-pressed',String(playing));if((!playing||!visible||document.hidden)&&raf){cancelAnimationFrame(raf);raf=0}if(playing&&visible&&!document.hidden&&!raf){last=0;raf=requestAnimationFrame(tick)}}
 function reset(use=data){playing=false;sync();try{const g=regionalGrid({nx:small?18:24,ny:small?12:16,region:$('active-region').value,relief:use?relief:null});
- const next=activeOcean(g,{active:$('active-feedback').checked,nonlinear:$('active-advection').checked,jump:val('active-jump'),rotation:val('active-rotation'),wind:val('active-wind'),dragDays:val('active-drag'),shearDays:val('active-shear'),mixDays:val('active-mix'),initial:$('active-initial').value});
- model=next;data=use;row=Math.floor(g.ny/2);$('active-row').max=g.ny-1;$('active-row').value=row;$('active-row-out').textContent=row+1;
+ const opts={active:$('active-feedback').checked,nonlinear:$('active-advection').checked,jump:val('active-jump'),rotation:val('active-rotation'),wind:val('active-wind'),dragDays:val('active-drag'),shearDays:val('active-shear'),mixDays:val('active-mix'),initial:$('active-initial').value};const next=activeOcean(g,opts);
+ model=next;configuration=opts;modelOrigin=use?origin:'Synthetic teaching basin';data=use;row=Math.floor(g.ny/2);$('active-row').max=g.ny-1;$('active-row').value=row;$('active-row-out').textContent=row+1;
  $('active-source').textContent=use?'Imported relief: '+origin:'Synthetic basin · not geographic observations';$('active-import').setAttribute('aria-pressed',String(data));$('active-demo').setAttribute('aria-pressed',String(!data));$('active-status').textContent='Ready';draw()
  }catch(e){$('active-status').textContent='Cannot initialize: '+e.message}}
 function draw(){if(!model||!ctx)return;const d=model.diagnostics(),g=model.grid,w=canvas.clientWidth||700,h=canvas.clientHeight||530,dp=Math.min(devicePixelRatio||1,2);
@@ -36,5 +36,6 @@ for(const id of ['active-region','active-initial','active-feedback','active-adve
 for(const id of ['active-jump','active-rotation','active-wind','active-drag','active-shear','active-mix'])$(id).oninput=()=>{$(id+'-out').textContent=$(id).value;reset()};
 $('active-field').onchange=draw;$('active-row').oninput=()=>{row=val('active-row');$('active-row-out').textContent=row+1;draw()};
 new ResizeObserver(draw).observe(canvas);if('IntersectionObserver'in window)new IntersectionObserver(e=>{visible=e[0].isIntersecting;sync()}).observe(canvas);document.addEventListener('visibilitychange',sync);
+document.addEventListener('ocean-benchmark-capture',e=>{try{if(!model)throw Error('Active model unavailable');playing=false;sync();e.detail.accept(model.grid,model.diagnostics(),{source:data?'imported':'synthetic',origin:modelOrigin,options:configuration})}catch(err){e.detail.reject(err)}});
 window.__oceanActiveStats=()=>{const d=model.diagnostics();return {source:data?'imported':'synthetic',seconds:d.seconds,peakShear:d.peakShear,layerResidual:d.layerResidual,heatResidual:d.heatResidual,saltResidual:d.saltResidual,wet:model.grid.wet,active:d.active,nonlinear:d.nonlinear,activeWork:d.activeWork,nonlinearWork:d.nonlinearWork,peakSpeed:d.peakSpeed}};
 reset(false);
