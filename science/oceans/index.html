@@ -52,8 +52,10 @@
       <div class="globe">
         <canvas id="scene" tabindex="0" aria-label="Globe of the major ocean currents. Warm currents are orange and cold currents are blue. Drag to turn, scroll or pinch to zoom, click or tap a current."></canvas>
         <div class="labels" id="labels" aria-hidden="true"></div>
-        <p class="legend" aria-hidden="true"><span class="legend__i legend__i--warm"></span>Warm <span class="legend__i legend__i--cold"></span>Cold <span class="legend__i legend__i--deep"></span>Deep</p>
-        <p class="scale-badge">Schematic paths · direction only</p>
+        <p class="legend" id="schematic-legend" aria-hidden="true"><span class="legend__i legend__i--warm"></span>Warm <span class="legend__i legend__i--cold"></span>Cold <span class="legend__i legend__i--deep"></span>Deep</p>
+        <p class="legend" id="data-legend" hidden><span class="legend__i legend__i--cold"></span>0 m/s <span class="data-gradient"></span><span class="legend__i legend__i--warm"></span>≥1.2 m/s</p>
+        <p class="scale-badge" id="globe-scale">Schematic paths · direction only</p>
+        <p id="data-clock" class="data-clock" hidden></p>
         <p class="boot" id="boot">Loading the 3D view. If it does not appear, the text lesson further down describes every current.</p>
       </div>
       <aside id="card" class="glass" aria-live="polite">
@@ -66,6 +68,24 @@
     <aside class="graphpanel" aria-labelledby="why-title">
       <p class="eyebrow">OCEAN DYNAMICS ATLAS / 01</p>
       <h2 id="why-title">Reveal and inspect</h2>
+      <h3>Circulation source</h3>
+      <div class="atlas-controls" role="group" aria-label="Circulation source">
+        <button type="button" class="btn btn--ghost" id="schematic-mode" aria-pressed="true">Schematic</button>
+        <button type="button" class="btn btn--ghost" id="data-mode" aria-pressed="false" disabled>Velocity field</button>
+      </div>
+      <div class="atlas-controls">
+        <button type="button" class="btn btn--ghost" id="velocity-load">Load historical OSCAR</button>
+        <a id="velocity-download" href="https://coastwatch.pfeg.noaa.gov/erddap/griddap/jplOscar.html" target="_blank" rel="noopener">Download CSV</a>
+      </div>
+      <label class="atlas-label" for="velocity-file">Import a velocity snapshot (CSV)</label>
+      <input type="file" id="velocity-file" accept=".csv,text/csv">
+      <p id="velocity-status" class="atlas-note" aria-live="polite">No velocity dataset loaded. Schematic circulation is active.</p>
+      <details><summary>Velocity data and method</summary><p>ESR OSCAR legacy 1/3° five-day surface-current product via NOAA ERDDAP. The request subsamples approximately every 2° and uses one historical snapshot, not current conditions or OSCAR v2.0. Import CSV with time, latitude, longitude, u and v (m/s), optional depth, and a units row. The grid must be regular; particles follow a frozen field with bilinear interpolation and spherical midpoint integration. Missing corners stop transport; this is a coarse validity mask, not coastline-resolved hydrodynamics. Model time advances one simulated day per display second at 1×. Particles are reseeded after reaching invalid cells or exceeding their lifetime.</p><p><a href="https://coastwatch.pfeg.noaa.gov/erddap/griddap/jplOscar.html">Source metadata</a> · <a href="https://podaac.jpl.nasa.gov/dataset/OSCAR_L4_OC_FINAL_V2.0">Newer NASA OSCAR v2.0 product</a></p></details>
+      <h3>Terrain surface</h3>
+      <div class="atlas-controls"><button type="button" class="btn btn--ghost" id="atlas-terrain" aria-pressed="false" disabled>3D relief</button><a href="#relief-title">Load ETOPO below</a></div>
+      <label class="atlas-label" for="terrain-exaggeration">Vertical exaggeration <output id="terrain-exaggeration-out">100×</output></label>
+      <input id="terrain-exaggeration" type="range" min="1" max="150" step="1" value="100" disabled>
+      <p id="terrain-status" class="atlas-note" aria-live="polite">No terrain grid loaded. Relief is optional and independent of current velocities.</p>
       <div class="atlas-controls" role="group" aria-label="Circulation layers">
         <button type="button" class="btn btn--ghost hive-illuminate" data-ocean-layer="surface" aria-pressed="true">Surface</button>
         <button type="button" class="btn btn--ghost hive-illuminate" data-ocean-layer="deep" aria-pressed="false">Deep X-ray</button>
@@ -208,12 +228,12 @@
   <section class="ocean-lab wrap" aria-labelledby="relief-title">
     <div class="graphpanel">
       <p class="eyebrow">OBSERVED-DATA EXPLORER / 06</p><h2 id="relief-title">Beneath the currents: global relief</h2>
-      <p>Load a coarse point-sampled grid of NOAA NCEI's ETOPO 2022 elevation model to explore continental shelves, ocean basins and underwater relief. This is a separate measured/compiled data view, not the schematic current globe.</p>
+      <p>Load a coarse point-sampled grid of NOAA NCEI's ETOPO 2022 elevation model to explore continental shelves, ocean basins and underwater relief. The source-backed map also builds a 3D relief mesh in the main globe when complete grid cells are available. Relief is vertically exaggerated; missing cells remain empty.</p>
       <div class="atlas-controls"><button class="btn btn--ghost" type="button" id="relief-load">Load NOAA relief</button><a id="relief-download" href="https://oceanwatch.pifsc.noaa.gov/erddap/griddap/ETOPO_2022_v1_60s.html" target="_blank" rel="noopener">Download source CSV</a></div>
       <label for="relief-file" class="atlas-label">Or import the downloaded CSV</label><input type="file" id="relief-file" accept=".csv,text/csv">
       <p id="relief-status" aria-live="polite">No relief data loaded. This optional explorer requires a successful NOAA request or a valid local CSV.</p>
       <p class="atlas-note">Source: <a href="https://www.ncei.noaa.gov/products/etopo-global-relief-model">NOAA NCEI ETOPO 2022</a>, 60 arc-second ice-surface grid, sampled at approximately 2° intervals. Ice surface is not bedrock. Elevations are referenced to EGM2008; interpolation and fine-scale trench depths are not represented.</p>
-      <p class="atlas-note">For future current-field integration: <a href="https://podaac.jpl.nasa.gov/dataset/OSCAR_L4_OC_FINAL_V2.0">NASA PO.DAAC OSCAR v2.0</a> daily surface-current estimates on a 0.25° grid. Not loaded in this lesson.</p>
+      <p class="atlas-note">For a future daily-product integration: <a href="https://podaac.jpl.nasa.gov/dataset/OSCAR_L4_OC_FINAL_V2.0">NASA PO.DAAC OSCAR v2.0</a> daily surface-current estimates on a 0.25° grid. Not loaded in this lesson.</p>
     </div>
     <div class="graphpanel">
       <p class="eyebrow">ETOPO RELIEF MAP · OPTIONAL SOURCE DATA</p>
@@ -433,6 +453,7 @@
 <script type="module" src="relief-lab.mjs"></script>
 <script type="module" src="basin-lab.mjs"></script>
 <script type="module" src="wave-lab.mjs"></script>
+<script type="module" src="velocity-lab.mjs"></script>
 <script src="/feedback.js" defer></script>
 </body>
 </html>
