@@ -34,7 +34,7 @@ const CURRENTS = [
   {"id":"atlantic-sec","view":[-8,-18,4.5],"parts":[{"kind":"warm","pts":[[-10,4],[-9,-6],[-8,-17],[-8,-28],[-8,-34]]}]},
   {"id":"south-atlantic","view":[-39,-20,4.5],"parts":[{"kind":"cold","pts":[[-40,-52],[-41,-40],[-40,-25],[-39,-10],[-38,5],[-36,15]]}]},
   {"id":"north-pacific","view":[40,-170,4.7],"parts":[{"kind":"warm","pts":[[38,152],[39,167],[40,180],[42,195],[44,210],[46,225]]}]},
-  {"id":"pacific-sec","view":[-9,-150,5],"parts":[{"kind":"warm","pts":[[-7,-86],[-8,-110],[-9,-137],[-10,-160],[-10,-185],[-12,-205],[-14,-219]]}]},
+  {"id":"pacific-sec","view":[-9,-150,5],"parts":[{"kind":"warm","pts":[[-7,-86],[-8,-110],[-9,-137],[-10,-160],[-10,-185],[-12,-201],[-14,-205]]}]},
   {"id":"south-pacific","view":[-43,-150,5],"parts":[{"kind":"cold","pts":[[-44,177],[-44,195],[-43,215],[-42,240],[-41,260],[-42,280]]}]},
   {"id":"indian-sec","view":[-14,75,4.6],"parts":[{"kind":"warm","pts":[[-13,113],[-14,99],[-15,82],[-15,65],[-16,52]]}]},
   {"id":"south-indian","view":[-40,70,4.8],"parts":[{"kind":"cold","pts":[[-40,28],[-41,42],[-40,60],[-40,78],[-39,95],[-38,111]]}]},
@@ -309,6 +309,7 @@ function init3D() {
       const raw = part.pts.map(([la, lo]) => ll(la, lo, R + 0.02));
       const spine = new THREE.CatmullRomCurve3(raw, !!part.closed, 'centripetal');
       const samples = spine.getPoints(part.closed ? 240 : 160).map((p) => p.setLength(R + 0.02));
+      if(part.closed) samples.pop(); // CatmullRom closes the curve itself; avoid duplicate endpoints.
       const curve = new THREE.CatmullRomCurve3(samples, !!part.closed, 'centripetal');
       const color = COLORS[part.kind];
 
