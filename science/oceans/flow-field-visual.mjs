@@ -21,7 +21,7 @@ export function flowFieldVisual(R,ll,small){
   }
   mesh=make(coords,colors,alpha,index);mesh.renderOrder=2;group.add(mesh);rebuildField();
  }
- function rebuildField(){clear(field);field=null;if(!grid||mode==='none')return;const g=grid,coords=[],colors=[],alpha=[],index=[],stride=Math.max(1,Math.ceil(Math.max(g.nx,g.ny)/360)),cells=[];
+ function rebuildField(){clear(field);field=null;if(!grid||mode==='none')return;const g=grid,coords=[],colors=[],alpha=[],index=[],stride=Math.max(1,Math.ceil(Math.max(g.nx,g.ny)/360));
   // Subdivide each supported grid tile; all four native corners of each sampled subcell must be valid.
   // For coarsened visual fields, verify intervening native samples to prevent crossing masked gaps.
   for(let j=0;j<g.ny-1;j+=stride)for(let i=0;i<(g.periodic?g.nx:g.nx-1);i+=stride){const j1=Math.min(j+stride,g.ny-1),i1=Math.min(i+stride,g.periodic?g.nx:g.nx-1),lat0=g.lat[j],lat1=g.lat[j1],lon0=g.lon[i],lon1=i1===g.nx?g.lon[0]+360:g.lon[i1];
@@ -29,9 +29,10 @@ export function flowFieldVisual(R,ll,small){
    for(let y=j;y<=j1&&ok;y++)for(let x=i;x<=i1;x++){const k=y*g.nx+(x%g.nx);if(!g.arrays.every(a=>Number.isFinite(a[k]))){ok=false;break}}
    if(!ok)continue;
    const q=[[lat0,lon0],[lat0,lon1],[lat1,lon0],[lat1,lon1]],values=q.map(([a,b])=>mode==='vorticity'?relativeVorticity(g,a,b):Math.hypot(...g.sample(a,b)));
-   if(values.some(x=>!Number.isFinite(x)))continue;const start=coords.length/3;
-   q.forEach(([a,b],k)=>{const v=ll(a,b,R+.004),value=values[k],c=mode==='vorticity'?col.copy(neutral).lerp(value<0?neg:pos,Math.min(1,Math.abs(value)/.00002)):speedColor(value);coords.push(v.x,v.y,v.z);colors.push(c.r,c.g,c.b);alpha.push(mode==='vorticity'?.15+.45*Math.min(1,Math.abs(value)/.00002):.10+.26*Math.min(1,value/1.2))});
-   index.push(start,start+1,start+2,start+1,start+3,start+2);
+   if(values.some(x=>!Number.isFinite(x)))continue;const start=coords.length/3,nu=Math.max(1,Math.ceil((lon1-lon0)/2)),nv=Math.max(1,Math.ceil((lat1-lat0)/2));
+   for(let y=0;y<=nv;y++)for(let x=0;x<=nu;x++){const u=x/nu,v=y/nv,p=ll(lat0+(lat1-lat0)*v,lon0+(lon1-lon0)*u,R+.004),value=(1-v)*((1-u)*values[0]+u*values[1])+v*((1-u)*values[2]+u*values[3]),c=mode==='vorticity'?col.copy(neutral).lerp(value<0?neg:pos,Math.min(1,Math.abs(value)/.00002)):speedColor(value);coords.push(p.x,p.y,p.z);colors.push(c.r,c.g,c.b);alpha.push(mode==='vorticity'?.15+.45*Math.min(1,Math.abs(value)/.00002):.10+.26*Math.min(1,value/1.2));
+    if(y<nv&&x<nu){const a=start+y*(nu+1)+x,b=a+nu+1;index.push(a,a+1,b,a+1,b+1,b)}
+   }
   }field=make(coords,colors,alpha,index);field.renderOrder=1;group.add(field);
  }
  return {group,install,setMode(v){if(v!==mode&&['none','speed','vorticity'].includes(v)){mode=v;rebuildField()}},show(visible){group.visible=visible},stats:()=>({paths,field:mode,fieldTriangles:(field?.geometry.index.count||0)/3})};
