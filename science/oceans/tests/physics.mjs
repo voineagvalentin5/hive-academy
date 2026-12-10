@@ -279,6 +279,7 @@ import {spatialStudy} from '../spatial-benchmark.mjs';
 }
 
 import {requestProfiles,assembleInitial,layerMean} from '../preprocess-data.mjs';
+import {parseRelief} from '../relief-data.mjs';
 import {regionalForcing} from '../forcing-preprocess.mjs';
 {
  const relief=['latitude,longitude,z','degrees_north,degrees_east,m',...[0,20,40,60,80].flatMap(lat=>[260,280,300,320,340,0,20].map(lon=>[lat,lon,lon===320?1000:-3000].join(',')))].join('\n');
