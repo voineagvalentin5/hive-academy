@@ -9,7 +9,7 @@ import { ribbonTracer } from './flow-model.mjs';
 
 const R = 1.4;
 // Atlas state follows the Cellular Atlas pattern: selection, isolation, layer visibility and spacing.
-const atlas = { layer: 'surface', isolate: false, spacing: 0, pace: 1, paused: false, labels: false, tracers: true };
+const atlas = { layer: 'surface', isolate: false, spacing: 0, pace: 1, paused: false, labels: false, tracers: true, relief: true, cutaway: false };
 const D = Math.PI / 180;
 const COLORS = { warm: 0xff8a3d, cold: 0x57b3ff, deep: 0xa78bfa };
 // Widths are visual weights, not measured widths.
@@ -195,7 +195,7 @@ function syncAtlas() {
   $('atlas-spacing').disabled = atlas.layer === 'surface';
   $('atlas-spacing').value = String(atlas.spacing);
   $('atlas-spacing-out').textContent = atlas.spacing + '%';
-  $('atlas-status').textContent = atlas.layer === 'surface' ? 'Surface circulation · opaque Earth' : 'Subsurface X-ray · radial depth exaggerated';
+  $('atlas-status').textContent = atlas.layer === 'surface' ? 'Surface circulation · opaque Earth' : atlas.cutaway ? 'Hemisphere cutaway · illustrative radial layers' : 'Subsurface X-ray · radial depth exaggerated';
 }
 // Feathered surface-following bands instead of floating cylindrical pipes.
 function bandGeometry(curve,width,segments,closed) {
@@ -229,6 +229,7 @@ function init3D() {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
+  renderer.localClippingEnabled=true;
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 40);
@@ -243,11 +244,16 @@ function init3D() {
   const day = new THREE.TextureLoader().load(`/science/atmosphere/textures/earth-day-${small ? '1k' : '2k'}.jpg`, () => poke());
   day.colorSpace = THREE.SRGBColorSpace;
   day.anisotropy = small ? 2 : 4;
+  // Reuse the Atmosphere Atlas's existing ocean-specular texture. No new CDN.
+  const spec=new THREE.TextureLoader().load(`/science/atmosphere/textures/earth-spec-${small?'1k':'2k'}.jpg`,()=>poke(),undefined,()=>{globe.material.specularMap=null;globe.material.needsUpdate=true;poke()});
+  spec.anisotropy=small?2:4;
+  const cutPlane=new THREE.Plane(new THREE.Vector3(1,0,0),0);
   const globe = new THREE.Mesh(
     new THREE.SphereGeometry(R, small ? 48 : 72, small ? 32 : 48),
-    new THREE.MeshStandardMaterial({ map: day, roughness: 0.82, metalness: 0.02 }),
+    new THREE.MeshPhongMaterial({map:day,specularMap:spec,specular:0x587994,shininess:28}),
   );
   scene.add(globe);
+  // Cutaway removes the camera-facing half; this is an inspection convention, not physical Earth.
 
   // soft blue rim so the globe reads against the dark panel
   const rim = new THREE.Mesh(
@@ -281,6 +287,18 @@ function init3D() {
   depthShell.visible = false;
   scene.add(depthShell);
   const depthScale = () => .88 - .18 * atlas.spacing / 100;
+  const zoneGroup=new THREE.Group();scene.add(zoneGroup);
+  const zoneColors=[0x297eb1,0x254b85,0x382b68,0x211c42];
+  const zoneMeshes=zoneColors.map((color,i)=>{
+    const mesh=new THREE.Mesh(new THREE.SphereGeometry(R,48,32,0,Math.PI*2,0,Math.PI),
+      new THREE.MeshBasicMaterial({color,transparent:true,opacity:.12,depthWrite:false,wireframe:true}));
+    mesh.renderOrder=1;zoneGroup.add(mesh);return mesh;
+  });
+  function updateZones(){
+    zoneGroup.visible=atlas.cutaway && atlas.layer!=='surface';
+    const gap=1-depthScale();
+    zoneMeshes.forEach((mesh,i)=>mesh.scale.setScalar(1-gap*(i+1)/4));
+  }
   // Schematic vertical exchange markers, not actual localized upwelling measurements.
   const exchange = new THREE.Group();scene.add(exchange);
   const links=[{lat:30,lon:-150,rising:true,color:0x72caff},{lat:62,lon:-36,rising:false,color:0xa78bfa}].map(d=>{
@@ -426,6 +444,7 @@ function init3D() {
     camera.position.copy(ll(view.lat, view.lon, view.radius * portrait));
     camera.up.set(0, 1, 0);
     camera.lookAt(0, 0, 0);
+    cutPlane.normal.copy(camera.position).normalize().negate();
     sun.position.copy(camera.position).add(new THREE.Vector3(2, 3, 1));
   }
   function placeLabel() {
@@ -486,12 +505,15 @@ function init3D() {
     highlight(id) {
       const xray = atlas.layer !== 'surface';
       globe.material.transparent = xray;
-      globe.material.opacity = xray ? .27 : 1;
+      globe.material.opacity = xray ? (atlas.cutaway?.52:.27) : 1;
+      globe.material.clippingPlanes=atlas.cutaway&&xray?[cutPlane]:[];
+      globe.material.specular.setHex(atlas.relief?0x587994:0x000000);
       globe.material.depthWrite = !xray;
       if (globe.material.userData.xray !== xray) {globe.material.needsUpdate=true;globe.material.userData.xray=xray;}
       globe.renderOrder = 0;
       rim.visible = !xray;
-      depthShell.visible = xray;
+      depthShell.visible = xray&&!atlas.cutaway;
+      updateZones();
       depthShell.scale.setScalar(depthScale() / .88);
       exchange.visible=atlas.layer==='all' && (!atlas.isolate || !id || id==='conveyor');
       updateExchange();
@@ -608,6 +630,8 @@ $('atlas-isolate').addEventListener('click', () => {atlas.isolate = !atlas.isola
 $('atlas-all').addEventListener('click', () => {atlas.isolate = false;atlas.layer = 'all';atlas.spacing = 0;select(null,{camera:true});});
 $('atlas-spacing').addEventListener('input', e => {atlas.spacing = Number(e.target.value);syncAtlas();sceneApi?.highlight(current);});
 syncAtlas();
+$('atlas-cutaway')?.addEventListener('click',()=>{atlas.cutaway=!atlas.cutaway;if(atlas.cutaway&&atlas.layer==='surface')atlas.layer='all';syncAtlas();$('atlas-cutaway').setAttribute('aria-pressed',String(atlas.cutaway));sceneApi?.highlight(current)});
+$('atlas-shine')?.addEventListener('click',()=>{atlas.relief=!atlas.relief;$('atlas-shine').setAttribute('aria-pressed',String(atlas.relief));sceneApi?.highlight(current)});
 $('atlas-tracers')?.addEventListener('click',()=>{atlas.tracers=!atlas.tracers;$('atlas-tracers').setAttribute('aria-pressed',String(atlas.tracers));sceneApi?.highlight(current)});
 document.querySelectorAll('[data-ocean-region]').forEach(b=>b.addEventListener('click',()=>{atlas.isolate=false;select(null,{camera:false});sceneApi?.region(b.dataset.oceanRegion);}));
 $('atlas-pace')?.addEventListener('input',e=>{atlas.pace=Number(e.target.value);$('atlas-pace-out').textContent=atlas.pace.toFixed(1)+'×';sceneApi?.refresh()});
