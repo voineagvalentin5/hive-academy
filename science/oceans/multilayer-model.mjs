@@ -5,6 +5,7 @@ import {GRAVITY,RHO,OMEGA} from './momentum-model.mjs';
 import {density as linearDensity} from './thermohaline-model.mjs';
 import {potentialDensity,CP0,SA_REF} from './seawater-thermo.mjs';
 import {bulkMix,mixingParameters} from './vertical-mixing.mjs';
+import {referenceProfile} from './hydrostatic-reference.mjs';
 export const DEFAULT_DEPTHS=Object.freeze([0,10,30,60,100,200,350,600,1000,1500,2200,3200,4500,6000,8000,11000]);
 export function verticalGrid(grid,depths=DEFAULT_DEPTHS,{minBottom=2}={}){
  if(!Array.isArray(depths)||depths.length<3||depths.length>65||depths[0]!==0||!depths.every((z,k)=>Number.isFinite(z)&&(!k||z>depths[k-1]))||!Number.isFinite(minBottom)||minBottom<=0)throw Error('Invalid vertical grid');
@@ -22,10 +23,11 @@ export function convectiveColumn(h,T,S,eos=potentialDensity,tol=1e-10){
  const t=T.slice(),s=S.slice();for(const b of blocks)if(b.hi>b.lo)for(let k=b.lo;k<=b.hi;k++){t[k]=b.t/b.v;s[k]=b.s/b.v}
  return {T:t,S:s,merges,blocks:blocks.map(b=>[b.lo,b.hi])};
 }
-export function multilayerOcean(grid,{depths=DEFAULT_DEPTHS,minBottom=2,initialData=null,eos='linear',rotation=1,windEast=0,windNorth=0,dragDays=5,convection=true,mixing=false,mixingOptions={},forcing=null}={}){
+export function multilayerOcean(grid,{depths=DEFAULT_DEPTHS,minBottom=2,initialData=null,eos='linear',rotation=1,windEast=0,windNorth=0,dragDays=5,convection=true,mixing=false,mixingOptions={},forcing=null,pressureReference=null,referenceTracerKind=null}={}){
  const z=verticalGrid(grid,depths,{minBottom}),{L,N,E,h,face,levels,area}=z,n=L*N,m=L*E;
  if(!['linear','teos-sigma0'].includes(eos)||![rotation,windEast,windNorth,dragDays].every(Number.isFinite)||rotation<0||rotation>2||dragDays<0||Math.abs(windEast)>1||Math.abs(windNorth)>1)throw Error('Invalid multilayer options');
- const teos=eos==='teos-sigma0',density=teos?potentialDensity:linearDensity,p=mixingParameters(mixingOptions);
+ const teos=eos==='teos-sigma0',density=teos?potentialDensity:linearDensity,p=mixingParameters(mixingOptions),profile=pressureReference?referenceProfile(pressureReference):null;
+ if(teos&&profile&&referenceTracerKind!=='CT_SA_sigma0')throw Error('Require CT_SA_sigma0 reference provenance');
  if(initialData&&initialData.tracerKind!==(teos?'CT_SA':'legacy'))throw Error('Incorrect multilayer tracer convention');
  if(teos&&!initialData)throw Error('TEOS multilayer requires CT_SA initialization');
  if(initialData&&(!['T','S'].every(k=>initialData[k]?.length===n)||initialData.u?.length!==m||initialData.eta&&initialData.eta.length!==N))throw Error('Invalid multilayer initialization shape');
@@ -44,12 +46,12 @@ export function multilayerOcean(grid,{depths=DEFAULT_DEPTHS,minBottom=2,initialD
  function adjust(s){if(!convection)return 0;const f=fields(s);let count=0;for(let i=0;i<N;i++)if(area[i]){const ids=Array.from({length:levels[i]},(_,k)=>k*N+i),c=convectiveColumn(ids.map(j=>f.v[j]),ids.map(j=>f.T[j]),ids.map(j=>f.S[j]),density);count+=c.merges;if(c.merges)ids.forEach((j,k)=>{s[2][j]=f.v[j]*c.T[k];s[3][j]=f.v[j]*c.S[k]})}return count}
  function total(a){let sum=0;for(let k=0;k<L;k++)for(let i=0;i<N;i++)sum+=area[i]*a[k*N+i];return sum}
  const V0=total(fields(state).v),T0=total(state[2]),S0=total(state[3]);events+=adjust(state);
- function rhs(s,time){const f=fields(s),d=s.map(a=>new Float64Array(a.length)),div=new Float64Array(n),out=new Float64Array(n),pressure=new Float64Array(n);let heat=0,salt=0,rate=0;
+ function rhs(s,time){const f=fields(s),d=s.map(a=>new Float64Array(a.length)),div=new Float64Array(n),out=new Float64Array(n),pressure=new Float64Array(n),anomaly=new Float64Array(n);let heat=0,salt=0,rate=0;
  const atm=forcing?forcing.sample(time):[windEast,windNorth,0,0];
  // Integrate density anomaly from common z interfaces; compare at midpoint of
  // actual common wet face. Partial bottom thickness never changes shared depth.
- for(let i=0;i<N;i++)if(area[i]){let p0=(f.rho[i]-RHO)*s[0][i];for(let k=0;k<levels[i];k++){const j=k*N+i;pressure[j]=p0;p0+=(f.rho[j]-RHO)*h[j]}}
- for(let k=0;k<L;k++)for(let e=0;e<E;e++){const j=k*E+e;if(!face[j])continue;const q=grid.edges[e],a=k*N+q.a,b=k*N+q.b,depth=Math.min(h[a],h[b])*.5,pa=pressure[a]+(f.rho[a]-RHO)*depth,pb=pressure[b]+(f.rho[b]-RHO)*depth;
+ for(let i=0;i<N;i++)if(area[i]){let p0=(f.rho[i]-RHO)*s[0][i];for(let k=0;k<levels[i];k++){const j=k*N+i,top=z.depths[k],bottom=top+h[j];anomaly[j]=f.rho[j]-(profile?profile.mean(k===0?-s[0][i]:top,bottom):RHO);pressure[j]=p0;p0+=anomaly[j]*h[j]}}
+ for(let k=0;k<L;k++)for(let e=0;e<E;e++){const j=k*E+e;if(!face[j])continue;const q=grid.edges[e],a=k*N+q.a,b=k*N+q.b,depth=Math.min(h[a],h[b])*.5,pa=pressure[a]+anomaly[a]*depth,pb=pressure[b]+anomaly[b]*depth;
  d[1][j]=-GRAVITY*(s[0][q.b]-s[0][q.a]+(pb-pa)/RHO)/q.distance;
  if(k===0)d[1][j]+=atm[q.axis]/(RHO*Math.min(f.v[a],f.v[b]));
  if(k===Math.min(levels[q.a],levels[q.b])-1)d[1][j]-=drag*s[1][j];
@@ -69,6 +71,6 @@ export function multilayerOcean(grid,{depths=DEFAULT_DEPTHS,minBottom=2,initialD
  function step(request=600){if(!Number.isFinite(request)||request<=0)throw Error('Invalid step');if(forcing&&seconds>=forcing.duration-1e-8)throw Error('Forcing coverage ended');const a=rhs(state,seconds);let dt=Math.min(request,dtBound,900,forcing?forcing.duration-seconds:Infinity,.15/Math.max(a.rate,1e-12));let next,b,c,d;
  for(let tries=0;tries<16;tries++){try{b=rhs(add(state,a,dt/2),seconds+dt/2);c=rhs(add(state,b,dt/2),seconds+dt/2);d=rhs(add(state,c,dt),seconds+dt);if(dt*Math.max(a.rate,b.rate,c.rate,d.rate)>.15){dt*=.5;continue}next=state.map((v,j)=>Float64Array.from(v,(x,i)=>x+dt*(a.d[j][i]+2*b.d[j][i]+2*c.d[j][i]+d.d[j][i])/6));fields(next);if(next[1].some(x=>!Number.isFinite(x)||Math.abs(x)>20))throw Error('Velocity bound');break}catch(e){next=null;dt*=.5;if(tries===15)throw e}}
  if(!next)throw Error('Multilayer CFL bound');const count=adjust(next);fields(next);state=next;events+=count;heatInput+=dt*(a.heat+2*b.heat+2*c.heat+d.heat)/6;saltInput+=dt*(a.salt+2*b.salt+2*c.salt+d.salt)/6;seconds+=dt;steps++;lastDt=dt;return dt}
- function diagnostics(){const f=fields(state),max=a=>a.reduce((v,x)=>Math.max(v,Math.abs(x)),0);return {...f,eta:state[0].slice(),u:state[1].slice(),seconds,steps,lastDt,dtBound,L,N,E,eos,convectiveMerges:events,peakFaceSpeed:max(state[1]),maxEta:max(state[0]),volumeResidual:(total(f.v)-V0)/V0,heatResidual:(total(state[2])-T0-heatInput)/V0,saltResidual:(total(state[3])-S0-saltInput)/V0,heatInput:heatInput/V0,saltInput:saltInput/V0}}
+ function diagnostics(){const f=fields(state),max=a=>a.reduce((v,x)=>Math.max(v,Math.abs(x)),0);return {...f,eta:state[0].slice(),u:state[1].slice(),seconds,steps,lastDt,dtBound,L,N,E,eos,pressureMode:profile?'reference-anomaly':'common-z',convectiveMerges:events,peakFaceSpeed:max(state[1]),maxEta:max(state[0]),volumeResidual:(total(f.v)-V0)/V0,heatResidual:(total(state[2])-T0-heatInput)/V0,saltResidual:(total(state[3])-S0-saltInput)/V0,heatInput:heatInput/V0,saltInput:saltInput/V0}}
  return {geometry:z,step,diagnostics};
 }
