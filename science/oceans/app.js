@@ -6,10 +6,11 @@
 
 import * as THREE from 'three';
 import { ribbonTracer } from './flow-model.mjs';
+import { createDataGlobe } from './data-globe.mjs';
 
 const R = 1.4;
 // Atlas state follows the Cellular Atlas pattern: selection, isolation, layer visibility and spacing.
-const atlas = { layer: 'surface', isolate: false, spacing: 0, pace: 1, paused: false, labels: false, tracers: true, relief: true, cutaway: false };
+const atlas = { layer: 'surface', isolate: false, spacing: 0, pace: 1, paused: false, labels: false, tracers: true, relief: true, cutaway: false, mode:'schematic', terrain:false, velocityReady:false, terrainReady:false };
 const D = Math.PI / 180;
 const COLORS = { warm: 0xff8a3d, cold: 0x57b3ff, deep: 0xa78bfa };
 // Widths are visual weights, not measured widths.
@@ -141,6 +142,7 @@ function buildChips() {
 function select(id, opts = {}) {
   if (id && !ORDER.includes(id)) id = null;
   current = id;
+  if(id)atlas.mode='schematic';
   if (id === 'conveyor' && atlas.layer === 'surface') atlas.layer = 'all';
   if (id && id !== 'conveyor' && atlas.layer === 'deep') atlas.layer = 'all';
   syncAtlas();
@@ -195,7 +197,17 @@ function syncAtlas() {
   $('atlas-spacing').disabled = atlas.layer === 'surface';
   $('atlas-spacing').value = String(atlas.spacing);
   $('atlas-spacing-out').textContent = atlas.spacing + '%';
-  $('atlas-status').textContent = atlas.layer === 'surface' ? 'Surface circulation · opaque Earth' : atlas.cutaway ? 'Hemisphere cutaway · illustrative radial layers' : 'Subsurface X-ray · radial depth exaggerated';
+  const data=atlas.mode==='velocity';
+  $('data-mode').setAttribute('aria-pressed',String(data));
+  $('data-mode').disabled=!atlas.velocityReady;
+  $('schematic-mode').setAttribute('aria-pressed',String(!data));
+  $('atlas-terrain').setAttribute('aria-pressed',String(atlas.terrain&&atlas.layer==='surface'));
+  $('atlas-terrain').disabled=!atlas.terrainReady||atlas.layer!=='surface';
+  $('terrain-exaggeration').disabled=!atlas.terrainReady;
+  $('data-legend').hidden=!data;
+  $('schematic-legend').hidden=data;
+  $('data-clock').hidden=!data;
+  $('atlas-status').textContent = data ? 'Frozen velocity snapshot · numerical particle advection' : atlas.layer === 'surface' ? 'Surface circulation · opaque Earth' : atlas.cutaway ? 'Hemisphere cutaway · illustrative radial layers' : 'Subsurface X-ray · radial depth exaggerated';
 }
 // Feathered surface-following bands instead of floating cylindrical pipes.
 function bandGeometry(curve,width,segments,closed) {
@@ -253,6 +265,7 @@ function init3D() {
     new THREE.MeshPhongMaterial({map:day,specularMap:spec,specular:0x587994,shininess:28}),
   );
   scene.add(globe);
+  const dataGlobe=createDataGlobe(scene,R,ll,small);
   // Cutaway removes the camera-facing half; this is an inspection convention, not physical Earth.
 
   // soft blue rim so the globe reads against the dark panel
@@ -493,7 +506,11 @@ function init3D() {
     view.lat += (target.lat - view.lat) * k;
     const settled = Math.abs(target.radius - view.radius) < 0.01 && Math.abs(dLon) < 0.1 && Math.abs(target.lat - view.lat) < 0.1;
     if (!reduce && !atlas.paused) clock += dt * atlas.pace;
-    placeFlows(clock);
+    if(atlas.mode==='velocity'){
+      if(!reduce&&!atlas.paused&&atlas.tracers)dataGlobe.advance(dt*86400*atlas.pace);
+      const v=dataGlobe.state(),label=v.modelDays.toFixed(2)+' simulated days · '+v.active+' active tracers';
+      if($('data-clock').textContent!==label)$('data-clock').textContent=label;
+    }else placeFlows(clock);
     render();
     if (((reduce || atlas.paused) && settled) || document.hidden) { running = false; return; }
     requestAnimationFrame(loop);
@@ -503,7 +520,11 @@ function init3D() {
   }
   sceneApi = {
     highlight(id) {
-      const xray = atlas.layer !== 'surface';
+      const data=atlas.mode==='velocity';
+      const xray = atlas.layer !== 'surface'&&!data;
+      const terrain=atlas.terrain&&atlas.layer==='surface'&&atlas.terrainReady;
+      globe.visible=!terrain;
+      dataGlobe.show(data,terrain,atlas.tracers);
       globe.material.transparent = xray;
       globe.material.opacity = xray ? (atlas.cutaway?.52:.27) : 1;
       globe.material.clippingPlanes=atlas.cutaway&&xray?[cutPlane]:[];
@@ -511,15 +532,15 @@ function init3D() {
       globe.material.depthWrite = !xray;
       if (globe.material.userData.xray !== xray) {globe.material.needsUpdate=true;globe.material.userData.xray=xray;}
       globe.renderOrder = 0;
-      rim.visible = !xray;
+      rim.visible = !xray&&!terrain;
       depthShell.visible = xray&&!atlas.cutaway;
       updateZones();
       depthShell.scale.setScalar(depthScale() / .88);
-      exchange.visible=atlas.layer==='all' && (!atlas.isolate || !id || id==='conveyor');
+      exchange.visible=!data&&atlas.layer==='all' && (!atlas.isolate || !id || id==='conveyor');
       updateExchange();
       for (const cur of CURRENTS) {
         const layerOK = atlas.layer === 'surface' ? cur.id !== 'conveyor' : atlas.layer === 'deep' ? cur.id === 'conveyor' : true;
-        cur.group.visible = layerOK && (!atlas.isolate || !id || cur.id === id);
+        cur.group.visible = !data && layerOK && (!atlas.isolate || !id || cur.id === id);
       }
       for (const f of flows) {
         const deep = f.layerGroup.userData.deep;
@@ -534,6 +555,16 @@ function init3D() {
       }
       poke();
     },
+    installVelocity(grid,origin){
+      const state=dataGlobe.installVelocity(grid,origin);atlas.velocityReady=true;
+      atlas.mode='velocity';atlas.layer='surface';atlas.cutaway=false;atlas.isolate=false;atlas.tracers=true;select(null,{camera:false});
+      $('atlas-cutaway').setAttribute('aria-pressed','false');$('atlas-tracers').setAttribute('aria-pressed','true');return state;
+    },
+    installTerrain(rows,origin){
+      const state=dataGlobe.installTerrain(rows,origin);atlas.terrainReady=true;atlas.terrain=true;atlas.layer='surface';atlas.cutaway=false;atlas.isolate=false;select(null,{camera:false});
+      $('atlas-cutaway').setAttribute('aria-pressed','false');return state;
+    },
+    terrainScale(value){dataGlobe.setExaggeration(value);poke();},
     frame(id) {
       const cur = CURRENTS.find((c) => c.id === id);
       const v = cur ? cur.view : [home.lat, home.lon, home.radius];
@@ -560,6 +591,7 @@ function init3D() {
       poke();
     },
     pick(x, y) {
+      if(atlas.mode==='velocity')return;
       const rect = canvas.getBoundingClientRect();
       ndc.x = ((x - rect.left) / rect.width) * 2 - 1;
       ndc.y = -((y - rect.top) / rect.height) * 2 + 1;
@@ -612,7 +644,7 @@ function init3D() {
   placeFlows(0);
   sceneApi.highlight(null);
   poke();
-  window.__oceanStats = () => ({ calls: stats.calls, triangles: stats.triangles, current, reduce, layer:atlas.layer, paused:atlas.paused, pace:atlas.pace, labels:atlas.labels, bands:flows.length, tracers:atlas.tracers?flows.filter(f=>f.group.visible&&f.layerGroup.visible).reduce((n,f)=>n+f.n,0):0 });
+  window.__oceanStats = () => ({ calls: stats.calls, triangles: stats.triangles, current, reduce, layer:atlas.layer, paused:atlas.paused, pace:atlas.pace, labels:atlas.labels, bands:flows.length,dataMode:atlas.mode,terrainMode:atlas.terrain&&atlas.layer==='surface',data:dataGlobe.state(), tracers:atlas.tracers?flows.filter(f=>f.group.visible&&f.layerGroup.visible).reduce((n,f)=>n+f.n,0):0 });
 }
 
 function ignoreKey(el) {
@@ -622,15 +654,28 @@ function ignoreKey(el) {
 }
 buildChips();
 document.querySelectorAll('[data-ocean-layer]').forEach(b => b.addEventListener('click', () => {
+  atlas.mode='schematic';
   atlas.layer = b.dataset.oceanLayer;
   if ((atlas.layer === 'deep' && current !== 'conveyor') || (atlas.layer === 'surface' && current === 'conveyor')) select(null, {camera:false});
   syncAtlas(); sceneApi?.highlight(current);
 }));
 $('atlas-isolate').addEventListener('click', () => {atlas.isolate = !atlas.isolate;syncAtlas();sceneApi?.highlight(current);});
-$('atlas-all').addEventListener('click', () => {atlas.isolate = false;atlas.layer = 'all';atlas.spacing = 0;select(null,{camera:true});});
+$('atlas-all').addEventListener('click', () => {atlas.mode='schematic';atlas.isolate = false;atlas.layer = 'all';atlas.spacing = 0;select(null,{camera:true});});
 $('atlas-spacing').addEventListener('input', e => {atlas.spacing = Number(e.target.value);syncAtlas();sceneApi?.highlight(current);});
 syncAtlas();
-$('atlas-cutaway')?.addEventListener('click',()=>{atlas.cutaway=!atlas.cutaway;if(atlas.cutaway&&atlas.layer==='surface')atlas.layer='all';syncAtlas();$('atlas-cutaway').setAttribute('aria-pressed',String(atlas.cutaway));sceneApi?.highlight(current)});
+document.addEventListener('ocean-velocity-ready',e=>{
+  try{if(!sceneApi)throw Error('WebGL globe unavailable');e.detail.accept(sceneApi.installVelocity(e.detail.grid,e.detail.origin))}
+  catch(err){e.detail.reject(err)}
+});
+document.addEventListener('ocean-relief-ready',e=>{
+  try{if(!sceneApi)throw Error('WebGL globe unavailable');e.detail.accept(sceneApi.installTerrain(e.detail.rows,e.detail.origin))}
+  catch(err){e.detail.reject(err)}
+});
+$('data-mode').addEventListener('click',()=>{if(!atlas.velocityReady)return;atlas.mode='velocity';atlas.layer='surface';atlas.cutaway=false;atlas.isolate=false;select(null,{camera:false});$('atlas-cutaway').setAttribute('aria-pressed','false')});
+$('schematic-mode').addEventListener('click',()=>{atlas.mode='schematic';select(null,{camera:false})});
+$('atlas-terrain').addEventListener('click',()=>{atlas.terrain=!atlas.terrain;syncAtlas();sceneApi?.highlight(current)});
+$('terrain-exaggeration').addEventListener('input',e=>{const v=Number(e.target.value);$('terrain-exaggeration-out').textContent=v+'×';sceneApi?.terrainScale(v)});
+$('atlas-cutaway')?.addEventListener('click',()=>{atlas.mode='schematic';atlas.cutaway=!atlas.cutaway;if(atlas.cutaway&&atlas.layer==='surface')atlas.layer='all';syncAtlas();$('atlas-cutaway').setAttribute('aria-pressed',String(atlas.cutaway));sceneApi?.highlight(current)});
 $('atlas-shine')?.addEventListener('click',()=>{atlas.relief=!atlas.relief;$('atlas-shine').setAttribute('aria-pressed',String(atlas.relief));sceneApi?.highlight(current)});
 $('atlas-tracers')?.addEventListener('click',()=>{atlas.tracers=!atlas.tracers;$('atlas-tracers').setAttribute('aria-pressed',String(atlas.tracers));sceneApi?.highlight(current)});
 document.querySelectorAll('[data-ocean-region]').forEach(b=>b.addEventListener('click',()=>{atlas.isolate=false;select(null,{camera:false});sceneApi?.region(b.dataset.oceanRegion);}));
