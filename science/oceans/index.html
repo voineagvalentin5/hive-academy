@@ -91,9 +91,10 @@
       <input id="atlas-pace" type="range" min=".2" max="2" step=".2" value="1">
       <div class="atlas-controls" role="group" aria-label="Flow display">
         <button type="button" class="btn btn--ghost" id="atlas-pause" aria-pressed="false">Pause flow</button>
+        <button type="button" class="btn btn--ghost" id="atlas-tracers" aria-pressed="true">Particle trails</button>
         <button type="button" class="btn btn--ghost" id="atlas-labels" aria-pressed="false">Show labels</button>
       </div>
-      <p class="atlas-note">Stream widths and animation rates are illustrative. Reduce motion overrides animation rate.</p>
+      <p class="atlas-note">Stream widths, tracer lanes and animation rates are illustrative; particles follow schematic routes, not measured velocities. Reduce motion overrides animation rate.</p>
       <h3>What pushes the water?</h3>
       <p id="why">Surface currents are pushed mostly by steady winds, such as the trade winds. Earth’s spin bends them, and the continents steer them. That makes big loops called gyres. Subtropical gyres generally turn clockwise in the Northern Hemisphere and counterclockwise in the Southern Hemisphere; subpolar gyres can rotate in the opposite direction.</p>
       <p class="graphpanel__desc">Deep currents are different. Density differences, winds and mixing help drive the overturning circulation. Cold, salty water tends to be denser, but sinking depends on the surrounding water.</p>
@@ -165,6 +166,27 @@
       <p class="atlas-note">A local transport calculation, not a global current or weather forecast.</p>
     </div>
   </section>
+  <section class="ocean-lab wrap" aria-labelledby="eddy-title">
+    <div class="graphpanel">
+      <p class="eyebrow">QUANTITATIVE EXPERIMENT / 04</p>
+      <h2 id="eddy-title">Inside an ocean eddy</h2>
+      <p>Watch passive tracers follow a prescribed rotating velocity field. Eddies are rotating bodies of water that can transport heat and other properties. This laboratory illustrates kinematics, not eddy formation or turbulence.</p>
+      <div class="atlas-controls" role="group" aria-label="Eddy presets">
+        <button class="btn btn--ghost" type="button" data-eddy-preset="vortex">Pure vortex</button><button class="btn btn--ghost" type="button" data-eddy-preset="jet">Uniform jet</button><button class="btn btn--ghost" type="button" data-eddy-preset="interaction">Jet + vortex</button><button class="btn btn--ghost" type="button" data-eddy-preset="clockwise">Reverse rotation</button>
+      </div>
+      <label class="atlas-label" for="eddy-jet">Eastward jet <output id="eddy-jet-out"></output></label><input id="eddy-jet" type="range" min="0" max="5" step=".25" value="2">
+      <label class="atlas-label" for="eddy-spin">Angular rate at center <output id="eddy-spin-out"></output></label><input id="eddy-spin" type="range" min="-.08" max=".08" step=".005" value=".06">
+      <label class="atlas-label" for="eddy-radius">Gaussian radius <output id="eddy-radius-out"></output></label><input id="eddy-radius" type="range" min="20" max="90" step="5" value="60">
+      <div class="atlas-controls"><button class="btn btn--ghost" type="button" id="eddy-play" aria-pressed="false">Play</button><button class="btn btn--ghost" type="button" id="eddy-step">Single step</button><button class="btn btn--ghost" type="button" id="eddy-reset">Reset tracers</button></div>
+      <details><summary>Model and assumptions</summary><p>u = U − Ωy exp(−r²/R²), v = Ωx exp(−r²/R²). Here x and y are km, U is km/h, Ω is rad/h and R is km. Fourth-order Runge–Kutta integrates passive tracers with Δt = 0.25 h. This steady planar field is analytically divergence-free. Particles are visually reintroduced across domain edges; this is not a physically periodic solution or a Navier–Stokes solver. Colors identify instantaneous radial position, not temperature.</p></details>
+    </div>
+    <div class="graphpanel">
+      <p class="eyebrow">LAGRANGIAN TRACER VIEW</p>
+      <canvas id="eddy-canvas" aria-label="Analytic jet and vortex with particle trajectories"></canvas>
+      <div class="eddy-metrics"><div><span>Elapsed model time</span><strong id="eddy-clock">0 h</strong></div><div><span>Peak vortex-only speed</span><strong id="eddy-speed">—</strong></div><div><span>Vortex rotation</span><strong id="eddy-direction">—</strong></div></div>
+      <p class="atlas-note">Gold tracers lie inside the Gaussian radius; blue tracers outside. Arrows show local analytic velocity. This regional experiment is independent of the schematic global atlas.</p>
+    </div>
+  </section>
   <section class="sources wrap" aria-labelledby="sources-title">
     <h2 id="sources-title" class="section-title"><span class="hex" aria-hidden="true"></span>Sources</h2>
     <p>Locations, directions and temperatures are textbook-level descriptions, simplified for a classroom. The paths on the globe are hand-drawn sketches, not survey data. Stream widths and animation speeds are illustrative, not calibrated quantities. Loop times are broad educational estimates.</p>
@@ -172,6 +194,7 @@
     <ul>
       <li><a href="https://oceanservice.noaa.gov/education/tutorial_currents/welcome.html">NOAA National Ocean Service, Currents tutorial.</a> What drives surface and deep currents, gyres and the global conveyor belt.</li>
       <li><a href="https://www.noaa.gov/jetstream/ocean/circulations/jetstream-max-major-ocean-currents">NOAA JetStream, Major Ocean Currents.</a> Reference for the global schematic circulation and directions.</li>
+      <li><a href="https://www.gfdl.noaa.gov/ocean-mesoscale-eddies/">NOAA GFDL, Ocean Mesoscale Eddies.</a> Scientific context for rotating ocean currents and their role in transport.</li>
       <li><a href="https://oceanservice.noaa.gov/facts/gulfstream.html">NOAA National Ocean Service, “What is the Gulf Stream?”</a> Path and character of the Gulf Stream.</li>
       <li><a href="https://oceanservice.noaa.gov/facts/upwelling.html">NOAA National Ocean Service, “What is upwelling?”</a> Why cold, nutrient-rich water rises along some coasts.</li>
     </ul>
@@ -336,6 +359,7 @@
 <script type="module" src="app.js"></script>
 <script type="module" src="density-lab.mjs"></script>
 <script type="module" src="wind-lab.mjs"></script>
+<script type="module" src="eddy-lab.mjs"></script>
 <script src="/feedback.js" defer></script>
 </body>
 </html>
