@@ -44,3 +44,24 @@ for(let i=0;i<20;i++)forced.step();
 assert(forced.diagnostics().energy>0);assert(forced.diagnostics().residual<1e-10);
 assert.throws(()=>vorticityModel(15));assert.throws(()=>forced.step(-1));
 console.log('Vorticity conservation, Rossby dispersion, damping and forcing benchmarks passed');
+
+import {thermohalineModel,density as thermoDensity} from '../thermohaline-model.mjs';
+const closed=thermohalineModel({thermal:0,freshwater:0}),c0=closed.diagnostics();
+for(let i=0;i<4000;i++)closed.step();const c1=closed.diagnostics();
+assert(c0.q>0);assert(Math.abs(c1.heatResidual)<1e-8);assert(Math.abs(c1.saltResidual)<1e-8);
+const baseline=thermohalineModel(),fresh=thermohalineModel({freshwater:1.5});
+for(let i=0;i<2000;i++){baseline.step();fresh.step()}
+const tb=baseline.diagnostics(),tf=fresh.diagnostics();
+assert(tb.q>0);assert(tf.q<0);assert(Math.abs(tb.heatResidual)<1e-8);assert(Math.abs(tb.saltResidual)<1e-8);
+assert(Math.abs(tf.heatResidual)<1e-8);assert(Math.abs(tf.saltResidual)<1e-8);
+const uniform=thermohalineModel({thermal:0,freshwater:0,mixing:0,initialT:[10,10,10,10],initialS:[35,35,35,35]});uniform.step();
+const tu=uniform.diagnostics();assert(tu.q===0);assert(tu.T.every(x=>x===10));assert(tu.S.every(x=>x===35));
+assert(thermoDensity(5,35)>thermoDensity(20,35));assert(thermoDensity(10,36)>thermoDensity(10,34));
+const rev=thermohalineModel({thermal:0,freshwater:0,initialT:[10,10,10,10],initialS:[36,34,35,35]});assert(rev.diagnostics().q<0);
+const coarse=thermohalineModel(),fine=thermohalineModel(),refined=thermohalineModel();
+for(let i=0;i<100;i++)coarse.step(.1);
+for(let i=0;i<200;i++)fine.step(.05);
+for(let i=0;i<400;i++)refined.step(.025);
+const errC=Math.abs(coarse.diagnostics().q-refined.diagnostics().q),errF=Math.abs(fine.diagnostics().q-refined.diagnostics().q);
+assert(errF<errC);assert(errC/errF>3);assert.throws(()=>uniform.step(0));
+console.log('Thermohaline budgets and reversal passed:',{baseline:tb.q,fresh:tf.q,heatResidual:tb.heatResidual,saltResidual:tb.saltResidual,refinementRatio:errC/errF});
