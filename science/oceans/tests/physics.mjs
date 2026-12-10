@@ -217,3 +217,22 @@ import {activeOcean} from '../active-model.mjs';
  assert.throws(()=>a.step(0));
  console.log('Active stratification regression:',{hours:d.seconds/3600,speed:d.peakSpeed,heat:d.heatResidual,salt:d.saltResidual,layerResidual:d.layerResidual,referenceEnergyRelative:d.energyResidual/d.activeWork,mixingReducedGravity:[Math.max(...r0.reduced),Math.max(...r1.reduced)],refinementRatio:ec/ef});
 }
+
+import {parseBenchmark,benchmark,captureSnapshot,template as benchTemplate} from '../benchmark-model.mjs';
+{
+ const time='2024-01-01T00:00:00Z',csv=[benchTemplate,'a,'+time+',20,-60,15,1,0,20,35','b,'+time+',20,-60,500,,,4,35','a,2024-01-02T00:00:00Z,20,-60,15,1,0,,','c,'+time+',80,-60,15,1,0,,'].join('\n');
+ const rows=parseBenchmark(csv),snap={source:'synthetic',origin:'fixture',start:time,time,seconds:0,options:{},nx:1,ny:1,b:{west:-80,east:0,south:10,north:65},cells:[{wet:true,H:1200,h:[200,1000],u:[0,0],v:[1,0],T:[22,4],S:[34,35]}]};
+ const r=benchmark(snap,rows);
+ assert.equal(r.metrics.n,2);assert.equal(r.metrics.groups,2);assert.equal(r.excluded.time,1);assert.equal(r.excluded.spaceOrDepth,1);
+ assert(Math.abs(r.metrics.velocity.vectorRMSE-Math.SQRT2)<1e-12);assert.equal(r.metrics.velocity.directionMAE,90);
+ assert(Math.abs(r.metrics.velocity.skillVsZero+1)<1e-12);assert(Math.abs(r.metrics.temperature.rmse-Math.SQRT2)<1e-12);assert.equal(r.metrics.temperature.bias,1);assert.equal(r.metrics.salinity.bias,-.5);
+ assert.throws(()=>benchmark(snap,rows,{kind:'observation',source:'test',heldOut:true}));
+ const geographic={...snap,source:'imported'};assert.throws(()=>benchmark(geographic,rows,{kind:'observation',source:'test'}));
+ const paired=benchmark({...geographic,seconds:3600,time:'2024-01-01T01:00:00Z'},rows,{kind:'estimate',source:'fixture',heldOut:true,baseline:geographic});
+ assert.equal(paired.persistence.model.n,2);assert.equal(paired.persistence.baseline.velocity.vectorRMSE,paired.persistence.model.velocity.vectorRMSE);
+ assert.throws(()=>benchmark(geographic,rows,{baseline:{...geographic,seconds:1}}));assert.throws(()=>parseBenchmark(csv+'\n'+csv.split('\n')[1]));assert.throws(()=>parseBenchmark(csv.replace(',1,0,20,35',',1,,20,35')));
+ const g=regionalGrid({nx:12,ny:8}),m=activeOcean(g,{wind:0}),d=m.diagnostics(),captured=captureSnapshot(g,d,{source:'synthetic',start:time}),c=captured.cells.find(x=>x.wet);
+ const fixture=parseBenchmark([benchTemplate,['f',time,c.lat,c.lon,15,c.u[0]+.1,c.v[0],c.T[0]+1,c.S[0]-.2].join(',')].join('\n'));
+ const check=benchmark(captured,fixture);assert.equal(check.metrics.n,1);assert(Math.abs(check.metrics.velocity.vectorRMSE-.1)<1e-12);assert(Math.abs(check.metrics.temperature.rmse-1)<1e-12);assert(Math.abs(check.metrics.salinity.rmse-.2)<1e-12);
+ console.log('V18 benchmark matching, baseline, provenance and known-offset metrics passed');
+}
