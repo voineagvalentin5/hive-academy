@@ -541,7 +541,7 @@ function init3D() {
     },
     installVelocity(grid,origin,focus=false){
       const state=dataGlobe.installVelocity(grid,origin);atlas.velocityReady=true;probeMarker.visible=false;showProbe(null);
-      atlas.mode='velocity';atlas.layer='surface';atlas.cutaway=false;atlas.isolate=false;atlas.tracers=true;select(null,{camera:false});if(focus){atlas.terrain=false;syncAtlas();this.highlight(null);this.focusField()}
+      atlas.mode='velocity';atlas.layer='surface';atlas.cutaway=false;atlas.isolate=false;atlas.tracers=true;select(null,{camera:false});if(focus){atlas.terrain=false;syncAtlas();this.highlight(null);if(focus==='world')this.region('world');else this.focusField()}
       $('atlas-cutaway').setAttribute('aria-pressed','false');$('atlas-tracers').setAttribute('aria-pressed','true');return state;
     },
     installTerrain(rows,origin){
@@ -560,7 +560,7 @@ function init3D() {
       const v=REGIONS[key];if(!v)return;
       target.lat=v[0];target.lon=v[1];target.radius=v[2];if(reduce)Object.assign(view,target);poke();
     },
-    focusField(){const b=dataGlobe.bounds();if(!b)return;target.lat=Math.max(-78,Math.min(78,b.lat));target.lon=b.lon;target.radius=Math.max(1.77,Math.min(5.05,1.4+1.8*Math.sin(Math.min(90,b.span/2)*D)));if(reduce)Object.assign(view,target);poke()},
+    focusField(){const b=dataGlobe.bounds();if(!b)return;if(b.span>=359){this.region('world');return}target.lat=Math.max(-78,Math.min(78,b.lat));target.lon=b.lon;target.radius=Math.max(1.77,Math.min(5.05,1.4+1.8*Math.sin(Math.min(90,b.span/2)*D)));if(reduce)Object.assign(view,target);poke()},
     refresh(){poke();},
     zoom(factor) {
       target.radius = Math.min(8, Math.max(1.77, target.radius * factor));
