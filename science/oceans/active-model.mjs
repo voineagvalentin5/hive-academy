@@ -1,13 +1,19 @@
 import {momentumModel,GRAVITY,RHO} from './momentum-model.mjs';
-import {density} from './thermohaline-model.mjs';
+import {density as linearDensity} from './thermohaline-model.mjs';
+import {potentialDensity,CP0,SA_REF,thermoSpec} from './seawater-thermo.mjs';
 import {referenceProfile,hydrostaticColumns,pressureFace} from './hydrostatic-reference.mjs';
 import {mixingParameters,columnMixing} from './vertical-mixing.mjs';
 // Experimental weakly nonlinear extension of V16. Active hydrostatic density terms,
 // variable layer face transports and reconstructed upwind velocity advection.
 // Linear-reference mechanical energy is a diagnostic, not total nonlinear energy.
 export function activeOcean(grid,options={}){
- const {jump=2,rotation=1,wind=.06,dragDays=5,shearDays=10,mixDays=180,initial='internal',amplitude=1,active=true,nonlinear=true,initialData=null,forcing=null,convection=false,pressureReference=null,mixingMode='legacy',mixingOptions={}}=options;
+ const {jump=2,rotation=1,wind=.06,dragDays=5,shearDays=10,mixDays=180,initial='internal',amplitude=1,active=true,nonlinear=true,initialData=null,forcing=null,convection=false,pressureReference=null,mixingMode='legacy',mixingOptions={},eos='linear',referenceTracerKind=null}=options;
  if(![jump,rotation,wind,dragDays,shearDays,mixDays,amplitude].every(Number.isFinite)||jump<=0||jump>10||rotation<0||rotation>2||Math.abs(wind)>1||dragDays<0||dragDays>100||shearDays<0||mixDays<0||amplitude<0||amplitude>5||!['internal','surface','rest','uniform','data'].includes(initial))throw Error('invalid stratified parameters');
+ if(!['linear','teos-sigma0'].includes(eos))throw Error('Invalid equation of state');
+ const teos=eos==='teos-sigma0',density=teos?potentialDensity:linearDensity;
+ if(teos&&(initial!=='data'||initialData?.tracerKind!=='CT_SA'))throw Error('TEOS mode requires explicitly normalized CT_SA initialization');
+ if(!teos&&initialData?.tracerKind==='CT_SA')throw Error('CT_SA input requires TEOS mode');
+ if(teos&&pressureReference&&referenceTracerKind!=='CT_SA_sigma0')throw Error('TEOS pressure reference requires CT_SA_sigma0 density provenance');
  if(!['legacy','richardson'].includes(mixingMode))throw Error('Invalid mixing mode');
  const mixingParams=mixingParameters(mixingOptions);
  const profile=pressureReference===null?null:referenceProfile(pressureReference);
@@ -65,7 +71,7 @@ export function activeOcean(grid,options={}){
  out[l][donor]+=Math.abs(q)/(area[donor]*f.h[l][donor]);
  for(const [offset,field] of [[4,f.T],[6,f.S]]){const flux=q*field[l][donor];d[offset+l][i]-=flux/area[i];d[offset+l][j]+=flux/area[j]}}
  }
- for(let i=0;i<N;i++)if(area[i]){if(atm){const ht=atm[2]/(RHO*3990),st=-35*atm[3]/86400;d[4][i]+=ht;d[6][i]+=st;heat+=ht*area[i]/V;salt+=st*area[i]/V}const exchange=mixing?mixing[i].exchange:mix*Math.min(f.h[0][i],f.h[1][i]);for(const [offset,field] of [[4,f.T],[6,f.S]]){const flux=exchange*(field[1][i]-field[0][i]);d[offset][i]+=flux;d[offset+1][i]-=flux}for(let l=0;l<2;l++)maxRate=Math.max(maxRate,out[l][i]+(mixing?exchange*(1/f.h[0][i]+1/f.h[1][i]):exchange/f.h[l][i]))}
+ for(let i=0;i<N;i++)if(area[i]){if(atm){const ht=atm[2]/(RHO*(teos?CP0:3990)),st=-(teos?SA_REF:35)*atm[3]/86400;d[4][i]+=ht;d[6][i]+=st;heat+=ht*area[i]/V;salt+=st*area[i]/V}const exchange=mixing?mixing[i].exchange:mix*Math.min(f.h[0][i],f.h[1][i]);for(const [offset,field] of [[4,f.T],[6,f.S]]){const flux=exchange*(field[1][i]-field[0][i]);d[offset][i]+=flux;d[offset+1][i]-=flux}for(let l=0;l<2;l++)maxRate=Math.max(maxRate,out[l][i]+(mixing?exchange*(1/f.h[0][i]+1/f.h[1][i]):exchange/f.h[l][i]))}
  if(nonlinear){
  for(let k=0;k<E;k++){const e=grid.edges[k];for(let l=0;l<2;l++){const a=.5*(adv[l][e.axis][e.a]+adv[l][e.axis][e.b]);d[2+l][k]+=a;nonlinearPower+=mass[l][k]*s[2+l][k]*a/A}}
  for(let i=0;i<N;i++)if(area[i])nonlinearPower+=area[i]*(GRAVITY*eta[i]*((d[0][i]-linearDH[0][i])+(d[1][i]-linearDH[1][i]))+gp*s[1][i]*(d[1][i]-linearDH[1][i]))/A;
@@ -87,7 +93,7 @@ export function activeOcean(grid,options={}){
  for(let i=0;i<N;i++){for(let l=0;l<2;l++){if(cx[i])ux[l][i]/=cx[i];if(cy[i])uy[l][i]/=cy[i];peakSpeed=Math.max(peakSpeed,Math.hypot(ux[l][i],uy[l][i]))}maxInterface=Math.max(maxInterface,Math.abs(state[1][i]));maxEta=Math.max(maxEta,Math.abs(eta[i]))}
  const en=energy(state),mixing=mixingMode==='richardson'?columnMixing(grid,f,state.slice(2,4),mixingParams):null;
  const mixingStats=mixing?{maxK:Math.max(...mixing.filter(Boolean).map(c=>c.K)),maxNu:Math.max(...mixing.filter(Boolean).map(c=>c.nu)),minRi:mixing.reduce((v,c)=>c&&Number.isFinite(c.ri)?Math.min(v,c.ri):v,Infinity),enhancedColumns:mixing.filter(c=>c&&c.K>mixingParams.backgroundK+1e-12).length}:null;if(mixingStats&&!Number.isFinite(mixingStats.minRi))mixingStats.minRi=null;
- return {...f,eta,interface:state[1].slice(),u:state.slice(2,4).map(a=>a.slice()),ux,uy,seconds,steps,lastDt,lastCFL,dtBound,gp,peakShear,peakSpeed,maxInterface,maxEta,layerResidual:H.map((h,l)=>(sum(f.h[l])-V0[l])/V0[l]),heatInput,saltInput,heatResidual:(sum(state[4])+sum(state[5]))/V-heat0-heatInput,saltResidual:(sum(state[6])+sum(state[7]))/V-salt0-saltInput,energy:en,energy0,work,loss,activeWork,nonlinearWork,active,nonlinear,convection,convectiveEvents,mixingMode,mixingStats,pressureMode:profile?'reference-anomaly':'legacy',energyResidual:en-energy0-work+loss-activeWork-nonlinearWork};
+ return {...f,eta,interface:state[1].slice(),u:state.slice(2,4).map(a=>a.slice()),ux,uy,seconds,steps,lastDt,lastCFL,dtBound,gp,peakShear,peakSpeed,maxInterface,maxEta,layerResidual:H.map((h,l)=>(sum(f.h[l])-V0[l])/V0[l]),heatInput,saltInput,heatResidual:(sum(state[4])+sum(state[5]))/V-heat0-heatInput,saltResidual:(sum(state[6])+sum(state[7]))/V-salt0-saltInput,energy:en,energy0,work,loss,activeWork,nonlinearWork,active,nonlinear,convection,convectiveEvents,mixingMode,mixingStats,eos,tracerKind:teos?'CT_SA':'legacy',thermodynamics:teos?thermoSpec:null,pressureMode:profile?'reference-anomaly':'legacy',energyResidual:en-energy0-work+loss-activeWork-nonlinearWork};
  }
  return {grid,step,diagnostics};
 }
