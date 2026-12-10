@@ -1,0 +1,38 @@
+import * as THREE from 'three';
+import {streamlineSet,relativeVorticity} from './streamline-model.mjs';
+// Separate scientific context overlay. Static streamlines show direction geometry, not transport time.
+export function flowFieldVisual(R,ll,small){
+ const group=new THREE.Group();let mesh=null,field=null,grid=null,paths=0,mode='speed';
+ const cold=new THREE.Color(0x237dba),mid=new THREE.Color(0x64cdd7),fast=new THREE.Color(0xffc76e),neg=new THREE.Color(0x548fe9),pos=new THREE.Color(0xea8f64),neutral=new THREE.Color(0x385771),col=new THREE.Color();
+ function speedColor(v){return v<.45?col.copy(cold).lerp(mid,v/.45):col.copy(mid).lerp(fast,Math.min(1,(v-.45)/.75))}
+ function clear(o){if(o){group.remove(o);o.geometry.dispose();o.material.dispose()}}
+ const material=()=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false,vertexShader:'attribute vec3 shade;attribute float opacity;varying vec3 c;varying float a;void main(){c=shade;a=opacity;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 c;varying float a;void main(){gl_FragColor=vec4(c,a);\n#include <colorspace_fragment>\n}'});
+ function make(pos,colors,alpha,index){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('shade',new THREE.Float32BufferAttribute(colors,3));g.setAttribute('opacity',new THREE.Float32BufferAttribute(alpha,1));g.setIndex(index);return new THREE.Mesh(g,material())}
+ function install(g){
+  grid=g;clear(mesh);clear(field);mesh=field=null;
+  const lines=streamlineSet(g,{limit:small?420:1000,steps:small?20:30,stepKm:Math.max(5,Math.min(28,Math.min(g.dx,g.dy)*30))});paths=lines.length;
+  const coords=[],colors=[],alpha=[],index=[],side=new THREE.Vector3(),tangent=new THREE.Vector3();
+  for(const path of lines){const start=coords.length/3,p=path.map(q=>ll(q.lat,q.lon,R+.012));
+   for(let i=0;i<p.length;i++){const q=path[i],f=i/(p.length-1),fade=Math.pow(Math.sin(Math.PI*f),.6),width=(small?.0019:.0015)*(1+.65*Math.min(1,q.speed)),c=speedColor(q.speed);
+    tangent.copy(p[Math.min(i+1,p.length-1)]).sub(p[Math.max(0,i-1)]);side.crossVectors(p[i],tangent).normalize();
+    for(const k of [-1,0,1]){const v=p[i].clone().addScaledVector(side,k*width).setLength(R+.012);coords.push(v.x,v.y,v.z);colors.push(c.r,c.g,c.b);alpha.push(fade*(k===0?.65:0))}
+    if(i<p.length-1){const a=start+3*i,b=a+3;index.push(a,b,a+1,a+1,b,b+1,a+1,b+1,a+2,a+2,b+1,b+2)}
+   }
+  }
+  mesh=make(coords,colors,alpha,index);mesh.renderOrder=2;group.add(mesh);rebuildField();
+ }
+ function rebuildField(){clear(field);field=null;if(!grid||mode==='none')return;const g=grid,coords=[],colors=[],alpha=[],index=[],stride=Math.max(1,Math.ceil(Math.max(g.nx,g.ny)/360)),cells=[];
+  // Subdivide each supported grid tile; all four native corners of each sampled subcell must be valid.
+  // For coarsened visual fields, verify intervening native samples to prevent crossing masked gaps.
+  for(let j=0;j<g.ny-1;j+=stride)for(let i=0;i<(g.periodic?g.nx:g.nx-1);i+=stride){const j1=Math.min(j+stride,g.ny-1),i1=Math.min(i+stride,g.periodic?g.nx:g.nx-1),lat0=g.lat[j],lat1=g.lat[j1],lon0=g.lon[i],lon1=i1===g.nx?g.lon[0]+360:g.lon[i1];
+   if(Math.max(Math.abs(lat0),Math.abs(lat1))>85)continue;let ok=true;
+   for(let y=j;y<=j1&&ok;y++)for(let x=i;x<=i1;x++){const k=y*g.nx+(x%g.nx);if(!g.arrays.every(a=>Number.isFinite(a[k]))){ok=false;break}}
+   if(!ok)continue;
+   const q=[[lat0,lon0],[lat0,lon1],[lat1,lon0],[lat1,lon1]],values=q.map(([a,b])=>mode==='vorticity'?relativeVorticity(g,a,b):Math.hypot(...g.sample(a,b)));
+   if(values.some(x=>!Number.isFinite(x)))continue;const start=coords.length/3;
+   q.forEach(([a,b],k)=>{const v=ll(a,b,R+.004),value=values[k],c=mode==='vorticity'?col.copy(neutral).lerp(value<0?neg:pos,Math.min(1,Math.abs(value)/.00002)):speedColor(value);coords.push(v.x,v.y,v.z);colors.push(c.r,c.g,c.b);alpha.push(mode==='vorticity'?.15+.45*Math.min(1,Math.abs(value)/.00002):.10+.26*Math.min(1,value/1.2))});
+   index.push(start,start+1,start+2,start+1,start+3,start+2);
+  }field=make(coords,colors,alpha,index);field.renderOrder=1;group.add(field);
+ }
+ return {group,install,setMode(v){if(v!==mode&&['none','speed','vorticity'].includes(v)){mode=v;rebuildField()}},show(visible){group.visible=visible},stats:()=>({paths,field:mode,fieldTriangles:(field?.geometry.index.count||0)/3})};
+}
