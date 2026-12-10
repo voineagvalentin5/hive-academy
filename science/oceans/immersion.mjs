@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {stations,stationPhysics,seabedHeight} from './immersion-model.mjs';
 import {waveSpectrum} from './wave-spectrum.mjs';
 const $=id=>document.getElementById(id),host=$('dive-stage'),canvas=$('dive-view');
-let renderer,scene,camera,world,hud,hudTexture,hudCanvas,station=0,drag=null,yaw=0,pitch=0,session=null,frameTime=0,lastWave=0,waveMesh=null,particles=null,lightGroup=null;
+let renderer,scene,camera,world,hud,hudTexture,hudCanvas,station=0,drag=null,yaw=0,pitch=0,session=null,frameTime=0,lastFrame=0,lastWave=0,waveMesh=null,particles=null,lightGroup=null;
 const wave=waveSpectrum(32,40,8,0,42),small=matchMedia('(max-width:700px)').matches;
 const color=new THREE.Color();
 function disposeGroup(g){for(const child of [...g.children]){child.traverse(o=>{o.geometry?.dispose();if(o.material){const a=Array.isArray(o.material)?o.material:[o.material];for(const m of a)m.dispose()}});g.remove(child)}}
@@ -37,7 +37,7 @@ function buildStation(index){
  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:index===5?0x5c5551:0x776e60,roughness:.96}));m.position.y=-4.5;world.add(m)}
  }
  const lamp=new THREE.PointLight(0xbce3ff,surface?0:shallow?10:26,28,1.6);lamp.position.set(0,1,-1);world.add(lamp);
- updateHUD();if(!session)look();render();
+ updateHUD();if(surface)updateWaves(performance.now()+100);if(!session)look();render();
 }
 function updateWaves(now){
  if(!waveMesh||now-lastWave<90)return;lastWave=now;const f=wave.frame(frameTime,.4),a=waveMesh.geometry.attributes.position,n=32,step=40/n;
@@ -47,7 +47,7 @@ function updateWaves(now){
 function look(){camera.position.set(0,0,0);camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0)}
 function render(){if(renderer&&!session)renderer.render(scene,camera)}
 function resize(){if(!renderer||session)return;const w=host.clientWidth||800,h=host.clientHeight||500;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();render()}
-function loop(now){if(document.hidden&&!session)return;if(!session&&!$('dive-motion').checked)return;frameTime+=.016;updateWaves(now);if(particles)particles.rotation.y=frameTime*.008;renderer.render(scene,camera)}
+function loop(now){const dt=lastFrame?Math.min(.05,(now-lastFrame)/1000):0;lastFrame=now;if(document.hidden&&!session)return;const motion=$('dive-motion').checked;if(!session&&!motion)return;if(motion){frameTime+=dt;updateWaves(now);if(particles)particles.rotation.y=frameTime*.008}renderer.render(scene,camera)}
 function setup(){
  renderer=new THREE.WebGLRenderer({canvas,antialias:!small});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.xr.enabled=true;renderer.xr.setReferenceSpaceType('local');
  scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(70,1,.05,100);world=new THREE.Group();scene.add(world);
