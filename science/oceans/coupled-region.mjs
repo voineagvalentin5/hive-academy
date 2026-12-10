@@ -1,7 +1,7 @@
 import {density} from './thermohaline-model.mjs';
 import {EARTH_RADIUS} from './velocity-grid.mjs';
 const D=Math.PI/180,DAY=86400;
-export const REGIONS={atlantic:{west:-80,east:0,south:10,north:65},pacific:{west:140,east:220,south:5,north:60},indian:{west:25,east:115,south:-45,north:15}};
+export const REGIONS={atlantic:{west:-80,east:0,south:10,north:65},pacific:{west:140,east:220,south:5,north:60},indian:{west:25,east:115,south:-45,north:15},validation:{west:-60,east:-50,south:30,north:40}};
 export function regionalGrid({nx=24,ny=16,region='atlantic',relief=null,velocity=null}={}){
  const b=REGIONS[region];if(!b||!Number.isInteger(nx)||!Number.isInteger(ny)||nx<3||ny<3||nx*ny>10000)throw Error('invalid regional grid');
  const dx=(b.east-b.west)/nx,dy=(b.north-b.south)/ny,cells=[],edges=[];
