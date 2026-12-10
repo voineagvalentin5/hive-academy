@@ -329,3 +329,14 @@ import {streamline,streamlineSet,relativeVorticity} from '../streamline-model.mj
  const a=streamlineSet(g,{limit:15,seed:42}),b=streamlineSet(g,{limit:15,seed:42});assert.deepEqual(a,b);assert(a.length>0&&a.length<=15);
  console.log('Globe flow: analytical direction, vorticity, masks and deterministic seeding verified');
 }
+
+import {decodeSnapshot} from '../snapshot-data.mjs';
+import {readFileSync as readSnapshotFile} from 'node:fs';
+{
+ const p=JSON.parse(readSnapshotFile(new URL('../data/north-atlantic-2015.json',import.meta.url),'utf8')),g=decodeSnapshot(p);
+ assert.equal(g.wet.length,2601);assert.equal(g.nx,51);assert.equal(g.ny,51);assert.equal(g.depth,0);assert.equal(g.time,'2015-01-02T00:00:00Z');
+ const speeds=g.wet.map(x=>Math.hypot(x.u,x.v));assert(Math.abs(Math.max(...speeds)-2.087454071351032)<1e-12);
+ assert(g.sample(35,-55).every(Number.isFinite));assert.equal(g.sample(25,-55),null);
+ assert.throws(()=>decodeSnapshot({...p,wet:2600}));assert.throws(()=>decodeSnapshot({...p,data:p.data.slice(0,-4)}));
+ console.log('Historical globe snapshot: verified metadata, 2601 valid source nodes and packed speed range');
+}
