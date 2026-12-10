@@ -1,0 +1,37 @@
+name: V26 historical ocean pilot
+on:
+  workflow_dispatch:
+  push:
+    branches: [ocean-dynamics-v25-v30]
+    paths:
+      - 'science/oceans/data/historical-pilot.py'
+      - '.github/workflows/ocean-historical-pilot.yml'
+permissions:
+  contents: read
+jobs:
+  pilot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install data tools
+        run: python -m pip install numpy==2.2.6 xarray==2025.6.1 scipy==1.15.3 netCDF4==1.7.2
+      - name: Acquire and score fixed historical case
+        run: python science/oceans/data/historical-pilot.py "$RUNNER_TEMP/ocean-v26"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v26-historical-pilot
+          path: |
+            ${{ runner.temp }}/ocean-v26/status.json
+            ${{ runner.temp }}/ocean-v26/report.json
+            ${{ runner.temp }}/ocean-v26/experiment.json
+            ${{ runner.temp }}/ocean-v26/initial.csv.manifest.json
+            ${{ runner.temp }}/ocean-v26/validation.csv
+          if-no-files-found: warn
