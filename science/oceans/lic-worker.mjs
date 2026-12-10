@@ -1,0 +1,2 @@
+import {makeLIC} from './lic-model.mjs';
+self.onmessage=e=>{try{const r=makeLIC(e.data.grid,e.data.options);self.postMessage({ok:true,...r},[r.tex.buffer])}catch(err){self.postMessage({ok:false,error:err.message})}};
