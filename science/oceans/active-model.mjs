@@ -1,12 +1,15 @@
 import {momentumModel,GRAVITY,RHO} from './momentum-model.mjs';
 import {density} from './thermohaline-model.mjs';
 import {referenceProfile,hydrostaticColumns,pressureFace} from './hydrostatic-reference.mjs';
+import {mixingParameters,columnMixing} from './vertical-mixing.mjs';
 // Experimental weakly nonlinear extension of V16. Active hydrostatic density terms,
 // variable layer face transports and reconstructed upwind velocity advection.
 // Linear-reference mechanical energy is a diagnostic, not total nonlinear energy.
 export function activeOcean(grid,options={}){
- const {jump=2,rotation=1,wind=.06,dragDays=5,shearDays=10,mixDays=180,initial='internal',amplitude=1,active=true,nonlinear=true,initialData=null,forcing=null,convection=false,pressureReference=null}=options;
+ const {jump=2,rotation=1,wind=.06,dragDays=5,shearDays=10,mixDays=180,initial='internal',amplitude=1,active=true,nonlinear=true,initialData=null,forcing=null,convection=false,pressureReference=null,mixingMode='legacy',mixingOptions={}}=options;
  if(![jump,rotation,wind,dragDays,shearDays,mixDays,amplitude].every(Number.isFinite)||jump<=0||jump>10||rotation<0||rotation>2||Math.abs(wind)>1||dragDays<0||dragDays>100||shearDays<0||mixDays<0||amplitude<0||amplitude>5||!['internal','surface','rest','uniform','data'].includes(initial))throw Error('invalid stratified parameters');
+ if(!['legacy','richardson'].includes(mixingMode))throw Error('Invalid mixing mode');
+ const mixingParams=mixingParameters(mixingOptions);
  const profile=pressureReference===null?null:referenceProfile(pressureReference);
  const N=grid.cells.length,E=grid.edges.length,gp=GRAVITY*jump/RHO,area=Float64Array.from(grid.cells,c=>c.wet?c.area:0),A=area.reduce((s,x)=>s+x,0);
  const H=[Float64Array.from(grid.cells,c=>c.wet?c.upper:0),Float64Array.from(grid.cells,c=>c.wet?c.deep:0)];
@@ -36,6 +39,7 @@ export function activeOcean(grid,options={}){
  const energy0=energy(state);fields(state);convectiveEvents+=adjust(state);fields(state);
  function rhs(s,time){
  const f=fields(s),columns=active&&profile?hydrostaticColumns(grid,f,profile):null,eta=Float64Array.from(s[0],(x,i)=>x+s[1][i]),b=layers.map((m,l)=>m.tendency(eta,s[2+l])),d=[b[0].dh,b[1].dh,b[0].dv,b[1].dv,...Array.from({length:4},()=>new Float64Array(N))],out=H.map(a=>new Float64Array(N));
+ const mixing=mixingMode==='richardson'?columnMixing(grid,f,s.slice(2,4),mixingParams):null;
  const linearDH=[d[0].slice(),d[1].slice()];let loss=b[0].loss+b[1].loss,maxRate=0,activePower=0,nonlinearPower=0,externalWork=0,heat=0,salt=0;const atm=forcing?forcing.sample(time):null;
  const cx=new Uint16Array(N),cy=new Uint16Array(N),vel=H.map(()=>[new Float64Array(N),new Float64Array(N)]),adv=H.map(()=>[new Float64Array(N),new Float64Array(N)]);
  if(nonlinear){for(let k=0;k<E;k++){const e=grid.edges[k],count=e.axis?cy:cx;for(const i of [e.a,e.b]){count[i]++;for(let l=0;l<2;l++)vel[l][e.axis][i]+=s[2+l][k]}}for(let i=0;i<N;i++)for(let l=0;l<2;l++){if(cx[i])vel[l][0][i]/=cx[i];if(cy[i])vel[l][1][i]/=cy[i]}}
@@ -51,7 +55,8 @@ export function activeOcean(grid,options={}){
   d[2][k]+=upper;d[3][k]+=lower;
   activePower+=(mass[0][k]*s[2][k]*upper+mass[1][k]*s[3][k]*lower)/A;
  }
- const kappa=shear*mass[0][k]*mass[1][k]/(mass[0][k]+mass[1][k]),du=s[2][k]-s[3][k];d[2][k]-=kappa*du/mass[0][k];d[3][k]+=kappa*du/mass[1][k];loss+=kappa*du*du/A;
+ const rate=mixing?.[i]?Math.max(0,.5*(mixing[i].momentumRate+mixing[j].momentumRate)):shear;
+ maxRate=Math.max(maxRate,rate);const kappa=rate*mass[0][k]*mass[1][k]/(mass[0][k]+mass[1][k]),du=s[2][k]-s[3][k];d[2][k]-=kappa*du/mass[0][k];d[3][k]+=kappa*du/mass[1][k];loss+=kappa*du*du/A;
  for(let l=0;l<2;l++){const q0=section[l][k]*s[2+l][k],q=nonlinear?e.width*Math.min(f.h[l][i],f.h[l][j])*s[2+l][k]:q0,donor=q>=0?i:j,receiver=q>=0?j:i;
  if(nonlinear){const dq=q-q0;d[l][i]-=dq/area[i];d[l][j]+=dq/area[j];
   // Advective velocity form: incoming upwind transport of velocity differences.
@@ -60,7 +65,7 @@ export function activeOcean(grid,options={}){
  out[l][donor]+=Math.abs(q)/(area[donor]*f.h[l][donor]);
  for(const [offset,field] of [[4,f.T],[6,f.S]]){const flux=q*field[l][donor];d[offset+l][i]-=flux/area[i];d[offset+l][j]+=flux/area[j]}}
  }
- for(let i=0;i<N;i++)if(area[i]){if(atm){const ht=atm[2]/(RHO*3990),st=-35*atm[3]/86400;d[4][i]+=ht;d[6][i]+=st;heat+=ht*area[i]/V;salt+=st*area[i]/V}const exchange=mix*Math.min(f.h[0][i],f.h[1][i]);for(const [offset,field] of [[4,f.T],[6,f.S]]){const flux=exchange*(field[1][i]-field[0][i]);d[offset][i]+=flux;d[offset+1][i]-=flux}for(let l=0;l<2;l++)maxRate=Math.max(maxRate,out[l][i]+exchange/f.h[l][i])}
+ for(let i=0;i<N;i++)if(area[i]){if(atm){const ht=atm[2]/(RHO*3990),st=-35*atm[3]/86400;d[4][i]+=ht;d[6][i]+=st;heat+=ht*area[i]/V;salt+=st*area[i]/V}const exchange=mixing?mixing[i].exchange:mix*Math.min(f.h[0][i],f.h[1][i]);for(const [offset,field] of [[4,f.T],[6,f.S]]){const flux=exchange*(field[1][i]-field[0][i]);d[offset][i]+=flux;d[offset+1][i]-=flux}for(let l=0;l<2;l++)maxRate=Math.max(maxRate,out[l][i]+(mixing?exchange*(1/f.h[0][i]+1/f.h[1][i]):exchange/f.h[l][i]))}
  if(nonlinear){
  for(let k=0;k<E;k++){const e=grid.edges[k];for(let l=0;l<2;l++){const a=.5*(adv[l][e.axis][e.a]+adv[l][e.axis][e.b]);d[2+l][k]+=a;nonlinearPower+=mass[l][k]*s[2+l][k]*a/A}}
  for(let i=0;i<N;i++)if(area[i])nonlinearPower+=area[i]*(GRAVITY*eta[i]*((d[0][i]-linearDH[0][i])+(d[1][i]-linearDH[1][i]))+gp*s[1][i]*(d[1][i]-linearDH[1][i]))/A;
@@ -70,7 +75,7 @@ export function activeOcean(grid,options={}){
  const add=(s,a,dt)=>s.map((v,j)=>Float64Array.from(v,(x,i)=>x+dt*a.d[j][i]));
  function step(request=600){
  if(!Number.isFinite(request)||request<=0)throw Error('invalid step');
- if(forcing&&seconds>=forcing.duration-1e-8)throw Error('Forcing coverage ended');const a=rhs(state,seconds);let dt=Math.min(request,forcing?forcing.duration-seconds:Infinity,dtBound,900,.2/Math.max(1e-12,a.maxRate),.2/Math.max(1e-12,shear));let next,b,c,d,rate;
+ if(forcing&&seconds>=forcing.duration-1e-8)throw Error('Forcing coverage ended');const a=rhs(state,seconds);let dt=Math.min(request,forcing?forcing.duration-seconds:Infinity,dtBound,900,.2/Math.max(1e-12,a.maxRate),.2/Math.max(1e-12,mixingMode==='legacy'?shear:0));let next,b,c,d,rate;
  for(let i=0;i<16;i++){b=rhs(add(state,a,dt/2),seconds+dt/2);c=rhs(add(state,b,dt/2),seconds+dt/2);d=rhs(add(state,c,dt),seconds+dt);rate=Math.max(a.maxRate,b.maxRate,c.maxRate,d.maxRate);if(dt*rate>.2){dt*=.5;continue}next=state.map((v,j)=>Float64Array.from(v,(x,k)=>x+dt*(a.d[j][k]+2*b.d[j][k]+2*c.d[j][k]+d.d[j][k])/6));break}
  if(!next)throw Error('CFL bound');fields(next);const events=adjust(next);fields(next);if(next[2].some(v=>!Number.isFinite(v)||Math.abs(v)>20)||next[3].some(v=>!Number.isFinite(v)||Math.abs(v)>20))throw Error('velocity limit');
  const integrate=k=>dt*(a[k]+2*b[k]+2*c[k]+d[k])/6;work+=integrate('work');loss+=integrate('loss');heatInput+=integrate('heat');saltInput+=integrate('salt');activeWork+=integrate('activePower');nonlinearWork+=integrate('nonlinearPower');state=next;convectiveEvents+=events;seconds+=dt;steps++;lastDt=dt;lastCFL=dt*rate;return dt;
@@ -80,8 +85,9 @@ export function activeOcean(grid,options={}){
  let peakShear=0,peakSpeed=0,maxInterface=0,maxEta=0;
  for(let k=0;k<E;k++){const e=grid.edges[k],v=e.axis===0?ux:uy,c=e.axis===0?cx:cy;for(const i of [e.a,e.b]){c[i]++;for(let l=0;l<2;l++)v[l][i]+=state[2+l][k]}peakShear=Math.max(peakShear,Math.abs(state[2][k]-state[3][k]))}
  for(let i=0;i<N;i++){for(let l=0;l<2;l++){if(cx[i])ux[l][i]/=cx[i];if(cy[i])uy[l][i]/=cy[i];peakSpeed=Math.max(peakSpeed,Math.hypot(ux[l][i],uy[l][i]))}maxInterface=Math.max(maxInterface,Math.abs(state[1][i]));maxEta=Math.max(maxEta,Math.abs(eta[i]))}
- const en=energy(state);
- return {...f,eta,interface:state[1].slice(),u:state.slice(2,4).map(a=>a.slice()),ux,uy,seconds,steps,lastDt,lastCFL,dtBound,gp,peakShear,peakSpeed,maxInterface,maxEta,layerResidual:H.map((h,l)=>(sum(f.h[l])-V0[l])/V0[l]),heatInput,saltInput,heatResidual:(sum(state[4])+sum(state[5]))/V-heat0-heatInput,saltResidual:(sum(state[6])+sum(state[7]))/V-salt0-saltInput,energy:en,energy0,work,loss,activeWork,nonlinearWork,active,nonlinear,convection,convectiveEvents,pressureMode:profile?'reference-anomaly':'legacy',energyResidual:en-energy0-work+loss-activeWork-nonlinearWork};
+ const en=energy(state),mixing=mixingMode==='richardson'?columnMixing(grid,f,state.slice(2,4),mixingParams):null;
+ const mixingStats=mixing?{maxK:Math.max(...mixing.filter(Boolean).map(c=>c.K)),maxNu:Math.max(...mixing.filter(Boolean).map(c=>c.nu)),minRi:mixing.reduce((v,c)=>c&&Number.isFinite(c.ri)?Math.min(v,c.ri):v,Infinity),enhancedColumns:mixing.filter(c=>c&&c.K>mixingParams.backgroundK+1e-12).length}:null;if(mixingStats&&!Number.isFinite(mixingStats.minRi))mixingStats.minRi=null;
+ return {...f,eta,interface:state[1].slice(),u:state.slice(2,4).map(a=>a.slice()),ux,uy,seconds,steps,lastDt,lastCFL,dtBound,gp,peakShear,peakSpeed,maxInterface,maxEta,layerResidual:H.map((h,l)=>(sum(f.h[l])-V0[l])/V0[l]),heatInput,saltInput,heatResidual:(sum(state[4])+sum(state[5]))/V-heat0-heatInput,saltResidual:(sum(state[6])+sum(state[7]))/V-salt0-saltInput,energy:en,energy0,work,loss,activeWork,nonlinearWork,active,nonlinear,convection,convectiveEvents,mixingMode,mixingStats,pressureMode:profile?'reference-anomaly':'legacy',energyResidual:en-energy0-work+loss-activeWork-nonlinearWork};
  }
  return {grid,step,diagnostics};
 }
