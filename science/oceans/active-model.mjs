@@ -4,8 +4,8 @@ import {density} from './thermohaline-model.mjs';
 // variable layer face transports and reconstructed upwind velocity advection.
 // Linear-reference mechanical energy is a diagnostic, not total nonlinear energy.
 export function activeOcean(grid,options={}){
- const {jump=2,rotation=1,wind=.06,dragDays=5,shearDays=10,mixDays=180,initial='internal',amplitude=1,active=true,nonlinear=true}=options;
- if(![jump,rotation,wind,dragDays,shearDays,mixDays,amplitude].every(Number.isFinite)||jump<=0||jump>10||rotation<0||rotation>2||Math.abs(wind)>1||dragDays<0||dragDays>100||shearDays<0||mixDays<0||amplitude<0||amplitude>5||!['internal','surface','rest','uniform'].includes(initial))throw Error('invalid stratified parameters');
+ const {jump=2,rotation=1,wind=.06,dragDays=5,shearDays=10,mixDays=180,initial='internal',amplitude=1,active=true,nonlinear=true,initialData=null}=options;
+ if(![jump,rotation,wind,dragDays,shearDays,mixDays,amplitude].every(Number.isFinite)||jump<=0||jump>10||rotation<0||rotation>2||Math.abs(wind)>1||dragDays<0||dragDays>100||shearDays<0||mixDays<0||amplitude<0||amplitude>5||!['internal','surface','rest','uniform','data'].includes(initial))throw Error('invalid stratified parameters');
  const N=grid.cells.length,E=grid.edges.length,gp=GRAVITY*jump/RHO,area=Float64Array.from(grid.cells,c=>c.wet?c.area:0),A=area.reduce((s,x)=>s+x,0);
  const H=[Float64Array.from(grid.cells,c=>c.wet?c.upper:0),Float64Array.from(grid.cells,c=>c.wet?c.deep:0)];
  const layers=H.map((h,l)=>momentumModel({...grid,cells:grid.cells.map((c,i)=>({...c,H:h[i]}))},{rotation,windEast:l?0:wind,windNorth:0,dragDays:l?dragDays:0}));
@@ -15,6 +15,10 @@ export function activeOcean(grid,options={}){
  const c=grid.cells[i],p=amplitude*Math.exp(-((c.i/Math.max(1,grid.nx-1)-.42)**2+(c.j/Math.max(1,grid.ny-1)-.5)**2)/.025);
  if(initial==='internal'){state[0][i]=-p;state[1][i]=p}else if(initial==='surface')state[0][i]=p;
  for(let l=0;l<2;l++){const h=H[l][i]+state[l][i],T=initial==='uniform'?10:l?4:25-20*Math.abs(c.lat)/90,S=initial==='uniform'?35:l?35:34.8;state[4+l][i]=h*T;state[6+l][i]=h*S}
+ }
+ if(initial==='data'){
+ if(!initialData||!['T','S','u'].every(k=>Array.isArray(initialData[k])&&initialData[k].length===2))throw Error('Initial data required');
+ for(let l=0;l<2;l++){if(initialData.T[l].length!==N||initialData.S[l].length!==N||initialData.u[l].length!==E)throw Error('Initial data shape mismatch');for(let i=0;i<N;i++)if(area[i]){const t=initialData.T[l][i],s=initialData.S[l][i];if(!Number.isFinite(t)||!Number.isFinite(s)||t< -5||t>45||s<=0||s>=50)throw Error('Invalid initial tracer');state[4+l][i]=H[l][i]*t;state[6+l][i]=H[l][i]*s}for(let k=0;k<E;k++){const v=initialData.u[l][k];if(!Number.isFinite(v)||Math.abs(v)>5)throw Error('Invalid initial velocity');state[2+l][k]=v}}
  }
  const V0=H.map((h,l)=>h.reduce((s,x,i)=>s+area[i]*(x+state[l][i]),0)),V=V0[0]+V0[1],sum=a=>a.reduce((s,x,i)=>s+area[i]*x,0);
  const heat0=(sum(state[4])+sum(state[5]))/V,salt0=(sum(state[6])+sum(state[7]))/V;
