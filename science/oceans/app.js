@@ -498,6 +498,7 @@ function init3D() {
     const settled = Math.abs(target.radius - view.radius) < 0.01 && Math.abs(dLon) < 0.1 && Math.abs(target.lat - view.lat) < 0.1;
     if (!reduce && !atlas.paused) clock += dt * atlas.pace;
     if(atlas.mode==='velocity'){
+      dataGlobe.animate(clock,!reduce&&!atlas.paused);
       if(!reduce&&!atlas.paused&&atlas.tracers)dataGlobe.advance(dt*86400*atlas.pace);
       const v=dataGlobe.state(),label=v.modelDays.toFixed(2)+' simulated days · '+v.active+' active tracers';
       if($('data-clock').textContent!==label)$('data-clock').textContent=label;
