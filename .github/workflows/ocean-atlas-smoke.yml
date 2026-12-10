@@ -18,7 +18,9 @@ jobs:
         with:
           node-version: '22'
       - name: Numerical physics regression
-        run: node science/oceans/tests/physics.mjs
+        run: |
+          node science/oceans/tests/physics.mjs
+          node science/oceans/tests/wave-gpu-emulation.mjs
       - name: Install browser test tools outside site tree
         run: |
           npm install --prefix "$RUNNER_TEMP/ocean-test" --no-package-lock playwright@1.56.1
@@ -28,6 +30,12 @@ jobs:
           python3 -m http.server 8000 --bind 127.0.0.1 > /tmp/ocean-http.log 2>&1 &
           export OCEAN_PLAYWRIGHT="$RUNNER_TEMP/ocean-test/node_modules/playwright"
           node science/oceans/tests/browser-smoke.cjs
+      - name: Actual WebGPU shader regression (software adapter)
+        run: |
+          python3 -m http.server 8001 --bind 127.0.0.1 > /tmp/ocean-gpu-http.log 2>&1 &
+          export OCEAN_BASE_URL=http://127.0.0.1:8001
+          export OCEAN_PLAYWRIGHT="$RUNNER_TEMP/ocean-test/node_modules/playwright"
+          node science/oceans/tests/wave-gpu-browser.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
