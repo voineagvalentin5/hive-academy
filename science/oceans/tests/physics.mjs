@@ -11,3 +11,17 @@ for(const n of [8,32,64]){
  assert.equal(waveSpectrum(n,100,0).frame(1).rms,0)
 }
 console.log('Numerical models passed',A.residual,A.west/A.east);
+
+import {parseVelocity,makeGrid,advect,EARTH_RADIUS} from '../velocity-grid.mjs';
+const csv=['time,depth,latitude,longitude,u,v','UTC,m,degrees_north,degrees_east,meter/sec,meter/sec',...[-2,0,2].flatMap(lat=>[0,90,180,270].map(lon=>`2014-09-26T00:00:00Z,15,${lat},${lon},1,0`))].join('\n');
+const vg=parseVelocity(csv),point=advect(vg,0,359.999,1000);
+assert(vg.periodic);assert.equal(vg.sample(0,359)[0],1);assert.equal(vg.sample(0,-1)[0],1);
+assert(point.lon<.02);assert(Math.abs((point.lon+360-359.999)*Math.PI/180*EARTH_RADIUS-1000)<1e-5);
+assert.equal(advect(vg,5,0,1000),null);assert.equal(advect(vg,0,0,1801),null);
+const masked=parseVelocity(csv.replace('0,90,1,0','0,90,NaN,NaN'));assert.equal(masked.sample(-1,45),null);
+assert.throws(()=>parseVelocity(csv.replace('meter/sec,meter/sec','knots,knots')));
+assert.throws(()=>parseVelocity(csv+'\n2014-09-27T00:00:00Z,15,2,270,1,0'));
+assert.throws(()=>parseVelocity(csv+'\n2014-09-26T00:00:00Z,15,2,270,1,0'));
+const rg=makeGrid([-2,0].flatMap(lat=>[358,0].map(lon=>({lat,lon,z:lon===358?-4000:-3000}))),['z']);
+assert.equal(rg.sample(-1,359)[0],-3500);assert.equal(rg.sample(-1,-1)[0],-3500);assert.equal(rg.sample(-1,180),null);
+console.log('Velocity snapshot and relief grid regressions passed (synthetic fixtures only)');
