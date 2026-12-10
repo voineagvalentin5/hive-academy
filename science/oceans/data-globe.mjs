@@ -61,7 +61,10 @@ export function createDataGlobe(scene,R,ll,small){
   for(let j=0;j<g.ny;j++)for(let i=0;i<g.nx;i++){
    const z=arr[j*g.nx+i],valid=Number.isFinite(z),r=R*(1+(valid?z:0)*exaggeration/EARTH_RADIUS);
    const p=ll(g.lat[j],g.lon[i],r);positions.push(p.x,p.y,p.z);
-   const c=reliefColor(valid?z:0).map(x=>x/255);color.setRGB(...c,THREE.SRGBColorSpace);rgb.push(color.r,color.g,color.b);
+   const c=reliefColor(valid?z:0).map(x=>x/255);color.setRGB(...c,THREE.SRGBColorSpace);
+   // Subtle contour modulation is derived from source elevation, not procedural seabed detail.
+   if(valid&&z<0){const t=Math.abs(z/1000-Math.round(z/1000));color.multiplyScalar(.84+.16*Math.min(1,t/.09))}
+   rgb.push(color.r,color.g,color.b);
   }
   for(let j=0;j<g.ny-1;j++)for(let i=0;i<(g.periodic?g.nx:g.nx-1);i++){
    const a=j*g.nx+i,b=j*g.nx+(i+1)%g.nx,c=a+g.nx,d=b+g.nx;
@@ -70,7 +73,7 @@ export function createDataGlobe(scene,R,ll,small){
   if(!indices.length)throw Error('No complete relief grid cells');
   const geom=new THREE.BufferGeometry();geom.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));geom.setAttribute('color',new THREE.Float32BufferAttribute(rgb,3));geom.setIndex(indices);geom.computeVertexNormals();
   // ll orientation means winding is outward for increasing longitude and latitude.
-  if(terrain){const prev=terrain.geometry;terrain.geometry=geom;prev.dispose()}else{terrain=new THREE.Mesh(geom,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85,side:THREE.DoubleSide}));terrain.visible=false;scene.add(terrain)}
+  if(terrain){const prev=terrain.geometry;terrain.geometry=geom;prev.dispose()}else{terrain=new THREE.Mesh(geom,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.92,metalness:0,side:THREE.DoubleSide}));terrain.visible=false;scene.add(terrain)}
  }
  function installTerrain(rows,source){
   const next=makeGrid(rows,['z']),previous=terrainGrid;terrainGrid=next;
@@ -80,5 +83,6 @@ export function createDataGlobe(scene,R,ll,small){
  function setExaggeration(value){if(!Number.isFinite(value)||value<1||value>150)return;exaggeration=value;rebuildTerrain()}
  function show(velocity,relief,tracers,streamlines=true,fieldMode='speed'){group.visible=Boolean(velocity&&grid);field.setMode(fieldMode);field.show(streamlines&&!relief);points.visible=lines.visible=Boolean(tracers);if(terrain)terrain.visible=Boolean(relief&&terrainGrid)}
  function state(){return {loaded:!!grid,...field.stats(),origin,time:grid?.time,depth:grid?.depth,nx:grid?.nx,ny:grid?.ny,wet:grid?.wet.length,active:particles.filter(Boolean).length,modelDays:modelSeconds/86400,terrainLoaded:!!terrain,terrainOrigin,terrainCells:terrain?.geometry.index.count/6||0,exaggeration}}
- return {installVelocity,installTerrain,setExaggeration,show,advance,state};
+ function bounds(){if(!grid)return null;return {lat:(grid.lat[0]+grid.lat.at(-1))/2,lon:(grid.lon[0]+grid.lon.at(-1))/2,span:Math.max(grid.lat.at(-1)-grid.lat[0],grid.periodic?360:grid.lon.at(-1)-grid.lon[0])}}
+ return {installVelocity,installTerrain,setExaggeration,show,advance,state,bounds};
 }
