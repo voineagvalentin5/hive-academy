@@ -273,6 +273,27 @@
       <p class="atlas-note">Surface gravity waves are distinct from the slow circulation of water around ocean basins. The two experiments are not dynamically coupled.</p>
     </div>
   </section>
+  <section class="ocean-lab wrap" aria-labelledby="vort-title">
+    <div class="graphpanel">
+      <p class="eyebrow">TIME-DEPENDENT CIRCULATION / 09</p><h2 id="vort-title">Watch currents and eddies evolve</h2>
+      <p>A nonlinear barotropic vorticity experiment, independently implemented following the physical direction of <a href="https://dereklomas.me/blog/simulating-ocean-currents">Derek Lomas's global circulation simulator</a>. Explore how rotation, forcing, friction and interacting eddies change a regional flow.</p>
+      <div class="atlas-controls"><button class="btn btn--ghost" data-vort-preset="rossby" type="button">Rossby wave</button><button class="btn btn--ghost" data-vort-preset="inviscid" type="button">Inviscid eddies</button><button class="btn btn--ghost" data-vort-preset="forced" type="button">Driven jet</button><button class="btn btn--ghost" data-vort-preset="rest" type="button">Start from rest</button></div>
+      <label class="atlas-label" for="vort-initial">Initial condition</label><select id="vort-initial"><option value="eddies">Interacting modes</option><option value="rossby">Single Rossby mode</option><option value="jet">Perturbed jet</option><option value="rest">Rest</option></select>
+      <label class="atlas-label" for="vort-beta">Beta effect <output id="vort-beta-out">1</output></label><input id="vort-beta" type="range" min="0" max="4" step=".1" value="1">
+      <label class="atlas-label" for="vort-viscosity">Viscosity <output id="vort-viscosity-out">0.002</output></label><input id="vort-viscosity" type="range" min="0" max=".04" step=".001" value=".002">
+      <label class="atlas-label" for="vort-drag">Linear drag <output id="vort-drag-out">0.01</output></label><input id="vort-drag" type="range" min="0" max=".2" step=".01" value=".01">
+      <label class="atlas-label" for="vort-wind">Vorticity forcing <output id="vort-wind-out">0.08</output></label><input id="vort-wind" type="range" min="0" max=".3" step=".01" value=".08">
+      <label><input type="checkbox" id="vort-nonlinear" checked> Include nonlinear advection</label>
+      <label class="atlas-label" for="vort-view">Inspect field</label><select id="vort-view"><option value="vorticity">Vorticity</option><option value="streamfunction">Streamfunction</option><option value="speed">Speed</option></select>
+      <div class="atlas-controls"><button class="btn btn--ghost" type="button" id="vort-play" aria-pressed="false">Run simulation</button><button class="btn btn--ghost" type="button" id="vort-step">Single step</button><button class="btn btn--ghost" type="button" id="vort-reset">Reset</button></div>
+      <p id="vort-status" class="atlas-note"></p>
+      <details><summary>Numerical formulation and limitations</summary><p>∂ζ/∂t = −J(ψ,ζ) − βψₓ + ν∇²ζ − rζ + F, with ζ = ∇²ψ. The model uses the three-form Arakawa Jacobian, a discrete FFT Poisson inversion and adaptive fourth-order Runge–Kutta time integration. Periodic boundaries on a square 2π × 2π nondimensional beta-plane; no continents, vertical layers or real-world forcing. Particles use midpoint transport through the most recent velocity snapshot. This is not a global ocean or AMOC prediction.</p><p>Discrete energy is −mean(ψζ)/2 and enstrophy is mean(ζ²)/2. In the unforced inviscid case, their drift indicates numerical error; with forcing or dissipation, these quantities physically change. The CFL and diffusion limits are conservative step heuristics, not a proof of stability for every parameter setting.</p><p>Background: <a href="https://wcd.copernicus.org/articles/4/61/2023/">Rossby waves and barotropic vorticity</a>; <a href="https://doi.org/10.3390/fluids7060200">periodic beta-plane flows and topography</a>.</p></details>
+    </div>
+    <div class="graphpanel"><p class="eyebrow">NONLINEAR SOLVER · REGIONAL EXPERIMENT</p><canvas id="vorticity-canvas" aria-label="Evolving vorticity field, passive particles and velocity arrows"></canvas>
+      <p class="atlas-note">Blue: negative signed field; orange: positive signed field or speed. White: passive tracers and velocity arrows. Colors are normalized to the current frame.</p>
+      <div class="eddy-metrics"><div><span>Model time</span><strong id="vort-time"></strong></div><div><span>Steps</span><strong id="vort-steps"></strong></div><div><span>Advective CFL</span><strong id="vort-cfl"></strong></div><div><span>Discrete energy</span><strong id="vort-energy"></strong></div><div><span>Enstrophy</span><strong id="vort-enstrophy"></strong></div><div><span>Poisson residual</span><strong id="vort-residual"></strong></div><div><span>Energy change from start</span><strong id="vort-drift"></strong></div></div>
+    </div>
+  </section>
   <section class="sources wrap" aria-labelledby="sources-title">
     <h2 id="sources-title" class="section-title"><span class="hex" aria-hidden="true"></span>Sources</h2>
     <p>Locations, directions and temperatures are textbook-level descriptions, simplified for a classroom. The paths on the globe are hand-drawn sketches, not survey data. Stream widths and animation speeds are illustrative, not calibrated quantities. Loop times are broad educational estimates.</p>
@@ -454,6 +475,7 @@
 <script type="module" src="basin-lab.mjs"></script>
 <script type="module" src="wave-lab.mjs"></script>
 <script type="module" src="velocity-lab.mjs"></script>
+<script type="module" src="vorticity-lab.mjs"></script>
 <script src="/feedback.js" defer></script>
 </body>
 </html>
