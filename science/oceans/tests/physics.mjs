@@ -277,3 +277,24 @@ import {spatialStudy} from '../spatial-benchmark.mjs';
  assert(a.every((v,i)=>Math.abs(v-expected[i])<1e-9));assert.equal(op.offset.length,op.n+1);assert(op.indices.every(i=>i<op.n));
  console.log('V22 spatial order:',rows.map(r=>r.order),'V23 operator max error:',Math.max(...a.map((x,i)=>Math.abs(x-expected[i]))));
 }
+
+import {requestProfiles,assembleInitial,layerMean} from '../preprocess-data.mjs';
+import {regionalForcing} from '../forcing-preprocess.mjs';
+{
+ const relief=['latitude,longitude,z','degrees_north,degrees_east,m',...[0,20,40,60,80].flatMap(lat=>[260,280,300,320,340,0,20].map(lon=>[lat,lon,lon===320?1000:-3000].join(',')))].join('\n');
+ const request=requestProfiles(relief,{nx:24,ny:16}),profiles={time:'2024-01-01T00:00:00Z',profiles:request.nodes.filter(p=>p.layers).map(p=>({id:p.id,bins:[[0,200,20,34.8,.1,0],[200,3000,4,35.2,.02,0]]}))};
+ assert.equal(request.requested,request.wet+request.faces);
+ const result=assembleInitial(relief,request,profiles);assert(result.ok);assert.equal(result.wet,320);assert.equal(result.faces,588);
+ const g=regionalGrid({nx:24,ny:16,relief:makeGrid(parseRelief(relief),['z'])}),initial=prepareInitial(g,parseInitial(result.csv));
+ assert(initial.T[0].every((x,i)=>!g.cells[i].wet||x===20));assert(initial.u[0].some(x=>Math.abs(x-.1)<1e-12));
+ const mean=layerMean([[0,100,20,35,.1,0],[100,300,10,36,.2,0]],50,200);
+ assert(Math.abs(mean[0]-40/3)<1e-12);assert(Math.abs(mean[2]-1/6)<1e-12);
+ assert.throws(()=>layerMean([[0,100,20,35,.1,0],[110,300,10,36,.2,0]],0,200));
+ assert.throws(()=>layerMean([[0,100,20,35,.1,0],[100,300,null,36,.2,0]],0,200));
+ const missing=assembleInitial(relief,request,{...profiles,profiles:profiles.profiles.slice(1)});assert(!missing.ok);assert.equal(missing.failed,1);
+ const masked=makeGrid([{lat:0,lon:0,z:1},{lat:0,lon:1,z:NaN},{lat:1,lon:0,z:NaN},{lat:1,lon:1,z:NaN}],['z']);assert.equal(masked.sample(0,0)[0],1);assert.equal(masked.sample(.1,.1),null);
+ const samples=[0,1].flatMap(h=>[1,3].map(area=>({time:'2024-01-01T0'+h+':00:00Z',latitude:30,area,oceanFraction:1,east:.1*area,north:0,shortwave:200,longwave:-50,sensible:-20,latent:-30,precip:.00002,evaporation:-.00001})));
+ const a=parseForcing(regionalForcing(samples));assert(Math.abs(a[0].v[0]-.25)<1e-12);assert.equal(a[0].v[2],100);assert(Math.abs(a[0].v[3]-.000864)<1e-12);
+ assert.throws(()=>regionalForcing(samples.map(r=>({...r,east:null}))));
+ console.log('V25 preprocessor: complete coverage',result.requested,'nodes; missing profile rejected; forcing units verified');
+}
