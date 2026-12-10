@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 // CFD-style screen-space filament. Width in CSS pixels, independent of orbital zoom.
 // The centerline remains the original integrated velocity-field path.
-export function filamentMesh(paths,ll,R,colorFor,{width=1.15}={}){
+export function filamentMesh(paths,ll,R,colorFor,{width=1.15,opacity=1}={}){
  const pos=[],prev=[],next=[],side=[],arc=[],shade=[],fade=[],indices=[];
  for(const path of paths){
   if(path.length<2)continue;const points=path.map(q=>ll(q.lat,q.lon,R+.014)),start=pos.length/3;
@@ -16,7 +16,7 @@ export function filamentMesh(paths,ll,R,colorFor,{width=1.15}={}){
  for(const [key,arr,size] of [['position',pos,3],['previous',prev,3],['following',next,3],['edge',side,1],['arc',arc,1],['shade',shade,3],['fade',fade,1]])geo.setAttribute(key,new THREE.Float32BufferAttribute(arr,size));
  geo.setIndex(indices);
  const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,toneMapped:false,
- uniforms:{viewport:{value:new THREE.Vector2(800,600)},width:{value:width},phase:{value:0},motion:{value:0}},
+ uniforms:{viewport:{value:new THREE.Vector2(800,600)},width:{value:width},opacity:{value:opacity},phase:{value:0},motion:{value:0}},
  vertexShader:`
  attribute vec3 previous,following,shade;attribute float edge,arc,fade;
  uniform vec2 viewport;uniform float width;
@@ -29,12 +29,12 @@ export function filamentMesh(paths,ll,R,colorFor,{width=1.15}={}){
  gl_Position=p;vEdge=edge;vArc=arc;vFade=fade;vColor=shade;
  }`,
  fragmentShader:`
- uniform float width,phase,motion;varying float vEdge,vArc,vFade;varying vec3 vColor;
+ uniform float width,phase,motion,opacity;varying float vEdge,vArc,vFade;varying vec3 vColor;
  void main(){
  float feather=1.0/(width+1.0);float coverage=1.-smoothstep(1.-feather,1.,abs(vEdge));
  float streak=pow(0.5+0.5*cos(145.*vArc-phase),10.);
  float light=mix(.82,.53+.47*streak,motion);
- gl_FragColor=vec4(mix(vColor,vec3(.83,.94,1.),.20+.25*streak*motion),coverage*vFade*light);
+ gl_FragColor=vec4(mix(vColor,vec3(.83,.94,1.),.20+.25*streak*motion),coverage*vFade*light*opacity);
  #include <colorspace_fragment>
  }`});
  const mesh=new THREE.Mesh(geo,mat);mesh.frustumCulled=false;mesh.renderOrder=3;
