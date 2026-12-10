@@ -1,7 +1,7 @@
 import {regionalGrid} from './coupled-region.mjs';
 import {makeGrid} from './velocity-grid.mjs';
 import {parseRelief} from './relief-data.mjs';
-import {parseInitial,prepareInitial,initialHeader} from './initial-data.mjs';
+import {parseInitial,prepareInitial,initialHeader,teosInitialHeader} from './initial-data.mjs';
 const valid=Number.isFinite,wrapNode=x=>((x%360)+360)%360;
 // Lattice contains cell centers and internal face midpoints, at half the model spacing.
 export function requestProfiles(reliefCSV,{region='atlantic',nx=24,ny=16}={}){
@@ -28,8 +28,9 @@ export function assembleInitial(reliefCSV,request,profiles){
  const rebuilt=requestProfiles(reliefCSV,request);if(JSON.stringify(rebuilt)!==JSON.stringify(request))throw Error('Request grid does not match relief');
  if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z$/.test(profiles.time)||!valid(Date.parse(profiles.time)))throw Error('Invalid source timestamp');
  const byId=new Map();for(const p of profiles.profiles){if(byId.has(p.id))throw Error('Duplicate profile ID');if(!request.nodes[p.id]?.layers)throw Error('Unexpected profile ID');byId.set(p.id,p)}
- const lines=[initialHeader],errors=[];
- for(const p of request.nodes){let values=null;if(p.layers){try{const profile=byId.get(p.id);if(!profile)throw Error('Missing profile');values=p.layers.map(([a,b])=>layerMean(profile.bins,a,b))}catch(e){errors.push({id:p.id,lat:p.lat,lon:p.lon,reason:e.message})}}
+ const kind=profiles.source?.tracerKind??'legacy';if(!['legacy','CT_SA'].includes(kind))throw Error('Unknown tracer convention');
+ const lines=[kind==='CT_SA'?teosInitialHeader:initialHeader],errors=[];
+ for(const p of request.nodes){let values=null;if(p.layers){try{const profile=byId.get(p.id);if(!profile)throw Error('Missing profile');values=p.layers.map(([a,b])=>layerMean(profile.bins,a,b));if(kind==='CT_SA'&&values.some(v=>v[0]<-2.5||v[0]>35||v[1]<20||v[1]>42))throw Error('CT/SA outside supported density domain')}catch(e){errors.push({id:p.id,lat:p.lat,lon:p.lon,reason:e.message})}}
  for(let l=0;l<2;l++)lines.push([profiles.time,p.lat,p.lon,l,...(values?values[l]:['','','',''])].join(','));
  }
  if(errors.length)return {ok:false,requested:request.requested,failed:errors.length,errors};
