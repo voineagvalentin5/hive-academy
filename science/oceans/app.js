@@ -8,9 +8,12 @@ import * as THREE from 'three';
 
 const R = 1.4;
 // Atlas state follows the Cellular Atlas pattern: selection, isolation, layer visibility and spacing.
-const atlas = { layer: 'surface', isolate: false, spacing: 0 };
+const atlas = { layer: 'surface', isolate: false, spacing: 0, pace: 1, paused: false, labels: false };
 const D = Math.PI / 180;
-const COLORS = { warm: 0xff8a3d, cold: 0x57b3ff, deep: 0x7c9cff };
+const COLORS = { warm: 0xff8a3d, cold: 0x57b3ff, deep: 0xa78bfa };
+// Widths are visual weights, not measured widths.
+const WIDTHS = {gulf:.048,drift:.055,labrador:.037,canary:.048,brazil:.035,benguela:.047,agulhas:.044,acc:.073,humboldt:.052,equatorial:.065,kuroshio:.044,california:.048,eac:.040,conveyor:.042};
+const REGIONS = {world:[18,-35,5.4],atlantic:[20,-35,4.2],pacific:[10,175,4.6],indian:[-15,80,4.4],southern:[-60,20,4.5]};
 
 // Each current: one or more parts, waypoints as [lat, lon] in flow order. view = [lat, lon, camera distance].
 const CURRENTS = [
@@ -184,6 +187,26 @@ function syncAtlas() {
   $('atlas-spacing-out').textContent = atlas.spacing + '%';
   $('atlas-status').textContent = atlas.layer === 'surface' ? 'Surface circulation · opaque Earth' : 'Subsurface X-ray · radial depth exaggerated';
 }
+// Feathered surface-following bands instead of floating cylindrical pipes.
+function bandGeometry(curve,width,segments,closed) {
+  const pos=[],uv=[],indices=[],lanes=8;
+  const center=new THREE.Vector3(),tangent=new THREE.Vector3(),normal=new THREE.Vector3(),side=new THREE.Vector3(),p=new THREE.Vector3();
+  for(let i=0;i<=segments;i++){
+    const u=i/segments;
+    curve.getPointAt(u,center); curve.getTangentAt(u,tangent);
+    normal.copy(center).normalize(); side.crossVectors(normal,tangent).normalize();
+    const taper=closed?1:.48+.52*Math.pow(Math.sin(Math.PI*u),.45);
+    const variation=1+.14*Math.sin(u*Math.PI*6)+.07*Math.sin(u*Math.PI*14);
+    for(let j=0;j<=lanes;j++){
+      const v=j/lanes;
+      p.copy(center).addScaledVector(side,(v-.5)*2*width*taper*variation).setLength(center.length()+.002);
+      pos.push(p.x,p.y,p.z); uv.push(u,v);
+      if(i<segments&&j<lanes){const a=i*(lanes+1)+j,b=a+lanes+1;indices.push(a,b,a+1,a+1,b,b+1)}
+    }
+  }
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(indices);
+  return g;
+}
 function init3D() {
   const small = Math.min(window.innerWidth, window.innerHeight) < 760;
   const renderer = new THREE.WebGLRenderer({
@@ -248,6 +271,23 @@ function init3D() {
   depthShell.visible = false;
   scene.add(depthShell);
   const depthScale = () => .88 - .18 * atlas.spacing / 100;
+  // Schematic vertical exchange markers, not actual localized upwelling measurements.
+  const exchange = new THREE.Group();scene.add(exchange);
+  const links=[{lat:30,lon:-150,rising:true,color:0x72caff},{lat:62,lon:-36,rising:false,color:0xa78bfa}].map(d=>{
+    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(new Float32Array(6),3));
+    const line=new THREE.Line(geo,new THREE.LineBasicMaterial({color:d.color,transparent:true,opacity:.9,depthWrite:false}));
+    line.frustumCulled=false;line.renderOrder=3;exchange.add(line);
+    const arrow=new THREE.Mesh(new THREE.ConeGeometry(.021,.06,8),new THREE.MeshBasicMaterial({color:d.color,transparent:true,opacity:.9,depthWrite:false}));
+    arrow.renderOrder=4;exchange.add(arrow);return {...d,line,arrow};
+  });
+  function updateExchange(){
+    for(const d of links){
+      const inner=ll(d.lat,d.lon,(R+.02)*depthScale()),outer=ll(d.lat,d.lon,R+.02);
+      const a=d.rising?inner:outer,b=d.rising?outer:inner;
+      const attr=d.line.geometry.attributes.position;attr.setXYZ(0,a.x,a.y,a.z);attr.setXYZ(1,b.x,b.y,b.z);attr.needsUpdate=true;
+      d.arrow.position.copy(a).lerp(b,.68);d.arrow.quaternion.setFromUnitVectors(up,b.clone().sub(a).normalize());
+    }
+  }
 
   for (const cur of CURRENTS) {
     const group = new THREE.Group();
@@ -267,15 +307,27 @@ function init3D() {
       const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, samples.length, 0.0075, 5, !!part.closed), tubeMat);
       tube.renderOrder = 2;
       layerGroup.add(tube);
-      // Smooth animated stream ribbons use the TubeGeometry's longitudinal UV.
+      // Animated stream ribbons use longitudinal and cross-stream UV.
       // Direction only; the phase rate is intentionally not a measured velocity.
       const streamMat = new THREE.ShaderMaterial({
         uniforms: { tint: {value:new THREE.Color(color)}, phase:{value:0}, alpha:{value:.65} },
-        transparent:true, depthWrite:false, blending:THREE.NormalBlending,
+        transparent:true, depthWrite:false, side:THREE.DoubleSide, blending:THREE.NormalBlending,
         vertexShader:'varying vec2 flowUV; void main(){flowUV=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
-        fragmentShader:'varying vec2 flowUV;uniform vec3 tint;uniform float phase;uniform float alpha;void main(){float wave=.5+.5*sin(6.2831853*(flowUV.x*12.0-phase));float streak=pow(wave,3.0);gl_FragColor=vec4(mix(tint,vec3(1.0),streak*.42),alpha*(.22+.78*streak));}'
+        fragmentShader:`
+          varying vec2 flowUV; uniform vec3 tint; uniform float phase; uniform float alpha;
+          void main(){
+            float u=flowUV.x,v=flowUV.y;
+            float edge=1.0-smoothstep(.25,.5,abs(v-.5));
+            float lane=v*7.0+.16*sin(u*37.699+.4*sin(u*18.85));
+            float thread=pow(.5+.5*cos(6.2831853*lane),4.0);
+            float a=fract(u*12.0-phase+floor(lane+.5)*.173);
+            float streak=smoothstep(.08,.23,a)*(1.0-smoothstep(.55,.93,a));
+            float fine=pow(.5+.5*cos(6.2831853*(u*24.0-phase*2.0+v*1.7)),5.0);
+            float light=thread*(.35+.65*streak);
+            gl_FragColor=vec4(mix(tint,vec3(1.0),.55*light+.13*fine),alpha*edge*(.16+.62*light+.12*fine));
+          }`
       });
-      const ribbon = new THREE.Mesh(new THREE.TubeGeometry(curve, small ? 100 : 160, .019, 6, !!part.closed), streamMat);
+      const ribbon = new THREE.Mesh(bandGeometry(curve,WIDTHS[cur.id] || .04, small ? 100 : 180, !!part.closed), streamMat);
       ribbon.renderOrder = 2;
       layerGroup.add(ribbon);
 
@@ -284,12 +336,12 @@ function init3D() {
       layerGroup.add(hit);
       hitMeshes.push(hit);
 
-      const arrows = part.closed ? [0.08, 0.41, 0.74] : [0.985];
+      const arrows = part.closed ? [0.08, 0.41, 0.74] : [0.72,0.96];
       const coneMat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.95, depthWrite: false });
       for (const t of arrows) {
         const p = curve.getPointAt(t);
         const tan = curve.getTangentAt(t).normalize();
-        const cone = new THREE.Mesh(new THREE.ConeGeometry(0.028, 0.075, 10), coneMat);
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.050, 8), coneMat);
         cone.position.copy(p);
         cone.quaternion.setFromUnitVectors(up, tan);
         cone.renderOrder = 3;
@@ -305,7 +357,8 @@ function init3D() {
       pts.renderOrder = 4;
       pts.frustumCulled = false;
       layerGroup.add(pts);
-      flows.push({ curve, n, attr, speed: part.closed ? 0.018 : cur.id === 'conveyor' ? 0.03 : 0.07, phase: Math.random(), group, layerGroup, streamMat, tubeMat, coneMat, dotMat, id: cur.id });
+      const lookup=curve.getSpacedPoints(256);
+      flows.push({ curve, lookup, n, attr, speed: part.closed ? 0.018 : cur.id === 'conveyor' ? 0.03 : 0.07, phase: Math.random(), group, layerGroup, streamMat, tubeMat, coneMat, dotMat, id: cur.id });
     }
     scene.add(group);
     cur.group = group;
@@ -335,14 +388,15 @@ function init3D() {
       for (let i = 0; i < f.n; i++) {
         let u = (i / f.n + f.phase + t * f.speed) % 1;
         if (u < 0) u += 1;
-        f.curve.getPointAt(u, p);
+        const q=u*256,i0=Math.floor(q);p.copy(f.lookup[i0]).lerp(f.lookup[Math.min(256,i0+1)],q-i0);
         f.attr.setXYZ(i, p.x, p.y, p.z);
       }
       f.attr.needsUpdate = true;
     }
   }
   function applyCamera() {
-    camera.position.copy(ll(view.lat, view.lon, view.radius));
+    const portrait=Math.max(1,1/Math.max(.55,camera.aspect));
+    camera.position.copy(ll(view.lat, view.lon, view.radius * portrait));
     camera.up.set(0, 1, 0);
     camera.lookAt(0, 0, 0);
     sun.position.copy(camera.position).add(new THREE.Vector3(2, 3, 1));
@@ -350,14 +404,14 @@ function init3D() {
   function placeLabel() {
     const w = globeEl.clientWidth, h = globeEl.clientHeight;
     for (const [id, el] of tags) {
-      if (id !== current) { el.hidden = true; continue; }
+      if (id !== current && !atlas.labels) { el.hidden = true; continue; }
       const cur = CURRENTS.find((c) => c.id === id);
       const mid = cur.parts[0].pts[Math.floor(cur.parts[0].pts.length / 2)];
       tmp.copy(ll(mid[0], mid[1], (R + 0.02) * (cur.parts[0].kind === 'deep' ? depthScale() : 1)));
-      const facing = tmp.clone().normalize().dot(camera.position.clone().normalize()) > 0.18;
+      const facing = tmp.clone().normalize().dot(camera.position.clone().normalize()) > (id === current ? .18 : .58);
       tmp.project(camera);
-      el.hidden = !facing || !cur.group.visible;
-      el.classList.add('is-on');
+      el.hidden = !facing || !cur.group.visible || Math.abs(tmp.x)>.94 || Math.abs(tmp.y)>.92;
+      el.classList.toggle('is-on',id===current);
       const x = Math.min(w - 12, Math.max(12, (tmp.x * 0.5 + 0.5) * w));
       const y = Math.min(h - 16, Math.max(24, (-tmp.y * 0.5 + 0.5) * h));
       el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -150%)`;
@@ -392,10 +446,10 @@ function init3D() {
     view.lon += dLon * k;
     view.lat += (target.lat - view.lat) * k;
     const settled = Math.abs(target.radius - view.radius) < 0.01 && Math.abs(dLon) < 0.1 && Math.abs(target.lat - view.lat) < 0.1;
-    if (!reduce) clock += dt;
+    if (!reduce && !atlas.paused) clock += dt * atlas.pace;
     placeFlows(clock);
     render();
-    if ((reduce && settled) || document.hidden) { running = false; return; }
+    if (((reduce || atlas.paused) && settled) || document.hidden) { running = false; return; }
     requestAnimationFrame(loop);
   }
   function poke() {
@@ -407,11 +461,13 @@ function init3D() {
       globe.material.transparent = xray;
       globe.material.opacity = xray ? .27 : 1;
       globe.material.depthWrite = !xray;
-      globe.material.needsUpdate = true;
+      if (globe.material.userData.xray !== xray) {globe.material.needsUpdate=true;globe.material.userData.xray=xray;}
       globe.renderOrder = 0;
       rim.visible = !xray;
       depthShell.visible = xray;
       depthShell.scale.setScalar(depthScale() / .88);
+      exchange.visible=atlas.layer==='all' && (!atlas.isolate || !id || id==='conveyor');
+      updateExchange();
       for (const cur of CURRENTS) {
         const layerOK = atlas.layer === 'surface' ? cur.id !== 'conveyor' : atlas.layer === 'deep' ? cur.id === 'conveyor' : true;
         cur.group.visible = layerOK && (!atlas.isolate || !id || cur.id === id);
@@ -422,7 +478,7 @@ function init3D() {
         f.layerGroup.scale.setScalar(deep ? depthScale() : 1);
         const dim = !!id && f.id !== id;
         f.streamMat.uniforms.alpha.value = dim ? .12 : .78;
-        f.tubeMat.opacity = dim ? 0.18 : id ? 1 : 0.8;
+        f.tubeMat.opacity = dim ? .08 : id ? .55 : .32;
         f.coneMat.opacity = dim ? 0.22 : 0.95;
         f.dotMat.opacity = dim ? 0.12 : .72;
       }
@@ -435,6 +491,11 @@ function init3D() {
       if (reduce) Object.assign(view, { lat: v[0], lon: v[1], radius: v[2] });
       poke();
     },
+    region(key) {
+      const v=REGIONS[key];if(!v)return;
+      target.lat=v[0];target.lon=v[1];target.radius=v[2];if(reduce)Object.assign(view,target);poke();
+    },
+    refresh(){poke();},
     zoom(factor) {
       target.radius = Math.min(8, Math.max(2.1, target.radius * factor));
       view.radius = target.radius;
@@ -487,6 +548,7 @@ function init3D() {
   const end = (e) => {
     pointers.delete(e.pointerId);
     if (pointers.size < 2) pinch = null;
+    if (pointers.size===1) {const p=[...pointers.values()][0];drag={x:p.x,y:p.y,moved:true};}
     if (e.type === 'pointerup' && pointers.size === 0 && drag && !drag.moved) sceneApi.pick(e.clientX, e.clientY);
     if (pointers.size === 0) drag = null;
   };
@@ -500,7 +562,7 @@ function init3D() {
   placeFlows(0);
   sceneApi.highlight(null);
   poke();
-  window.__oceanStats = () => ({ calls: stats.calls, triangles: stats.triangles, current, reduce });
+  window.__oceanStats = () => ({ calls: stats.calls, triangles: stats.triangles, current, reduce, layer:atlas.layer, paused:atlas.paused, pace:atlas.pace, labels:atlas.labels, bands:flows.length });
 }
 
 function ignoreKey(el) {
@@ -518,6 +580,10 @@ $('atlas-isolate').addEventListener('click', () => {atlas.isolate = !atlas.isola
 $('atlas-all').addEventListener('click', () => {atlas.isolate = false;atlas.layer = 'all';atlas.spacing = 0;select(null,{camera:true});});
 $('atlas-spacing').addEventListener('input', e => {atlas.spacing = Number(e.target.value);syncAtlas();sceneApi?.highlight(current);});
 syncAtlas();
+document.querySelectorAll('[data-ocean-region]').forEach(b=>b.addEventListener('click',()=>{atlas.isolate=false;select(null,{camera:false});sceneApi?.region(b.dataset.oceanRegion);}));
+$('atlas-pace')?.addEventListener('input',e=>{atlas.pace=Number(e.target.value);$('atlas-pace-out').textContent=atlas.pace.toFixed(1)+'×';sceneApi?.refresh()});
+$('atlas-pause')?.addEventListener('click',()=>{atlas.paused=!atlas.paused;$('atlas-pause').setAttribute('aria-pressed',String(atlas.paused));$('atlas-pause').textContent=atlas.paused?'Resume flow':'Pause flow';sceneApi?.refresh()});
+$('atlas-labels')?.addEventListener('click',()=>{atlas.labels=!atlas.labels;$('atlas-labels').setAttribute('aria-pressed',String(atlas.labels));sceneApi?.refresh()});
 $('next').addEventListener('click', () => step(1));
 $('prev').addEventListener('click', () => step(-1));
 $('zoom-in').addEventListener('click', () => sceneApi && sceneApi.zoom(0.82));
