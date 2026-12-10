@@ -3,33 +3,36 @@ import {advect,makeGrid,EARTH_RADIUS} from './velocity-grid.mjs';
 import {reliefColor} from './relief-data.mjs';
 
 export function createDataGlobe(scene,R,ll,small){
- const n=small?550:1200, pos=new Float32Array(n*3),tails=new Float32Array(n*6),colors=new Float32Array(n*3),lineColors=new Float32Array(n*6);
+ const n=small?700:1600,trailSegments=6,pos=new Float32Array(n*3),tails=new Float32Array(n*trailSegments*6),colors=new Float32Array(n*3),lineColors=new Float32Array(n*trailSegments*6);
  const geometry=new THREE.BufferGeometry(),lineGeo=new THREE.BufferGeometry();
  const attribute=(g,k,a)=>g.setAttribute(k,new THREE.BufferAttribute(a,3).setUsage(THREE.DynamicDrawUsage));
  attribute(geometry,'position',pos);attribute(geometry,'color',colors);attribute(lineGeo,'position',tails);attribute(lineGeo,'color',lineColors);
- const points=new THREE.Points(geometry,new THREE.PointsMaterial({vertexColors:true,size:small?2:2.5,sizeAttenuation:false,transparent:true,opacity:.95,depthWrite:false}));
- const lines=new THREE.LineSegments(lineGeo,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.72,depthWrite:false}));
+ const dot=document.createElement('canvas');dot.width=dot.height=32;const ctx=dot.getContext('2d'),grad=ctx.createRadialGradient(16,16,0,16,16,16);grad.addColorStop(0,'rgba(255,255,255,1)');grad.addColorStop(.45,'rgba(255,255,255,.85)');grad.addColorStop(1,'rgba(255,255,255,0)');ctx.fillStyle=grad;ctx.fillRect(0,0,32,32);
+ const points=new THREE.Points(geometry,new THREE.PointsMaterial({map:new THREE.CanvasTexture(dot),vertexColors:true,size:small?2.5:3,sizeAttenuation:false,transparent:true,opacity:.9,depthWrite:false}));
+ const lines=new THREE.LineSegments(lineGeo,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.85,depthWrite:false}));
  points.frustumCulled=lines.frustumCulled=false;points.renderOrder=5;lines.renderOrder=4;
  const group=new THREE.Group();group.add(lines,points);scene.add(group);group.visible=false;
- const cold=new THREE.Color(0x4cb5eb),fast=new THREE.Color(0xffc66e),color=new THREE.Color();
+ const cold=new THREE.Color(0x4cb5eb),fast=new THREE.Color(0xffc66e),color=new THREE.Color(),head=new THREE.Vector3(),tail=new THREE.Vector3();
  let grid=null,particles=[],modelSeconds=0,terrain=null,terrainGrid=null,terrainOrigin='',origin='',exaggeration=100;
  function seed(){
   for(let i=0;i<100;i++){
    const p=grid.wet[Math.floor(Math.random()*grid.wet.length)],lat=p.lat+(Math.random()-.5)*grid.dy,lon=p.lon+(Math.random()-.5)*grid.dx;
-   const v=grid.sample(lat,lon);if(v&&Math.abs(lat)<=85)return {lat,lon,speed:Math.hypot(...v),age:Math.random()*5*86400,tailLat:lat,tailLon:lon,tailAge:0};
+   const v=grid.sample(lat,lon);if(v&&Math.abs(lat)<=85)return {lat,lon,speed:Math.hypot(...v),age:Math.random()*5*86400,history:[],tailAge:0};
   }
   return null;
  }
  function paint(){
-  let count=0;
+  let count=0,segments=0;
   for(const p of particles){
    if(!p)continue;
-   const q=ll(p.lat,p.lon,R+.032),t=ll(p.tailLat,p.tailLon,R+.032),i=count*3,j=count*6;
-   pos.set([q.x,q.y,q.z],i);tails.set([t.x,t.y,t.z,q.x,q.y,q.z],j);
-   color.copy(cold).lerp(fast,Math.min(1,p.speed/1.2));
-   colors.set([color.r,color.g,color.b],i);lineColors.set([color.r*.35,color.g*.35,color.b*.35,color.r,color.g,color.b],j);count++;
+   const q=ll(p.lat,p.lon,R+.032),i=count*3;
+   pos.set([q.x,q.y,q.z],i);color.copy(cold).lerp(fast,Math.min(1,p.speed/1.2));colors.set([color.r,color.g,color.b],i);
+   head.copy(q);
+   for(let j=p.history.length-1;j>=0;j--){const h=p.history[j];tail.copy(ll(h.lat,h.lon,R+.032));const k=segments*6,f=(j+1)/(p.history.length+1),g=(j+2)/(p.history.length+1);
+    tails.set([tail.x,tail.y,tail.z,head.x,head.y,head.z],k);lineColors.set([color.r*f*.8,color.g*f*.8,color.b*f*.8,color.r*Math.min(1,g),color.g*Math.min(1,g),color.b*Math.min(1,g)],k);head.copy(tail);segments++;
+   }count++;
   }
-  geometry.setDrawRange(0,count);lineGeo.setDrawRange(0,count*2);
+  geometry.setDrawRange(0,count);lineGeo.setDrawRange(0,segments*2);
   for(const g of [geometry,lineGeo])for(const a of Object.values(g.attributes))a.needsUpdate=true;
   return count;
  }
@@ -46,7 +49,7 @@ export function createDataGlobe(scene,R,ll,small){
    let p=particles[i];if(!p){particles[i]=seed();continue}
    const q=advect(grid,p.lat,p.lon,dt);
    if(!q||p.age>15*86400){particles[i]=seed();continue}
-   if(p.tailAge>=12*3600){p.tailLat=p.lat;p.tailLon=p.lon;p.tailAge=0}
+   if(!p.history.length||p.tailAge>=2*3600){p.history.push({lat:p.lat,lon:p.lon});if(p.history.length>trailSegments)p.history.shift();p.tailAge=0}
    Object.assign(p,q);p.age+=dt;p.tailAge+=dt;
   }
   modelSeconds+=seconds;paint();
