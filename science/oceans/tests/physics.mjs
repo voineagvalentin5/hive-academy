@@ -268,3 +268,12 @@ import {parseForcing,forcingSeries,forcingHeader} from '../forcing-data.mjs';
  assert.equal(d.seconds,3600);assert(d.heatInput>0&&d.saltInput<0);assert(Math.abs(d.heatResidual)<1e-10);assert(Math.abs(d.saltResidual)<1e-10);assert(d.layerResidual.every(x=>Math.abs(x)<1e-12));assert.throws(()=>forced.step(1));
  console.log('V20–21 initialization and forcing:',{heatInput:d.heatInput,saltInput:d.saltInput,heatResidual:d.heatResidual,saltResidual:d.saltResidual});
 }
+
+import {linearOperator,applyOperator} from '../momentum-gpu.mjs';
+import {spatialStudy} from '../spatial-benchmark.mjs';
+{
+ const rows=spatialStudy();assert(rows.slice(1).every(r=>r.order>1.8&&r.order<2.2));assert(rows.every(r=>Math.abs(r.massResidual)<1e-12));
+ const g=regionalGrid({nx:24,ny:16}),opts={initial:'pulse',windEast:.06,windNorth:.02,rotation:1,dragDays:5},op=linearOperator(g,opts),ref=momentumModel(g,opts),state=Float64Array.from(op.initial),b=ref.tendency(state.slice(0,op.N),state.slice(op.N)),a=applyOperator(op,state),expected=[...b.dh,...b.dv];
+ assert(a.every((v,i)=>Math.abs(v-expected[i])<1e-9));assert.equal(op.offset.length,op.n+1);assert(op.indices.every(i=>i<op.n));
+ console.log('V22 spatial order:',rows.map(r=>r.order),'V23 operator max error:',Math.max(...a.map((x,i)=>Math.abs(x-expected[i]))));
+}
