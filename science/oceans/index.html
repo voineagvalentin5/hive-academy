@@ -52,7 +52,7 @@
       <div class="globe">
         <canvas id="scene" tabindex="0" aria-label="Globe of the major ocean currents. Warm currents are orange and cold currents are blue. Drag to turn, scroll or pinch to zoom, click or tap a current."></canvas>
         <div class="labels" id="labels" aria-hidden="true"></div>
-        <p class="legend" aria-hidden="true"><span class="legend__i legend__i--warm"></span>Warm <span class="legend__i legend__i--cold"></span>Cold</p>
+        <p class="legend" aria-hidden="true"><span class="legend__i legend__i--warm"></span>Warm <span class="legend__i legend__i--cold"></span>Cold <span class="legend__i legend__i--deep"></span>Deep</p>
         <p class="scale-badge">Schematic paths · direction only</p>
         <p class="boot" id="boot">Loading the 3D view. If it does not appear, the text lesson further down describes every current.</p>
       </div>
@@ -78,7 +78,22 @@
       </div>
       <label class="atlas-label" for="atlas-spacing">Depth separation <output id="atlas-spacing-out">0%</output></label>
       <input type="range" id="atlas-spacing" min="0" max="100" value="0" disabled>
-      <p class="atlas-note">X-ray mode makes Earth translucent to reveal illustrative radial layers. Depth separation is exaggerated and is not bathymetry or an ocean-depth scale.</p>
+      <p class="atlas-note">X-ray mode reveals exaggerated radial layers, not bathymetry. In Combined mode, schematic arrows indicate rising and sinking branches of overturning circulation. Their locations are illustrative, not observed exchange sites.</p>
+      <h3>Explore an ocean basin</h3>
+      <div class="atlas-controls" role="group" aria-label="Regional camera presets">
+        <button type="button" class="btn btn--ghost" data-ocean-region="world">Global</button>
+        <button type="button" class="btn btn--ghost" data-ocean-region="atlantic">Atlantic</button>
+        <button type="button" class="btn btn--ghost" data-ocean-region="pacific">Pacific</button>
+        <button type="button" class="btn btn--ghost" data-ocean-region="indian">Indian</button>
+        <button type="button" class="btn btn--ghost" data-ocean-region="southern">Southern</button>
+      </div>
+      <label class="atlas-label" for="atlas-pace">Animation rate <output id="atlas-pace-out">1.0×</output></label>
+      <input id="atlas-pace" type="range" min=".2" max="2" step=".2" value="1">
+      <div class="atlas-controls" role="group" aria-label="Flow display">
+        <button type="button" class="btn btn--ghost" id="atlas-pause" aria-pressed="false">Pause flow</button>
+        <button type="button" class="btn btn--ghost" id="atlas-labels" aria-pressed="false">Show labels</button>
+      </div>
+      <p class="atlas-note">Stream widths and animation rates are illustrative. Reduce motion overrides animation rate.</p>
       <h3>What pushes the water?</h3>
       <p id="why">Surface currents are pushed mostly by steady winds, such as the trade winds. Earth’s spin bends them, and the continents steer them. That makes big loops called gyres. Subtropical gyres generally turn clockwise in the Northern Hemisphere and counterclockwise in the Southern Hemisphere; subpolar gyres can rotate in the opposite direction.</p>
       <p class="graphpanel__desc">Deep currents are different. Density differences, winds and mixing help drive the overturning circulation. Cold, salty water tends to be denser, but sinking depends on the surrounding water.</p>
@@ -152,7 +167,7 @@
   </section>
   <section class="sources wrap" aria-labelledby="sources-title">
     <h2 id="sources-title" class="section-title"><span class="hex" aria-hidden="true"></span>Sources</h2>
-    <p>Locations, directions and temperatures are textbook-level descriptions, simplified for a classroom. The paths on the globe are hand-drawn sketches, not survey data. Sizes, speeds and loop times are left approximate on purpose.</p>
+    <p>Locations, directions and temperatures are textbook-level descriptions, simplified for a classroom. The paths on the globe are hand-drawn sketches, not survey data. Stream widths and animation speeds are illustrative, not calibrated quantities. Loop times are broad educational estimates.</p>
     <p>The surface picture is NASA’s public-domain Blue Marble land, ocean and ice mosaic (<a href="https://visibleearth.nasa.gov/collection/1484/blue-marble">NASA Visible Earth</a>). NASA does not endorse this lesson.</p>
     <ul>
       <li><a href="https://oceanservice.noaa.gov/education/tutorial_currents/welcome.html">NOAA National Ocean Service, Currents tutorial.</a> What drives surface and deep currents, gyres and the global conveyor belt.</li>
