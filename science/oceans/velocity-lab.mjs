@@ -23,4 +23,11 @@ $('velocity-file').addEventListener('change',async e=>{
 });
 $('velocity-download').href=oscarSource;
 
-const historical=$('velocity-historical');if(historical)historical.addEventListener('click',async()=>{historical.disabled=true;$('velocity-status').textContent='Loading bundled historical surface-current snapshot…';try{const res=await fetch('./data/north-atlantic-2015.json',{signal:AbortSignal.timeout(15000)});if(!res.ok)throw Error('HTTP '+res.status);const p=await res.json();installGrid(decodeSnapshot(p),p.source+' · North Atlantic · 0.2° resampling',true);$('velocity-status').textContent+=' Source SHA-256: '+p.sourceSha256.slice(0,12)+'…';}catch(e){$('velocity-status').textContent='Bundled historical snapshot unavailable: '+e.message+'. Existing globe retained.'}finally{historical.disabled=false}});
+async function bundled(button,file,label,focus){
+ if(button.disabled)return;button.disabled=true;$('velocity-status').textContent='Loading bundled historical current snapshot…';
+ try{const res=await fetch('./data/'+file,{signal:AbortSignal.timeout(15000)});if(!res.ok)throw Error('HTTP '+res.status);const p=await res.json();installGrid(decodeSnapshot(p),p.source+' · '+label,focus);$('velocity-status').textContent+=' Source SHA-256: '+p.sourceSha256.slice(0,12)+'…';}
+ catch(e){$('velocity-status').textContent='Bundled historical snapshot unavailable: '+e.message+'. Existing globe retained.'}finally{button.disabled=false}
+}
+const historical=$('velocity-historical'),global=$('velocity-global');
+historical?.addEventListener('click',()=>bundled(historical,'north-atlantic-2015.json','North Atlantic · 0.2° resampling',true));
+global?.addEventListener('click',()=>bundled(global,'global-2015.json','Global · 1° resampling · 80°S–80°N','world'));
