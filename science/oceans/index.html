@@ -343,6 +343,29 @@
       <div class="eddy-metrics"><div><span>Model time</span><strong id="coupled-time"></strong></div><div><span>Wet cells</span><strong id="coupled-wet"></strong></div><div><span>Imported velocity faces</span><strong id="coupled-coverage"></strong></div><div><span>Peak horizontal face flow</span><strong id="coupled-transport"></strong></div><div><span>Peak vertical return</span><strong id="coupled-vertical"></strong></div><div><span>Stage CFL bound</span><strong id="coupled-cfl"></strong></div><div><span>Temperature budget residual (°C)</span><strong id="coupled-heat"></strong></div><div><span>Salinity budget residual (g/kg)</span><strong id="coupled-salt"></strong></div><div><span>Relative volume imbalance rate</span><strong id="coupled-volume"></strong></div></div>
     </div>
   </section>
+  <section class="ocean-lab wrap" aria-labelledby="momentum-title">
+    <div class="graphpanel"><p class="eyebrow">ROTATING OCEAN MOMENTUM / 14</p><h2 id="momentum-title">How pressure, wind and rotation move water</h2>
+      <p>Run a time-dependent linear barotropic shallow-water experiment on the same geographic wet-cell grid used by the coupled tracer laboratory. Surface elevation and horizontal momentum evolve together.</p>
+      <div class="atlas-controls"><button class="btn btn--ghost" type="button" id="momentum-demo" aria-pressed="true">Synthetic basin</button><button class="btn btn--ghost" type="button" id="momentum-import" aria-pressed="false" disabled>Use loaded relief</button></div>
+      <p id="momentum-inputs" class="atlas-note"></p><p id="momentum-source" class="atlas-note"></p>
+      <label class="atlas-label" for="momentum-region">Region</label><select id="momentum-region"><option value="atlantic">North Atlantic</option><option value="pacific">North Pacific</option><option value="indian">Indian Ocean</option></select>
+      <label class="atlas-label" for="momentum-initial">Initial state</label><select id="momentum-initial"><option value="rest">Rest</option><option value="pulse">Surface elevation pulse</option><option value="uniform">Uniform elevated surface</option><option value="snapshot">Scaled imported velocity snapshot</option></select>
+      <label class="atlas-label" for="momentum-rotation">Planetary rotation multiplier <output id="momentum-rotation-out">1</output></label><input type="range" id="momentum-rotation" min="0" max="2" step=".1" value="1">
+      <label class="atlas-label" for="momentum-drag">Linear drag time (days; 0 = off) <output id="momentum-drag-out">5</output></label><input type="range" id="momentum-drag" min="0" max="30" step="1" value="5">
+      <label class="atlas-label" for="momentum-east">Eastward wind stress (N/m²) <output id="momentum-east-out">0.06</output></label><input type="range" id="momentum-east" min="-.3" max=".3" step=".01" value=".06">
+      <label class="atlas-label" for="momentum-north">Northward wind stress (N/m²) <output id="momentum-north-out">0</output></label><input type="range" id="momentum-north" min="-.3" max=".3" step=".01" value="0">
+      <label class="atlas-label" for="momentum-amplitude">Initial elevation amplitude (m) <output id="momentum-amplitude-out">0.2</output></label><input type="range" id="momentum-amplitude" min=".05" max="1" step=".05" value=".2">
+      <div class="atlas-controls"><button class="btn btn--ghost" id="momentum-run" type="button" aria-pressed="false">Run momentum</button><button class="btn btn--ghost" id="momentum-step" type="button">Advance one hour</button><button class="btn btn--ghost" id="momentum-reset" type="button">Reset</button></div>
+      <p id="momentum-status" class="atlas-note" aria-live="polite"></p>
+      <details><summary>Equations and assumptions</summary><p>Linear depth-integrated continuity: ηₜ = −∇·(H u). Momentum: uₜ = −g∇η − f k×u + τ/(ρH) − r u, with f = 2Ω sin(latitude). Cell areas and face widths use spherical geometry; rest face depth is the shallower neighboring depth. Wet internal faces carry normal velocities; excluded cells and outer boundaries have zero flux. A mass-weighted skew-adjoint Coriolis approximation preserves the discrete energy inner product, with reduced accuracy near coasts and coarse cells. RK4 uses a conservative linear operator time-step bound.</p><p>Energy includes the linear free-surface potential and depth-integrated kinetic terms, with explicit wind input and drag loss. This is a regional linear model, not a nonlinear primitive-equation or stratified solver. No tides, open boundaries, wetting/drying, wave breaking, real atmospheric forcing or direct coupling to V13 tracers yet. The imported velocity initial state is scaled by 0.15 and interpreted as depth-averaged for experimentation, not measured barotropic flow. Synthetic terrain is not geography.</p></details>
+    </div>
+    <div class="graphpanel"><p class="eyebrow">FREE-SURFACE MODEL · ROTATING FLUID DYNAMICS</p>
+      <label class="atlas-label" for="momentum-field">Display</label><select id="momentum-field"><option value="elevation">Surface elevation anomaly</option><option value="speed">Speed</option><option value="depth">Rest depth</option></select>
+      <canvas id="momentum-canvas" tabindex="0" aria-label="Regional sea surface elevation and computed horizontal velocity arrows"></canvas>
+      <p class="atlas-note">White arrows represent computed center-averaged velocity. Click or use arrow keys to inspect cells. Land and missing relief are excluded.</p><p id="momentum-inspect" aria-live="polite"></p>
+      <div class="eddy-metrics"><div><span>Model time</span><strong id="momentum-time"></strong></div><div><span>Peak center speed</span><strong id="momentum-speed"></strong></div><div><span>Peak elevation anomaly</span><strong id="momentum-height"></strong></div><div><span>Peak face transport</span><strong id="momentum-transport"></strong></div><div><span>Time step / bound</span><strong id="momentum-dt"></strong></div><div><span>Mean sea-level residual</span><strong id="momentum-mass"></strong></div><div><span>Mechanical energy / area</span><strong id="momentum-energy"></strong></div><div><span>Wind work / area</span><strong id="momentum-work"></strong></div><div><span>Drag loss / area</span><strong id="momentum-loss"></strong></div><div><span>Energy budget residual</span><strong id="momentum-budget"></strong></div></div>
+    </div>
+  </section>
   <section class="sources wrap" aria-labelledby="sources-title">
     <h2 id="sources-title" class="section-title"><span class="hex" aria-hidden="true"></span>Sources</h2>
     <p>Locations, directions and temperatures are textbook-level descriptions, simplified for a classroom. The paths on the globe are hand-drawn sketches, not survey data. Stream widths and animation speeds are illustrative, not calibrated quantities. Loop times are broad educational estimates.</p>
@@ -527,6 +550,7 @@
 <script type="module" src="vorticity-lab.mjs"></script>
 <script type="module" src="thermohaline-lab.mjs"></script>
 <script type="module" src="coupled-lab.mjs"></script>
+<script type="module" src="momentum-lab.mjs"></script>
 <script src="/feedback.js" defer></script>
 </body>
 </html>
