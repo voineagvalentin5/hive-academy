@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {advect,makeGrid,EARTH_RADIUS} from './velocity-grid.mjs';
 import {reliefColor} from './relief-data.mjs';
+import {flowFieldVisual} from './flow-field-visual.mjs';
 
 export function createDataGlobe(scene,R,ll,small){
  const n=small?700:1600,trailSegments=6,pos=new Float32Array(n*3),tails=new Float32Array(n*trailSegments*6),colors=new Float32Array(n*3),lineColors=new Float32Array(n*trailSegments*6);
@@ -11,7 +12,7 @@ export function createDataGlobe(scene,R,ll,small){
  const points=new THREE.Points(geometry,new THREE.PointsMaterial({map:new THREE.CanvasTexture(dot),vertexColors:true,size:small?2.5:3,sizeAttenuation:false,transparent:true,opacity:.9,depthWrite:false}));
  const lines=new THREE.LineSegments(lineGeo,new THREE.LineBasicMaterial({vertexColors:true,transparent:true,opacity:.85,depthWrite:false}));
  points.frustumCulled=lines.frustumCulled=false;points.renderOrder=5;lines.renderOrder=4;
- const group=new THREE.Group();group.add(lines,points);scene.add(group);group.visible=false;
+ const field=flowFieldVisual(R,ll,small);const group=new THREE.Group();group.add(field.group,lines,points);scene.add(group);group.visible=false;
  const cold=new THREE.Color(0x4cb5eb),fast=new THREE.Color(0xffc66e),color=new THREE.Color(),head=new THREE.Vector3(),tail=new THREE.Vector3();
  let grid=null,particles=[],modelSeconds=0,terrain=null,terrainGrid=null,terrainOrigin='',origin='',exaggeration=100;
  function seed(){
@@ -40,7 +41,7 @@ export function createDataGlobe(scene,R,ll,small){
   const previousGrid=grid,previousParticles=particles,previousOrigin=origin,previousSeconds=modelSeconds;
   grid=g;origin=source;modelSeconds=0;particles=Array.from({length:n},seed);
   if(!particles.some(Boolean)){grid=previousGrid;particles=previousParticles;origin=previousOrigin;modelSeconds=previousSeconds;throw Error('No valid four-corner wet interpolation cells found')}
-  paint();return state();
+  field.install(grid);paint();return state();
  }
  function advance(seconds){
   if(!grid||!group.visible||!(seconds>0))return;
@@ -77,7 +78,7 @@ export function createDataGlobe(scene,R,ll,small){
   terrainOrigin=source;return state();
  }
  function setExaggeration(value){if(!Number.isFinite(value)||value<1||value>150)return;exaggeration=value;rebuildTerrain()}
- function show(velocity,relief,tracers){group.visible=Boolean(velocity&&grid);points.visible=lines.visible=Boolean(tracers);if(terrain)terrain.visible=Boolean(relief&&terrainGrid)}
- function state(){return {loaded:!!grid,origin,time:grid?.time,depth:grid?.depth,nx:grid?.nx,ny:grid?.ny,wet:grid?.wet.length,active:particles.filter(Boolean).length,modelDays:modelSeconds/86400,terrainLoaded:!!terrain,terrainOrigin,terrainCells:terrain?.geometry.index.count/6||0,exaggeration}}
+ function show(velocity,relief,tracers,streamlines=true,fieldMode='speed'){group.visible=Boolean(velocity&&grid);field.setMode(fieldMode);field.show(streamlines&&!relief);points.visible=lines.visible=Boolean(tracers);if(terrain)terrain.visible=Boolean(relief&&terrainGrid)}
+ function state(){return {loaded:!!grid,...field.stats(),origin,time:grid?.time,depth:grid?.depth,nx:grid?.nx,ny:grid?.ny,wet:grid?.wet.length,active:particles.filter(Boolean).length,modelDays:modelSeconds/86400,terrainLoaded:!!terrain,terrainOrigin,terrainCells:terrain?.geometry.index.count/6||0,exaggeration}}
  return {installVelocity,installTerrain,setExaggeration,show,advance,state};
 }
