@@ -108,3 +108,35 @@ assert(fixed1.T.every((x,i)=>!fixed1.V[i]||Math.abs(x-10)<1e-10));assert(fixed1.
 assert(Math.abs(fixed1.heatResidual)<1e-10);assert(Math.abs(fixed1.saltResidual)<1e-10);
 assert.throws(()=>fixed.step(-1));
 console.log('Coupled regional conservation and source-grid masking passed:',{wet:regionGrid.wet,edges:regionGrid.edges.length,closedDays:o1.time,heatResidual:o1.heatResidual,saltResidual:o1.saltResidual,importedFaces:imported.velocityEdges});
+
+import {momentumModel,GRAVITY} from '../momentum-model.mjs';
+const mg=regionalGrid({nx:16,ny:12});
+const pulse=momentumModel(mg,{windEast:0,dragDays:0,initial:'pulse'}),p0=pulse.diagnostics();
+for(let i=0;i<1000;i++)pulse.step(150);
+const p1=pulse.diagnostics();
+assert(Math.abs(p1.massResidual)<1e-12);assert(Math.abs(p1.energyResidual/p0.energy)<1e-5);assert(p1.peakSpeed>0);assert(p1.lastDt<=p1.stableDt);
+const lake=momentumModel(mg,{windEast:0,dragDays:0,initial:'uniform'});
+for(let i=0;i<100;i++)lake.step();
+assert.equal(lake.diagnostics().peakSpeed,0);assert.equal(lake.diagnostics().maxEta,.2);
+const windModel=momentumModel(mg,{windEast:.1,dragDays:2});
+for(let i=0;i<500;i++)windModel.step();
+const wm=windModel.diagnostics();
+assert(wm.peakSpeed>0);assert(wm.windWork>0);assert(wm.dragLoss>0);
+assert(Math.abs(wm.energyResidual)/wm.windWork<1e-5);assert(Math.abs(wm.massResidual)<1e-12);
+const initSnapshot=momentumModel(imported,{initial:'snapshot',windEast:0,dragDays:0});
+assert(initSnapshot.diagnostics().peakSpeed>0);
+assert(imported.edges.every(e=>imported.cells[e.a].wet&&imported.cells[e.b].wet));
+assert.throws(()=>pulse.step(0));
+// Two-cell analytical linear gravity oscillator; independently derived discrete frequency.
+const length=100000,H=1000,A=length**2;
+const twoGrid={nx:2,ny:1,cells:[{i:0,j:0,lat:0,H,wet:true,area:A},{i:1,j:0,lat:0,H,wet:true,area:A}],edges:[{a:0,b:1,axis:0,width:length,distance:length}]};
+const osc=momentumModel(twoGrid,{rotation:0,dragDays:0,windEast:0,initial:'snapshot'});
+// A nonzero initial face velocity produces eta difference with frequency sqrt(2gH)/L.
+twoGrid.edges[0].observed=1;
+const oscillator=momentumModel(twoGrid,{rotation:0,dragDays:0,windEast:0,initial:'snapshot',velocityScale:1});
+const freq=Math.sqrt(2*GRAVITY*H)/length;
+for(let i=0;i<100;i++)oscillator.step(20);
+const os=oscillator.diagnostics(),expected=Math.cos(freq*os.seconds);
+assert(Math.abs(os.u[0]-expected)<1e-6);assert(Math.abs(os.massResidual)<1e-12);
+assert(Math.abs(os.eta[1]-H/length*Math.sin(freq*os.seconds)/freq)<1e-6);
+console.log('Rotating momentum regression:',{energyRelative:p1.energyResidual/p0.energy,meanSeaLevelResidual:p1.massResidual,forcedBudgetRelative:wm.energyResidual/wm.windWork,oscillatorError:Math.abs(os.u[0]-expected)});
