@@ -124,6 +124,32 @@
       <p class="atlas-note">The diagram orders parcels by density only; it does not solve mixing, convection or fluid motion.</p>
     </div>
   </section>
+  <section class="ocean-lab wrap" aria-labelledby="wind-title">
+    <div class="graphpanel">
+      <p class="eyebrow">QUANTITATIVE EXPERIMENT / 03</p>
+      <h2 id="wind-title">Wind, rotation and upwelling</h2>
+      <p>Explore the idealized, depth-integrated Ekman transport caused by wind stress on a rotating Earth.</p>
+      <label class="atlas-label" for="wind-lat">Latitude <output id="wind-lat-out"></output></label><input id="wind-lat" type="range" min="-70" max="70" step="1" value="35">
+      <label class="atlas-label" for="wind-stress">Wind stress <output id="wind-stress-out"></output></label><input id="wind-stress" type="range" min="0" max=".3" step=".01" value=".1">
+      <label class="atlas-label" for="wind-dir">Direction wind pushes toward <output id="wind-dir-out"></output></label><input id="wind-dir" type="range" min="0" max="359" step="1" value="180">
+      <label class="atlas-label" for="wind-coast">Idealized coastline</label><select id="wind-coast"><option value="east">Land east of water</option><option value="west">Land west of water</option><option value="none">Open ocean</option></select>
+      <details><summary>Model and assumptions</summary><p>f = 2Ω sin φ; (Mₑ, Mₙ) = (τₙ, −τₑ)/(ρf), with Ω = 7.292115 × 10⁻⁵ rad/s and ρ = 1025 kg/m³. Transport is in m²/s (volume flux per unit width). This steady, idealized model assumes a deep ocean and uniform wind stress; it excludes the near-equatorial band |φ| &lt; 5°. Offshore transport favors upwelling at a coast; onshore transport favors downwelling. No vertical speed, gyre or eddy is solved.</p></details>
+    </div>
+    <div class="graphpanel">
+      <p class="eyebrow">TRANSPORT INSPECTOR</p>
+      <svg id="wind-diagram" viewBox="0 0 300 240" role="img" aria-label="Wind and Ekman transport arrows" style="width:100%;height:auto;background:#142439;border-radius:12px">
+        <defs><marker id="wind-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7Z" fill="#efc374"/></marker><marker id="transport-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7Z" fill="#62c8ff"/></marker></defs>
+        <rect id="wind-land" x="246" y="0" width="54" height="240" fill="#655743"/><text id="wind-land-label" x="270" y="25" text-anchor="middle" fill="#fff" font-size="11">LAND</text>
+        <path d="M150 35V205M65 120H235" stroke="#536a83" stroke-dasharray="4 4"/><text x="150" y="22" text-anchor="middle" fill="#c7d7e8" font-size="12">N</text><text x="235" y="111" fill="#c7d7e8" font-size="12">E</text>
+        <line id="wind-vector" x1="150" y1="120" x2="150" y2="180" stroke="#efc374" stroke-width="3" marker-end="url(#wind-arrow)"/>
+        <line id="transport-vector" x1="150" y1="120" x2="90" y2="120" stroke="#62c8ff" stroke-width="3" marker-end="url(#transport-arrow)"/>
+        <circle cx="150" cy="120" r="4" fill="#fff"/>
+      </svg>
+      <p><span style="color:#efc374">Gold: wind stress</span> · <span style="color:#62c8ff">Blue: transport</span> (arrows normalized for direction).</p>
+      <p id="wind-result" aria-live="polite"></p>
+      <p class="atlas-note">A local transport calculation, not a global current or weather forecast.</p>
+    </div>
+  </section>
   <section class="sources wrap" aria-labelledby="sources-title">
     <h2 id="sources-title" class="section-title"><span class="hex" aria-hidden="true"></span>Sources</h2>
     <p>Locations, directions and temperatures are textbook-level descriptions, simplified for a classroom. The paths on the globe are hand-drawn sketches, not survey data. Sizes, speeds and loop times are left approximate on purpose.</p>
@@ -239,6 +265,7 @@
 </footer>
 <script type="module" src="app.js"></script>
 <script type="module" src="density-lab.mjs"></script>
+<script type="module" src="wind-lab.mjs"></script>
 <script src="/feedback.js" defer></script>
 </body>
 </html>
