@@ -112,7 +112,9 @@ export class EarthCore extends EventTarget {
   // ------------------------------------------------------------ loop
   requestRender() { this.dirty = true; }
   onFrame(fn) { this.frameHooks.add(fn); return () => this.frameHooks.delete(fn); }
-  resize() { const p = this.canvas.parentElement, w = p.clientWidth || 1, h = p.clientHeight || 1; if (this.xrActive) return; this.renderer.setSize(w, h, false); this.camera.aspect = w / h; this.camera.updateProjectionMatrix(); this.requestRender(); }
+  resize() { const p = this.canvas.parentElement, w = p.clientWidth || 1, h = p.clientHeight || 1; if (this.xrActive) return; this.renderer.setSize(w, h, false); this.camera.aspect = w / h;
+    // portrait screens: keep ~40° across the narrow side so the globe fits phones held upright
+    this.camera.fov = w >= h ? 40 : Math.min(75, 2 * Math.atan(Math.tan(20 * Math.PI / 180) / this.camera.aspect) * 180 / Math.PI); this.camera.updateProjectionMatrix(); this.requestRender(); }
   loop(t, frame) {
     const dt = this.last ? Math.min(0.1, (t - this.last) / 1000) : 0.016; this.last = t;
     let anim = this.clock.tick(dt);

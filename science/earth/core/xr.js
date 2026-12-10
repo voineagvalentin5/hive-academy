@@ -48,6 +48,6 @@ export class XRSupport extends EventTarget {
     const b = info.best; g.fillStyle = '#ffd36b'; g.font = '600 46px system-ui, sans-serif'; g.fillText(b ? b.title : 'This spot', 36, 76);
     g.fillStyle = '#c9d2e3'; g.font = '30px system-ui, sans-serif'; let y = 124; if (b?.layer) { g.fillText(`${b.layer.title} · ${b.layer.dataMode}`, 36, y); y += 46; }
     for (const [k, v] of [...(b?.rows || []).slice(0, 4), ...info.base.slice(0, b ? 1 : 4), ...info.context.slice(0, 2)]) { g.fillStyle = '#8f9bb3'; g.fillText(k + ':', 36, y); g.fillStyle = '#ffffff'; g.fillText(String(v).slice(0, 48), 360, y); y += 44; if (y > 480) break; }
-    t.needsUpdate = true; const e = this.core.earth; this.panel.position.set(e.position.x, e.position.y + this.scale * 1.25 + 0.2, e.position.z + 0.05); this.panel.visible = true;
+    t.needsUpdate = true; const e = this.core.earth; this.panel.position.set(e.position.x, e.position.y + this.scale + 0.22, e.position.z + 0.05); const head = new THREE.Vector3(); this.core.renderer.xr.getCamera().getWorldPosition(head); this.panel.lookAt(head); this.panel.visible = true;
   }
 }

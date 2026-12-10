@@ -18,7 +18,7 @@ export default {
     D.events.forEach((e, i) => { const p = latLonToXYZ(e[0], e[1], 1.004); pos.set(p, i * 3); cc.set(depthColor(e[2])); col.set([cc.r, cc.g, cc.b], i * 3); mag[i] = e[3]; day[i] = Date.parse(e[4] + 'T00:00:00Z') / DAY; ev.push({ lat: e[0], lon: e[1], e, i }); });
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.setAttribute('aMag', new THREE.BufferAttribute(mag, 1)); g.setAttribute('aDay', new THREE.BufferAttribute(day, 1));
     const mat = new THREE.ShaderMaterial({
-      uniforms: { uPx: { value: core.renderer.getPixelRatio() * (core.quality === 'low' ? 0.85 : 1) }, uNow: { value: 0 }, uFollow: { value: 0 }, uSel: { value: -1 }, uCam: { value: new THREE.Vector3() } },
+      uniforms: { uPx: { value: core.renderer.getPixelRatio() * (core.quality === 'low' ? 0.7 : 1) }, uNow: { value: 0 }, uFollow: { value: 0 }, uSel: { value: -1 }, uCam: { value: new THREE.Vector3() } },
       vertexShader: `attribute float aMag; attribute float aDay; attribute vec3 color; uniform float uPx; uniform float uNow; uniform float uFollow; uniform float uSel; varying vec3 vC; varying float vA; varying float vSel;
         void main(){ vC = color; float age = uNow - aDay; vA = uFollow > 0.5 ? (age < 0.0 || age > 365.0 ? 0.0 : 1.0 - 0.75 * age / 365.0) : 0.9;
           vSel = abs(float(gl_VertexID) - uSel) < 0.5 ? 1.0 : 0.0;
