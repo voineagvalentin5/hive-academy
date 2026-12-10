@@ -190,3 +190,30 @@ import {stratifiedOcean} from '../stratified-model.mjs';
  assert(err<1e-6);assert(slow>0&&slow<fast);assert(Math.abs(b.energyResidual/b.energy0)<1e-5);assert.throws(()=>wave.step(0));
  console.log('Stratified regression:',{hours:d.seconds/3600,relativeEnergy:d.energyResidual/d.energy0,layerResidual:d.layerResidual,heat:d.heatResidual,salt:d.saltResidual,modalError:err,internalSpeed:Math.sqrt(slow/k),externalSpeed:Math.sqrt(fast/k)});
 }
+
+import {activeOcean} from '../active-model.mjs';
+{
+ const g=regionalGrid({nx:12,ny:8}),opts={wind:0,dragDays:0,shearDays:0,mixDays:0,initial:'rest'};
+ const a=activeOcean(g,opts),b=activeOcean(g,{...opts,active:false,nonlinear:false});
+ for(let i=0;i<500;i++){a.step();b.step()}
+ const d=a.diagnostics(),p=b.diagnostics();
+ assert(d.peakSpeed>0);assert.equal(p.peakSpeed,0);assert(d.layerResidual.every(x=>Math.abs(x)<1e-12));
+ assert(Math.abs(d.heatResidual)<1e-10);assert(Math.abs(d.saltResidual)<1e-10);
+ assert(Math.abs(d.energyResidual/d.activeWork)<1e-5);assert(d.lastCFL<=.2);assert(Math.abs(d.nonlinearWork)>0);
+ const rest=activeOcean(g,{...opts,initial:'uniform'});for(let i=0;i<10;i++)rest.step();assert.equal(rest.diagnostics().peakSpeed,0);
+ const mix=activeOcean(g,{...opts,mixDays:1}),r0=mix.diagnostics();for(let i=0;i<500;i++)mix.step();const r1=mix.diagnostics();
+ assert(Math.max(...r1.reduced)<Math.max(...r0.reduced));assert(Math.abs(r1.heatResidual)<1e-10);assert(Math.abs(r1.saltResidual)<1e-10);
+ const linear=activeOcean(g,{...opts,initial:'internal',active:false,nonlinear:false}),reference=stratifiedOcean(g,{...opts,initial:'internal'});
+ for(let i=0;i<100;i++){linear.step(30);reference.step(30)}
+ const l=linear.diagnostics(),r=reference.diagnostics();
+ assert(l.eta.every((x,i)=>Math.abs(x-r.eta[i])<1e-12));assert(l.u.every((a,j)=>a.every((x,i)=>Math.abs(x-r.u[j][i])<1e-12)));
+ const coarse=activeOcean(g,opts),fine=activeOcean(g,opts),ref=activeOcean(g,opts);
+ for(let i=0;i<100;i++)coarse.step(80);
+ for(let i=0;i<200;i++)fine.step(40);
+ for(let i=0;i<400;i++)ref.step(20);
+ const refd=ref.diagnostics();
+ const diff=m=>Math.max(...m.diagnostics().u.map((a,j)=>Math.max(...a.map((v,i)=>Math.abs(v-refd.u[j][i])))));
+ const ec=diff(coarse),ef=diff(fine);assert(ef<ec);assert(ec/ef>5);
+ assert.throws(()=>a.step(0));
+ console.log('Active stratification regression:',{hours:d.seconds/3600,speed:d.peakSpeed,heat:d.heatResidual,salt:d.saltResidual,layerResidual:d.layerResidual,referenceEnergyRelative:d.energyResidual/d.activeWork,mixingReducedGravity:[Math.max(...r0.reduced),Math.max(...r1.reduced)],refinementRatio:ec/ef});
+}
