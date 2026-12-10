@@ -253,3 +253,18 @@ import {oceanGeometry,fieldValue,cellReading} from '../digital-ocean-model.mjs';
  assert(raw.every((x,k)=>x===d.interface[k]));assert.throws(()=>oceanGeometry(g,d,{spacing:-1}));
  console.log('V19 visualization transforms and shared cell readings passed');
 }
+
+import {parseInitial,prepareInitial,initialHeader} from '../initial-data.mjs';
+import {parseForcing,forcingSeries,forcingHeader} from '../forcing-data.mjs';
+{
+ const g=regionalGrid({nx:12,ny:8}),start='2024-01-01T00:00:00Z';
+ const csv=[initialHeader,...[0,1].flatMap(l=>[0,20,40,60,80].flatMap(lat=>[-100,-80,-60,-40,-20,0,20].map(lon=>[start,lat,lon,l,l?4:20,l?35.2:34.8,l?.02:.1,0].join(','))))].join('\n');
+ const initial=prepareInitial(g,parseInitial(csv)),m=activeOcean(g,{initial:'data',initialData:initial,wind:0});
+ const a=m.diagnostics();assert(a.T[0].every((x,i)=>!g.cells[i].wet||Math.abs(x-20)<1e-12));assert(a.T[1].every((x,i)=>!g.cells[i].wet||Math.abs(x-4)<1e-12));assert(a.u[0].some(x=>Math.abs(x-.1)<1e-12));assert.equal(initial.time,start);
+ assert.throws(()=>activeOcean(g,{initial:'data'}));assert.throws(()=>parseInitial(csv+'\n'+csv.split('\n')[1]));
+ const forcing=forcingSeries(parseForcing([forcingHeader,start+',0,0,100,0.001','2024-01-01T01:00:00Z,0.1,0.02,200,0.002'].join('\n')),start);
+ assert.equal(forcing.duration,3600);assert(Math.abs(forcing.sample(1800)[0]-.05)<1e-12);assert.throws(()=>forcing.sample(3601));
+ const forced=activeOcean(g,{initial:'data',initialData:initial,forcing});let left=3600;while(left>1e-7)left-=forced.step(left);const d=forced.diagnostics();
+ assert.equal(d.seconds,3600);assert(d.heatInput>0&&d.saltInput<0);assert(Math.abs(d.heatResidual)<1e-10);assert(Math.abs(d.saltResidual)<1e-10);assert(d.layerResidual.every(x=>Math.abs(x)<1e-12));assert.throws(()=>forced.step(1));
+ console.log('V20–21 initialization and forcing:',{heatInput:d.heatInput,saltInput:d.saltInput,heatResidual:d.heatResidual,saltResidual:d.saltResidual});
+}
