@@ -49,7 +49,7 @@ def extract(nc, request, allow_inferred=False, max_offset=.13, source_label="Loc
         if teos_temperature is not None:
             import gsw
             if teos_temperature not in ("potential","in_situ"): raise ValueError("Declare source temperature type")
-            if str(ds["so"].attrs.get("standard_name","")) not in ("sea_water_practical_salinity","sea_water_salinity"): raise ValueError("TEOS conversion requires declared practical salinity source")
+            if str(ds["so"].attrs.get("standard_name",""))!="sea_water_practical_salinity": raise ValueError("TEOS conversion requires declared practical salinity source")
             expected={"potential":"sea_water_potential_temperature","in_situ":"sea_water_temperature"}[teos_temperature]
             if ds["thetao"].attrs.get("standard_name")!=expected: raise ValueError("Source temperature metadata disagrees with requested conversion")
         date=np.datetime_as_string(np.datetime64(ds.time.values[0]),unit="s")+"Z"
