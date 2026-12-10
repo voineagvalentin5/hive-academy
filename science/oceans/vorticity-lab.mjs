@@ -1,19 +1,19 @@
 import {vorticityModel} from './vorticity-model.mjs';
 const $=id=>document.getElementById(id),canvas=$('vorticity-canvas'),ctx=canvas.getContext('2d');
-const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,n=matchMedia('(max-width:700px)').matches?32:64;
+const n=matchMedia('(max-width:700px)').matches?32:64;
 const map=document.createElement('canvas');map.width=map.height=n;const mc=map.getContext('2d');
-let model,initial,playing=false,raf=0,visible=true,mode='vorticity',particles=[],history=[],lastDraw=0;
+let model,initial,playing=false,raf=0,visible=true,mode='vorticity',particles=[],lastDraw=0;
 const value=id=>Number($(id).value);
 function reset(){
  playing=false;sync();model=vorticityModel(n,{beta:value('vort-beta'),nu:value('vort-viscosity'),drag:value('vort-drag'),wind:value('vort-wind'),nonlinear:$('vort-nonlinear').checked,initial:$('vort-initial').value});initial=model.diagnostics();
- particles=Array.from({length:220},(_,i)=>({x:((i*.61803398875)%1)*2*Math.PI,y:((i*.41421356237)%1)*2*Math.PI}));history=[];draw();
+ particles=Array.from({length:220},(_,i)=>({x:((i*.61803398875)%1)*2*Math.PI,y:((i*.41421356237)%1)*2*Math.PI}));draw();
 }
 function sync(){$('vort-play').textContent=playing?'Pause':'Run simulation';$('vort-play').setAttribute('aria-pressed',String(playing));if(!playing&&raf){cancelAnimationFrame(raf);raf=0}if(playing&&visible&&!document.hidden&&!raf)raf=requestAnimationFrame(tick)}
 const wrap=x=>((x%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
 function interpolate(a,x,y){let i=wrap(x)/model.h,j=wrap(y)/model.h,ix=Math.floor(i),iy=Math.floor(j),f=i-ix,g=j-iy,ix1=(ix+1)%n,iy1=(iy+1)%n;return a[iy*n+ix]*(1-f)*(1-g)+a[iy*n+ix1]*f*(1-g)+a[iy1*n+ix]*(1-f)*g+a[iy1*n+ix1]*f*g}
 function advance(){
  const dt=model.step(.03),d=model.diagnostics();
- for(const p of particles){const u=interpolate(d.u,p.x,p.y),v=interpolate(d.v,p.x,p.y);p.x=wrap(p.x+dt*interpolate(d.u,p.x+dt*u/2,p.y+dt*v/2));p.y=wrap(p.y+dt*interpolate(d.v,p.x+dt*u/2,p.y+dt*v/2))}
+ for(const p of particles){const u=interpolate(d.u,p.x,p.y),v=interpolate(d.v,p.x,p.y);const mx=p.x+dt*u/2,my=p.y+dt*v/2;p.x=wrap(p.x+dt*interpolate(d.u,mx,my));p.y=wrap(p.y+dt*interpolate(d.v,mx,my))}
  return d;
 }
 function draw(d=model.diagnostics()){
