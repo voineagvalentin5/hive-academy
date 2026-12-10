@@ -34,6 +34,12 @@ def rdp(pts, eps):
         return rdp(pts[:idx + 1], eps)[:-1] + rdp(pts[idx:], eps)
     return [pts[0], pts[-1]]
 
+def rdp_ring(ring, eps):
+    # closed rings: first == last makes the RDP baseline degenerate, so simplify two halves separately
+    if len(ring) < 8: return ring
+    h = len(ring) // 2
+    return rdp(ring[:h + 1], eps)[:-1] + rdp(ring[h:], eps)
+
 # ---------------------------------------------------------------- plates (PB2002 steps -> merged polylines)
 CLS = ['SUB', 'OSR', 'OTF', 'CRB', 'CTF', 'CCB', 'OCB']
 steps = json.load(open(os.path.join(RAW, 'pb2002_steps.json')))['features']
@@ -58,7 +64,7 @@ for f in plates:
     out = []
     for ring in rings[:1] if g['type'] == 'Polygon' else rings:
         flat = []
-        for lo, la in rdp([tuple(c) for c in ring], 0.05): flat += [r2(la), r2(lo)]
+        for lo, la in rdp_ring([tuple(c) for c in ring], 0.05): flat += [r2(la), r2(lo)]
         out.append(flat)
     polys.append([f['properties']['Code'], f['properties']['PlateName'], out])
 dump('plates.json', {
@@ -121,7 +127,7 @@ for f in lk:
         rings = []
         for ring in poly:
             flat = []
-            for lo, la in rdp([tuple(c[:2]) for c in ring], 0.01): flat += [r2(la), r2(lo)]
+            for lo, la in rdp_ring([tuple(c[:2]) for c in ring], 0.01): flat += [r2(la), r2(lo)]
             if len(flat) >= 6: rings.append(flat)
         if rings: lrows.append([p.get('name') or '', p.get('scalerank', 9), rings])
 dump('water.json', {
