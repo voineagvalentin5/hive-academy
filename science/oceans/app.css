@@ -116,3 +116,11 @@ body.no-webgl #scene,body.no-webgl .labels{display:none}
 .ocean-lab input[type=range]{width:100%;accent-color:#c99a4b;min-height:28px}
 #wind-coast{width:100%;padding:10px;background:#171b23;border:1px solid var(--line);color:var(--text);border-radius:8px}
 #wind-result{font-variant-numeric:tabular-nums}
+
+/* Atlas V2: keep the stage dominant and the controls accessible. */
+.studio{align-items:start}.graphpanel{align-self:stretch}.globe{height:clamp(440px,58vh,680px)}
+.legend__i--deep{background:#a78bfa}
+#atlas-pace{width:100%;accent-color:#c99a4b;min-height:28px}
+.tag:not(.is-on){font-size:10px;max-width:140px;white-space:normal;text-align:center}
+@media(max-width:800px){.globe{height:clamp(340px,82vw,500px);min-height:0}.legend{font-size:10px;gap:4px;padding:6px 8px}.legend__i{width:10px;margin-left:3px}}
+@media(max-width:400px){.legend{left:6px;bottom:6px}.scale-badge{top:8px;right:8px}}
