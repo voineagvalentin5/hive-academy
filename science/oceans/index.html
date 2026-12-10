@@ -15,6 +15,7 @@
 <link rel="modulepreload" href="/tour/vendor/build/three.module.js">
 <link rel="modulepreload" href="/tour/vendor/build/three.core.js">
 <link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/science/matter/illumination.css">
 <link rel="stylesheet" href="app.css">
 <script type="importmap">{"imports":{"three":"/tour/vendor/build/three.module.js"}}</script>
 <link rel="stylesheet" href="/learning/depth.css"><script src="/learning/depth.js" defer></script></head>
@@ -38,12 +39,12 @@
       <div class="pagehead__copy">
         <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Science · Ocean currents</p>
         <h1>Rivers in the <span class="gold">ocean.</span></h1>
-        <p class="lede">A Blue Marble globe with the great ocean currents running across it. Warm currents are orange and cold currents are blue. Turn the globe, and tap a current.</p>
+        <p class="lede">Explore the Ocean Dynamics Atlas: follow warm and cold surface currents, reveal deep circulation and experiment with the physical mechanisms that move seawater.</p>
       </div>
       <picture class="pagehead__badge"><source type="image/webp" srcset="/assets/badges/oceans-256.webp 1x, /assets/badges/oceans-512.webp 2x"><img src="/assets/badges/oceans-256.png" srcset="/assets/badges/oceans-256.png 1x, /assets/badges/oceans-512.png 2x" width="256" height="256" alt="Hive Academy Oceans badge" decoding="async"></picture>
     </div>
-    <p class="note note--full">Every path here is a simplified sketch. Real currents are wide, they wiggle, and they shift with the seasons and the weather. The moving dots show which way the water goes, not how fast. This is a classroom picture, not a chart for sailing.</p>
-    <p class="note note--short">Paths are simplified sketches. Dots show direction, not speed.</p>
+    <p class="note note--full">Every path here is a simplified sketch. Real currents are wide, they wiggle, and they shift with the seasons and the weather. Animated ribbons and tracers show flow direction, not measured speed. This is a classroom picture, not a chart for sailing.</p>
+    <p class="note note--short">Schematic paths and animated direction; not measured velocities.</p>
   </header>
 
   <div class="studio wrap">
@@ -52,20 +53,35 @@
         <canvas id="scene" tabindex="0" aria-label="Globe of the major ocean currents. Warm currents are orange and cold currents are blue. Drag to turn, scroll or pinch to zoom, click or tap a current."></canvas>
         <div class="labels" id="labels" aria-hidden="true"></div>
         <p class="legend" aria-hidden="true"><span class="legend__i legend__i--warm"></span>Warm <span class="legend__i legend__i--cold"></span>Cold</p>
-        <p class="scale-badge">Simplified paths · direction, not speed</p>
+        <p class="scale-badge">Schematic paths · direction only</p>
         <p class="boot" id="boot">Loading the 3D view. If it does not appear, the text lesson further down describes every current.</p>
       </div>
       <aside id="card" class="glass" aria-live="polite">
         <p class="eyebrow" data-slot="kicker">Ocean currents</p>
         <h2 id="card-title">Turn the globe.</h2>
-        <p data-slot="blurb">Tap a current, or press Next current. The moving dots show which way the water flows.</p>
+        <p data-slot="blurb">Tap a current, or press Next current. Follow the animated stream to see which way water flows.</p>
         <dl class="facts" data-slot="facts" hidden></dl>
       </aside>
     </div>
     <aside class="graphpanel" aria-labelledby="why-title">
-      <h2 id="why-title">What pushes the water?</h2>
-      <p id="why">Surface currents are pushed mostly by steady winds, such as the trade winds. Earth’s spin bends them, and the continents steer them. That makes big loops called gyres. In the northern hemisphere they turn clockwise, and in the southern hemisphere they turn counterclockwise.</p>
-      <p class="graphpanel__desc">Deep currents are different. They move because cold, salty water is heavier than warm or fresher water, so it sinks.</p>
+      <p class="eyebrow">OCEAN DYNAMICS ATLAS / 01</p>
+      <h2 id="why-title">Reveal and inspect</h2>
+      <div class="atlas-controls" role="group" aria-label="Circulation layers">
+        <button type="button" class="btn btn--ghost hive-illuminate" data-ocean-layer="surface" aria-pressed="true">Surface</button>
+        <button type="button" class="btn btn--ghost hive-illuminate" data-ocean-layer="deep" aria-pressed="false">Deep X-ray</button>
+        <button type="button" class="btn btn--ghost hive-illuminate" data-ocean-layer="all" aria-pressed="false">Combined</button>
+      </div>
+      <p id="atlas-status" class="atlas-status" aria-live="polite">Surface circulation · opaque Earth</p>
+      <div class="atlas-controls">
+        <button type="button" id="atlas-isolate" class="btn btn--ghost" aria-pressed="false" disabled>Isolate selected</button>
+        <button type="button" id="atlas-all" class="btn btn--ghost">Show all</button>
+      </div>
+      <label class="atlas-label" for="atlas-spacing">Depth separation <output id="atlas-spacing-out">0%</output></label>
+      <input type="range" id="atlas-spacing" min="0" max="100" value="0" disabled>
+      <p class="atlas-note">X-ray mode makes Earth translucent to reveal illustrative radial layers. Depth separation is exaggerated and is not bathymetry or an ocean-depth scale.</p>
+      <h3>What pushes the water?</h3>
+      <p id="why">Surface currents are pushed mostly by steady winds, such as the trade winds. Earth’s spin bends them, and the continents steer them. That makes big loops called gyres. Subtropical gyres generally turn clockwise in the Northern Hemisphere and counterclockwise in the Southern Hemisphere; subpolar gyres can rotate in the opposite direction.</p>
+      <p class="graphpanel__desc">Deep currents are different. Density differences, winds and mixing help drive the overturning circulation. Cold, salty water tends to be denser, but sinking depends on the surrounding water.</p>
     </aside>
   </div>
 
@@ -85,6 +101,29 @@
     </div>
   </div>
 
+  <section class="ocean-lab wrap" aria-labelledby="lab-title">
+    <div class="graphpanel">
+      <p class="eyebrow">QUANTITATIVE EXPERIMENT / 02</p>
+      <h2 id="lab-title">Why does seawater sink?</h2>
+      <p>Compare two water parcels at the same reference pressure. Adjust their temperatures and salinities to see how their estimated densities differ.</p>
+      <div class="atlas-controls" role="group" aria-label="Water parcel presets">
+        <button type="button" class="btn btn--ghost" data-preset="polar">Polar cooling</button>
+        <button type="button" class="btn btn--ghost" data-preset="fresh">Freshwater cap</button>
+        <button type="button" class="btn btn--ghost" data-preset="equal">Equal parcels</button>
+      </div>
+      <div class="parcel-grid">
+        <div><h3>Parcel A</h3><label for="ta">Temperature <output id="ta-out"></output></label><input id="ta" type="range" min="0" max="30" value="20" step=".5"><label for="sa">Salinity <output id="sa-out"></output></label><input id="sa" type="range" min="30" max="38" value="35" step=".1"></div>
+        <div><h3>Parcel B</h3><label for="tb">Temperature <output id="tb-out"></output></label><input id="tb" type="range" min="0" max="30" value="4" step=".5"><label for="sb">Salinity <output id="sb-out"></output></label><input id="sb" type="range" min="30" max="38" value="35" step=".1"></div>
+      </div>
+      <details><summary>Model and assumptions</summary><p>Linearized equation of state: ρ = 1025[1 − 0.0002(T − 10) + 0.00076(S − 35)] kg/m³, with T in °C and S an illustrative salinity in g/kg. Coefficients are constant classroom approximations. This is not TEOS-10, an ocean model or a prediction of sinking rate. Real density depends nonlinearly on temperature, salinity and pressure.</p></details>
+    </div>
+    <div class="graphpanel">
+      <p class="eyebrow">PARCEL INSPECTOR</p>
+      <div class="parcel-tank" role="img" id="parcel-tank" aria-label="Water parcel density ordering"><div id="parcel-a" class="parcel parcel-a">A <strong id="rho-a"></strong></div><div id="parcel-b" class="parcel parcel-b">B <strong id="rho-b"></strong></div></div>
+      <p id="density-result" aria-live="polite"></p>
+      <p class="atlas-note">The diagram orders parcels by density only; it does not solve mixing, convection or fluid motion.</p>
+    </div>
+  </section>
   <section class="sources wrap" aria-labelledby="sources-title">
     <h2 id="sources-title" class="section-title"><span class="hex" aria-hidden="true"></span>Sources</h2>
     <p>Locations, directions and temperatures are textbook-level descriptions, simplified for a classroom. The paths on the globe are hand-drawn sketches, not survey data. Sizes, speeds and loop times are left approximate on purpose.</p>
@@ -183,7 +222,7 @@
         <h3>Deep-ocean conveyor belt</h3>
         <p class="where"><span class="approx">Approximate.</span> A slow loop that links all the oceans. Cold, salty water sinks in the North Atlantic and flows south deep down. It travels east around Antarctica, rises in the Indian and Pacific oceans, and returns as warm surface water.</p>
         <p class="water">Water: Cold and deep, then warm at the surface.</p>
-        <p class="fact">Driven by differences in temperature and salt, not by wind. One trip around is thought to take hundreds of years, often given as about 1,000.</p>
+        <p class="fact">Driven by buoyancy differences, winds and mixing; the conveyor is a simplified picture of a complex three-dimensional circulation. One trip around is thought to take hundreds of years, often given as about 1,000.</p>
       </section>
     </details>
   </div>
@@ -199,6 +238,7 @@
   </div>
 </footer>
 <script type="module" src="app.js"></script>
+<script type="module" src="density-lab.mjs"></script>
 <script src="/feedback.js" defer></script>
 </body>
 </html>
