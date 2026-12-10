@@ -207,6 +207,7 @@ function syncAtlas() {
   $('data-legend').hidden=!data;
   $('schematic-legend').hidden=data;
   $('data-clock').hidden=!data;
+  $('globe-scale').textContent=data?'Frozen velocity field · speed in m/s':atlas.terrain&&atlas.layer==='surface'?'Source relief · exaggerated height':'Schematic paths · direction only';
   $('atlas-status').textContent = data ? 'Frozen velocity snapshot · numerical particle advection' : atlas.layer === 'surface' ? 'Surface circulation · opaque Earth' : atlas.cutaway ? 'Hemisphere cutaway · illustrative radial layers' : 'Subsurface X-ray · radial depth exaggerated';
 }
 // Feathered surface-following bands instead of floating cylindrical pipes.
