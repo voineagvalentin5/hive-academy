@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {potentialDensity,CP0} from '../seawater-thermo.mjs';
+import {activeOcean} from '../active-model.mjs';
+import {regionalGrid} from '../coupled-region.mjs';
+import {parseInitial,teosInitialHeader,initialHeader} from '../initial-data.mjs';
+assert(Math.abs(potentialDensity(10,35)-1026.8246444578688)<1e-8);
+assert(potentialDensity(4,35)>potentialDensity(15,35));assert(potentialDensity(10,36)>potentialDensity(10,35));
+assert.throws(()=>potentialDensity(10,19));assert.throws(()=>potentialDensity(36,35));assert.throws(()=>potentialDensity(NaN,35));
+const csv=h=>[h,...[0,1].flatMap(l=>[0,1].flatMap(y=>[0,1].map(x=>['2024-01-01T00:00:00Z',y,x,l,10,35,0,0].join(','))))].join('\n');
+assert.equal(parseInitial(csv(teosInitialHeader)).tracerKind,'CT_SA');assert.equal(parseInitial(csv(initialHeader)).tracerKind,'legacy');
+const grid=regionalGrid({nx:8,ny:6,relief:{sample:()=>[-1000]}}),N=grid.cells.length,E=grid.edges.length,fill=x=>new Float64Array(N).fill(x),initialData={T:[fill(15),fill(5)],S:[fill(35),fill(35.2)],u:[new Float64Array(E),new Float64Array(E)],tracerKind:'CT_SA'};
+const opts={initial:'data',initialData,wind:0,mixDays:0,rotation:0,dragDays:0,shearDays:0,eos:'teos-sigma0'};
+assert.throws(()=>activeOcean(grid,{...opts,initialData:{...initialData,tracerKind:'legacy'}}),/CT_SA/);assert.throws(()=>activeOcean(grid,{...opts,eos:'linear'}),/CT_SA/);
+assert.throws(()=>activeOcean(grid,{...opts,pressureReference:[[0,1024],[1000,1028]]}),/provenance/);
+const model=activeOcean(grid,{...opts,forcing:{duration:3600,sample:()=>[0,0,100,0]}});let left=3600;while(left>1e-7)left-=model.step(left);
+const d=model.diagnostics();assert.equal(d.tracerKind,'CT_SA');assert(Math.abs(d.T[0][0]-15-100*3600/(1025*CP0*200))<1e-10);assert(Math.abs(d.heatResidual)<1e-10&&Math.abs(d.saltResidual)<1e-10);assert(d.layerResidual.every(x=>Math.abs(x)<1e-12));
+const conv=activeOcean(grid,{...opts,convection:true,initialData:{...initialData,T:[fill(4),fill(12)],S:[fill(35),fill(35)]}}).diagnostics();
+assert.equal(conv.convectiveEvents,grid.wet);assert(Math.abs(conv.T[0][0]-10.4)<1e-12);assert(Math.abs(conv.T[1][0]-10.4)<1e-12);assert(Math.abs(conv.heatResidual)<1e-10&&Math.abs(conv.saltResidual)<1e-10);
+console.log('TEOS typed input, heat flux, conservation and nonlinear convection passed',d.heatResidual,d.saltResidual);
+if(process.argv[2]){const ref=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));let worst=0;for(const [t,s,r] of ref.rows)worst=Math.max(worst,Math.abs(potentialDensity(t,s)-r));assert(worst<1e-7);console.log('Independent GSW-Python',ref.gsw,'samples',ref.rows.length,'max density discrepancy kg/m3',worst)}
