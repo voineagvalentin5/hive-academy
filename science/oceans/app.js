@@ -5,10 +5,11 @@
    already vendored for the atmosphere lesson. */
 
 import * as THREE from 'three';
+import { ribbonTracer } from './flow-model.mjs';
 
 const R = 1.4;
 // Atlas state follows the Cellular Atlas pattern: selection, isolation, layer visibility and spacing.
-const atlas = { layer: 'surface', isolate: false, spacing: 0, pace: 1, paused: false, labels: false };
+const atlas = { layer: 'surface', isolate: false, spacing: 0, pace: 1, paused: false, labels: false, tracers: true };
 const D = Math.PI / 180;
 const COLORS = { warm: 0xff8a3d, cold: 0x57b3ff, deep: 0xa78bfa };
 // Widths are visual weights, not measured widths.
@@ -358,8 +359,9 @@ function init3D() {
         layerGroup.add(cone);
       }
 
-      const n = part.closed ? 70 : small ? 14 : 22;
-      const attr = new THREE.BufferAttribute(new Float32Array(n * 3), 3);
+      const n = part.closed ? (small?180:320) : (small?80:150);
+      const attr = new THREE.BufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage);
+      const trailAttr=new THREE.BufferAttribute(new Float32Array(n*6),3).setUsage(THREE.DynamicDrawUsage);
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', attr);
       const dotMat = new THREE.PointsMaterial({ color: new THREE.Color(color).lerp(new THREE.Color(0xffffff), 0.45), map: dot, size: small ? 3 : 4, sizeAttenuation: false, transparent: true, opacity: 1, depthWrite: false });
@@ -367,8 +369,12 @@ function init3D() {
       pts.renderOrder = 4;
       pts.frustumCulled = false;
       layerGroup.add(pts);
+      const trailGeo=new THREE.BufferGeometry();trailGeo.setAttribute('position',trailAttr);
+      const trailMat=new THREE.LineBasicMaterial({color,transparent:true,opacity:.45,depthWrite:false});
+      const trails=new THREE.LineSegments(trailGeo,trailMat);trails.renderOrder=3;trails.frustumCulled=false;layerGroup.add(trails);
       const lookup=curve.getSpacedPoints(256);
-      flows.push({ curve, lookup, n, attr, speed: part.closed ? 0.018 : cur.id === 'conveyor' ? 0.03 : 0.07, phase: Math.random(), group, layerGroup, streamMat, tubeMat, coneMat, dotMat, id: cur.id });
+      const sides=lookup.map((p,i)=>new THREE.Vector3().crossVectors(p,lookup[Math.min(256,i+1)].clone().sub(lookup[Math.max(0,i-1)])).normalize());
+      flows.push({ curve, lookup, sides, n, attr, trailAttr, trails, trailMat, pts, closed:!!part.closed, width:WIDTHS[cur.id]||.04, speed: part.closed ? 0.018 : cur.id === 'conveyor' ? 0.03 : 0.07, phase: Math.random(), group, layerGroup, streamMat, tubeMat, coneMat, dotMat, id: cur.id });
     }
     scene.add(group);
     cur.group = group;
@@ -390,18 +396,29 @@ function init3D() {
   const tmp = new THREE.Vector3();
   let clock = 0;
 
+  const sampleP=new THREE.Vector3(),sampleSide=new THREE.Vector3(),tailP=new THREE.Vector3();
+  function sampleLane(f,u,lane,out){
+    const q=Math.max(0,Math.min(1,u))*256,i=Math.floor(q),j=Math.min(256,i+1);
+    const taper=f.closed?1:.48+.52*Math.pow(Math.sin(Math.PI*u),.45);
+    const variation=1+.14*Math.sin(u*Math.PI*6)+.07*Math.sin(u*Math.PI*14);
+    sampleSide.copy(f.sides[i]).lerp(f.sides[j],q-i).normalize();
+    out.copy(f.lookup[i]).lerp(f.lookup[j],q-i).addScaledVector(sampleSide,lane*f.width*taper*variation).setLength(R+.027);
+  }
   function placeFlows(t) {
-    const p = new THREE.Vector3();
     for (const f of flows) {
       if (!f.group.visible || !f.layerGroup.visible) continue;
       f.streamMat.uniforms.phase.value = t * f.speed * 12;
+      if(!atlas.tracers)continue;
       for (let i = 0; i < f.n; i++) {
-        let u = (i / f.n + f.phase + t * f.speed) % 1;
-        if (u < 0) u += 1;
-        const q=u*256,i0=Math.floor(q);p.copy(f.lookup[i0]).lerp(f.lookup[Math.min(256,i0+1)],q-i0);
-        f.attr.setXYZ(i, p.x, p.y, p.z);
+        const q=ribbonTracer(i,f.n,t+f.phase,f.speed);
+        sampleLane(f,q.u,q.lane,sampleP);
+        const back=f.closed?(q.u-.009+1)%1:Math.max(0,q.u-.009);
+        sampleLane(f,back,q.lane,tailP);
+        f.attr.setXYZ(i,sampleP.x,sampleP.y,sampleP.z);
+        f.trailAttr.setXYZ(i*2,tailP.x,tailP.y,tailP.z);
+        f.trailAttr.setXYZ(i*2+1,sampleP.x,sampleP.y,sampleP.z);
       }
-      f.attr.needsUpdate = true;
+      f.attr.needsUpdate=true;f.trailAttr.needsUpdate=true;
     }
   }
   function applyCamera() {
@@ -490,7 +507,8 @@ function init3D() {
         f.streamMat.uniforms.alpha.value = dim ? .12 : .78;
         f.tubeMat.opacity = dim ? .08 : id ? .55 : .32;
         f.coneMat.opacity = dim ? 0.22 : 0.95;
-        f.dotMat.opacity = dim ? 0.12 : .72;
+        f.dotMat.opacity = dim ? .09 : .65;
+        f.trailMat.opacity=dim?.07:.55;f.pts.visible=atlas.tracers;f.trails.visible=atlas.tracers;
       }
       poke();
     },
@@ -572,7 +590,7 @@ function init3D() {
   placeFlows(0);
   sceneApi.highlight(null);
   poke();
-  window.__oceanStats = () => ({ calls: stats.calls, triangles: stats.triangles, current, reduce, layer:atlas.layer, paused:atlas.paused, pace:atlas.pace, labels:atlas.labels, bands:flows.length });
+  window.__oceanStats = () => ({ calls: stats.calls, triangles: stats.triangles, current, reduce, layer:atlas.layer, paused:atlas.paused, pace:atlas.pace, labels:atlas.labels, bands:flows.length, tracers:atlas.tracers?flows.filter(f=>f.group.visible&&f.layerGroup.visible).reduce((n,f)=>n+f.n,0):0 });
 }
 
 function ignoreKey(el) {
@@ -590,6 +608,7 @@ $('atlas-isolate').addEventListener('click', () => {atlas.isolate = !atlas.isola
 $('atlas-all').addEventListener('click', () => {atlas.isolate = false;atlas.layer = 'all';atlas.spacing = 0;select(null,{camera:true});});
 $('atlas-spacing').addEventListener('input', e => {atlas.spacing = Number(e.target.value);syncAtlas();sceneApi?.highlight(current);});
 syncAtlas();
+$('atlas-tracers')?.addEventListener('click',()=>{atlas.tracers=!atlas.tracers;$('atlas-tracers').setAttribute('aria-pressed',String(atlas.tracers));sceneApi?.highlight(current)});
 document.querySelectorAll('[data-ocean-region]').forEach(b=>b.addEventListener('click',()=>{atlas.isolate=false;select(null,{camera:false});sceneApi?.region(b.dataset.oceanRegion);}));
 $('atlas-pace')?.addEventListener('input',e=>{atlas.pace=Number(e.target.value);$('atlas-pace-out').textContent=atlas.pace.toFixed(1)+'×';sceneApi?.refresh()});
 $('atlas-pause')?.addEventListener('click',()=>{atlas.paused=!atlas.paused;$('atlas-pause').setAttribute('aria-pressed',String(atlas.paused));$('atlas-pause').textContent=atlas.paused?'Resume flow':'Pause flow';sceneApi?.refresh()});
