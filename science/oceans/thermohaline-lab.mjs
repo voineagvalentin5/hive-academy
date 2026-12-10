@@ -38,7 +38,7 @@ function draw(d=model.diagnostics()){
  $('thermo-stratification').textContent=d.stratification.map(x=>x.toFixed(2)).join(' / ')+' kg/m³';
  $('thermo-status').textContent=(playing?'Running':'Paused')+' · '+d.steps+' steps · '+(d.stratification.some(x=>x<0)?'Unstable column density contrast; mixing is prescribed, not convective.':'Stable or neutral column density contrast.');
 }
-function tick(now){raf=0;if(!playing||!visible||document.hidden)return;try{if(!last||now-last>=80){last=now;const d=advance(.5);phase=(phase+.025*Math.sign(d.q)*Math.min(3,Math.abs(d.q)/10))%1;draw(d)}raf=requestAnimationFrame(tick)}catch(e){playing=false;sync();$('thermo-status').textContent='Solver halted: '+e.message}}
+function tick(now){raf=0;if(!playing||!visible||document.hidden)return;try{if(!last||now-last>=80){last=now;const d=advance(.5);phase=(phase+.025*Math.min(3,Math.abs(d.q)/10))%1;draw(d)}raf=requestAnimationFrame(tick)}catch(e){playing=false;sync();$('thermo-status').textContent='Solver halted: '+e.message}}
 $('thermo-run').onclick=()=>{playing=!playing;sync();draw()};$('thermo-step').onclick=()=>{playing=false;sync();try{draw(advance(1))}catch(e){$('thermo-status').textContent=e.message}};$('thermo-reset').onclick=reset;
 for(const id of ['thermo-strength','thermo-mix','thermo-thermal','thermo-fresh','thermo-warm','thermo-cold'])$(id).oninput=()=>{$(id+'-out').textContent=$(id).value;reset()};
 $('thermo-initial').onchange=reset;
