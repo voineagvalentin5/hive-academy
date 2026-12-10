@@ -4,6 +4,9 @@ import numpy as np
 import xarray as xr
 sys.path.insert(0,str(pathlib.Path(__file__).resolve().parents[1]/"data"))
 from acquire import extract, depth_bounds
+import importlib.util
+spec=importlib.util.spec_from_file_location('historical_pilot',pathlib.Path(__file__).resolve().parents[1]/'data'/'historical-pilot.py')
+pilot=importlib.util.module_from_spec(spec);spec.loader.exec_module(pilot)
 
 def main():
     with tempfile.TemporaryDirectory() as tmp:
@@ -41,5 +44,17 @@ def main():
         payload=extract(badfile,request,max_offset=.5)
         assert payload["profiles"][0]["bins"][0][4] is None
         print("V25 NetCDF-to-CSV fixture passed: 40 cells, 67 faces; missing data not invented")
+        gdp=root/"gdp.csv";normalized=root/"validation.csv"
+        gdp.write_text("ID,time,latitude,longitude,ve,vn,drogue_lost_date,err_ve,err_vn,gap\n"+
+            ",UTC,degrees_north,degrees_east,m/s,m/s,UTC,m/s,m/s,s\n"+
+            "1,2015-01-02T06:00:00Z,35,-55,0.1,0.2,,0.01,0.02,3600\n"+
+            "2,2015-01-02T06:00:00Z,35,-55,0.1,0.2,2015-01-01T00:00:00Z,0.01,0.02,3600\n"+
+            "3,2015-01-02T06:00:00Z,35,-55,0.1,0.2,,0.3,0.02,3600\n"+
+            "4,2015-01-02T00:00:00Z,35,-55,0.1,0.2,,0.01,0.02,3600\n")
+        qc=pilot.drifters(gdp,normalized)
+        assert qc["accepted"]==1 and qc["platforms"]==1
+        assert qc["excluded"]=={"units":1,"drogue":1,"quality":1,"time":1}
+        assert "1,2015-01-02T06:00:00Z,35.0,-55.0,15,0.1,0.2,," in normalized.read_text()
+        print("V26 drifter screening fixture passed")
 
 if __name__=="__main__": main()
