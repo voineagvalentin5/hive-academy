@@ -37,14 +37,14 @@ function draw(){
  catch(e){fallback(e.message)}
  finally{gpuBusy=false;if(g!==generation&&backend==='gpu')draw()}})();
 }
-function fallback(reason){backend='cpu';if(gpu){gpu.dispose();gpu=null}seeded=-1;$('wave-backend').textContent='CPU FFT';$('wave-status').textContent='CPU fallback · '+reason;cpuDraw()}
+function fallback(reason){backend='cpu';if(gpu){gpu.dispose();gpu=null}seeded=-1;$('wave-gpu-toggle').textContent='Try WebGPU';$('wave-backend').textContent='CPU FFT';$('wave-status').textContent='CPU fallback · '+reason;cpuDraw()}
 async function enableGPU(){
  if(requested||gpuBusy)return;requested=true;$('wave-gpu-toggle').disabled=true;$('wave-status').textContent='Checking WebGPU and comparing against CPU reference…';
  let candidate=null;
  try{
  candidate=await createWaveGPU(n);
  const reference=waveSpectrum(n,100,10,.4,42);candidate.setSeed(reference.packedSeed());
- let max=0,rms=0;for(const time of [0,12]){const a=reference.frame(time,.7),b=await candidate.frame(time,.7),c=compareWave(a,b);max=Math.max(max,c.max);rms=Math.max(rms,c.rms);if(c.max>2e-4||b.maxImag>2e-4)throw Error('CPU/GPU parity threshold exceeded')}
+ let max=0,rms=0;for(const time of [0,12]){const a=reference.frame(time,.7),b=await candidate.frame(time,.7),c=compareWave(a,b);max=Math.max(max,c.max);rms=Math.max(rms,c.rms);if(c.max>2e-4||b.maxImag>2e-4)throw Error('CPU/GPU parity threshold exceeded at t='+time+' s; max='+c.max.toExponential(4)+' m, RMS='+c.rms.toExponential(4)+' m, imaginary='+b.maxImag.toExponential(4)+', GPU RMS='+b.rms.toExponential(4)+', CPU RMS='+a.rms.toExponential(4))}
  parity={max,rms};gpu=candidate;candidate=null;seeded=-1;backend='gpu';
  $('wave-backend').textContent='WebGPU FFT';$('wave-parity').textContent=max.toExponential(2)+' m';$('wave-status').textContent='GPU spectral computation validated against CPU · Three.js WebGL surface · readback included in compute time';draw();
  }catch(e){candidate?.dispose();fallback(e.message)}
