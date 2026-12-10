@@ -16,7 +16,7 @@ const D = Math.PI / 180;
 const COLORS = { warm: 0xff8a3d, cold: 0x57b3ff, deep: 0xa78bfa };
 // Widths are visual weights, not measured widths.
 const WIDTHS = {gulf:.048,drift:.055,labrador:.037,canary:.048,brazil:.035,benguela:.047,agulhas:.044,acc:.073,humboldt:.052,equatorial:.065,kuroshio:.044,california:.048,eac:.040,conveyor:.042};
-const REGIONS = {world:[18,-35,5.05],atlantic:[20,-35,4.2],pacific:[10,175,4.6],indian:[-15,80,4.4],southern:[-60,20,4.5]};
+const REGIONS = {world:[18,-35,5.05],atlantic:[20,-35,4.2],pacific:[10,175,4.6],indian:[-15,80,4.4],southern:[-60,20,4.5],historical:[35,-55,1.77]};
 
 // Each current: one or more parts, waypoints as [lat, lon] in flow order. view = [lat, lon, camera distance].
 const CURRENTS = [
@@ -535,9 +535,9 @@ function init3D() {
       }
       poke();
     },
-    installVelocity(grid,origin){
+    installVelocity(grid,origin,focus=false){
       const state=dataGlobe.installVelocity(grid,origin);atlas.velocityReady=true;
-      atlas.mode='velocity';atlas.layer='surface';atlas.cutaway=false;atlas.isolate=false;atlas.tracers=true;select(null,{camera:false});
+      atlas.mode='velocity';atlas.layer='surface';atlas.cutaway=false;atlas.isolate=false;atlas.tracers=true;select(null,{camera:false});if(focus){atlas.terrain=false;syncAtlas();this.highlight(null);this.region('historical')}
       $('atlas-cutaway').setAttribute('aria-pressed','false');$('atlas-tracers').setAttribute('aria-pressed','true');return state;
     },
     installTerrain(rows,origin){
@@ -558,7 +558,7 @@ function init3D() {
     },
     refresh(){poke();},
     zoom(factor) {
-      target.radius = Math.min(8, Math.max(2.1, target.radius * factor));
+      target.radius = Math.min(8, Math.max(1.77, target.radius * factor));
       view.radius = target.radius;
       poke();
     },
@@ -644,7 +644,7 @@ $('atlas-all').addEventListener('click', () => {atlas.mode='schematic';atlas.iso
 $('atlas-spacing').addEventListener('input', e => {atlas.spacing = Number(e.target.value);syncAtlas();sceneApi?.highlight(current);});
 syncAtlas();
 document.addEventListener('ocean-velocity-ready',e=>{
-  try{if(!sceneApi)throw Error('WebGL globe unavailable');e.detail.accept(sceneApi.installVelocity(e.detail.grid,e.detail.origin))}
+  try{if(!sceneApi)throw Error('WebGL globe unavailable');e.detail.accept(sceneApi.installVelocity(e.detail.grid,e.detail.origin,e.detail.focus))}
   catch(err){e.detail.reject(err)}
 });
 document.addEventListener('ocean-relief-ready',e=>{
