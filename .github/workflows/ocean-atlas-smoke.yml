@@ -5,7 +5,7 @@ on:
       - 'science/oceans/**'
       - '.github/workflows/ocean-atlas-smoke.yml'
   push:
-    branches: [ocean-dynamics-atlas]
+    branches: [ocean-dynamics-atlas, ocean-dynamics-v25-v30]
 permissions:
   contents: read
 jobs:
@@ -22,6 +22,13 @@ jobs:
           node science/oceans/tests/physics.mjs
           node science/oceans/tests/predict-fixture.mjs
           node science/oceans/tests/wave-gpu-emulation.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: V25 synthetic NetCDF preprocessing regression
+        run: |
+          python -m pip install numpy==2.2.6 xarray==2025.6.1 scipy==1.15.3
+          python science/oceans/tests/preprocess-fixture.py
       - name: Install browser test tools outside site tree
         run: |
           npm install --prefix "$RUNNER_TEMP/ocean-test" --no-package-lock playwright@1.56.1
