@@ -223,6 +223,36 @@
       <p class="atlas-note">No synthetic map is shown if data is unavailable. Not suitable for navigation.</p>
     </div>
   </section>
+  <section class="ocean-lab wrap" aria-labelledby="basin-title">
+    <div class="graphpanel"><p class="eyebrow">NUMERICAL CIRCULATION / 07</p><h2 id="basin-title">How a western boundary current emerges</h2>
+      <p>Inspired by <a href="https://dereklomas.me/blog/simulating-ocean-currents">Derek Lomas's ocean circulation simulator</a>, this independent idealized Stommel model solves the steady linear barotropic vorticity balance on a square beta-plane basin. No current paths are prescribed.</p>
+      <label class="atlas-label" for="basin-wind">Wind forcing <output id="basin-wind-out">1</output></label><input id="basin-wind" type="range" min="0" max="2" step=".1" value="1">
+      <label class="atlas-label" for="basin-beta">Planetary vorticity gradient <output id="basin-beta-out">1</output></label><input id="basin-beta" type="range" min="0" max="2" step=".1" value="1">
+      <label class="atlas-label" for="basin-friction">Linear friction <output id="basin-friction-out">0.035</output></label><input id="basin-friction" type="range" min=".015" max=".12" step=".005" value=".035">
+      <div class="atlas-controls"><button type="button" class="btn btn--ghost" id="basin-run">Solve basin</button><button type="button" class="btn btn--ghost" id="basin-reset">Reset solver</button><a href="https://amoc-pi.vercel.app/" target="_blank" rel="noopener">Explore Lomas's full global simulator</a></div>
+      <p id="basin-status" aria-live="polite"></p>
+      <details><summary>Equation and assumptions</summary><p>ε∇²ψ + βψₓ = −W sin(πy), with ψ = 0 at the boundaries, u = −ψᵧ and v = ψₓ. All quantities are nondimensional. Finite differences and first-order upwind advection on a 49 × 49 grid are relaxed toward a steady solution; numerical diffusion limits boundary-layer accuracy. This is not a time-dependent, spherical, nonlinear or AMOC solver.</p></details>
+    </div>
+    <div class="graphpanel"><p class="eyebrow">COMPUTED VELOCITIES · IDEALIZED BASIN</p><canvas id="basin-canvas" width="520" height="420" aria-label="Computed circulation arrows and streamfunction in a square ocean basin"></canvas>
+      <div class="eddy-metrics"><div><span>Max discrete residual</span><strong id="basin-residual"></strong></div><div><span>Relaxation iterations</span><strong id="basin-iterations"></strong></div><div><span>West/east peak meridional speed</span><strong id="basin-ratio"></strong></div></div>
+      <p class="atlas-note">Color: normalized streamfunction; arrows: velocity direction and relative magnitude. West is left. Set beta to zero to compare symmetric circulation.</p>
+    </div>
+  </section>
+  <section class="ocean-lab wrap" aria-labelledby="wave-title">
+    <div class="graphpanel"><p class="eyebrow">SPECTRAL OCEAN SURFACE / 08</p><h2 id="wave-title">From wind to moving waves</h2>
+      <p>Inspired by <a href="https://github.com/BarthPaleologue/WebTide">WebTide</a> and Jerry Tessendorf's spectral wave synthesis. Our independent Three.js implementation computes a Phillips-spectrum surface with inverse FFT, deep-water dispersion, horizontal displacement and a compression-based foam proxy.</p>
+      <label class="atlas-label" for="wave-wind">Wind speed (m/s) <output id="wave-wind-out">10</output></label><input id="wave-wind" type="range" min="0" max="20" step="1" value="10">
+      <label class="atlas-label" for="wave-direction">Wind axis (°) <output id="wave-direction-out">0</output></label><input id="wave-direction" type="range" min="0" max="180" step="15" value="0">
+      <label class="atlas-label" for="wave-chop">Horizontal displacement factor <output id="wave-chop-out">0.7</output></label><input id="wave-chop" type="range" min="0" max="1.5" step=".1" value=".7">
+      <div class="atlas-controls"><button type="button" class="btn btn--ghost" id="wave-play">Play waves</button><a href="https://barthpaleologue.github.io/WebTide/" target="_blank" rel="noopener">Open original WebTide GPU demo</a><a href="https://barthpaleologue.github.io/WebTide/planet.html" target="_blank" rel="noopener">Spherical demo</a></div>
+      <p id="wave-status" aria-live="polite">Initializing spectral surface.</p>
+      <details><summary>Model and assumptions</summary><p>Deep-water dispersion ω² = g|k|; directional Phillips spectrum; Hermitian time-dependent spectrum; inverse 2D FFT on a 100 m periodic tile. The symmetric directional spectrum is an axis rather than a signed wind direction. 4σ is an approximate significant wave-height indicator derived from instantaneous variance, not a forecast. Foam is a visual proxy from the horizontal displacement Jacobian, not a breaking-wave simulation. The spectral coefficient is illustrative; no measured sea state is used.</p></details>
+    </div>
+    <div class="graphpanel"><p class="eyebrow">THREE.JS SPECTRAL WATER · CPU FFT</p><canvas id="wave-canvas" aria-label="Three-dimensional animated ocean wave surface"></canvas>
+      <div class="eddy-metrics"><div><span>Estimated 4σ wave height</span><strong id="wave-height">—</strong></div><div><span>Model time</span><strong id="wave-time">—</strong></div><div><span>Spectral grid</span><strong id="wave-grid">—</strong></div></div>
+      <p class="atlas-note">Surface gravity waves are distinct from the slow circulation of water around ocean basins. The two experiments are not dynamically coupled.</p>
+    </div>
+  </section>
   <section class="sources wrap" aria-labelledby="sources-title">
     <h2 id="sources-title" class="section-title"><span class="hex" aria-hidden="true"></span>Sources</h2>
     <p>Locations, directions and temperatures are textbook-level descriptions, simplified for a classroom. The paths on the globe are hand-drawn sketches, not survey data. Stream widths and animation speeds are illustrative, not calibrated quantities. Loop times are broad educational estimates.</p>
@@ -401,6 +431,8 @@
 <script type="module" src="eddy-lab.mjs"></script>
 <script type="module" src="depth-lab.mjs"></script>
 <script type="module" src="relief-lab.mjs"></script>
+<script type="module" src="basin-lab.mjs"></script>
+<script type="module" src="wave-lab.mjs"></script>
 <script src="/feedback.js" defer></script>
 </body>
 </html>
