@@ -1,0 +1,4 @@
+import fs from 'node:fs';import {createHash} from 'node:crypto';import {regionalForcing} from '../forcing-preprocess.mjs';
+const [input,output]=process.argv.slice(2);if(!input||!output)throw Error('Usage: prepare-forcing.mjs samples.json forcing.csv');
+const raw=fs.readFileSync(input),data=JSON.parse(raw);if(!data.source||!data.convention||!Array.isArray(data.samples))throw Error('Require source, time/units/sign convention, samples');
+const csv=regionalForcing(data.samples);fs.writeFileSync(output,csv);fs.writeFileSync(output+'.manifest.json',JSON.stringify({source:data.source,convention:data.convention,sha256:createHash('sha256').update(raw).digest('hex'),outputSha256:createHash('sha256').update(csv).digest('hex'),method:'ocean-area weighted; net downward heat; signed precipitation plus evaporation; no accumulated rates'},null,2));
