@@ -124,3 +124,10 @@ body.no-webgl #scene,body.no-webgl .labels{display:none}
 .tag:not(.is-on){font-size:10px;max-width:140px;white-space:normal;text-align:center}
 @media(max-width:800px){.globe{height:clamp(340px,82vw,500px);min-height:0}.legend{font-size:10px;gap:4px;padding:6px 8px}.legend__i{width:10px;margin-left:3px}}
 @media(max-width:400px){.legend{left:6px;bottom:6px}.scale-badge{top:8px;right:8px}}
+
+/* Atlas V3 — local flow laboratory */
+#eddy-canvas{display:block;width:100%;height:auto;aspect-ratio:8/5;background:#101c2e;border:1px solid #4b6685;border-radius:12px}
+.eddy-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.eddy-metrics>div{display:flex;flex-direction:column;gap:5px;padding:9px;border:1px solid var(--line);border-radius:8px;min-width:0}
+.eddy-metrics span{font-size:11px;color:var(--muted)}.eddy-metrics strong{font-size:13px;color:var(--gold2);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media(max-width:480px){.eddy-metrics{grid-template-columns:1fr}.eddy-metrics>div{flex-direction:row;justify-content:space-between;align-items:center}}
