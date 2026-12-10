@@ -5,7 +5,7 @@ on:
       - 'science/oceans/**'
       - '.github/workflows/ocean-atlas-smoke.yml'
   push:
-    branches: [ocean-dynamics-atlas, ocean-dynamics-v25-v30]
+    branches: [ocean-dynamics-atlas, ocean-dynamics-v25-v30, ocean-physics-recovery]
 permissions:
   contents: read
 jobs:
@@ -20,6 +20,7 @@ jobs:
       - name: Numerical physics regression
         run: |
           node science/oceans/tests/physics.mjs
+          node science/oceans/tests/physics-recovery.mjs
           node science/oceans/cfd/test-wake.mjs
           node science/oceans/tests/predict-fixture.mjs
           node science/oceans/tests/wave-gpu-emulation.mjs
