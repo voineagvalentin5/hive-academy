@@ -1,18 +1,24 @@
 // Historical OSCAR 1/3 degree, 5-day composite from ESR via NOAA ERDDAP.
 // Subset avoids repeated 20..420 longitude overlap. Timestamp verified from returned CSV.
-export const oscarSource='https://coastwatch.pfeg.noaa.gov/erddap/griddap/jplOscar.csv?u%5B(last)%5D%5B0%5D%5B0:6:480%5D%5B0:6:1074%5D,v%5B(last)%5D%5B0%5D%5B0:6:480%5D%5B0:6:1074%5D';
+export const oscarSource='https://coastwatch.pfeg.noaa.gov/erddap/griddap/jplOscar.csv?u%5Blast%5D%5B0%5D%5B0:6:480%5D%5B0:6:1074%5D,v%5Blast%5D%5B0%5D%5B0:6:480%5D%5B0:6:1074%5D';
 export const EARTH_RADIUS=6371000;
 const DEG=Math.PI/180,wrap=x=>((x%360)+360)%360,round=x=>Math.round(x*1e5)/1e5;
 export function makeGrid(rows,keys){
- const lat=[...new Set(rows.map(p=>round(p.lat)))].sort((a,b)=>a-b),lon=[...new Set(rows.map(p=>round(wrap(p.lon))))].sort((a,b)=>a-b);
+ const lat=[...new Set(rows.map(p=>round(p.lat)))].sort((a,b)=>a-b);let lon=[...new Set(rows.map(p=>round(wrap(p.lon))))].sort((a,b)=>a-b);
  if(lat.length<2||lon.length<2||lat.length*lon.length>2e6)throw Error('Unsupported grid shape');
+ // Rotate a regional longitude grid across the seam if its largest gap is internal.
+ const gaps=lon.map((x,i)=>(i===lon.length-1?lon[0]+360:lon[i+1])-x);
+ let gap=-Infinity,smallest=Infinity,cut=0;for(let i=0;i<gaps.length;i++){if(gaps[i]>gap){gap=gaps[i];cut=i}smallest=Math.min(smallest,gaps[i])}
+ if(gap>smallest*1.5&&cut<lon.length-1)lon=lon.slice(cut+1).concat(lon.slice(0,cut+1).map(x=>x+360));
+ const unwrap=x=>{const w=round(wrap(x));return w<lon[0]-1e-5?w+360:w};
  const dy=(lat.at(-1)-lat[0])/(lat.length-1),dx=(lon.at(-1)-lon[0])/(lon.length-1);
+ if(!(dx>0&&dx<=180&&dy>0&&dy<=90))throw Error('Unsupported grid spacing');
  if(lat.some((x,i)=>Math.abs(x-lat[0]-i*dy)>1e-3)||lon.some((x,i)=>Math.abs(x-lon[0]-i*dx)>1e-3))throw Error('Grid must have regular coordinate spacing');
  const periodic=Math.abs(dx*lon.length-360)<.005, nx=lon.length,ny=lat.length,arrays=keys.map(()=>new Float64Array(nx*ny).fill(NaN)),seen=new Set();
- for(const p of rows){const i=Math.round((round(wrap(p.lon))-lon[0])/dx),j=Math.round((round(p.lat)-lat[0])/dy),k=j*nx+i;if(seen.has(k))throw Error('Duplicate grid cell');seen.add(k);keys.forEach((name,a)=>arrays[a][k]=p[name]);}
+ for(const p of rows){const i=Math.round((unwrap(p.lon)-lon[0])/dx),j=Math.round((round(p.lat)-lat[0])/dy),k=j*nx+i;if(seen.has(k))throw Error('Duplicate grid cell');seen.add(k);keys.forEach((name,a)=>arrays[a][k]=p[name]);}
  function sample(la,lo){
    if(!Number.isFinite(la)||!Number.isFinite(lo))return null;
-   let x=(wrap(lo)-lon[0])/dx,y=(la-lat[0])/dy;
+   let x=(((wrap(lo)-lon[0]+360)%360))/dx,y=(la-lat[0])/dy;
    if(periodic)x=((x%nx)+nx)%nx;else if(x< -1e-8||x>nx-1+1e-8)return null;
    if(y< -1e-8||y>ny-1+1e-8)return null;
    x=Math.max(0,periodic?x:Math.min(nx-1,x));y=Math.max(0,Math.min(ny-1,y));
