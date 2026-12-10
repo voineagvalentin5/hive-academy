@@ -191,6 +191,7 @@ function dotTexture() {
   return new THREE.CanvasTexture(c);
 }
 
+function showProbe(q){$('probe-coordinate').textContent=q?q.lat.toFixed(3)+'°, '+q.lon.toFixed(3)+'°':'Tap a data-covered ocean point';$('probe-speed').textContent=q?q.speed.toFixed(3)+' m/s':'—';$('probe-vector').textContent=q?q.u.toFixed(3)+' E / '+q.v.toFixed(3)+' N m/s':'—';$('probe-bearing').textContent=q&&q.speed>.001?q.bearing.toFixed(1)+'°':'—';$('probe-vorticity').textContent=q&&q.vorticity!==null?q.vorticity.toExponential(2)+' s⁻¹':'—';}
 function syncAtlas() {
   document.querySelectorAll('[data-ocean-layer]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.oceanLayer === atlas.layer)));
   $('atlas-isolate').setAttribute('aria-pressed', String(atlas.isolate));
@@ -199,7 +200,7 @@ function syncAtlas() {
   $('atlas-spacing').value = String(atlas.spacing);
   $('atlas-spacing-out').textContent = atlas.spacing + '%';
   const data=atlas.mode==='velocity';
-  $('atlas-streamlines').disabled=!data;$('atlas-focus-field').disabled=!data;$('atlas-field').disabled=!data;$('vorticity-legend').hidden=!data||atlas.fieldMode!=='vorticity';
+  $('flow-inspector').hidden=!data;$('atlas-streamlines').disabled=!data;$('atlas-focus-field').disabled=!data;$('atlas-field').disabled=!data;$('vorticity-legend').hidden=!data||atlas.fieldMode!=='vorticity';
   $('data-mode').setAttribute('aria-pressed',String(data));
   $('data-mode').disabled=!atlas.velocityReady;
   $('schematic-mode').setAttribute('aria-pressed',String(!data));
@@ -409,6 +410,7 @@ function init3D() {
     tags.set(id, el);
   }
 
+  const probeMarker=new THREE.Mesh(new THREE.SphereGeometry(.0035,12,8),new THREE.MeshBasicMaterial({color:0xffe2a2,depthTest:true}));probeMarker.visible=false;probeMarker.renderOrder=6;scene.add(probeMarker);
   const raycaster = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
   const tmp = new THREE.Vector3();
@@ -441,7 +443,8 @@ function init3D() {
   }
   function applyCamera() {
     const portrait=Math.max(1,1/Math.max(.55,camera.aspect));
-    camera.position.copy(ll(view.lat, view.lon, view.radius * portrait));
+    const distance=atlas.mode==='velocity'&&view.radius<3?R+(view.radius-R)*portrait:view.radius*portrait;
+    camera.position.copy(ll(view.lat, view.lon, distance));
     camera.up.set(0, 1, 0);
     camera.lookAt(0, 0, 0);
     cutPlane.normal.copy(camera.position).normalize().negate();
@@ -464,6 +467,7 @@ function init3D() {
     }
   }
   function render() {
+    if(atlas.mode!=='velocity'||atlas.terrain)probeMarker.visible=false;
     applyCamera();
     renderer.render(scene, camera);
     placeLabel();
@@ -536,7 +540,7 @@ function init3D() {
       poke();
     },
     installVelocity(grid,origin,focus=false){
-      const state=dataGlobe.installVelocity(grid,origin);atlas.velocityReady=true;
+      const state=dataGlobe.installVelocity(grid,origin);atlas.velocityReady=true;probeMarker.visible=false;showProbe(null);
       atlas.mode='velocity';atlas.layer='surface';atlas.cutaway=false;atlas.isolate=false;atlas.tracers=true;select(null,{camera:false});if(focus){atlas.terrain=false;syncAtlas();this.highlight(null);this.focusField()}
       $('atlas-cutaway').setAttribute('aria-pressed','false');$('atlas-tracers').setAttribute('aria-pressed','true');return state;
     },
@@ -572,12 +576,12 @@ function init3D() {
       poke();
     },
     pick(x, y) {
-      if(atlas.mode==='velocity')return;
       const rect = canvas.getBoundingClientRect();
       ndc.x = ((x - rect.left) / rect.width) * 2 - 1;
       ndc.y = -((y - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(ndc, camera);
       const globeHit = raycaster.intersectObject(globe, false)[0];
+      if(atlas.mode==='velocity'){if(!globeHit||atlas.terrain)return;const p=globeHit.point.clone().normalize();const lat=Math.asin(p.y)/D,lon=Math.atan2(-p.z,p.x)/D,q=dataGlobe.probe(lat,lon);showProbe(q);probeMarker.visible=!!q;if(q)probeMarker.position.copy(ll(lat,lon,R+.038));poke();return;}
       const maxD = atlas.layer === 'surface' && globeHit ? globeHit.distance + 0.05 : Infinity;
       const hits = raycaster.intersectObjects(hitMeshes.filter((m) => m.parent.visible && m.parent.parent.visible), false).filter((h) => h.distance < maxD && h.point.dot(camera.position) > 0);
       if (hits.length) select(hits[0].object.userData.id, { camera: false });
@@ -625,7 +629,7 @@ function init3D() {
   placeFlows(0);
   sceneApi.highlight(null);
   poke();
-  window.__oceanStats = () => ({ calls: stats.calls, triangles: stats.triangles, current, reduce, layer:atlas.layer, paused:atlas.paused, pace:atlas.pace, labels:atlas.labels, bands:flows.length,clouds:clouds.visible,visual:'cinematic-earth-v1',assetsReady:earthVisual.assetsReady(),dataMode:atlas.mode,terrainMode:atlas.terrain&&atlas.layer==='surface',data:dataGlobe.state(), tracers:atlas.tracers?flows.filter(f=>f.group.visible&&f.layerGroup.visible).reduce((n,f)=>n+f.n,0):0 });
+  window.__oceanStats = () => ({ calls: stats.calls, triangles: stats.triangles, current, reduce, layer:atlas.layer, paused:atlas.paused, pace:atlas.pace, labels:atlas.labels, bands:flows.length,clouds:clouds.visible,visual:'cinematic-earth-v1',assetsReady:earthVisual.assetsReady(),camera:{lat:view.lat,lon:view.lon,radius:view.radius},dataMode:atlas.mode,terrainMode:atlas.terrain&&atlas.layer==='surface',data:dataGlobe.state(), tracers:atlas.tracers?flows.filter(f=>f.group.visible&&f.layerGroup.visible).reduce((n,f)=>n+f.n,0):0 });
 }
 
 function ignoreKey(el) {
