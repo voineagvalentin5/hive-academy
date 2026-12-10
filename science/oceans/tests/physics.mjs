@@ -110,6 +110,8 @@ assert.throws(()=>fixed.step(-1));
 console.log('Coupled regional conservation and source-grid masking passed:',{wet:regionGrid.wet,edges:regionGrid.edges.length,closedDays:o1.time,heatResidual:o1.heatResidual,saltResidual:o1.saltResidual,importedFaces:imported.velocityEdges});
 
 import {momentumModel,GRAVITY} from '../momentum-model.mjs';
+{
+
 const mg=regionalGrid({nx:16,ny:12});
 const pulse=momentumModel(mg,{windEast:0,dragDays:0,initial:'pulse'}),p0=pulse.diagnostics();
 for(let i=0;i<1000;i++)pulse.step(150);
@@ -140,3 +142,5 @@ const os=oscillator.diagnostics(),expected=Math.cos(freq*os.seconds);
 assert(Math.abs(os.u[0]-expected)<1e-6);assert(Math.abs(os.massResidual)<1e-12);
 assert(Math.abs(os.eta[1]-H/length*Math.sin(freq*os.seconds)/freq)<1e-6);
 console.log('Rotating momentum regression:',{energyRelative:p1.energyResidual/p0.energy,meanSeaLevelResidual:p1.massResidual,forcedBudgetRelative:wm.energyResidual/wm.windWork,oscillatorError:Math.abs(os.u[0]-expected)});
+
+}
