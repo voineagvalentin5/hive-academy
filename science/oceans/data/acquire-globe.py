@@ -6,12 +6,12 @@ START="2015-01-02T00:00:00Z"
 BASE="https://ncss.hycom.org/thredds/ncss/grid/GLBv0.08/expt_53.X/data/2015"
 def main(out):
     out.mkdir(parents=True,exist_ok=False)
-    query=urllib.parse.urlencode([("var","water_u"),("var","water_v"),("north",41),("south",29),("west",-61),("east",-49),("time",START),("vertCoord",0),("accept","netcdf4"),("addLatLon","true")])
+    query=urllib.parse.urlencode([("var","water_temp"),("var","salinity"),("var","water_u"),("var","water_v"),("north",41),("south",29),("west",-61),("east",-49),("time",START),("accept","netcdf4"),("addLatLon","true")])
     url=BASE+"?"+query
     raw=out/"surface.nc"
     with urllib.request.urlopen(url,timeout=90) as r:
-        data=r.read(30_000_001)
-    if not data or len(data)>30_000_000: raise ValueError("Invalid source payload")
+        data=r.read(120_000_001)
+    if not data or len(data)>120_000_000: raise ValueError("Invalid source payload")
     raw.write_bytes(data)
     with xr.open_dataset(raw,mask_and_scale=True,decode_times=True) as ds:
         ds=ds.rename({k:v for k,v in {"lat":"latitude","lon":"longitude"}.items() if k in ds.dims})
