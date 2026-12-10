@@ -112,3 +112,7 @@ body.no-webgl #scene,body.no-webgl .labels{display:none}
 @media(max-width:800px){.ocean-lab{grid-template-columns:1fr}.globe{height:clamp(300px,60vw,460px)}}
 @media(max-width:400px){.parcel-grid{grid-template-columns:1fr}.atlas-controls .btn{min-height:44px}}
 @media(prefers-reduced-motion:reduce){.parcel{transition:none}}
+
+.ocean-lab input[type=range]{width:100%;accent-color:#c99a4b;min-height:28px}
+#wind-coast{width:100%;padding:10px;background:#171b23;border:1px solid var(--line);color:var(--text);border-radius:8px}
+#wind-result{font-variant-numeric:tabular-nums}
