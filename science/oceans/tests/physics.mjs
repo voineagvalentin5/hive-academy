@@ -340,3 +340,16 @@ import {readFileSync as readSnapshotFile} from 'node:fs';
  assert.throws(()=>decodeSnapshot({...p,wet:2600}));assert.throws(()=>decodeSnapshot({...p,data:p.data.slice(0,-4)}));
  console.log('Historical globe snapshot: verified metadata, 2601 valid source nodes and packed speed range');
 }
+
+import {makeLIC} from '../lic-model.mjs';
+{
+ const grid={nx:5,ny:5,dx:1,dy:1,periodic:false,lat0:-2,lon0:0,u:new Float64Array(25).fill(.5),v:new Float64Array(25)},opt={width:128,height:128,steps:12};
+ const a=makeLIC(grid,opt),b=makeLIC(grid,opt);assert.equal(a.wet,16384);assert.deepEqual(a.tex,b.tex);assert(Math.abs(a.mean-.5)<.02);
+ const value=(t,k)=>(t[k*4]===203?1:-1)*t[k*4+3];let x=0,y=0;for(let j=20;j<108;j++)for(let i=20;i<108;i++){const k=j*128+i;x+=(value(a.tex,k)-value(a.tex,k+1))**2;y+=(value(a.tex,k)-value(a.tex,k+128))**2}assert(y/x>3);
+ const masked={...grid,u:grid.u.slice()};masked.u[12]=NaN;const c=makeLIC(masked,opt);assert(c.wet<a.wet);assert.equal(c.tex[(64*128+64)*4+3],0);
+ assert.equal(makeLIC({...grid,u:new Float64Array(25)},opt).wet,0);
+ const global=decodeSnapshot(JSON.parse(readSnapshotFile(new URL('../data/global-2015.json',import.meta.url),'utf8')));
+ assert.equal(global.wet.length,38097);assert.equal(global.nx,360);assert.equal(global.ny,161);assert(global.periodic);assert.equal(global.sample(85,0),null);
+ const eq=global.sample(0,180);assert(eq&&eq.every(Number.isFinite));assert.deepEqual(global.sample(0,-180),eq);
+ console.log('LIC direction/masking and global historical source verified; transverse/parallel roughness',y/x);
+}
