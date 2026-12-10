@@ -41,6 +41,7 @@ for(const [id,parser,assign] of [['digital-init-file',parseInitial,(data,name)=>
 }
 $('digital-clear-forcing').onclick=()=>{forcingInput=null;forcingName='';$('digital-forcing-file').value='';reset()};
 $('digital-study').onclick=()=>{const rows=spatialStudy();$('digital-study-result').textContent=rows.map(r=>r.n+' cells: RMSE '+r.rmse.toExponential(3)+' m'+(r.order?' · order '+r.order.toFixed(3):'')).join(' | ')};
+$('digital-gpu-test').onclick=async()=>{const b=$('digital-gpu-test');b.disabled=true;$('digital-gpu-result').textContent='Checking GPU against CPU…';try{const {runGpuBenchmark}=await import('./gpu-lab.mjs'),[nx,ny]=$('digital-gpu-size').value.split(',').map(Number),r=await runGpuBenchmark(nx,ny);$('digital-gpu-result').textContent=r.backend==='WebGPU'?'Validated '+r.unknowns+' unknowns · elevation error '+r.etaError.toExponential(3)+' m · velocity error '+r.velocityError.toExponential(3)+' m/s · GPU batch/readback '+r.gpuMs.toFixed(1)+' ms · CPU '+r.cpuMs.toFixed(1)+' ms':r.backend+' · '+r.reason+' · active model unchanged'}catch(e){$('digital-gpu-result').textContent=e.message}finally{b.disabled=false}};
 document.addEventListener('visibilitychange',sync);new ResizeObserver(draw).observe(map);
 window.__oceanDigitalStats=()=>{const d=model.diagnostics();return {source,seconds:d.seconds,wet:model.grid.wet,selected,layerResidual:d.layerResidual,heatResidual:d.heatResidual,saltResidual:d.saltResidual,view:view?.stats()||null}};
 reset(false);
