@@ -7,6 +7,9 @@ on:
       - 'science/oceans/immersive-*.mjs'
       - 'science/oceans/immersive-ocean.html'
       - 'science/oceans/water-normals.mjs'
+      - 'science/oceans/foam-model.mjs'
+      - 'science/oceans/vendor/Sky.js'
+      - 'science/oceans/tests/foam-model.mjs'
       - 'science/oceans/spectral-sea.mjs'
       - 'science/oceans/wave-spectrum.mjs'
       - 'science/oceans/vendor/Water.js'
@@ -30,6 +33,7 @@ jobs:
           python3 -m http.server 8000 --bind 127.0.0.1 >/tmp/ocean-http.log 2>&1 &
           export OCEAN_PLAYWRIGHT="$RUNNER_TEMP/ocean-test/node_modules/playwright"
           node science/oceans/tests/spectral-sea.mjs
+          node science/oceans/tests/foam-model.mjs
           node science/oceans/tests/immersive-browser.cjs
       - uses: actions/upload-artifact@v4
         if: always()
