@@ -11,7 +11,7 @@ export function flowFieldVisual(R,ll,small){
  function make(pos,colors,alpha,index){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('shade',new THREE.Float32BufferAttribute(colors,3));g.setAttribute('opacity',new THREE.Float32BufferAttribute(alpha,1));g.setIndex(index);return new THREE.Mesh(g,material())}
  function install(g){
   grid=g;clear(mesh);clear(field);mesh=field=null;buildTexture(g);
-  const global=g.periodic,hd=global&&g.dx<=.5,qd=global&&g.dx<=.25,lines=streamlineSet(g,{limit:qd?(small?1900:4200):global?(small?1450:2900):(small?420:1050),steps:qd?(small?80:108):hd?(small?54:76):global?(small?34:46):(small?24:40),stepKm:global?40:Math.max(5,Math.min(28,Math.min(g.dx,g.dy)*30))});paths=lines.length;
+  const global=g.periodic,hd=global&&g.dx<=.5,qd=global&&g.dx<=.25,lines=streamlineSet(g,{limit:qd?(small?1450:2900):global?(small?1450:2900):(small?420:1050),steps:qd?(small?60:84):hd?(small?54:76):global?(small?34:46):(small?24:40),stepKm:global?40:Math.max(5,Math.min(28,Math.min(g.dx,g.dy)*30))});paths=lines.length;
   mesh=filamentMesh(lines,ll,R,speedColor,{width:small?1.15:1.05,opacity:global?.72:.55});mesh.visible=showPaths;group.add(mesh);rebuildField();
  }
  function disposeTexture(){if(worker){worker.terminate();worker=null}if(textureMesh){group.remove(textureMesh);textureMesh.material.map.dispose();textureMesh.material.dispose();textureMesh.geometry.dispose();textureMesh=null}textureStats=null}
