@@ -1,0 +1,30 @@
+name: R5 seawater thermodynamics reference
+on:
+  workflow_dispatch:
+  push:
+    branches: [ocean-physics-recovery]
+    paths:
+      - 'science/oceans/seawater-thermo.mjs'
+      - 'science/oceans/active-model.mjs'
+      - 'science/oceans/initial-data.mjs'
+      - 'science/oceans/preprocess-data.mjs'
+      - 'science/oceans/data/acquire.py'
+      - 'science/oceans/tests/teos-*'
+      - '.github/workflows/ocean-teos-reference.yml'
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install numpy==2.2.6 xarray==2025.6.1 scipy==1.15.3 gsw==3.6.20
+      - run: python science/oceans/tests/teos-reference.py teos-reference.json
+      - run: node science/oceans/tests/teos-thermo.mjs teos-reference.json

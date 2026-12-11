@@ -7,15 +7,16 @@
 import * as THREE from 'three';
 import { ribbonTracer } from './flow-model.mjs';
 import { createDataGlobe } from './data-globe.mjs';
+import { createEarthVisual } from './globe-visual.mjs';
 
 const R = 1.4;
 // Atlas state follows the Cellular Atlas pattern: selection, isolation, layer visibility and spacing.
-const atlas = { layer: 'surface', isolate: false, spacing: 0, pace: 1, paused: false, labels: false, tracers: true, relief: true, cutaway: false, mode:'schematic', terrain:false, velocityReady:false, terrainReady:false };
+const atlas = { layer: 'surface', isolate: false, spacing: 0, pace: 1, paused: false, labels: false, tracers: true, relief: true, clouds: true, streamlines:true, texture:true, fieldMode:'speed', cutaway: false, mode:'schematic', terrain:false, velocityReady:false, terrainReady:false };
 const D = Math.PI / 180;
 const COLORS = { warm: 0xff8a3d, cold: 0x57b3ff, deep: 0xa78bfa };
 // Widths are visual weights, not measured widths.
 const WIDTHS = {gulf:.048,drift:.055,labrador:.037,canary:.048,brazil:.035,benguela:.047,agulhas:.044,acc:.073,humboldt:.052,equatorial:.065,kuroshio:.044,california:.048,eac:.040,conveyor:.042};
-const REGIONS = {world:[18,-35,5.4],atlantic:[20,-35,4.2],pacific:[10,175,4.6],indian:[-15,80,4.4],southern:[-60,20,4.5]};
+const REGIONS = {world:[18,-35,5.05],atlantic:[20,-35,4.2],pacific:[10,175,4.6],indian:[-15,80,4.4],southern:[-60,20,4.5],historical:[35,-55,1.77]};
 
 // Each current: one or more parts, waypoints as [lat, lon] in flow order. view = [lat, lon, camera distance].
 const CURRENTS = [
@@ -142,7 +143,7 @@ function buildChips() {
 function select(id, opts = {}) {
   if (id && !ORDER.includes(id)) id = null;
   current = id;
-  if(id)atlas.mode='schematic';
+  if(id){atlas.mode='schematic';document.dispatchEvent(new Event('ocean-timeline-pause'))}
   if (id === 'conveyor' && atlas.layer === 'surface') atlas.layer = 'all';
   if (id && id !== 'conveyor' && atlas.layer === 'deep') atlas.layer = 'all';
   syncAtlas();
@@ -190,6 +191,9 @@ function dotTexture() {
   return new THREE.CanvasTexture(c);
 }
 
+let lastProbe=null;
+function showProbe(q){lastProbe=q;$('probe-local').disabled=!q;$('probe-dive').hidden=true;$('probe-coordinate').textContent=q?q.lat.toFixed(3)+'°, '+q.lon.toFixed(3)+'°':'Tap a data-covered ocean point';$('probe-speed').textContent=q?q.speed.toFixed(3)+' m/s':'—';$('probe-vector').textContent=q?q.u.toFixed(3)+' E / '+q.v.toFixed(3)+' N m/s':'—';$('probe-bearing').textContent=q&&q.speed>.001?q.bearing.toFixed(1)+'°':'—';$('probe-vorticity').textContent=q&&q.vorticity!==null?q.vorticity.toExponential(2)+' s⁻¹':'—';}
+function linkProbe(q,s){if(!s.source?.includes('HYCOM')||![.2,.25,.5,1].includes(Math.round(s.dx*100)/100))return;const a=$('probe-dive');a.href='./immersive-ocean.html?'+new URLSearchParams({lat:q.lat.toFixed(5),lon:q.lon.toFixed(5),time:s.time,resolution:String(Math.round(s.dx*100)/100)});a.hidden=false;}
 function syncAtlas() {
   document.querySelectorAll('[data-ocean-layer]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.oceanLayer === atlas.layer)));
   $('atlas-isolate').setAttribute('aria-pressed', String(atlas.isolate));
@@ -198,6 +202,7 @@ function syncAtlas() {
   $('atlas-spacing').value = String(atlas.spacing);
   $('atlas-spacing-out').textContent = atlas.spacing + '%';
   const data=atlas.mode==='velocity';
+  $('flow-inspector').hidden=!data;$('atlas-streamlines').disabled=!data;$('atlas-texture').disabled=!data;$('atlas-focus-field').disabled=!data;$('atlas-field').disabled=!data;$('vorticity-legend').hidden=!data||atlas.fieldMode!=='vorticity';
   $('data-mode').setAttribute('aria-pressed',String(data));
   $('data-mode').disabled=!atlas.velocityReady;
   $('schematic-mode').setAttribute('aria-pressed',String(!data));
@@ -207,8 +212,8 @@ function syncAtlas() {
   $('data-legend').hidden=!data;
   $('schematic-legend').hidden=data;
   $('data-clock').hidden=!data;
-  $('globe-scale').textContent=data?'Frozen velocity field · speed in m/s':atlas.terrain&&atlas.layer==='surface'?'Source relief · exaggerated height':'Schematic paths · direction only';
-  $('atlas-status').textContent = data ? 'Frozen velocity snapshot · numerical particle advection' : atlas.layer === 'surface' ? 'Surface circulation · opaque Earth' : atlas.cutaway ? 'Hemisphere cutaway · illustrative radial layers' : 'Subsurface X-ray · radial depth exaggerated';
+  $('globe-scale').textContent=data?(atlas.timeline?'Historical evolving velocity · m/s':'Frozen velocity field · speed in m/s'):atlas.terrain&&atlas.layer==='surface'?'Source relief · exaggerated height':'Schematic paths · direction only';
+  $('atlas-status').textContent = data ? (atlas.timeline?'Historical timeline · time-dependent particle integration':'Frozen velocity snapshot · numerical particle advection') : atlas.layer === 'surface' ? 'Surface circulation · opaque Earth' : atlas.cutaway ? 'Hemisphere cutaway · illustrative radial layers' : 'Subsurface X-ray · radial depth exaggerated';
 }
 // Feathered surface-following bands instead of floating cylindrical pipes.
 function bandGeometry(curve,width,segments,closed) {
@@ -246,7 +251,7 @@ function init3D() {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 40);
-  const home = { lat: 18, lon: -35, radius: 5.4 };
+  const home = { lat: 18, lon: -35, radius: 5.05 };
   const view = { ...home };
   const target = { ...home };
 
@@ -254,41 +259,20 @@ function init3D() {
   const sun = new THREE.DirectionalLight(0xfff4e4, 2.0);
   scene.add(sun);
 
-  const day = new THREE.TextureLoader().load(`/science/atmosphere/textures/earth-day-${small ? '1k' : '2k'}.jpg`, () => poke());
-  day.colorSpace = THREE.SRGBColorSpace;
-  day.anisotropy = small ? 2 : 4;
-  // Reuse the Atmosphere Atlas's existing ocean-specular texture. No new CDN.
-  const spec=new THREE.TextureLoader().load(`/science/atmosphere/textures/earth-spec-${small?'1k':'2k'}.jpg`,()=>poke(),undefined,()=>{globe.material.specularMap=null;globe.material.needsUpdate=true;poke()});
-  spec.anisotropy=small?2:4;
   const cutPlane=new THREE.Plane(new THREE.Vector3(1,0,0),0);
-  const globe = new THREE.Mesh(
-    new THREE.SphereGeometry(R, small ? 48 : 72, small ? 32 : 48),
-    new THREE.MeshPhongMaterial({map:day,specularMap:spec,specular:0x587994,shininess:28}),
-  );
-  scene.add(globe);
+  const earthVisual=createEarthVisual(R,small,()=>poke());
+  const {globe,clouds,rim}=earthVisual;
+  scene.add(globe,clouds,rim);
   const dataGlobe=createDataGlobe(scene,R,ll,small);
-  // Cutaway removes the camera-facing half; this is an inspection convention, not physical Earth.
-
-  // soft blue rim so the globe reads against the dark panel
-  const rim = new THREE.Mesh(
-    new THREE.SphereGeometry(R * 1.07, 48, 32),
-    new THREE.ShaderMaterial({
-      transparent: true, side: THREE.BackSide, depthWrite: false, blending: THREE.AdditiveBlending,
-      vertexShader: 'varying vec3 n;void main(){n=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader: 'varying vec3 n;void main(){float i=pow(max(0.,0.62-dot(n,vec3(0.,0.,1.))),2.2);gl_FragColor=vec4(.32,.62,1.,1.)*i*1.5;}',
-    }),
-  );
-  scene.add(rim);
-
   const starPos = [];
-  const count = small ? 80 : 140;
+  const count = small ? 65 : 110;
   for (let i = 0; i < count; i++) {
     const v = new THREE.Vector3().randomDirection().multiplyScalar(12 + Math.random() * 4);
     starPos.push(v.x, v.y, v.z);
   }
   scene.add(new THREE.Points(
     new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(starPos, 3)),
-    new THREE.PointsMaterial({ color: 0xd9d3c6, size: 1.2, sizeAttenuation: false, depthWrite: false, transparent: true, opacity: 0.7 }),
+    new THREE.PointsMaterial({ color: 0xd9d3c6, size: 1.0, sizeAttenuation: false, depthWrite: false, transparent: true, opacity: 0.32 }),
   ));
 
   const dot = dotTexture();
@@ -347,7 +331,7 @@ function init3D() {
       const color = COLORS[part.kind];
 
       const tubeMat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.8, depthWrite: false });
-      const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, samples.length, 0.0075, 5, !!part.closed), tubeMat);
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, samples.length, 0.0025, 4, !!part.closed), tubeMat);
       tube.renderOrder = 2;
       layerGroup.add(tube);
       // Animated stream ribbons use longitudinal and cross-stream UV.
@@ -360,17 +344,20 @@ function init3D() {
           varying vec2 flowUV; uniform vec3 tint; uniform float phase; uniform float alpha;
           void main(){
             float u=flowUV.x,v=flowUV.y;
-            float edge=1.0-smoothstep(.25,.5,abs(v-.5));
-            float lane=v*7.0+.16*sin(u*37.699+.4*sin(u*18.85));
-            float thread=pow(.5+.5*cos(6.2831853*lane),4.0);
-            float a=fract(u*12.0-phase+floor(lane+.5)*.173);
-            float streak=smoothstep(.08,.23,a)*(1.0-smoothstep(.55,.93,a));
-            float fine=pow(.5+.5*cos(6.2831853*(u*24.0-phase*2.0+v*1.7)),5.0);
-            float light=thread*(.35+.65*streak);
-            gl_FragColor=vec4(mix(tint,vec3(1.0),.55*light+.13*fine),alpha*edge*(.16+.62*light+.12*fine));
+            float edge=pow(max(0.,1.-pow(abs(v-.5)*2.,1.5)),1.7);
+            float lane=v*10.+.24*sin(u*32.+.75*sin(u*13.))+.12*sin(u*77.+v*9.);
+            float thread=pow(.5+.5*cos(6.2831853*lane),3.);
+            float a=fract(u*14.-phase+floor(lane+.5)*.193);
+            float streak=smoothstep(.02,.19,a)*(1.-smoothstep(.46,.96,a));
+            float filament=thread*(.28+.72*streak);
+            float core=exp(-pow((v-.5)*3.4,2.));
+            float fine=pow(.5+.5*cos(6.2831853*(u*29.-phase*1.9+v*2.1)),7.)*thread;
+            vec3 c=mix(tint,vec3(1.),.32*filament+.18*fine);
+            gl_FragColor=vec4(c,alpha*edge*(.29+.44*filament+.17*core+.10*fine));
+            #include <colorspace_fragment>
           }`
       });
-      const ribbon = new THREE.Mesh(bandGeometry(curve,WIDTHS[cur.id] || .04, small ? 100 : 180, !!part.closed), streamMat);
+      const ribbon = new THREE.Mesh(bandGeometry(curve,(WIDTHS[cur.id] || .04)*1.24, small ? 120 : 200, !!part.closed), streamMat);
       ribbon.renderOrder = 2;
       layerGroup.add(ribbon);
 
@@ -379,24 +366,26 @@ function init3D() {
       layerGroup.add(hit);
       hitMeshes.push(hit);
 
-      const arrows = part.closed ? [0.08, 0.41, 0.74] : [0.72,0.96];
+      const arrows = part.closed ? [0.08, 0.41, 0.74] : [0.45,0.84];
       const coneMat = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.95, depthWrite: false });
       for (const t of arrows) {
         const p = curve.getPointAt(t);
         const tan = curve.getTangentAt(t).normalize();
-        const cone = new THREE.Mesh(new THREE.ConeGeometry(0.018, 0.050, 8), coneMat);
-        cone.position.copy(p);
-        cone.quaternion.setFromUnitVectors(up, tan);
+        const normal=p.clone().normalize(),side=new THREE.Vector3().crossVectors(normal,tan).normalize();
+        // Surface-hugging directional chevron, not a floating cone.
+        const pts2=[[-.018,-.024],[.022,0],[-.018,.024],[-.007,0]].map(([x,y])=>p.clone().addScaledVector(tan,x).addScaledVector(side,y).setLength(R+.031));
+        const geo2=new THREE.BufferGeometry().setFromPoints(pts2);geo2.setIndex([0,1,3,1,2,3]);
+        const cone = new THREE.Mesh(geo2,coneMat);coneMat.side=THREE.DoubleSide;
         cone.renderOrder = 3;
         layerGroup.add(cone);
       }
 
-      const n = part.closed ? (small?180:320) : (small?80:150);
+      const n = part.closed ? (small?130:240) : (small?56:100);
       const attr = new THREE.BufferAttribute(new Float32Array(n * 3), 3).setUsage(THREE.DynamicDrawUsage);
       const trailAttr=new THREE.BufferAttribute(new Float32Array(n*6),3).setUsage(THREE.DynamicDrawUsage);
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', attr);
-      const dotMat = new THREE.PointsMaterial({ color: new THREE.Color(color).lerp(new THREE.Color(0xffffff), 0.45), map: dot, size: small ? 3 : 4, sizeAttenuation: false, transparent: true, opacity: 1, depthWrite: false });
+      const dotMat = new THREE.PointsMaterial({ color: new THREE.Color(color).lerp(new THREE.Color(0xffffff), 0.45), map: dot, size: small ? 2.3 : 2.8, sizeAttenuation: false, transparent: true, opacity: 1, depthWrite: false });
       const pts = new THREE.Points(geo, dotMat);
       pts.renderOrder = 4;
       pts.frustumCulled = false;
@@ -406,7 +395,7 @@ function init3D() {
       const trails=new THREE.LineSegments(trailGeo,trailMat);trails.renderOrder=3;trails.frustumCulled=false;layerGroup.add(trails);
       const lookup=curve.getSpacedPoints(256);
       const sides=lookup.map((p,i)=>new THREE.Vector3().crossVectors(p,lookup[Math.min(256,i+1)].clone().sub(lookup[Math.max(0,i-1)])).normalize());
-      flows.push({ curve, lookup, sides, n, attr, trailAttr, trails, trailMat, pts, closed:!!part.closed, width:WIDTHS[cur.id]||.04, speed: part.closed ? 0.018 : cur.id === 'conveyor' ? 0.03 : 0.07, phase: Math.random(), group, layerGroup, streamMat, tubeMat, coneMat, dotMat, id: cur.id });
+      flows.push({ curve, lookup, sides, n, attr, trailAttr, trails, trailMat, pts, closed:!!part.closed, width:(WIDTHS[cur.id]||.04)*1.24, speed: part.closed ? 0.018 : cur.id === 'conveyor' ? 0.03 : 0.07, phase: Math.random(), group, layerGroup, streamMat, tubeMat, coneMat, dotMat, id: cur.id });
     }
     scene.add(group);
     cur.group = group;
@@ -423,6 +412,7 @@ function init3D() {
     tags.set(id, el);
   }
 
+  const probeMarker=new THREE.Mesh(new THREE.SphereGeometry(.0035,12,8),new THREE.MeshBasicMaterial({color:0xffe2a2,depthTest:true}));probeMarker.visible=false;probeMarker.renderOrder=6;scene.add(probeMarker);
   const raycaster = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
   const tmp = new THREE.Vector3();
@@ -444,7 +434,7 @@ function init3D() {
       for (let i = 0; i < f.n; i++) {
         const q=ribbonTracer(i,f.n,t+f.phase,f.speed);
         sampleLane(f,q.u,q.lane,sampleP);
-        const back=f.closed?(q.u-.009+1)%1:Math.max(0,q.u-.009);
+        const back=f.closed?(q.u-.018+1)%1:Math.max(0,q.u-.018);
         sampleLane(f,back,q.lane,tailP);
         f.attr.setXYZ(i,sampleP.x,sampleP.y,sampleP.z);
         f.trailAttr.setXYZ(i*2,tailP.x,tailP.y,tailP.z);
@@ -455,11 +445,12 @@ function init3D() {
   }
   function applyCamera() {
     const portrait=Math.max(1,1/Math.max(.55,camera.aspect));
-    camera.position.copy(ll(view.lat, view.lon, view.radius * portrait));
+    const distance=atlas.mode==='velocity'&&view.radius<3?R+(view.radius-R)*portrait:view.radius*portrait;
+    camera.position.copy(ll(view.lat, view.lon, distance));
     camera.up.set(0, 1, 0);
     camera.lookAt(0, 0, 0);
     cutPlane.normal.copy(camera.position).normalize().negate();
-    sun.position.copy(camera.position).add(new THREE.Vector3(2, 3, 1));
+    sun.position.copy(camera.position).normalize().multiplyScalar(3).add(new THREE.Vector3(-2.2, 2.6, 1));earthVisual.updateLight(sun.position);
   }
   function placeLabel() {
     const w = globeEl.clientWidth, h = globeEl.clientHeight;
@@ -478,6 +469,7 @@ function init3D() {
     }
   }
   function render() {
+    if(atlas.mode!=='velocity'||atlas.terrain)probeMarker.visible=false;
     applyCamera();
     renderer.render(scene, camera);
     placeLabel();
@@ -489,7 +481,7 @@ function init3D() {
   function resize() {
     const w = globeEl.clientWidth || 800;
     const hgt = globeEl.clientHeight || 480;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small || w < 760 ? 1.25 : 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, small || w < 760 ? 1.5 : 1.75));
     renderer.setSize(w, hgt, false);
     camera.aspect = w / Math.max(1, hgt);
     camera.updateProjectionMatrix();
@@ -508,8 +500,9 @@ function init3D() {
     const settled = Math.abs(target.radius - view.radius) < 0.01 && Math.abs(dLon) < 0.1 && Math.abs(target.lat - view.lat) < 0.1;
     if (!reduce && !atlas.paused) clock += dt * atlas.pace;
     if(atlas.mode==='velocity'){
-      if(!reduce&&!atlas.paused&&atlas.tracers)dataGlobe.advance(dt*86400*atlas.pace);
-      const v=dataGlobe.state(),label=v.modelDays.toFixed(2)+' simulated days · '+v.active+' active tracers';
+      dataGlobe.animate(clock,!reduce&&!atlas.paused);
+      if(!atlas.timeline&&!reduce&&!atlas.paused&&atlas.tracers)dataGlobe.advance(dt*86400*atlas.pace);
+      const v=dataGlobe.state(),label=v.timeline?new Date(v.time).toISOString().slice(0,16).replace('T',' ')+' UTC · '+v.active+' tracked particles':v.modelDays.toFixed(2)+' simulated days · '+v.active+' active tracers';
       if($('data-clock').textContent!==label)$('data-clock').textContent=label;
     }else placeFlows(clock);
     render();
@@ -524,16 +517,9 @@ function init3D() {
       const data=atlas.mode==='velocity';
       const xray = atlas.layer !== 'surface'&&!data;
       const terrain=atlas.terrain&&atlas.layer==='surface'&&atlas.terrainReady;
-      globe.visible=!terrain;
-      dataGlobe.show(data,terrain,atlas.tracers);
-      globe.material.transparent = xray;
-      globe.material.opacity = xray ? (atlas.cutaway?.52:.27) : 1;
-      globe.material.clippingPlanes=atlas.cutaway&&xray?[cutPlane]:[];
-      globe.material.specular.setHex(atlas.relief?0x587994:0x000000);
-      globe.material.depthWrite = !xray;
-      if (globe.material.userData.xray !== xray) {globe.material.needsUpdate=true;globe.material.userData.xray=xray;}
-      globe.renderOrder = 0;
-      rim.visible = !xray&&!terrain;
+      earthVisual.setMode({xray,cutaway:atlas.cutaway,terrain,reflections:atlas.relief,showClouds:atlas.clouds,plane:cutPlane});
+      dataGlobe.show(data,terrain,atlas.tracers,atlas.streamlines,atlas.fieldMode,atlas.texture);
+      globe.renderOrder=0;
       depthShell.visible = xray&&!atlas.cutaway;
       updateZones();
       depthShell.scale.setScalar(depthScale() / .88);
@@ -548,19 +534,22 @@ function init3D() {
         f.layerGroup.visible = atlas.layer === 'all' || (atlas.layer === 'deep' ? deep : !deep);
         f.layerGroup.scale.setScalar(deep ? depthScale() : 1);
         const dim = !!id && f.id !== id;
-        f.streamMat.uniforms.alpha.value = dim ? .12 : .78;
-        f.tubeMat.opacity = dim ? .08 : id ? .55 : .32;
-        f.coneMat.opacity = dim ? 0.22 : 0.95;
-        f.dotMat.opacity = dim ? .09 : .65;
-        f.trailMat.opacity=dim?.07:.55;f.pts.visible=atlas.tracers;f.trails.visible=atlas.tracers;
+        f.streamMat.uniforms.alpha.value = dim ? .09 : .92;
+        f.tubeMat.opacity = dim ? .025 : id ? .30 : .15;
+        f.coneMat.opacity = dim ? 0.12 : 0.88;
+        f.dotMat.opacity = dim ? .045 : .72;
+        f.trailMat.opacity=dim?.035:.67;f.pts.visible=atlas.tracers;f.trails.visible=atlas.tracers;
       }
       poke();
     },
-    installVelocity(grid,origin){
-      const state=dataGlobe.installVelocity(grid,origin);atlas.velocityReady=true;
-      atlas.mode='velocity';atlas.layer='surface';atlas.cutaway=false;atlas.isolate=false;atlas.tracers=true;select(null,{camera:false});
+    installVelocity(grid,origin,focus=false,series=null){
+      const state=series?dataGlobe.installTimeline(series,origin):dataGlobe.installVelocity(grid,origin);atlas.timeline=!!series;document.dispatchEvent(new Event('ocean-timeline-cleared'));atlas.velocityReady=true;probeMarker.visible=false;showProbe(null);
+      atlas.mode='velocity';atlas.layer='surface';atlas.cutaway=false;atlas.isolate=false;atlas.tracers=true;select(null,{camera:false});if(focus){atlas.terrain=false;syncAtlas();this.highlight(null);if(focus==='world')this.region('world');else this.focusField()}
       $('atlas-cutaway').setAttribute('aria-pressed','false');$('atlas-tracers').setAttribute('aria-pressed','true');return state;
     },
+    installTimeline(series,origin){return this.installVelocity(series.frame(0),origin,'world',series)},
+    seekTimeline(seconds,transport){if(!atlas.timeline)throw Error('Historical timeline not loaded');const state=dataGlobe.seekTimeline(seconds,transport);probeMarker.visible=false;showProbe(null);atlas.mode='velocity';atlas.layer='surface';atlas.terrain=false;atlas.cutaway=false;atlas.isolate=false;syncAtlas();this.highlight(null);poke();return state},
+    localDetail(){if(!lastProbe)return;const q=lastProbe,g=dataGlobe.windowAt(q.lat,q.lon),old=dataGlobe.state();this.installVelocity(g,old.origin+' · native geographic window',true);const p=dataGlobe.probe(q.lat,q.lon);showProbe(p);if(p)linkProbe(p,dataGlobe.state());},
     installTerrain(rows,origin){
       const state=dataGlobe.installTerrain(rows,origin);atlas.terrainReady=true;atlas.terrain=true;atlas.layer='surface';atlas.cutaway=false;atlas.isolate=false;select(null,{camera:false});
       $('atlas-cutaway').setAttribute('aria-pressed','false');return state;
@@ -577,9 +566,10 @@ function init3D() {
       const v=REGIONS[key];if(!v)return;
       target.lat=v[0];target.lon=v[1];target.radius=v[2];if(reduce)Object.assign(view,target);poke();
     },
+    focusField(){const b=dataGlobe.bounds();if(!b)return;if(b.span>=359){this.region('world');return}target.lat=Math.max(-78,Math.min(78,b.lat));target.lon=b.lon;target.radius=Math.max(1.77,Math.min(5.05,1.4+1.8*Math.sin(Math.min(90,b.span/2)*D)));if(reduce)Object.assign(view,target);poke()},
     refresh(){poke();},
     zoom(factor) {
-      target.radius = Math.min(8, Math.max(2.1, target.radius * factor));
+      target.radius = Math.min(8, Math.max(1.77, target.radius * factor));
       view.radius = target.radius;
       poke();
     },
@@ -592,12 +582,12 @@ function init3D() {
       poke();
     },
     pick(x, y) {
-      if(atlas.mode==='velocity')return;
       const rect = canvas.getBoundingClientRect();
       ndc.x = ((x - rect.left) / rect.width) * 2 - 1;
       ndc.y = -((y - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(ndc, camera);
       const globeHit = raycaster.intersectObject(globe, false)[0];
+      if(atlas.mode==='velocity'){if(!globeHit||atlas.terrain)return;const p=globeHit.point.clone().normalize();const lat=Math.asin(p.y)/D,lon=Math.atan2(-p.z,p.x)/D,q=dataGlobe.probe(lat,lon);showProbe(q);probeMarker.visible=!!q;if(q){probeMarker.position.copy(ll(lat,lon,R+.038));linkProbe(q,dataGlobe.state());}poke();return;}
       const maxD = atlas.layer === 'surface' && globeHit ? globeHit.distance + 0.05 : Infinity;
       const hits = raycaster.intersectObjects(hitMeshes.filter((m) => m.parent.visible && m.parent.parent.visible), false).filter((h) => h.distance < maxD && h.point.dot(camera.position) > 0);
       if (hits.length) select(hits[0].object.userData.id, { camera: false });
@@ -641,11 +631,12 @@ function init3D() {
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); running = false; fail('The 3D view stopped.'); });
   new ResizeObserver(() => { resize(); poke(); }).observe(globeEl);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) poke(); });
+  document.addEventListener('ocean-flow-texture-ready',()=>poke());
   resize();
   placeFlows(0);
   sceneApi.highlight(null);
   poke();
-  window.__oceanStats = () => ({ calls: stats.calls, triangles: stats.triangles, current, reduce, layer:atlas.layer, paused:atlas.paused, pace:atlas.pace, labels:atlas.labels, bands:flows.length,dataMode:atlas.mode,terrainMode:atlas.terrain&&atlas.layer==='surface',data:dataGlobe.state(), tracers:atlas.tracers?flows.filter(f=>f.group.visible&&f.layerGroup.visible).reduce((n,f)=>n+f.n,0):0 });
+  window.__oceanStats = () => ({ calls: stats.calls, triangles: stats.triangles, current, reduce, layer:atlas.layer, paused:atlas.paused, pace:atlas.pace, labels:atlas.labels, bands:flows.length,clouds:clouds.visible,visual:'cinematic-earth-v1',assetsReady:earthVisual.assetsReady(),camera:{lat:view.lat,lon:view.lon,radius:view.radius},dataMode:atlas.mode,terrainMode:atlas.terrain&&atlas.layer==='surface',data:dataGlobe.state(), tracers:atlas.tracers?flows.filter(f=>f.group.visible&&f.layerGroup.visible).reduce((n,f)=>n+f.n,0):0 });
 }
 
 function ignoreKey(el) {
@@ -655,7 +646,7 @@ function ignoreKey(el) {
 }
 buildChips();
 document.querySelectorAll('[data-ocean-layer]').forEach(b => b.addEventListener('click', () => {
-  atlas.mode='schematic';
+  document.dispatchEvent(new Event('ocean-timeline-pause'));atlas.mode='schematic';
   atlas.layer = b.dataset.oceanLayer;
   if ((atlas.layer === 'deep' && current !== 'conveyor') || (atlas.layer === 'surface' && current === 'conveyor')) select(null, {camera:false});
   syncAtlas(); sceneApi?.highlight(current);
@@ -665,23 +656,31 @@ $('atlas-all').addEventListener('click', () => {atlas.mode='schematic';atlas.iso
 $('atlas-spacing').addEventListener('input', e => {atlas.spacing = Number(e.target.value);syncAtlas();sceneApi?.highlight(current);});
 syncAtlas();
 document.addEventListener('ocean-velocity-ready',e=>{
-  try{if(!sceneApi)throw Error('WebGL globe unavailable');e.detail.accept(sceneApi.installVelocity(e.detail.grid,e.detail.origin))}
+  try{if(!sceneApi)throw Error('WebGL globe unavailable');e.detail.accept(sceneApi.installVelocity(e.detail.grid,e.detail.origin,e.detail.focus))}
   catch(err){e.detail.reject(err)}
 });
+document.addEventListener('ocean-timeline-ready',e=>{try{if(!sceneApi)throw Error('WebGL globe unavailable');e.detail.accept(sceneApi.installTimeline(e.detail.series,e.detail.origin))}catch(err){e.detail.reject(err)}});
+document.addEventListener('ocean-timeline-seek',e=>{try{if(!sceneApi)throw Error('WebGL globe unavailable');e.detail.accept(sceneApi.seekTimeline(e.detail.seconds,e.detail.transport))}catch(err){e.detail.reject(err)}});
 document.addEventListener('ocean-relief-ready',e=>{
   try{if(!sceneApi)throw Error('WebGL globe unavailable');e.detail.accept(sceneApi.installTerrain(e.detail.rows,e.detail.origin))}
   catch(err){e.detail.reject(err)}
 });
 $('data-mode').addEventListener('click',()=>{if(!atlas.velocityReady)return;atlas.mode='velocity';atlas.layer='surface';atlas.cutaway=false;atlas.isolate=false;select(null,{camera:false});$('atlas-cutaway').setAttribute('aria-pressed','false')});
-$('schematic-mode').addEventListener('click',()=>{atlas.mode='schematic';select(null,{camera:false})});
+$('schematic-mode').addEventListener('click',()=>{document.dispatchEvent(new Event('ocean-timeline-pause'));atlas.mode='schematic';select(null,{camera:false})});
 $('atlas-terrain').addEventListener('click',()=>{atlas.terrain=!atlas.terrain;syncAtlas();sceneApi?.highlight(current)});
 $('terrain-exaggeration').addEventListener('input',e=>{const v=Number(e.target.value);$('terrain-exaggeration-out').textContent=v+'×';sceneApi?.terrainScale(v)});
 $('atlas-cutaway')?.addEventListener('click',()=>{atlas.mode='schematic';atlas.cutaway=!atlas.cutaway;if(atlas.cutaway&&atlas.layer==='surface')atlas.layer='all';syncAtlas();$('atlas-cutaway').setAttribute('aria-pressed',String(atlas.cutaway));sceneApi?.highlight(current)});
 $('atlas-shine')?.addEventListener('click',()=>{atlas.relief=!atlas.relief;$('atlas-shine').setAttribute('aria-pressed',String(atlas.relief));sceneApi?.highlight(current)});
+$('atlas-clouds')?.addEventListener('click',()=>{atlas.clouds=!atlas.clouds;$('atlas-clouds').setAttribute('aria-pressed',String(atlas.clouds));sceneApi?.highlight(current)});
+$('probe-local')?.addEventListener('click',()=>{try{sceneApi?.localDetail()}catch(e){$('velocity-status').textContent='Regional detail unavailable: '+e.message}});
+$('atlas-focus-field')?.addEventListener('click',()=>sceneApi?.focusField());
+$('atlas-texture')?.addEventListener('click',()=>{atlas.texture=!atlas.texture;$('atlas-texture').setAttribute('aria-pressed',String(atlas.texture));sceneApi?.highlight(current)});
+$('atlas-streamlines')?.addEventListener('click',()=>{atlas.streamlines=!atlas.streamlines;$('atlas-streamlines').setAttribute('aria-pressed',String(atlas.streamlines));sceneApi?.highlight(current)});
+$('atlas-field')?.addEventListener('change',e=>{atlas.fieldMode=e.target.value;syncAtlas();sceneApi?.highlight(current)});
 $('atlas-tracers')?.addEventListener('click',()=>{atlas.tracers=!atlas.tracers;$('atlas-tracers').setAttribute('aria-pressed',String(atlas.tracers));sceneApi?.highlight(current)});
 document.querySelectorAll('[data-ocean-region]').forEach(b=>b.addEventListener('click',()=>{atlas.isolate=false;select(null,{camera:false});sceneApi?.region(b.dataset.oceanRegion);}));
 $('atlas-pace')?.addEventListener('input',e=>{atlas.pace=Number(e.target.value);$('atlas-pace-out').textContent=atlas.pace.toFixed(1)+'×';sceneApi?.refresh()});
-$('atlas-pause')?.addEventListener('click',()=>{atlas.paused=!atlas.paused;$('atlas-pause').setAttribute('aria-pressed',String(atlas.paused));$('atlas-pause').textContent=atlas.paused?'Resume flow':'Pause flow';sceneApi?.refresh()});
+$('atlas-pause')?.addEventListener('click',()=>{atlas.paused=!atlas.paused;if(atlas.paused)document.dispatchEvent(new Event('ocean-timeline-pause'));$('atlas-pause').setAttribute('aria-pressed',String(atlas.paused));$('atlas-pause').textContent=atlas.paused?'Resume flow':'Pause flow';sceneApi?.refresh()});
 $('atlas-labels')?.addEventListener('click',()=>{atlas.labels=!atlas.labels;$('atlas-labels').setAttribute('aria-pressed',String(atlas.labels));sceneApi?.refresh()});
 $('next').addEventListener('click', () => step(1));
 $('prev').addEventListener('click', () => step(-1));

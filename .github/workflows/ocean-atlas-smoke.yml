@@ -5,7 +5,7 @@ on:
       - 'science/oceans/**'
       - '.github/workflows/ocean-atlas-smoke.yml'
   push:
-    branches: [ocean-dynamics-atlas]
+    branches: [ocean-dynamics-atlas, ocean-dynamics-v25-v30, ocean-physics-recovery]
 permissions:
   contents: read
 jobs:
@@ -20,8 +20,25 @@ jobs:
       - name: Numerical physics regression
         run: |
           node science/oceans/tests/physics.mjs
+          node science/oceans/tests/physics-recovery.mjs
+          node science/oceans/tests/vertical-mixing.mjs
+          node science/oceans/tests/teos-thermo.mjs
+          node science/oceans/tests/multilayer.mjs
+          node science/oceans/tests/velocity-timeline.mjs
+          node science/oceans/tests/global-hd.mjs
+          node science/oceans/tests/global-qd.mjs
+          node science/oceans/tests/wave-current.mjs
+          node science/oceans/tests/spectral-sea.mjs
+          node science/oceans/cfd/test-wake.mjs
           node science/oceans/tests/predict-fixture.mjs
           node science/oceans/tests/wave-gpu-emulation.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: V25 synthetic NetCDF preprocessing regression
+        run: |
+          python -m pip install numpy==2.2.6 xarray==2025.6.1 scipy==1.15.3
+          python science/oceans/tests/preprocess-fixture.py
       - name: Install browser test tools outside site tree
         run: |
           npm install --prefix "$RUNNER_TEMP/ocean-test" --no-package-lock playwright@1.56.1
@@ -31,6 +48,9 @@ jobs:
           python3 -m http.server 8000 --bind 127.0.0.1 > /tmp/ocean-http.log 2>&1 &
           export OCEAN_PLAYWRIGHT="$RUNNER_TEMP/ocean-test/node_modules/playwright"
           node science/oceans/tests/browser-smoke.cjs
+          node science/oceans/cfd/browser-test.cjs
+          node science/oceans/tests/depth-browser.cjs
+          node science/oceans/tests/immersive-browser.cjs
       - name: Actual WebGPU shader regression (software adapter)
         run: |
           python3 -m http.server 8001 --bind 127.0.0.1 > /tmp/ocean-gpu-http.log 2>&1 &

@@ -1,0 +1,28 @@
+name: Ocean historical timeline acquisition
+on:
+  workflow_dispatch:
+  push:
+    branches: [ocean-physics-recovery]
+    paths:
+      - '.github/workflows/ocean-timeline-data.yml'
+permissions:
+  contents: read
+jobs:
+  acquire:
+    strategy:
+      fail-fast: false
+      matrix:
+        day: ['03','04']
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.2.6 xarray==2025.6.1 scipy==1.15.3 netCDF4==1.7.2
+      - run: python science/oceans/data/acquire-global.py "$RUNNER_TEMP/ocean" "2015-01-${{ matrix.day }}T00:00:00Z"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ocean-day-${{ matrix.day }}
+          path: ${{ runner.temp }}/ocean/global-2015.json

@@ -277,3 +277,79 @@ import {spatialStudy} from '../spatial-benchmark.mjs';
  assert(a.every((v,i)=>Math.abs(v-expected[i])<1e-9));assert.equal(op.offset.length,op.n+1);assert(op.indices.every(i=>i<op.n));
  console.log('V22 spatial order:',rows.map(r=>r.order),'V23 operator max error:',Math.max(...a.map((x,i)=>Math.abs(x-expected[i]))));
 }
+
+import {requestProfiles,assembleInitial,layerMean} from '../preprocess-data.mjs';
+import {parseRelief} from '../relief-data.mjs';
+import {regionalForcing} from '../forcing-preprocess.mjs';
+{
+ const relief=['latitude,longitude,z','degrees_north,degrees_east,m',...[0,20,40,60,80].flatMap(lat=>[260,280,300,320,340,0,20].map(lon=>[lat,lon,lon===320?1000:-3000].join(',')))].join('\n');
+ const request=requestProfiles(relief,{nx:24,ny:16}),profiles={time:'2024-01-01T00:00:00Z',profiles:request.nodes.filter(p=>p.layers).map(p=>({id:p.id,bins:[[0,200,20,34.8,.1,0],[200,3000,4,35.2,.02,0]]}))};
+ assert.equal(request.requested,request.wet+request.faces);
+ const result=assembleInitial(relief,request,profiles);assert(result.ok);assert.equal(result.wet,320);assert.equal(result.faces,588);
+ const g=regionalGrid({nx:24,ny:16,relief:makeGrid(parseRelief(relief),['z'])}),initial=prepareInitial(g,parseInitial(result.csv));
+ assert(initial.T[0].every((x,i)=>!g.cells[i].wet||x===20));assert(initial.u[0].some(x=>Math.abs(x-.1)<1e-12));
+ const mean=layerMean([[0,100,20,35,.1,0],[100,300,10,36,.2,0]],50,200);
+ assert(Math.abs(mean[0]-40/3)<1e-12);assert(Math.abs(mean[2]-1/6)<1e-12);
+ assert.throws(()=>layerMean([[0,100,20,35,.1,0],[110,300,10,36,.2,0]],0,200));
+ assert.throws(()=>layerMean([[0,100,20,35,.1,0],[100,300,null,36,.2,0]],0,200));
+ const missing=assembleInitial(relief,request,{...profiles,profiles:profiles.profiles.slice(1)});assert(!missing.ok);assert.equal(missing.failed,1);
+ const masked=makeGrid([{lat:0,lon:0,z:1},{lat:0,lon:1,z:NaN},{lat:1,lon:0,z:NaN},{lat:1,lon:1,z:NaN}],['z']);assert.equal(masked.sample(0,0)[0],1);assert.equal(masked.sample(.1,.1),null);
+ const samples=[0,1].flatMap(h=>[1,3].map(area=>({time:'2024-01-01T0'+h+':00:00Z',latitude:30,area,oceanFraction:1,east:.1*area,north:0,shortwave:200,longwave:-50,sensible:-20,latent:-30,precip:.00002,evaporation:-.00001})));
+ const a=parseForcing(regionalForcing(samples));assert(Math.abs(a[0].v[0]-.25)<1e-12);assert.equal(a[0].v[2],100);assert(Math.abs(a[0].v[3]-.000864)<1e-12);
+ assert.throws(()=>regionalForcing(samples.map(r=>({...r,east:null}))));
+ console.log('V25 preprocessor: complete coverage',result.requested,'nodes; missing profile rejected; forcing units verified');
+}
+
+import {pairedSkill} from '../validation-skill.mjs';
+{
+ const pair=(id,a,b)=>({obs:{id,u:0,v:0,T:10,S:null},model:{u:a,v:0,T:11,S:35},prior:{u:b,v:0,T:12,S:35}});
+ const rows=[...Array.from({length:10},()=>pair('a',1,2)),pair('b',3,2)];
+ const r=pairedSkill(rows);assert.equal(r.n,11);assert.equal(r.platforms,2);assert(Math.abs(r.sampleWeighted.skill-(1-19/44))<1e-12);assert.equal(r.platformWeighted.skill,-.25);assert.equal(r.interval,null);
+ assert.equal(pairedSkill(rows,'temperature').sampleWeighted.skill,.75);assert.equal(pairedSkill(rows,'salinity').n,0);
+ const many=Array.from({length:6},(_,i)=>pair(String(i),1,2));const c=pairedSkill(many);assert.equal(c.interval.low,.75);assert.equal(c.interval.high,.75);assert.equal(c.interval.replicates,1000);
+ assert.equal(pairedSkill([pair('a',1,0)]).sampleWeighted.skill,null);
+ assert.equal(pairedSkill([{...pair('a',1,2),prior:null}]).n,0);
+ console.log('V26 paired skill and whole-platform uncertainty verified');
+}
+
+import {streamline,streamlineSet,relativeVorticity} from '../streamline-model.mjs';
+{
+ const rows=[];for(let la=-4;la<=4;la++)for(let lo=-4;lo<=4;lo++)rows.push({lat:la,lon:lo,u:.5,v:0});
+ const g={...makeGrid(rows,['u','v']),wet:rows};
+ const p=streamline(g,0,0,{stepKm:20,steps:8});
+ assert.equal(p.length,17);assert(p.every(x=>Math.abs(x.lat)<1e-12));assert(p.at(-1).lon>0&&p.at(-1).lon<2);assert(p[0].lon>358&&p[0].lon<360);
+ assert(Math.abs(relativeVorticity(g,0,0))<1e-15);
+ const vortex=rows.map(r=>({...r,u:-.1*r.lat,v:.1*r.lon})),vg={...makeGrid(vortex,['u','v']),wet:vortex};
+ const expected=.1*(1+Math.cos(Math.PI/180))/(6371000*Math.PI/180);
+ assert(Math.abs(relativeVorticity(vg,0,0)-expected)<1e-12);
+ const arc=streamline(vg,1,0,{stepKm:8,steps:12});assert(arc.length>20);assert(arc.at(-1).lon>359);
+ const masked=rows.map(r=>({...r,u:r.lon===1?NaN:r.u,v:r.lon===1?NaN:r.v})),mg={...makeGrid(masked,['u','v']),wet:masked.filter(x=>Number.isFinite(x.u))};
+ assert(streamline(mg,0,0,{stepKm:20,steps:8}).every(x=>x.lon===0||x.lon>358));
+ assert.equal(relativeVorticity(mg,0,0),null);assert.equal(streamline(g,0,10).length,0);
+ const a=streamlineSet(g,{limit:15,seed:42}),b=streamlineSet(g,{limit:15,seed:42});assert.deepEqual(a,b);assert(a.length>0&&a.length<=15);
+ console.log('Globe flow: analytical direction, vorticity, masks and deterministic seeding verified');
+}
+
+import {decodeSnapshot} from '../snapshot-data.mjs';
+import {readFileSync as readSnapshotFile} from 'node:fs';
+{
+ const p=JSON.parse(readSnapshotFile(new URL('../data/north-atlantic-2015.json',import.meta.url),'utf8')),g=decodeSnapshot(p);
+ assert.equal(g.wet.length,2601);assert.equal(g.nx,51);assert.equal(g.ny,51);assert.equal(g.depth,0);assert.equal(g.time,'2015-01-02T00:00:00Z');
+ const speeds=g.wet.map(x=>Math.hypot(x.u,x.v));assert(Math.abs(Math.max(...speeds)-2.087454071351032)<1e-12);
+ assert(g.sample(35,-55).every(Number.isFinite));assert.equal(g.sample(25,-55),null);
+ assert.throws(()=>decodeSnapshot({...p,wet:2600}));assert.throws(()=>decodeSnapshot({...p,data:p.data.slice(0,-4)}));
+ console.log('Historical globe snapshot: verified metadata, 2601 valid source nodes and packed speed range');
+}
+
+import {makeLIC} from '../lic-model.mjs';
+{
+ const grid={nx:5,ny:5,dx:1,dy:1,periodic:false,lat0:-2,lon0:0,u:new Float64Array(25).fill(.5),v:new Float64Array(25)},opt={width:128,height:128,steps:12};
+ const a=makeLIC(grid,opt),b=makeLIC(grid,opt);assert.equal(a.wet,16384);assert.deepEqual(a.tex,b.tex);assert(Math.abs(a.mean-.5)<.02);
+ const value=(t,k)=>(t[k*4]===203?1:-1)*t[k*4+3];let x=0,y=0;for(let j=20;j<108;j++)for(let i=20;i<108;i++){const k=j*128+i;x+=(value(a.tex,k)-value(a.tex,k+1))**2;y+=(value(a.tex,k)-value(a.tex,k+128))**2}assert(y/x>3);
+ const masked={...grid,u:grid.u.slice()};masked.u[12]=NaN;const c=makeLIC(masked,opt);assert(c.wet<a.wet);assert.equal(c.tex[(64*128+64)*4+3],0);
+ assert.equal(makeLIC({...grid,u:new Float64Array(25)},opt).wet,0);
+ const global=decodeSnapshot(JSON.parse(readSnapshotFile(new URL('../data/global-2015.json',import.meta.url),'utf8')));
+ assert.equal(global.wet.length,38097);assert.equal(global.nx,360);assert.equal(global.ny,161);assert(global.periodic);assert.equal(global.sample(85,0),null);
+ const eq=global.sample(0,180);assert(eq&&eq.every(Number.isFinite));assert.deepEqual(global.sample(0,-180),eq);
+ console.log('LIC direction/masking and global historical source verified; transverse/parallel roughness',y/x);
+}
