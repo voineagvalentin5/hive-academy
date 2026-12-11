@@ -13,6 +13,13 @@ const {chromium}=require(process.env.OCEAN_PLAYWRIGHT||'playwright');const asser
  await p.locator('#wind').evaluate(e=>{e.value='0';e.dispatchEvent(new Event('input',{bubbles:true}))});d=await p.evaluate(()=>window.__expeditionStats());assert.equal(d.significantHeight,0);assert.equal(d.modes,0);assert.equal(d.crest,0);assert.equal(await p.locator('#period').textContent(),'—');
  await p.locator('#wind').evaluate(e=>{e.value='18';e.dispatchEvent(new Event('input',{bubbles:true}))});d=await p.evaluate(()=>window.__expeditionStats());assert(d.significantHeight>0);await p.locator('#ocean-view').screenshot({path:'ocean-expedition-storm-'+viewport.width+'.png'});
  await p.locator('#wind').evaluate(e=>{e.value='10';e.dispatchEvent(new Event('input',{bubbles:true}))});
+ const baseline=await p.locator('#ocean-view').screenshot();
+ await p.locator('#wave-chop').evaluate(e=>{e.value='0';e.dispatchEvent(new Event('input',{bubbles:true}))});
+ assert.equal(await p.locator('#wave-chop-out').textContent(),'0.00');assert(!baseline.equals(await p.locator('#ocean-view').screenshot()));
+ await p.locator('#wave-chop').evaluate(e=>{e.value='.7';e.dispatchEvent(new Event('input',{bubbles:true}))});
+ await p.locator('#wind-axis').evaluate(e=>{e.value='90';e.dispatchEvent(new Event('input',{bubbles:true}))});
+ assert.equal(await p.locator('#wind-axis-out').textContent(),'90°');assert(!baseline.equals(await p.locator('#ocean-view').screenshot()));
+ await p.locator('#wind-axis').evaluate(e=>{e.value='27.5';e.dispatchEvent(new Event('input',{bubbles:true}))});
  await p.locator('#dive').click();d=await p.evaluate(()=>window.__expeditionStats());assert.equal(d.depth,12);assert(d.water&&d.marine&&!d.bed&&!d.reflectionActive);
  await p.locator('#ocean-view').screenshot({path:'ocean-expedition-underwater-'+viewport.width+'.png'});
  await p.locator('#water-depth').selectOption('30');await p.locator('#depth').evaluate(e=>{e.value='25';e.dispatchEvent(new Event('input',{bubbles:true}))});await p.locator('#lamp').check();d=await p.evaluate(()=>window.__expeditionStats());assert(d.bed&&d.depth===25);
