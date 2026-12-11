@@ -11,12 +11,12 @@ export function flowFieldVisual(R,ll,small){
  function make(pos,colors,alpha,index){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('shade',new THREE.Float32BufferAttribute(colors,3));g.setAttribute('opacity',new THREE.Float32BufferAttribute(alpha,1));g.setIndex(index);return new THREE.Mesh(g,material())}
  function install(g){
   grid=g;clear(mesh);clear(field);mesh=field=null;buildTexture(g);
-  const global=g.periodic,lines=streamlineSet(g,{limit:global?(small?1450:2900):(small?420:1050),steps:global?(small?34:46):(small?24:40),stepKm:global?40:Math.max(5,Math.min(28,Math.min(g.dx,g.dy)*30))});paths=lines.length;
+  const global=g.periodic,hd=global&&g.dx<=.5,lines=streamlineSet(g,{limit:global?(small?1450:2900):(small?420:1050),steps:hd?(small?54:76):global?(small?34:46):(small?24:40),stepKm:global?40:Math.max(5,Math.min(28,Math.min(g.dx,g.dy)*30))});paths=lines.length;
   mesh=filamentMesh(lines,ll,R,speedColor,{width:small?1.15:1.05,opacity:global?.72:.55});mesh.visible=showPaths;group.add(mesh);rebuildField();
  }
  function disposeTexture(){if(worker){worker.terminate();worker=null}if(textureMesh){group.remove(textureMesh);textureMesh.material.map.dispose();textureMesh.material.dispose();textureMesh.geometry.dispose();textureMesh=null}textureStats=null}
  function buildTexture(g){disposeTexture();textureState='pending';if(typeof Worker==='undefined'){textureState='unavailable';return}
- const width=g.periodic?(small?512:1024):(small?384:640),height=g.periodic?(small?256:512):width;
+ const hd=g.periodic&&g.dx<=.5,width=g.periodic?(hd?(small?768:1440):(small?512:1024)):(small?384:640),height=g.periodic?width/2:width;
  try{worker=new Worker(new URL('./lic-worker.mjs',import.meta.url),{type:'module'});const current=worker;worker.onmessage=e=>{if(worker!==current)return;current.terminate();worker=null;if(!e.data.ok){textureState='failed';return}
  const {tex,width,height,wet,mean}=e.data,texture=new THREE.DataTexture(tex,width,height,THREE.RGBAFormat);texture.colorSpace=THREE.SRGBColorSpace;texture.wrapS=g.periodic?THREE.RepeatWrapping:THREE.ClampToEdgeWrapping;texture.minFilter=THREE.LinearFilter;texture.magFilter=THREE.LinearFilter;texture.needsUpdate=true;
  const lonSpan=g.dx*(g.periodic?g.nx:g.nx-1),latSpan=g.dy*(g.ny-1),nx=Math.ceil(lonSpan/1.5),ny=Math.ceil(latSpan/1.5),pos=[],uv=[],idx=[];
@@ -28,14 +28,21 @@ export function flowFieldVisual(R,ll,small){
  worker.postMessage({grid:{nx:g.nx,ny:g.ny,dx:g.dx,dy:g.dy,periodic:g.periodic,lat0:g.lat[0],lon0:g.lon[0],u:g.arrays[0],v:g.arrays[1]},options:{width,height,steps:small?10:16}});
  }catch(e){textureState='failed'}
  }
- function rebuildField(){clear(field);field=null;if(!grid||mode==='none')return;const g=grid,coords=[],colors=[],alpha=[],index=[],stride=Math.max(1,Math.ceil(Math.max(g.nx,g.ny)/360));
+ // Shared lattice vertices eliminate duplicated geometry on the half-degree mesh.
+ function nativeField(g){const nx=g.nx+1,ny=g.ny,coords=new Float32Array(nx*ny*3),colors=coords.slice(),alpha=new Float32Array(nx*ny),valid=new Uint8Array(nx*ny),index=[];
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=j*nx+i,src=j*g.nx+i%g.nx,la=g.lat[j],lo=i===g.nx?g.lon[0]+360:g.lon[i],p=ll(la,lo,R+.004);coords.set([p.x,p.y,p.z],k*3);if(!g.arrays.every(a=>Number.isFinite(a[src])))continue;
+ const value=mode==='vorticity'?relativeVorticity(g,la,lo):Math.hypot(g.arrays[0][src],g.arrays[1][src]);if(!Number.isFinite(value))continue;valid[k]=1;
+ const c=mode==='vorticity'?col.copy(neutral).lerp(value<0?neg:pos,Math.min(1,Math.abs(value)/.00002)):speedColor(value);colors.set([c.r,c.g,c.b],k*3);alpha[k]=mode==='vorticity'?.15+.45*Math.min(1,Math.abs(value)/.00002):.10+.26*Math.min(1,value/1.2)}
+ for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){const a=j*nx+i,b=a+nx;if(valid[a]&&valid[a+1]&&valid[b]&&valid[b+1])index.push(a,a+1,b,a+1,b+1,b)}
+ return make(coords,colors,alpha,index)}
+ function rebuildField(){clear(field);field=null;if(!grid||mode==='none')return;const g=grid;if(g.periodic&&g.dx<=.5&&g.nx<=720&&g.ny<=361){field=nativeField(g);field.renderOrder=1;field.visible=showField;group.add(field);return}const coords=[],colors=[],alpha=[],index=[],stride=Math.max(1,Math.ceil(Math.max(g.nx,g.ny)/360));
   // Subdivide each supported grid tile; all four native corners of each sampled subcell must be valid.
   // For coarsened visual fields, verify intervening native samples to prevent crossing masked gaps.
   for(let j=0;j<g.ny-1;j+=stride)for(let i=0;i<(g.periodic?g.nx:g.nx-1);i+=stride){const j1=Math.min(j+stride,g.ny-1),i1=Math.min(i+stride,g.periodic?g.nx:g.nx-1),lat0=g.lat[j],lat1=g.lat[j1],lon0=g.lon[i],lon1=i1===g.nx?g.lon[0]+360:g.lon[i1];
    if(Math.max(Math.abs(lat0),Math.abs(lat1))>85)continue;let ok=true;
    for(let y=j;y<=j1&&ok;y++)for(let x=i;x<=i1;x++){const k=y*g.nx+(x%g.nx);if(!g.arrays.every(a=>Number.isFinite(a[k]))){ok=false;break}}
    if(!ok)continue;
-   const q=[[lat0,lon0],[lat0,lon1],[lat1,lon0],[lat1,lon1]],values=q.map(([a,b])=>mode==='vorticity'?relativeVorticity(g,a,b):Math.hypot(...g.sample(a,b)));
+   const q=[[lat0,lon0],[lat0,lon1],[lat1,lon0],[lat1,lon1]],values=q.map(([a,b])=>mode==='vorticity'?relativeVorticity(g,a,b):(g.sample(a,b)?Math.hypot(...g.sample(a,b)):NaN));
    if(values.some(x=>!Number.isFinite(x)))continue;const start=coords.length/3,nu=Math.max(1,Math.ceil((lon1-lon0)/2)),nv=Math.max(1,Math.ceil((lat1-lat0)/2));
    for(let y=0;y<=nv;y++)for(let x=0;x<=nu;x++){const u=x/nu,v=y/nv,p=ll(lat0+(lat1-lat0)*v,lon0+(lon1-lon0)*u,R+.004),value=(1-v)*((1-u)*values[0]+u*values[1])+v*((1-u)*values[2]+u*values[3]),c=mode==='vorticity'?col.copy(neutral).lerp(value<0?neg:pos,Math.min(1,Math.abs(value)/.00002)):speedColor(value);coords.push(p.x,p.y,p.z);colors.push(c.r,c.g,c.b);alpha.push(mode==='vorticity'?.15+.45*Math.min(1,Math.abs(value)/.00002):.10+.26*Math.min(1,value/1.2));
     if(y<nv&&x<nu){const a=start+y*(nu+1)+x,b=a+nu+1;index.push(a,a+1,b,a+1,b+1,b)}
