@@ -3,7 +3,7 @@ const {chromium}=require(process.env.OCEAN_PLAYWRIGHT||'playwright');const asser
  await p.goto((process.env.OCEAN_BASE_URL||'http://127.0.0.1:8000')+'/science/oceans/immersive-ocean.html');await p.waitForFunction(()=>window.__expeditionStats()?.sourceReady&&window.__expeditionStats()?.drawCalls>0,{},{timeout:60000});
  let d=await p.evaluate(()=>window.__expeditionStats());assert.equal(d.depth,0);assert(d.modes>500&&d.spectralBands===3&&d.significantHeight>0);assert.equal(d.fftN,viewport.width===390?32:64);assert.equal(d.sourceDepth,5189.1997);assert(d.usingSourceDepth);assert(d.water&&d.meshVertices>12000);assert(Math.hypot(...d.vector)>0);assert.equal(d.time,0);
  assert(d.threeWater&&d.reflectionActive&&d.reflectionPasses>0);assert.equal(d.reflectionSize,viewport.width===390?512:1024);
- assert(d.skyCaptures>=1&&d.skySize===(viewport.width===390?256:512));const waves=d.crest,passes=d.reflectionPasses;
+ assert(d.skyCaptures>=1&&d.skySize===(viewport.width===390?256:512));assert(d.threeRefractor&&!d.refractionActive);const waves=d.crest,passes=d.reflectionPasses;
  const reflective=await p.locator('#ocean-view').screenshot({path:'ocean-expedition-reflective-'+viewport.width+'.png'});
  await p.locator('#optics').selectOption('analytic');d=await p.evaluate(()=>window.__expeditionStats());assert(!d.reflectionActive);assert.equal(d.reflectionPasses,passes);assert.equal(d.crest,waves);
  const analytic=await p.locator('#ocean-view').screenshot({path:'ocean-expedition-analytic-'+viewport.width+'.png'});assert(!reflective.equals(analytic),'Optical modes should render differently');
@@ -24,7 +24,14 @@ const {chromium}=require(process.env.OCEAN_PLAYWRIGHT||'playwright');const asser
  await p.locator('#wind-axis').evaluate(e=>{e.value='90';e.dispatchEvent(new Event('input',{bubbles:true}))});
  assert.equal(await p.locator('#wind-axis-out').textContent(),'90°');assert(!baseline.equals(await p.locator('#ocean-view').screenshot()));
  await p.locator('#wind-axis').evaluate(e=>{e.value='27.5';e.dispatchEvent(new Event('input',{bubbles:true}))});
- await p.locator('#dive').click();d=await p.evaluate(()=>window.__expeditionStats());assert.equal(d.depth,12);assert(d.water&&d.marine&&!d.bed&&!d.reflectionActive);
+ await p.locator('#water-depth').selectOption('6');
+ await p.locator('#ocean-view').focus();for(let i=0;i<8;i++)await p.keyboard.press('ArrowDown');
+ d=await p.evaluate(()=>window.__expeditionStats());assert(d.refractionActive&&d.refractionPasses>0&&d.causticsActive&&!d.bed);
+ const transmitted=await p.locator('#ocean-view').screenshot({path:'ocean-expedition-shallow-refraction-'+viewport.width+'.png'}),transmittedPasses=d.refractionPasses;
+ await p.locator('#scene-refraction').uncheck();d=await p.evaluate(()=>window.__expeditionStats());assert(!d.refractionActive);assert.equal(d.refractionPasses,transmittedPasses);
+ assert(!transmitted.equals(await p.locator('#ocean-view').screenshot({path:'ocean-expedition-shallow-opaque-'+viewport.width+'.png'})));
+ await p.locator('#scene-refraction').check();await p.locator('#water-depth').selectOption('5189.1997');await p.locator('#reset-view').click();
+ await p.locator('#dive').click();d=await p.evaluate(()=>window.__expeditionStats());assert.equal(d.depth,12);assert(d.water&&d.marine&&!d.bed&&!d.reflectionActive&&!d.refractionActive);
  await p.locator('#ocean-view').screenshot({path:'ocean-expedition-underwater-'+viewport.width+'.png'});
  await p.locator('#water-depth').selectOption('30');await p.locator('#depth').evaluate(e=>{e.value='25';e.dispatchEvent(new Event('input',{bubbles:true}))});await p.locator('#lamp').check();d=await p.evaluate(()=>window.__expeditionStats());assert(d.bed&&d.depth===25);assert(d.causticsActive&&d.causticUpdates>0&&d.causticContrast>.05&&d.causticMax>1);
  await p.locator('#ocean-view').focus();for(let i=0;i<13;i++)await p.keyboard.press('ArrowDown');
