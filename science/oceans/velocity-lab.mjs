@@ -40,7 +40,7 @@ function clearTimeline(){pause();series=null;timelineControls.hidden=true}
 document.addEventListener('ocean-timeline-cleared',clearTimeline);
 document.addEventListener('ocean-timeline-pause',pause);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-for(const id of ['velocity-global','velocity-historical','velocity-load','velocity-file','velocity-hd'])$(id).addEventListener(id==='velocity-file'?'change':'click',()=>{loadId++;pause()},{capture:true});
+for(const id of ['velocity-global','velocity-historical','velocity-load','velocity-file','velocity-hd','velocity-qd'])$(id).addEventListener(id==='velocity-file'?'change':'click',()=>{loadId++;pause()},{capture:true});
 function event(name,detail){let result,error;document.dispatchEvent(new CustomEvent(name,{detail:{...detail,accept:s=>result=s,reject:e=>error=e}}));if(error||!result)throw error||Error('3D globe unavailable');return result}
 function updateTimeline(s,transport){elapsed=s.timelineSeconds;hours.value=String(elapsed/3600);$('timeline-date').textContent=new Date(s.time).toISOString().slice(0,16).replace('T',' ')+' UTC';$('timeline-status').textContent=(elapsed%86400===0?'Source snapshot':'Interpolated field')+' · '+s.active+' tracked particles · '+(transport?'Forward integration':'New tracer cohort');step.disabled=elapsed>=series.duration;play.disabled=step.disabled;if(step.disabled)pause()}
 function seek(t,transport){if(!series)return false;try{const s=event('ocean-timeline-seek',{seconds:t,transport});updateTimeline(s,transport);return true}catch(e){pause();$('timeline-status').textContent='Timeline stopped: '+e.message;return false}}
@@ -52,7 +52,11 @@ hours.onchange=()=>{pause();seek(Number(hours.value)*3600,false)};
 step.onclick=()=>{pause();if(series)seek(Math.min(series.duration,elapsed+21600),true)};
 play.onclick=()=>{if(playing){pause();return}if(!series||elapsed>=series.duration)return;playing=true;play.textContent='Pause historical flow';play.setAttribute('aria-pressed','true');cycle()};
 
-const hd=$('velocity-hd');
-hd.onclick=async()=>{const id=loadId;hd.disabled=true;$('velocity-status').textContent='Loading half-degree HYCOM field and checking source bands…';
- try{const load=async file=>{const r=await fetch('./data/'+file,{signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error('HTTP '+r.status+' for '+file);return r.json()};const m=await load('global-hd-manifest.json'),grid=await decodeBandedSnapshot(m,load);if(id!==loadId)return;installGrid(grid,m.source+' · Global detail · 0.5° resampling · 80°S–80°N','world');$('velocity-status').textContent+=' All four packed latitude checksums verified. Source SHA-256: '+m.sourceSha256.slice(0,12)+'…'}
+function detail(idName,manifestName,label){const hd=$(idName);
+hd.onclick=async()=>{const id=loadId;hd.disabled=true;$('velocity-status').textContent='Loading detailed HYCOM field and checking source bands…';
+ try{const load=async file=>{const r=await fetch('./data/'+file,{signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error('HTTP '+r.status+' for '+file);return r.json()};const m=await load(manifestName),grid=await decodeBandedSnapshot(m,load);if(id!==loadId)return;installGrid(grid,m.source+' · '+label+' · 80°S–80°N','world');$('velocity-status').textContent+=' All packed latitude checksums verified. Source SHA-256: '+m.sourceSha256.slice(0,12)+'…'}
  catch(e){if(id===loadId)$('velocity-status').textContent='Global detail unavailable: '+e.message+'. Existing field retained when possible.'}finally{hd.disabled=false}};
+
+}
+detail('velocity-hd','global-hd-manifest.json','Global detail · 0.5° resampling');
+detail('velocity-qd','global-qd-manifest.json','Global ultra detail · 0.25° resampling');
