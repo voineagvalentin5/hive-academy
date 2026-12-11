@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {decodeBandedSnapshot} from '../snapshot-data.mjs';
+import {localWindow} from '../regional-window.mjs';
+const read=f=>JSON.parse(fs.readFileSync(new URL('../data/'+f,import.meta.url),'utf8')),m=read('global-qd-manifest.json'),g=await decodeBandedSnapshot(m,read);
+assert.equal(g.nx,1440);assert.equal(g.ny,641);assert.equal(g.wet.length,619101);assert(g.periodic);assert.deepEqual(g.sample(0,180),g.sample(0,-180));assert.equal(g.sample(85,0),null);
+const p=localWindow(g,0,180);assert.equal(p.nx,41);assert.equal(p.ny,41);assert.equal(p.dx,.25);assert.deepEqual(p.sample(0,180),g.sample(0,180));assert.equal(p.time,g.time);assert.equal(p.provenance.sourceSha256,g.provenance.sourceSha256);
+const seam=g.wet.find(p=>p.lon<1&&Math.abs(p.lat)<70&&g.sample(p.lat,p.lon));assert(seam);const w=localWindow(g,seam.lat,seam.lon);assert.deepEqual(w.sample(seam.lat,seam.lon),g.sample(seam.lat,seam.lon));
+await assert.rejects(()=>decodeBandedSnapshot(m,f=>{const p=read(f);return f===m.bands[0].file?{data:(p.data[0]==='A'?'B':'A')+p.data.slice(1)}:p}),/checksum/);
+console.log('Quarter-degree source integrity, 619101 wet nodes, native regional extraction and longitude seam verified');
