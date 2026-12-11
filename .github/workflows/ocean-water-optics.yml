@@ -29,6 +29,9 @@ on:
       - '.github/workflows/ocean-water-optics.yml'
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   optics:
     runs-on: ubuntu-24.04

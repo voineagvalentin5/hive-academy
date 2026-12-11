@@ -8,6 +8,9 @@ on:
     branches: [ocean-dynamics-atlas, ocean-dynamics-v25-v30, ocean-physics-recovery, ocean-immersive-optics]
 permissions:
   contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   smoke:
     runs-on: ubuntu-24.04
