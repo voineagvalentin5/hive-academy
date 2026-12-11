@@ -5,6 +5,7 @@
    already vendored for the tour at /tour/vendor/build/ (no CDN). */
 
 import * as THREE from 'three';
+import {pixelRatio} from '../lab-core/runtime.mjs';
 
 const EARTH_R = 1.42;
 const SPAN_LOW = 1.08;  // 0–100 km
@@ -1037,7 +1038,7 @@ function init3D() {
   function resize() {
     const w = globeEl.clientWidth || 800;
     const h = globeEl.clientHeight || 480;
-    const ratio = Math.min(window.devicePixelRatio || 1, small || w < 760 ? 1.25 : 1.5);
+    const ratio = pixelRatio(window.devicePixelRatio || 1,{cap:small || w < 760 ? 1.25 : 1.5});
     renderer.setPixelRatio(ratio);
     renderer.setSize(w, h, false);
     camera.aspect = w / Math.max(1, h);
