@@ -15,7 +15,7 @@ export function createDataGlobe(scene,R,ll,small){
  points.frustumCulled=lines.frustumCulled=false;points.renderOrder=5;lines.renderOrder=4;
  const field=flowFieldVisual(R,ll,small);const group=new THREE.Group();group.add(field.group,lines,points);scene.add(group);group.visible=false;
  const cold=new THREE.Color(0x4cb5eb),fast=new THREE.Color(0xffc66e),color=new THREE.Color(),head=new THREE.Vector3(),tail=new THREE.Vector3();
- let grid=null,particles=[],modelSeconds=0,terrain=null,terrainGrid=null,terrainOrigin='',origin='',exaggeration=100;
+ let timeline=null,timelineSeconds=0,grid=null,particles=[],modelSeconds=0,terrain=null,terrainGrid=null,terrainOrigin='',origin='',exaggeration=100;
  function seed(){
   for(let i=0;i<100;i++){
    const p=grid.wet[Math.floor(Math.random()*grid.wet.length)],lat=p.lat+(Math.random()-.5)*grid.dy,lon=p.lon+(Math.random()-.5)*grid.dx;
@@ -42,10 +42,15 @@ export function createDataGlobe(scene,R,ll,small){
   const previousGrid=grid,previousParticles=particles,previousOrigin=origin,previousSeconds=modelSeconds;
   grid=g;origin=source;modelSeconds=0;particles=Array.from({length:n},seed);
   if(!particles.some(Boolean)){grid=previousGrid;particles=previousParticles;origin=previousOrigin;modelSeconds=previousSeconds;throw Error('No valid four-corner wet interpolation cells found')}
-  field.install(grid);paint();return state();
+  field.install(grid);timeline=null;timelineSeconds=0;paint();return state();
+ }
+ function installTimeline(series,source){installVelocity(series.frame(0),source);timeline=series;timelineSeconds=0;return state()}
+ function seekTimeline(seconds,transport=false){if(!timeline)throw Error('Historical timeline not loaded');const next=timeline.frame(seconds);
+ if(transport&&seconds>timelineSeconds){let time=timelineSeconds;while(time<seconds){const dt=Math.min(900,seconds-time);for(let i=0;i<particles.length;i++){const p=particles[i];if(!p)continue;const q=timeline.advect(p.lat,p.lon,time,dt);if(!q){particles[i]=null;continue}if(!p.history.length||p.tailAge>=7200){p.history.push({lat:p.lat,lon:p.lon});if(p.history.length>trailSegments)p.history.shift();p.tailAge=0}Object.assign(p,q);p.tailAge+=dt}time+=dt}}else{grid=next;particles=Array.from({length:n},seed)}
+ grid=next;timelineSeconds=seconds;modelSeconds=seconds;field.install(grid);paint();return state()
  }
  function advance(seconds){
-  if(!grid||!group.visible||!(seconds>0))return;
+  if(timeline||!grid||!group.visible||!(seconds>0))return;
   const steps=Math.ceil(seconds/1800),dt=seconds/steps;
   for(let j=0;j<steps;j++)for(let i=0;i<particles.length;i++){
    let p=particles[i];if(!p){particles[i]=seed();continue}
@@ -83,8 +88,8 @@ export function createDataGlobe(scene,R,ll,small){
  }
  function setExaggeration(value){if(!Number.isFinite(value)||value<1||value>150)return;exaggeration=value;rebuildTerrain()}
  function show(velocity,relief,tracers,streamlines=true,fieldMode='speed',texture=true){group.visible=Boolean(velocity&&grid);field.setMode(fieldMode);field.show(Boolean(velocity&&grid&&!relief),streamlines,texture);points.visible=lines.visible=Boolean(tracers);if(terrain)terrain.visible=Boolean(relief&&terrainGrid)}
- function state(){return {loaded:!!grid,...field.stats(),origin,time:grid?.time,depth:grid?.depth,nx:grid?.nx,ny:grid?.ny,wet:grid?.wet.length,active:particles.filter(Boolean).length,modelDays:modelSeconds/86400,terrainLoaded:!!terrain,terrainOrigin,terrainCells:terrain?.geometry.index.count/6||0,exaggeration}}
+ function state(){return {loaded:!!grid,timeline:!!timeline,timelineSeconds,timelineDuration:timeline?.duration??0,...field.stats(),origin,time:grid?.time,depth:grid?.depth,nx:grid?.nx,ny:grid?.ny,wet:grid?.wet.length,active:particles.filter(Boolean).length,modelDays:modelSeconds/86400,terrainLoaded:!!terrain,terrainOrigin,terrainCells:terrain?.geometry.index.count/6||0,exaggeration}}
  function probe(lat,lon){const v=grid?.sample(lat,lon);if(!v)return null;return {lat,lon,u:v[0],v:v[1],speed:Math.hypot(...v),bearing:(Math.atan2(v[0],v[1])*180/Math.PI+360)%360,vorticity:relativeVorticity(grid,lat,lon)}}
  function bounds(){if(!grid)return null;return {lat:(grid.lat[0]+grid.lat.at(-1))/2,lon:(grid.lon[0]+grid.lon.at(-1))/2,span:Math.max(grid.lat.at(-1)-grid.lat[0],grid.periodic?360:grid.lon.at(-1)-grid.lon[0])}}
- return {installVelocity,installTerrain,setExaggeration,show,advance,state,bounds,probe,animate:(clock,enabled)=>field.animate(clock,enabled)};
+ return {installVelocity,installTimeline,seekTimeline,installTerrain,setExaggeration,show,advance,state,bounds,probe,animate:(clock,enabled)=>field.animate(clock,enabled)};
 }
