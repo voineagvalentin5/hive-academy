@@ -28,6 +28,7 @@ jobs:
           node science/oceans/tests/global-hd.mjs
           node science/oceans/tests/global-qd.mjs
           node science/oceans/tests/wave-current.mjs
+          node science/oceans/tests/spectral-sea.mjs
           node science/oceans/cfd/test-wake.mjs
           node science/oceans/tests/predict-fixture.mjs
           node science/oceans/tests/wave-gpu-emulation.mjs
