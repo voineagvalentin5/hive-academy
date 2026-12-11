@@ -14,8 +14,8 @@ function decodePacked(p,raw){
 
 // Latitude bands contain the original quantized bytes, with no seam interpolation.
 export async function decodeBandedSnapshot(manifest,load){
- if(!Array.isArray(manifest.bands)||manifest.bands.length<2||manifest.bands.length>16||manifest.nx!==720||manifest.ny!==321||manifest.dx!==.5||manifest.dy!==.5||manifest.lat0!==-80||manifest.lon0!==0)throw Error('Invalid HD manifest geometry');
- let row=0;const names=new Set();for(const b of manifest.bands){if(!/^global-hd-band-\d+\.json$/.test(b.file)||names.has(b.file)||b.start!==row||!Number.isInteger(b.count)||b.count<1||!(/^[a-f0-9]{64}$/).test(b.sha256))throw Error('Invalid HD band layout');names.add(b.file);row+=b.count}
+ if(!Array.isArray(manifest.bands)||manifest.bands.length<2||manifest.bands.length>16||!((manifest.nx===720&&manifest.ny===321&&manifest.dx===.5&&manifest.dy===.5)||(manifest.nx===1440&&manifest.ny===641&&manifest.dx===.25&&manifest.dy===.25))||manifest.lat0!==-80||manifest.lon0!==0)throw Error('Invalid HD manifest geometry');
+ let row=0;const names=new Set();for(const b of manifest.bands){if(!/^global-(hd|qd)-band-\d+\.json$/.test(b.file)||names.has(b.file)||b.start!==row||!Number.isInteger(b.count)||b.count<1||!(/^[a-f0-9]{64}$/).test(b.sha256))throw Error('Invalid HD band layout');names.add(b.file);row+=b.count}
  if(row!==manifest.ny)throw Error('Incomplete HD latitude coverage');
  const parts=await Promise.all(manifest.bands.map(async b=>{const p=await load(b.file);if(typeof p.data!=='string')throw Error('Invalid HD band payload');const raw=atob(p.data);if(raw.length!==b.count*manifest.nx*4)throw Error('Incorrect HD band byte count');const bytes=Uint8Array.from(raw,x=>x.charCodeAt(0));const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),x=>x.toString(16).padStart(2,'0')).join('');if(digest!==b.sha256)throw Error('HD band checksum mismatch');return raw}));
  return decodePacked(manifest,parts.join(''));
