@@ -191,7 +191,8 @@ function dotTexture() {
   return new THREE.CanvasTexture(c);
 }
 
-function showProbe(q){$('probe-coordinate').textContent=q?q.lat.toFixed(3)+'°, '+q.lon.toFixed(3)+'°':'Tap a data-covered ocean point';$('probe-speed').textContent=q?q.speed.toFixed(3)+' m/s':'—';$('probe-vector').textContent=q?q.u.toFixed(3)+' E / '+q.v.toFixed(3)+' N m/s':'—';$('probe-bearing').textContent=q&&q.speed>.001?q.bearing.toFixed(1)+'°':'—';$('probe-vorticity').textContent=q&&q.vorticity!==null?q.vorticity.toExponential(2)+' s⁻¹':'—';}
+let lastProbe=null;
+function showProbe(q){lastProbe=q;$('probe-local').disabled=!q;$('probe-dive').hidden=!q;$('probe-coordinate').textContent=q?q.lat.toFixed(3)+'°, '+q.lon.toFixed(3)+'°':'Tap a data-covered ocean point';$('probe-speed').textContent=q?q.speed.toFixed(3)+' m/s':'—';$('probe-vector').textContent=q?q.u.toFixed(3)+' E / '+q.v.toFixed(3)+' N m/s':'—';$('probe-bearing').textContent=q&&q.speed>.001?q.bearing.toFixed(1)+'°':'—';$('probe-vorticity').textContent=q&&q.vorticity!==null?q.vorticity.toExponential(2)+' s⁻¹':'—';}
 function syncAtlas() {
   document.querySelectorAll('[data-ocean-layer]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.oceanLayer === atlas.layer)));
   $('atlas-isolate').setAttribute('aria-pressed', String(atlas.isolate));
@@ -547,6 +548,7 @@ function init3D() {
     },
     installTimeline(series,origin){return this.installVelocity(series.frame(0),origin,'world',series)},
     seekTimeline(seconds,transport){if(!atlas.timeline)throw Error('Historical timeline not loaded');const state=dataGlobe.seekTimeline(seconds,transport);probeMarker.visible=false;showProbe(null);atlas.mode='velocity';atlas.layer='surface';atlas.terrain=false;atlas.cutaway=false;atlas.isolate=false;syncAtlas();this.highlight(null);poke();return state},
+    localDetail(){if(!lastProbe)return;const q=lastProbe,g=dataGlobe.windowAt(q.lat,q.lon),old=dataGlobe.state();this.installVelocity(g,old.origin+' · native geographic window',true);showProbe(dataGlobe.probe(q.lat,q.lon));},
     installTerrain(rows,origin){
       const state=dataGlobe.installTerrain(rows,origin);atlas.terrainReady=true;atlas.terrain=true;atlas.layer='surface';atlas.cutaway=false;atlas.isolate=false;select(null,{camera:false});
       $('atlas-cutaway').setAttribute('aria-pressed','false');return state;
@@ -584,7 +586,7 @@ function init3D() {
       ndc.y = -((y - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(ndc, camera);
       const globeHit = raycaster.intersectObject(globe, false)[0];
-      if(atlas.mode==='velocity'){if(!globeHit||atlas.terrain)return;const p=globeHit.point.clone().normalize();const lat=Math.asin(p.y)/D,lon=Math.atan2(-p.z,p.x)/D,q=dataGlobe.probe(lat,lon);showProbe(q);probeMarker.visible=!!q;if(q)probeMarker.position.copy(ll(lat,lon,R+.038));poke();return;}
+      if(atlas.mode==='velocity'){if(!globeHit||atlas.terrain)return;const p=globeHit.point.clone().normalize();const lat=Math.asin(p.y)/D,lon=Math.atan2(-p.z,p.x)/D,q=dataGlobe.probe(lat,lon);showProbe(q);probeMarker.visible=!!q;if(q){probeMarker.position.copy(ll(lat,lon,R+.038));const s=dataGlobe.state();$('probe-dive').href='./immersive-ocean.html?'+new URLSearchParams({lat:q.lat.toFixed(5),lon:q.lon.toFixed(5),time:s.time??'',resolution:String(s.nx===1440?.25:s.nx===720?.5:s.nx===360?1:s.nx===51?.2:0)});}poke();return;}
       const maxD = atlas.layer === 'surface' && globeHit ? globeHit.distance + 0.05 : Infinity;
       const hits = raycaster.intersectObjects(hitMeshes.filter((m) => m.parent.visible && m.parent.parent.visible), false).filter((h) => h.distance < maxD && h.point.dot(camera.position) > 0);
       if (hits.length) select(hits[0].object.userData.id, { camera: false });
@@ -669,6 +671,7 @@ $('terrain-exaggeration').addEventListener('input',e=>{const v=Number(e.target.v
 $('atlas-cutaway')?.addEventListener('click',()=>{atlas.mode='schematic';atlas.cutaway=!atlas.cutaway;if(atlas.cutaway&&atlas.layer==='surface')atlas.layer='all';syncAtlas();$('atlas-cutaway').setAttribute('aria-pressed',String(atlas.cutaway));sceneApi?.highlight(current)});
 $('atlas-shine')?.addEventListener('click',()=>{atlas.relief=!atlas.relief;$('atlas-shine').setAttribute('aria-pressed',String(atlas.relief));sceneApi?.highlight(current)});
 $('atlas-clouds')?.addEventListener('click',()=>{atlas.clouds=!atlas.clouds;$('atlas-clouds').setAttribute('aria-pressed',String(atlas.clouds));sceneApi?.highlight(current)});
+$('probe-local')?.addEventListener('click',()=>{try{sceneApi?.localDetail()}catch(e){$('velocity-status').textContent='Regional detail unavailable: '+e.message}});
 $('atlas-focus-field')?.addEventListener('click',()=>sceneApi?.focusField());
 $('atlas-texture')?.addEventListener('click',()=>{atlas.texture=!atlas.texture;$('atlas-texture').setAttribute('aria-pressed',String(atlas.texture));sceneApi?.highlight(current)});
 $('atlas-streamlines')?.addEventListener('click',()=>{atlas.streamlines=!atlas.streamlines;$('atlas-streamlines').setAttribute('aria-pressed',String(atlas.streamlines));sceneApi?.highlight(current)});
