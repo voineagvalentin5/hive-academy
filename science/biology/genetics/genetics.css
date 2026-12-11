@@ -9,3 +9,11 @@
 .dna-preview-status{position:absolute;left:10px;bottom:10px;z-index:4;margin:0;max-width:55%;color:#a8c6d5;font-size:11px;background:#061321be;padding:5px 9px;border-radius:5px;pointer-events:none}
 .dna-preview .life-viewtag{top:auto;left:auto;right:12px;bottom:58px}
 @media(max-width:800px){.dna-preview{min-height:360px;max-height:none;aspect-ratio:3/4}.dna-preview-open{font-size:12px;left:10px;right:10px;justify-content:center}.dna-preview-status{top:10px;bottom:auto;left:10px;max-width:70%}.dna-preview .life-viewtag{top:auto;bottom:62px;right:12px;left:auto}}
+/* VR (WebXR) entry for the preview + Quest browser 2D comfort */
+.xr-enter{border-color:#85d8ef;color:#e6f7ff}
+.xr-enter[hidden]{display:none}
+.vr-status{align-self:center;color:#a8c6d5;font-size:12px}
+.vr-status:empty{display:none}
+body>.xr-canvas{position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
+html.is-quest .life-bar button,html.is-quest .dna-preview-open{min-height:44px;font-size:15px}
+html.is-quest .dna-preview-status,html.is-quest .vr-status{font-size:14px}

@@ -42,6 +42,7 @@ async def run(b, label, vp, mobile, webgl=True, reduced=False, depth=None):
     ok(P + 'original 742-mesh GLB rendered', True, f'{ready:.1f}s')
     ok(P + '18 pair buttons', await pg.locator('[data-pair]').count() == 18)
     ok(P + 'robots + googlebot noindex', await pg.evaluate("!!document.querySelector('meta[name=robots][content*=noindex]') && !!document.querySelector('meta[name=googlebot][content*=noindex]')"))
+    ok(P + 'Enter VR hidden without a headset', await pg.evaluate("(() => { const v = document.getElementById('enter-vr'); return !!v && v.hidden; })()"))
     st = await pg.evaluate('window.DNA_BACKDROP.stats()')
     if reduced:
         ok(P + 'backdrop still under reduced motion', not st['animating'], json.dumps(st))
@@ -125,14 +126,17 @@ async def run(b, label, vp, mobile, webgl=True, reduced=False, depth=None):
     ok(P + 'labels default on (five callouts and leader lines)', on['text']=='Labels on' and on['pressed']=='true' and not on['noLabels'] and set(on['visible'])==want and on['lines']==5, str(on))
     if mobile: await pg.locator('#labels').tap()
     else: await pg.locator('#labels').click()
-    await pg.wait_for_timeout(200)
+    # leaders redraw on the next animation frame; under CPU load that can take longer than 200 ms
+    try: await pg.wait_for_function("document.querySelectorAll('#leaders polyline').length===0", timeout=4000)
+    except Exception: pass
     off=await label_state()
     ok(P + 'labels hide when toggled off', off['text']=='Labels off' and off['pressed']=='false' and off['noLabels'] and off['visible']==[] and off['lines']==0, str(off))
     if SHOTS and not reduced and depth is None:
         await pg.locator('#stage').screenshot(path=f'{SHOTS}/{label}-labels-off.png')
     if mobile: await pg.locator('#labels').tap()
     else: await pg.locator('#labels').click()
-    await pg.wait_for_timeout(200)
+    try: await pg.wait_for_function("document.querySelectorAll('#leaders polyline').length===5", timeout=4000)
+    except Exception: pass
     back=await label_state()
     ok(P + 'labels return when toggled on', back['text']=='Labels on' and back['pressed']=='true' and not back['noLabels'] and set(back['visible'])==want and back['lines']==5, str(back))
     if SHOTS and not reduced and depth is None:
@@ -211,6 +215,7 @@ async def run_genetics(b, label, vp, mobile, webgl=True, reduced=False):
     ok(P + 'Genetics preview rendered the lesson helix', True, status)
     ok(P + ('software 3D fallback in use' if not webgl else 'WebGL2 renderer in use'), ('software' in status) != webgl, status)
     ok(P + 'robots + googlebot noindex', await pg.evaluate("!!document.querySelector('meta[name=robots][content*=noindex]') && !!document.querySelector('meta[name=googlebot][content*=noindex]')"))
+    ok(P + 'Enter VR hidden without a headset', await pg.evaluate("(() => { const v = document.getElementById('dna-vr'); return !!v && v.hidden; })()"))
     ok(P + 'preview hook present', await pg.evaluate("!!document.querySelector('[data-dna-preview]') && !!window.__dnaPreview"))
     ok(P + 'no lesson tour/quiz/pairing UI', await pg.evaluate("!document.getElementById('tour-next') && !document.getElementById('question') && !document.getElementById('pairing')"))
     v = await pg.evaluate('__dnaPreview.view()')

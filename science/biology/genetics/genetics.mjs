@@ -36,6 +36,7 @@ try{
     canvas:$('model'),
     status:$('helix-status'),
     href:'/science/biology/genetics/dna/',
+    xrButton:$('dna-vr'),xrStatus:$('dna-vr-status'),
     getLayers:()=>({backbones:$('backbones').checked,bases:$('bases').checked,bonds:$('bonds').checked}),
     onFallback:(msg)=>{viewer=null;$('model').hidden=true;$('helix-fallback').hidden=false;const sc=$('spread-controls');if(sc)sc.hidden=false;fallback();if($('helix-status'))$('helix-status').textContent=msg}
   });
