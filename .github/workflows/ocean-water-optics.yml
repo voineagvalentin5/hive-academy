@@ -9,6 +9,8 @@ on:
       - 'science/oceans/water-normals.mjs'
       - 'science/oceans/foam-model.mjs'
       - 'science/oceans/caustic-model.mjs'
+      - 'science/oceans/underwater-optics.mjs'
+      - 'science/oceans/tests/underwater-optics.mjs'
       - 'science/oceans/tests/caustic-model.mjs'
       - 'science/oceans/vendor/Sky.js'
       - 'science/oceans/vendor/Refractor.js'
@@ -38,6 +40,7 @@ jobs:
           node science/oceans/tests/spectral-sea.mjs
           node science/oceans/tests/foam-model.mjs
           node science/oceans/tests/caustic-model.mjs
+          node science/oceans/tests/underwater-optics.mjs
           node science/oceans/tests/immersive-browser.cjs
       - uses: actions/upload-artifact@v4
         if: always()
