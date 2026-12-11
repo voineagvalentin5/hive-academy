@@ -11,7 +11,7 @@ export function flowFieldVisual(R,ll,small){
  function make(pos,colors,alpha,index){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('shade',new THREE.Float32BufferAttribute(colors,3));g.setAttribute('opacity',new THREE.Float32BufferAttribute(alpha,1));g.setIndex(index);return new THREE.Mesh(g,material())}
  function install(g){
   grid=g;clear(mesh);clear(field);mesh=field=null;buildTexture(g);
-  const global=g.periodic,hd=global&&g.dx<=.5,lines=streamlineSet(g,{limit:global?(small?1450:2900):(small?420:1050),steps:hd?(small?54:76):global?(small?34:46):(small?24:40),stepKm:global?40:Math.max(5,Math.min(28,Math.min(g.dx,g.dy)*30))});paths=lines.length;
+  const global=g.periodic,hd=global&&g.dx<=.5,qd=global&&g.dx<=.25,lines=streamlineSet(g,{limit:qd?(small?1900:4200):global?(small?1450:2900):(small?420:1050),steps:qd?(small?80:108):hd?(small?54:76):global?(small?34:46):(small?24:40),stepKm:global?40:Math.max(5,Math.min(28,Math.min(g.dx,g.dy)*30))});paths=lines.length;
   mesh=filamentMesh(lines,ll,R,speedColor,{width:small?1.15:1.05,opacity:global?.72:.55});mesh.visible=showPaths;group.add(mesh);rebuildField();
  }
  function disposeTexture(){if(worker){worker.terminate();worker=null}if(textureMesh){group.remove(textureMesh);textureMesh.material.map.dispose();textureMesh.material.dispose();textureMesh.geometry.dispose();textureMesh=null}textureStats=null}
@@ -35,7 +35,7 @@ export function flowFieldVisual(R,ll,small){
  const c=mode==='vorticity'?col.copy(neutral).lerp(value<0?neg:pos,Math.min(1,Math.abs(value)/.00002)):speedColor(value);colors.set([c.r,c.g,c.b],k*3);alpha[k]=mode==='vorticity'?.15+.45*Math.min(1,Math.abs(value)/.00002):.10+.26*Math.min(1,value/1.2)}
  for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){const a=j*nx+i,b=a+nx;if(valid[a]&&valid[a+1]&&valid[b]&&valid[b+1])index.push(a,a+1,b,a+1,b+1,b)}
  return make(coords,colors,alpha,index)}
- function rebuildField(){clear(field);field=null;if(!grid||mode==='none')return;const g=grid;if(g.periodic&&g.dx<=.5&&g.nx<=720&&g.ny<=361){field=nativeField(g);field.renderOrder=1;field.visible=showField;group.add(field);return}const coords=[],colors=[],alpha=[],index=[],stride=Math.max(1,Math.ceil(Math.max(g.nx,g.ny)/360));
+ function rebuildField(){clear(field);field=null;if(!grid||mode==='none')return;const g=grid;if(g.periodic&&g.dx<=.5&&g.nx<=1440&&g.ny<=641&&(!small||g.nx<=720)){field=nativeField(g);field.renderOrder=1;field.visible=showField;group.add(field);return}const coords=[],colors=[],alpha=[],index=[],stride=Math.max(1,Math.ceil(Math.max(g.nx,g.ny)/(small?720:360)));
   // Subdivide each supported grid tile; all four native corners of each sampled subcell must be valid.
   // For coarsened visual fields, verify intervening native samples to prevent crossing masked gaps.
   for(let j=0;j<g.ny-1;j+=stride)for(let i=0;i<(g.periodic?g.nx:g.nx-1);i+=stride){const j1=Math.min(j+stride,g.ny-1),i1=Math.min(i+stride,g.periodic?g.nx:g.nx-1),lat0=g.lat[j],lat1=g.lat[j1],lon0=g.lon[i],lon1=i1===g.nx?g.lon[0]+360:g.lon[i1];
