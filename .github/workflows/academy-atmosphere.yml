@@ -2,7 +2,7 @@ name: Atmospheric science reference
 on:
   workflow_dispatch:
   push:
-    branches: [academy-atmospheric-physics]
+    branches: [academy-atmospheric-physics, academy-cloud-physics]
   pull_request:
     paths: ['science/atmosphere/**','science/lab-core/**']
 permissions:
@@ -10,7 +10,7 @@ permissions:
 jobs:
   atmosphere:
     runs-on: ubuntu-24.04
-    timeout-minutes: 6
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,6 +20,7 @@ jobs:
           node science/lab-core/runtime.test.mjs
           node science/atmosphere/standard-atmosphere.test.mjs
           node science/atmosphere/sky-reference.test.mjs
+          node science/atmosphere/cloud-parcel.test.mjs
       - run: |
           npm install --prefix "$RUNNER_TEMP/ocean-test" --no-package-lock playwright@1.56.1
           "$RUNNER_TEMP/ocean-test/node_modules/.bin/playwright" install --with-deps chromium
@@ -28,6 +29,7 @@ jobs:
           export OCEAN_PLAYWRIGHT="$RUNNER_TEMP/ocean-test/node_modules/playwright"
           node science/atmosphere/standard-atmosphere-browser.cjs
           node science/atmosphere/sky-browser.cjs
+          node science/atmosphere/cloud-browser.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -35,4 +37,5 @@ jobs:
           path: |
             academy-standard-atmosphere-*.png
             academy-sky-*.png
+            academy-cloud-*.png
           if-no-files-found: ignore
