@@ -1,0 +1,34 @@
+name: Immersive finite-depth GPU
+on:
+  workflow_dispatch:
+  push:
+    branches: [ocean-immersive-optics]
+    paths:
+      - 'science/oceans/wave-gpu.mjs'
+      - 'science/oceans/spectral-gpu.mjs'
+      - 'science/oceans/tests/immersive-gpu-browser.cjs'
+      - '.github/workflows/ocean-immersive-gpu.yml'
+permissions:
+  contents: read
+jobs:
+  gpu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/ocean-test" --no-package-lock playwright@1.56.1
+          "$RUNNER_TEMP/ocean-test/node_modules/.bin/playwright" install --with-deps chromium
+      - run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 >/tmp/ocean-http.log 2>&1 &
+          export OCEAN_PLAYWRIGHT="$RUNNER_TEMP/ocean-test/node_modules/playwright"
+          node science/oceans/tests/immersive-gpu-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: immersive-gpu-render
+          path: ocean-expedition-gpu-*.png
+          if-no-files-found: ignore
