@@ -40,3 +40,6 @@ window.__expeditionRefractionProbe=()=>view?.probeRefraction()??null;
 
 $('quality').onchange=()=>view?.setQuality($('quality').value);
 $('spectral-gpu').onclick=async()=>{if(!view||!vector)return;const b=$('spectral-gpu');b.disabled=true;try{await view.enableGPU()}finally{const d=view.stats();$('spectral-backend').textContent=d.gpuStatus;b.textContent=d.backend==='gpu'?'Use CPU FFT':'Try WebGPU FFT';b.disabled=false}};
+
+canvas.addEventListener('expedition-xr-ended',()=>{$('xr-report').disabled=!view?.xrReport()});
+$('xr-report').onclick=()=>{const r=view?.xrReport();if(!r)return;const blob=new Blob([JSON.stringify(r,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='hive-ocean-xr-report.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
