@@ -6,7 +6,7 @@ export function streamline(grid,lat,lon,{stepKm=12,steps=32,minSpeed=.025}={}){
  if(!Number.isFinite(stepKm)||stepKm<=0||stepKm>50||!Number.isInteger(steps)||steps<1||steps>128)throw Error('Invalid streamline controls');
  function direction(a,b){if(Math.abs(a)>85)return null;const v=grid.sample(a,b);if(!v)return null;const speed=Math.hypot(...v);return speed>=minSpeed?[v[1]/speed/(EARTH_RADIUS*rad),v[0]/speed/(EARTH_RADIUS*rad*Math.cos(a*rad)),speed]:null}
  const start=direction(lat,lon);if(!start)return [];
- function march(sign){let a=lat,b=lon,out=[];for(let i=0;i<steps;i++){const d=direction(a,b);if(!d)break;const ds=sign*stepKm*1000,m=direction(a+d[0]*ds/2,b+d[1]*ds/2);if(!m)break;const x=a+m[0]*ds,y=wrap(b+m[1]*ds),v=direction(x,y);if(!v)break;out.push({lat:x,lon:y,speed:v[2]});a=x;b=y}return out}
+ function march(sign){let a=lat,b=lon,out=[];for(let i=0;i<steps;i++){const d=direction(a,b);if(!d)break;const ds=sign*Math.min(stepKm*1000,.40*EARTH_RADIUS*rad*Math.min(grid.dy,grid.dx*Math.cos(a*rad))),m=direction(a+d[0]*ds/2,b+d[1]*ds/2);if(!m)break;const x=a+m[0]*ds,y=wrap(b+m[1]*ds),v=direction(x,y);if(!v)break;out.push({lat:x,lon:y,speed:v[2]});a=x;b=y}return out}
  return [...march(-1).reverse(),{lat,lon:wrap(lon),speed:start[2]},...march(1)];
 }
 export function streamlineSet(grid,{limit=700,steps=24,stepKm=12,seed=42}={}){
