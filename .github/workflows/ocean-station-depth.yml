@@ -1,0 +1,22 @@
+name: Ocean expedition ETOPO station depths
+on:
+  workflow_dispatch:
+  push:
+    branches: [ocean-physics-recovery]
+    paths: ['.github/workflows/ocean-station-depth.yml']
+permissions:
+  contents: read
+jobs:
+  acquire:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python science/oceans/data/acquire-station-depth.py station-depths.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: etopo-station-depths
+          path: station-depths.json
