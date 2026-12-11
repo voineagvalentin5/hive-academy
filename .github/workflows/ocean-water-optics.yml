@@ -2,11 +2,28 @@ name: Immersive Water optics
 on:
   workflow_dispatch:
   push:
-    branches: [ocean-physics-recovery]
+    branches: [ocean-physics-recovery, ocean-immersive-optics]
     paths:
       - 'science/oceans/immersive-*.mjs'
       - 'science/oceans/immersive-ocean.html'
       - 'science/oceans/water-normals.mjs'
+      - 'science/oceans/foam-model.mjs'
+      - 'science/oceans/caustic-model.mjs'
+      - 'science/oceans/focus-volume.mjs'
+      - 'science/oceans/ocean-mesh.mjs'
+      - 'science/oceans/tests/ocean-mesh.mjs'
+      - 'science/oceans/tests/focus-volume.mjs'
+      - 'science/oceans/underwater-optics.mjs'
+      - 'science/oceans/tests/underwater-optics.mjs'
+      - 'science/oceans/tests/caustic-model.mjs'
+      - 'science/oceans/vendor/Sky.js'
+      - 'science/oceans/vendor/Refractor.js'
+      - 'science/oceans/tests/foam-model.mjs'
+      - 'science/oceans/spectral-sea.mjs'
+      - 'science/oceans/wave-spectrum.mjs'
+      - 'science/oceans/wave-gpu.mjs'
+      - 'science/oceans/spectral-gpu.mjs'
+      - 'science/oceans/tests/immersive-gpu-browser.cjs'
       - 'science/oceans/vendor/Water.js'
       - 'science/oceans/tests/immersive-browser.cjs'
       - '.github/workflows/ocean-water-optics.yml'
@@ -15,7 +32,7 @@ permissions:
 jobs:
   optics:
     runs-on: ubuntu-24.04
-    timeout-minutes: 6
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,7 +44,14 @@ jobs:
       - run: |
           python3 -m http.server 8000 --bind 127.0.0.1 >/tmp/ocean-http.log 2>&1 &
           export OCEAN_PLAYWRIGHT="$RUNNER_TEMP/ocean-test/node_modules/playwright"
+          node science/oceans/tests/spectral-sea.mjs
+          node science/oceans/tests/foam-model.mjs
+          node science/oceans/tests/caustic-model.mjs
+          node science/oceans/tests/focus-volume.mjs
+          node science/oceans/tests/ocean-mesh.mjs
+          node science/oceans/tests/underwater-optics.mjs
           node science/oceans/tests/immersive-browser.cjs
+          node science/oceans/tests/immersive-gpu-browser.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

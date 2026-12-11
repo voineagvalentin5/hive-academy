@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {refractRay,traceCaustics} from '../caustic-model.mjs';
+import {spectralSea} from '../spectral-sea.mjs';
+const sun=[.3,Math.sqrt(.75),.4],ray=refractRay(sun,[0,1,0]);
+assert(Math.abs(Math.hypot(...ray.ray)-1)<1e-12);assert(Math.abs(Math.hypot(ray.ray[0],ray.ray[2])-.5/1.333)<1e-12);
+assert.equal(refractRay(sun,[0,-1,0]),null);
+const flat=traceCaustics({sample:()=>({height:0,dx:0,dz:0}),depth:30,sun,n:48});
+assert(flat.field.every(v=>Math.abs(v-1)<1e-6));assert(Math.abs(flat.deposited-48**2)<1e-8);assert(flat.rmsContrast<1e-6);
+const sea=spectralSea({n:64,wind:10,depth:30,east:.4,north:-.25}),calc=(t,pad=null)=>{const f=sea.frame(t);return traceCaustics({sample:(x,z)=>sea.sample(f,x,z,t,{renderTaper:true}),depth:30,sun,n:48,pad})};
+const a=calc(0),b=calc(3),p=calc(0,60);
+assert(a.field.every(v=>Number.isFinite(v)&&v>=0));assert(a.rmsContrast>.1&&a.max>1.5);
+assert(Math.abs(a.mean-1)<.1);assert(a.field.every((v,i)=>Math.abs(v-p.field[i])<1e-5));
+const change=Math.sqrt(a.field.reduce((s,v,i)=>s+(v-b.field[i])**2,0)/a.field.length);assert(change>.1);
+assert.throws(()=>traceCaustics({sample:()=>({height:0,dx:0,dz:0}),depth:100,sun}));
+console.log('Spectral caustics: flat normalized flux',flat.mean,'wave mean',a.mean,'contrast',a.rmsContrast,'peak',a.max,'3s map RMS change',change);

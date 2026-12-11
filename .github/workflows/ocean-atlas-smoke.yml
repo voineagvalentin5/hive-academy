@@ -5,13 +5,13 @@ on:
       - 'science/oceans/**'
       - '.github/workflows/ocean-atlas-smoke.yml'
   push:
-    branches: [ocean-dynamics-atlas, ocean-dynamics-v25-v30, ocean-physics-recovery]
+    branches: [ocean-dynamics-atlas, ocean-dynamics-v25-v30, ocean-physics-recovery, ocean-immersive-optics]
 permissions:
   contents: read
 jobs:
   smoke:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 16
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,6 +28,10 @@ jobs:
           node science/oceans/tests/global-hd.mjs
           node science/oceans/tests/global-qd.mjs
           node science/oceans/tests/wave-current.mjs
+          node science/oceans/tests/wave-feedback.mjs
+          node science/oceans/tests/ocean-mesh.mjs
+          node science/oceans/tests/focus-volume.mjs
+          node science/oceans/tests/underwater-optics.mjs
           node science/oceans/tests/spectral-sea.mjs
           node science/oceans/cfd/test-wake.mjs
           node science/oceans/tests/predict-fixture.mjs
@@ -51,16 +55,21 @@ jobs:
           node science/oceans/cfd/browser-test.cjs
           node science/oceans/tests/depth-browser.cjs
           node science/oceans/tests/immersive-browser.cjs
+          node science/oceans/tests/light-penetration-browser.cjs
+          node science/oceans/tests/wave-feedback-browser.cjs
       - name: Actual WebGPU shader regression (software adapter)
         run: |
           python3 -m http.server 8001 --bind 127.0.0.1 > /tmp/ocean-gpu-http.log 2>&1 &
           export OCEAN_BASE_URL=http://127.0.0.1:8001
           export OCEAN_PLAYWRIGHT="$RUNNER_TEMP/ocean-test/node_modules/playwright"
           node science/oceans/tests/wave-gpu-browser.cjs
+          node science/oceans/tests/immersive-gpu-browser.cjs
           node science/oceans/tests/momentum-gpu-browser.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: ocean-atlas-screenshots
-          path: ocean-*.png
+          path: |
+            ocean-*.png
+            light-penetration-*.png
           if-no-files-found: ignore
