@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import {cloudParcel,saturationPressure} from './cloud-parcel.mjs';
+assert(Math.abs(saturationPressure(273.15)-611.2)<1e-8);
+const a=cloudParcel(),b=cloudParcel({dz:5}),dry=cloudParcel({rh:.2,top:1000}),humid=cloudParcel({rh:1}),d=cloudParcel({radius:20});
+assert(a.base>500&&a.base<1000);assert.equal(humid.base,0);assert.equal(dry.base,null);assert.equal(dry.end.LWP,0);assert.equal(dry.directTransmission,1);
+assert(a.rows.every(r=>r.rh<=1+1e-10&&Math.abs(r.vapor+r.condensed-a.initialMixing)<1e-12&&r.lwc>=0));
+assert(a.rows.every((r,i)=>!i||r.LWP>=a.rows[i-1].LWP));assert(a.end.tau>0);assert(Math.abs(d.end.tau/a.end.tau-.5)<1e-12);
+assert(Math.abs(a.end.LWP/b.end.LWP-1)<.002);assert.equal(cloudParcel({retained:0}).end.tau,0);
+assert(cloudParcel({rh:.45}).base>a.base);assert.throws(()=>cloudParcel({rh:1.2}));
+console.log('Cloud parcel reference passed',a.base,a.end.LWP,a.end.tau);
