@@ -11,6 +11,7 @@ on:
       - 'science/oceans/caustic-model.mjs'
       - 'science/oceans/tests/caustic-model.mjs'
       - 'science/oceans/vendor/Sky.js'
+      - 'science/oceans/vendor/Refractor.js'
       - 'science/oceans/tests/foam-model.mjs'
       - 'science/oceans/spectral-sea.mjs'
       - 'science/oceans/wave-spectrum.mjs'
