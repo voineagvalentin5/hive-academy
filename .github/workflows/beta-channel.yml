@@ -1,0 +1,19 @@
+name: Variable Coriolis channel
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['science/atmosphere/beta-channel*','.github/workflows/beta-channel.yml']
+  push:
+    branches: [academy-variable-coriolis]
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node science/atmosphere/beta-channel.test.mjs
