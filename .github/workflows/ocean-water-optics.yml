@@ -10,6 +10,8 @@ on:
       - 'science/oceans/foam-model.mjs'
       - 'science/oceans/caustic-model.mjs'
       - 'science/oceans/focus-volume.mjs'
+      - 'science/oceans/ocean-mesh.mjs'
+      - 'science/oceans/tests/ocean-mesh.mjs'
       - 'science/oceans/tests/focus-volume.mjs'
       - 'science/oceans/underwater-optics.mjs'
       - 'science/oceans/tests/underwater-optics.mjs'
@@ -43,6 +45,7 @@ jobs:
           node science/oceans/tests/foam-model.mjs
           node science/oceans/tests/caustic-model.mjs
           node science/oceans/tests/focus-volume.mjs
+          node science/oceans/tests/ocean-mesh.mjs
           node science/oceans/tests/underwater-optics.mjs
           node science/oceans/tests/immersive-browser.cjs
       - uses: actions/upload-artifact@v4
