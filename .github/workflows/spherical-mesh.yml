@@ -1,0 +1,18 @@
+name: Spherical mesh transport
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['science/atmosphere/spherical-mesh*','science/atmosphere/SPHERICAL_MESH.md','.github/workflows/spherical-mesh.yml']
+  push:
+    branches: [academy-spherical-mesh]
+permissions:
+  contents: read
+jobs:
+  transport:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node science/atmosphere/spherical-mesh.test.mjs
