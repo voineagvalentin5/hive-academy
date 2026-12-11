@@ -26,10 +26,13 @@ const {chromium}=require(process.env.OCEAN_PLAYWRIGHT||'playwright');const asser
  await p.locator('#wind-axis').evaluate(e=>{e.value='27.5';e.dispatchEvent(new Event('input',{bubbles:true}))});
  await p.locator('#dive').click();d=await p.evaluate(()=>window.__expeditionStats());assert.equal(d.depth,12);assert(d.water&&d.marine&&!d.bed&&!d.reflectionActive);
  await p.locator('#ocean-view').screenshot({path:'ocean-expedition-underwater-'+viewport.width+'.png'});
- await p.locator('#water-depth').selectOption('30');await p.locator('#depth').evaluate(e=>{e.value='25';e.dispatchEvent(new Event('input',{bubbles:true}))});await p.locator('#lamp').check();d=await p.evaluate(()=>window.__expeditionStats());assert(d.bed&&d.depth===25);
+ await p.locator('#water-depth').selectOption('30');await p.locator('#depth').evaluate(e=>{e.value='25';e.dispatchEvent(new Event('input',{bubbles:true}))});await p.locator('#lamp').check();d=await p.evaluate(()=>window.__expeditionStats());assert(d.bed&&d.depth===25);assert(d.causticsActive&&d.causticUpdates>0&&d.causticContrast>.05&&d.causticMax>1);
  await p.locator('#ocean-view').focus();for(let i=0;i<13;i++)await p.keyboard.press('ArrowDown');
  await p.locator('#ocean-view').screenshot({path:'ocean-expedition-seabed-'+viewport.width+'.png'});
- await p.locator('#water-depth').selectOption('1000');await p.locator('#depth').evaluate(e=>{e.value='500';e.dispatchEvent(new Event('input',{bubbles:true}))});d=await p.evaluate(()=>window.__expeditionStats());assert(!d.water&&!d.bed&&d.depth===500);
+ const focus=d.causticUpdates;await p.locator('#wind').evaluate(e=>{e.value='0';e.dispatchEvent(new Event('input',{bubbles:true}))});d=await p.evaluate(()=>window.__expeditionStats());assert(d.causticUpdates>focus&&Math.abs(d.causticMean-1)<1e-6&&d.causticContrast<1e-6);
+ await p.locator('#ocean-view').screenshot({path:'ocean-expedition-calm-seabed-'+viewport.width+'.png'});
+ await p.locator('#wind').evaluate(e=>{e.value='10';e.dispatchEvent(new Event('input',{bubbles:true}))});
+ await p.locator('#water-depth').selectOption('1000');await p.locator('#depth').evaluate(e=>{e.value='500';e.dispatchEvent(new Event('input',{bubbles:true}))});d=await p.evaluate(()=>window.__expeditionStats());assert(!d.water&&!d.bed&&!d.causticsActive&&d.depth===500);
  await p.locator('#surface').click();await p.locator('#station').selectOption('pacific');await p.waitForFunction(()=>window.__expeditionStats()?.station?.title==='Equatorial Pacific'&&window.__expeditionStats().sourceReady,{},{timeout:60000});
  assert.equal((await p.evaluate(()=>window.__expeditionStats())).sourceDepth,5248.4224);
  await p.goto((process.env.OCEAN_BASE_URL||'http://127.0.0.1:8000')+'/science/oceans/immersive-ocean.html?lat=0&lon=180&resolution=0.25&time=2015-01-02T00%3A00%3A00Z');await p.waitForFunction(()=>window.__expeditionStats()?.sourceReady,{},{timeout:90000});const custom=await p.evaluate(()=>window.__expeditionStats());assert.equal(custom.station.resolution,.25);assert.equal(custom.sourceDepth,null);assert(!custom.usingSourceDepth);assert.equal(custom.station.lon,180);
