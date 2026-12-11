@@ -1,0 +1,23 @@
+name: Ocean quarter-degree global acquisition
+on:
+  workflow_dispatch:
+  push:
+    branches: [ocean-physics-recovery]
+    paths: ['.github/workflows/ocean-qd-data.yml']
+permissions:
+  contents: read
+jobs:
+  acquire:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.2.6 xarray==2025.6.1 scipy==1.15.3 netCDF4==1.7.2
+      - run: python science/oceans/data/acquire-global.py "$RUNNER_TEMP/ocean-qd" 2015-01-02T00:00:00Z 0.25
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ocean-qd
+          path: ${{ runner.temp }}/ocean-qd/global-qd-*.json
