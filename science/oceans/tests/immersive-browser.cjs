@@ -26,7 +26,7 @@ const {chromium}=require(process.env.OCEAN_PLAYWRIGHT||'playwright');const asser
  await p.locator('#wind-axis').evaluate(e=>{e.value='27.5';e.dispatchEvent(new Event('input',{bubbles:true}))});
  await p.locator('#water-depth').selectOption('6');
  await p.locator('#ocean-view').focus();for(let i=0;i<8;i++)await p.keyboard.press('ArrowDown');
- d=await p.evaluate(()=>window.__expeditionStats());assert(d.refractionActive&&d.refractionPasses>0&&d.causticsActive&&!d.bed);
+ d=await p.evaluate(()=>window.__expeditionStats());assert(d.refractionActive&&d.refractionPasses>0&&d.causticsActive&&!d.bed);const transmittedProbe=await p.evaluate(()=>window.__expeditionRefractionProbe());assert(transmittedProbe&&Number.isFinite(transmittedProbe.range)&&transmittedProbe.range>0.001,JSON.stringify(transmittedProbe));console.log('Refraction texture sample',viewport.width,transmittedProbe);
  const transmitted=await p.locator('#ocean-view').screenshot({path:'ocean-expedition-shallow-refraction-'+viewport.width+'.png'}),transmittedPasses=d.refractionPasses;
  await p.locator('#scene-refraction').uncheck();d=await p.evaluate(()=>window.__expeditionStats());assert(!d.refractionActive);assert.equal(d.refractionPasses,transmittedPasses);
  assert(!transmitted.equals(await p.locator('#ocean-view').screenshot({path:'ocean-expedition-shallow-opaque-'+viewport.width+'.png'})));
