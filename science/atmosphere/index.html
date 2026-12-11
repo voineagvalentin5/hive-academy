@@ -15,7 +15,7 @@
 <link rel="modulepreload" href="/tour/vendor/build/three.module.js">
 <link rel="modulepreload" href="/tour/vendor/build/three.core.js">
 <link rel="stylesheet" href="/styles.css">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css"><link rel="stylesheet" href="standard-atmosphere.css">
 <script type="importmap">{"imports":{"three":"/tour/vendor/build/three.module.js"}}</script>
 <link rel="stylesheet" href="/learning/depth.css"><script src="/learning/depth.js" defer></script></head>
 <body>
@@ -90,6 +90,15 @@
     </div>
   </div>
 
+<section class="wrap atmo-instrument" aria-labelledby="atmo-quant-title">
+  <p class="atmo-kicker">ATMOSPHERIC LABORATORY / HYDROSTATIC REFERENCE</p>
+  <h2 id="atmo-quant-title">Measure the atmosphere.</h2>
+  <p>Explore the lower U.S. Standard Atmosphere model. The instrument uses physical geometric altitude, independently of the stretched 3D globe.</p>
+  <div class="atmo-instrument-layout">
+    <figure class="atmo-profile"><svg id="atmo-profile" viewBox="0 0 540 320" role="img" aria-label="Atmospheric temperature, pressure and density plotted against altitude"></svg><figcaption>Normalized pressure and density use logarithmic axes; temperature uses a linear axis. All share the physical altitude scale.</figcaption></figure>
+    <div class="atmo-readout"><label for="atmo-altitude">Geometric altitude <output id="atmo-altitude-value">11.0 km</output></label><input id="atmo-altitude" type="range" min="0" max="86" step=".1" value="11"><div class="atmo-presets"><button type="button" data-altitude="0">Sea level</button><button type="button" data-altitude="11">Aircraft</button><button type="button" data-altitude="50">50 km</button><button type="button" data-altitude="86">86 km</button></div><dl id="atmo-measurements"></dl><div id="atmo-evidence"></div></div>
+  </div>
+</section>
   <section class="sources wrap" aria-labelledby="sources-title">
     <h2 id="sources-title" class="section-title"><span class="hex" aria-hidden="true"></span>Sources</h2>
     <p>Ranges and trends on this page are approximate textbook values, rounded for a classroom. They are not a weather forecast, and the model is not to scale. Heights in the picture are stretched so the thin lower layers can be seen.</p>
@@ -220,6 +229,7 @@
   </div>
 </footer>
 <script type="module" src="app.js"></script>
+<script type="module" src="standard-atmosphere-ui.mjs"></script>
 <script src="/feedback.js" defer></script>
 </body>
 </html>
