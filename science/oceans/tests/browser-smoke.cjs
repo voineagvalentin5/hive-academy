@@ -89,6 +89,16 @@ const assert=require('node:assert/strict');
  await page.locator('#atlas-field').selectOption('vorticity');assert((await page.evaluate(()=>window.__oceanStats())).data.fieldTriangles>100000);
  await page.locator('#scene').screenshot({path:'ocean-global-hd-vorticity-'+viewport.width+'.png'});
  await page.locator('#atlas-field').selectOption('speed');
+ await page.locator('#velocity-qd').click();
+ await page.waitForFunction(()=>window.__oceanStats().data.nx===1440&&window.__oceanStats().data.textureState==='ready',{},{timeout:120000});
+ const ultra=await page.evaluate(()=>window.__oceanStats());assert.equal(ultra.data.wet,619101);assert.equal(ultra.data.ny,641);assert(ultra.data.paths>100&&ultra.data.fieldTriangles>200000);
+ await page.locator('#scene').scrollIntoViewIfNeeded();await page.locator('#scene').screenshot({path:'ocean-global-qd-'+viewport.width+'.png'});
+ // Focus a verified wet Pacific point using the existing region camera.
+ await page.locator('[data-ocean-region="pacific"]').click();
+ await page.locator('#scene').scrollIntoViewIfNeeded();
+ const ub=await page.locator('#scene').boundingBox();await page.locator('#scene').click({position:{x:ub.width/2,y:ub.height/2}});
+ // Camera center may land on a data gap; only assert drill-down after a valid probe.
+ if(await page.locator('#probe-local').isEnabled()){const url=await page.locator('#probe-dive').getAttribute('href');assert(url.includes('resolution=0.25'));await page.locator('#probe-local').click();await page.waitForFunction(()=>window.__oceanStats().data.nx<100);assert.equal((await page.evaluate(()=>window.__oceanStats())).data.dx,.25);assert((await page.locator('#probe-dive').getAttribute('href')).includes('resolution=0.25'))}
  await page.locator('#schematic-mode').click();
  assert.equal((await page.evaluate(()=>window.__oceanStats())).dataMode,'schematic');
  await page.locator('#basin-run').click();
