@@ -26,6 +26,8 @@ jobs:
           node science/oceans/tests/multilayer.mjs
           node science/oceans/tests/velocity-timeline.mjs
           node science/oceans/tests/global-hd.mjs
+          node science/oceans/tests/global-qd.mjs
+          node science/oceans/tests/wave-current.mjs
           node science/oceans/cfd/test-wake.mjs
           node science/oceans/tests/predict-fixture.mjs
           node science/oceans/tests/wave-gpu-emulation.mjs
@@ -47,6 +49,7 @@ jobs:
           node science/oceans/tests/browser-smoke.cjs
           node science/oceans/cfd/browser-test.cjs
           node science/oceans/tests/depth-browser.cjs
+          node science/oceans/tests/immersive-browser.cjs
       - name: Actual WebGPU shader regression (software adapter)
         run: |
           python3 -m http.server 8001 --bind 127.0.0.1 > /tmp/ocean-gpu-http.log 2>&1 &
