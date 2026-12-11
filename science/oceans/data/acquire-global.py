@@ -5,8 +5,8 @@ import xarray as xr
 START="2015-01-02T00:00:00Z"
 BASE="https://ncss.hycom.org/thredds/ncss/grid/GLBv0.08/expt_53.X/data/2015"
 def main(out,stamp=START,spacing=1.):
-    if spacing not in (1.,.5): raise ValueError('Unsupported sampling resolution')
-    stride=6 if spacing==1 else 3
+    if spacing not in (1.,.5,.25): raise ValueError('Unsupported sampling resolution')
+    stride={1.:6,.5:3,.25:2}[spacing]
     import datetime
     if datetime.datetime.strptime(stamp,'%Y-%m-%dT%H:%M:%SZ').year!=2015: raise ValueError('Only 2015 source supported')
     out.mkdir(parents=True,exist_ok=False)
@@ -40,13 +40,13 @@ def main(out,stamp=START,spacing=1.):
         packed[:,:,0][valid]=np.rint(u[valid]*10000).astype("<i2");packed[:,:,1][valid]=np.rint(v[valid]*10000).astype("<i2")
     payload={"schema":1,"source":"HYCOM GOFS 3.1 historical global reanalysis","url":url,"time":stamp,"depth":0,"lat0":-80,"lon0":0,"dx":spacing,"dy":spacing,"nx":len(lon),"ny":len(lat),"wet":int(valid.sum()),"scale":.0001,"missing":-32768,"sourceSha256":hashlib.sha256(raw).hexdigest(),"method":f"native horizontal stride {stride} then bilinear remap to {spacing:g}-degree regular lattice; longitude periodic; masked land and unsupported values retained; signed int16 quantization","data":base64.b64encode(packed.tobytes()).decode()}
     (out/"global-2015.json").write_text(json.dumps(payload,separators=(",",":")))
-    if spacing==.5:
+    if spacing<1:
         # Four independently hashed byte bands, assembled without interpolation in browser.
-        raw=packed.tobytes();bands=[]
-        for i,start in enumerate(range(0,len(lat),81)):
-            count=min(81,len(lat)-start);block=raw[start*len(lon)*4:(start+count)*len(lon)*4];name=f"global-hd-band-{i}.json";entry={"file":name,"start":start,"count":count,"sha256":hashlib.sha256(block).hexdigest()};bands.append(entry)
+        raw=packed.tobytes();bands=[];band_rows=81 if spacing==.5 else 41;prefix='global-hd' if spacing==.5 else 'global-qd'
+        for i,start in enumerate(range(0,len(lat),band_rows)):
+            count=min(band_rows,len(lat)-start);block=raw[start*len(lon)*4:(start+count)*len(lon)*4];name=f"{prefix}-band-{i}.json";entry={"file":name,"start":start,"count":count,"sha256":hashlib.sha256(block).hexdigest()};bands.append(entry)
             (out/name).write_text(json.dumps({"data":base64.b64encode(block).decode()},separators=(",",":")))
-        manifest={**{k:v for k,v in payload.items() if k!="data"},"bands":bands};(out/"global-hd-manifest.json").write_text(json.dumps(manifest,separators=(",",":")))
+        manifest={**{k:v for k,v in payload.items() if k!="data"},"bands":bands};(out/f"{prefix}-manifest.json").write_text(json.dumps(manifest,separators=(",",":")))
         print("HD_META "+json.dumps(manifest,separators=(",",":")))
         for i,band in enumerate(bands):
             data=json.loads((out/band["file"]).read_text())["data"]
