@@ -16,11 +16,12 @@
   // OCEANS SLOT: ids listed in OCEAN_ON are switched on for the Oceans topic (those that exist in the manifest). The ocean model layers
   // (PR #38, ocean-* ids) are owned elsewhere; to feature a new one, add its id here or set window.EarthAtlasTopics = { oceans: ['id', ...] } before this runs.
   var BASE = ['imagery', 'atmosphere', 'stars'];
-  var OCEAN_ON = ['ocean-observed-currents', 'ocean-currents'];
+  // Currents are off by default (Valentin, Dec 10, 2026): the Oceans topic turns on no current layers; the user switches them on in the Layers list.
+  var OCEAN_ON = [];
   var TOPICS = [
     { id: 'geology', label: 'Geology', note: 'Plate boundaries, earthquakes and volcanoes: the restless ground under our feet.', cats: ['geology'] },
     { id: 'atmosphere', label: 'Atmosphere', note: 'The thin glowing layer of air that gives us weather, blue skies and breathable oxygen.', cats: ['atmosphere'] },
-    { id: 'oceans', label: 'Oceans', note: 'Currents that carry heat around the planet. More ocean layers are in the list on the right.', cats: [], ids: function () { return (window.EarthAtlasTopics && window.EarthAtlasTopics.oceans) || OCEAN_ON; } },
+    { id: 'oceans', label: 'Oceans', note: 'The oceans, shown without currents for now. Turn on Surface ocean currents, Observed surface currents (OSCAR) and the other ocean layers in the Layers list.', cats: [], ids: function () { return (window.EarthAtlasTopics && window.EarthAtlasTopics.oceans) || OCEAN_ON; } },
     { id: 'water', label: 'Water', note: 'Rivers and lakes: how fresh water moves across the land.', cats: ['water'] },
     { id: 'weather', label: 'Weather', note: 'A teaching sketch of the global winds and pressure belts (not live weather).', cats: ['weather'] },
   ];
