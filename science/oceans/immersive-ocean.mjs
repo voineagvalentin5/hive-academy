@@ -37,3 +37,6 @@ if(navigator.xr&&view)navigator.xr.isSessionSupported('immersive-vr').then(ok=>$
 window.__expeditionStats=()=>({...(view?.stats()??{}),sourceReady:!!vector&&!error,station,vector,sourceDepth:depthSource?.depth??null,usingSourceDepth:!!depthSource&&$('water-depth').value===String(depthSource.depth),wind:num('wind'),coupled:$('couple').checked,error,omega:modes[0]?.omega,sigma:modes[0]?.sigma});
 
 window.__expeditionRefractionProbe=()=>view?.probeRefraction()??null;
+
+$('quality').onchange=()=>view?.setQuality($('quality').value);
+$('spectral-gpu').onclick=async()=>{if(!view||!vector)return;const b=$('spectral-gpu');b.disabled=true;try{await view.enableGPU()}finally{const d=view.stats();$('spectral-backend').textContent=d.gpuStatus;b.textContent=d.backend==='gpu'?'Use CPU FFT':'Try WebGPU FFT';b.disabled=false}};
