@@ -4,7 +4,7 @@ on:
   pull_request:
     paths: ['science/atmosphere/spherical-momentum*','.github/workflows/spherical-momentum.yml']
   push:
-    branches: [academy-spherical-momentum]
+    branches: [academy-spherical-momentum, academy-spherical-momentum-order2]
 permissions:
   contents: read
 jobs:
@@ -17,3 +17,5 @@ jobs:
         with:
           node-version: '22'
       - run: node science/atmosphere/spherical-momentum.test.mjs
+
+      - run: node science/atmosphere/spherical-momentum-order2.test.mjs
