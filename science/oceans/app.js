@@ -373,11 +373,11 @@ function init3D() {
             float filament=pow(.5+.5*cos(TAU*(9.*w+.18*sin(TAU*4.*x))),4.);
             float streak=.5+.5*sin(TAU*(11.*x+3.*w)+1.1*sin(TAU*(3.*x-2.*w)));
             float detail=pow(.5+.5*cos(TAU*(23.*x+7.*w)),5.);
-            float texture=.38*broad+.38*filament*(.35+.65*streak)+.10*detail;
+            float flowPattern=.38*broad+.38*filament*(.35+.65*streak)+.10*detail;
             float core=exp(-3.5*y*y);
             vec3 color=mix(tint*.65,tint,.35+.65*broad);
             color=mix(color,vec3(1.),.24*filament*streak+.11*detail);
-            gl_FragColor=vec4(color,alpha*edge*ends*(.26+.30*core+.65*texture));
+            gl_FragColor=vec4(color,alpha*edge*ends*(.26+.30*core+.65*flowPattern));
             #include <colorspace_fragment>
           }`
       });
