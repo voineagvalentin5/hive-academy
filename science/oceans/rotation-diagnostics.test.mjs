@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import {rotationDiagnostics} from './rotation-diagnostics.mjs';
+const R=6371000,rad=Math.PI/180,omega=1e-5;
+let count=0;
+function near(a,b,t=1e-15){assert.ok(Number.isFinite(a)&&Math.abs(a-b)<=t,`${a} != ${b}`);count++}
+const grid=fn=>({dx:.1,dy:.1,sample:(lat,lon)=>fn(lon*R*rad,lat*R*rad)});
+let q=rotationDiagnostics(grid((x,y)=>[-omega*y,omega*x]),0,0);
+near(q.vorticity,2*omega);near(q.strain,0);near(q.ow,-4*omega*omega);near(q.swirl,omega);near(q.divergence,0);
+q=rotationDiagnostics(grid((x,y)=>[omega*x,-omega*y]),0,0);
+near(q.ow,4*omega*omega);near(q.swirl,0);near(q.vorticity,0);
+q=rotationDiagnostics(grid((x,y)=>[omega*y,0]),0,0);
+near(q.ow,0);near(q.vorticity,-omega);near(q.strain,omega);
+q=rotationDiagnostics(grid((x,y)=>[omega*x,omega*y]),0,0);
+near(q.divergence,2*omega);near(q.ow,0);
+assert.equal(rotationDiagnostics(grid(()=>null),0,0),null);count++;
+assert.equal(rotationDiagnostics(grid(()=>[0,0]),85,0),null);count++;
+q=rotationDiagnostics(grid(()=>[2,0]),45,0);
+near(q.vorticity,2/R);near(q.strain,2/R);near(q.ow,0);
+assert.equal(rotationDiagnostics({dx:.1,dy:.1,sample:(lat,lon)=>lon>0?null:[0,0]},0,0),null);count++;
+console.log('Rotation diagnostics: '+count+' assertions passed');

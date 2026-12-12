@@ -12,3 +12,14 @@ export function directScatter({depth,distance,viewY,sunY,mu,clarity=.035,irradia
  const c=opticalCoefficients(clarity),phase=phaseHG(mu);
  return c.extinction.map((k,i)=>{const a=Math.exp(-k*depth/sunY),q=k*(1-viewY/sunY),b=Math.exp(-k*(distance+Math.max(0,depth-distance*viewY)/sunY));const integral=Math.abs(q*distance)<1e-6?a*distance*(1-q*distance/2):(a-b)/q;return Math.max(0,irradiance*c.scattering[i]*phase*integral)});
 }
+
+// Unpolarized dielectric Fresnel power fractions, including total internal reflection.
+export function fresnelUnpolarized(cosIncident,nFrom=1,nTo=1.333){
+ if(![cosIncident,nFrom,nTo].every(Number.isFinite)||cosIncident<0||cosIncident>1||nFrom<=0||nTo<=0)throw new RangeError('Invalid optical interface');
+ if(nFrom===nTo)return {reflectance:0,transmittance:1,cosTransmitted:cosIncident,tir:false};
+ const sin2=(nFrom/nTo)**2*Math.max(0,1-cosIncident*cosIncident);
+ if(sin2>=1)return {reflectance:1,transmittance:0,cosTransmitted:0,tir:true};
+ const ct=Math.sqrt(1-sin2),rs=(nFrom*cosIncident-nTo*ct)/(nFrom*cosIncident+nTo*ct),rp=(nTo*cosIncident-nFrom*ct)/(nTo*cosIncident+nFrom*ct);
+ const reflectance=(rs*rs+rp*rp)/2;
+ return {reflectance,transmittance:1-reflectance,cosTransmitted:ct,tir:false};
+}
