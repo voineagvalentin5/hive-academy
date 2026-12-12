@@ -1,0 +1,32 @@
+name: Prognostic observatory browser
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['science/atmosphere/prognostic-observatory*','science/atmosphere/spherical-momentum.mjs','.github/workflows/prognostic-observatory.yml']
+  push:
+    branches: [academy-prognostic-observatory]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/obs-test" --no-package-lock playwright@1.56.1
+          "$RUNNER_TEMP/obs-test/node_modules/.bin/playwright" install --with-deps chromium
+      - run: node --check science/atmosphere/prognostic-observatory.mjs
+      - run: |
+          python3 -m http.server 8000 >/tmp/obs-http.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8000/science/atmosphere/prognostic-observatory.html >/dev/null && break; sleep 1; done
+          OCEAN_PLAYWRIGHT="$RUNNER_TEMP/obs-test/node_modules/playwright" node science/atmosphere/prognostic-observatory-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: prognostic-observatory-screenshots
+          path: academy-prognostic-*.png
+          if-no-files-found: ignore
