@@ -1,0 +1,21 @@
+// Experimental covariant finite-volume shallow water on a closed triangular sphere.
+export function sphericalMomentum({mesh,g=9.80616,omega=7.292e-5,axis=[0,0,1],H=3000,initial,cfl=.35}={}){
+ if(!mesh||![g,omega,H,cfl].every(Number.isFinite)||g<=0||H<=0||cfl<=0||cfl>.45||!Array.isArray(axis)||axis.length!==3||!axis.every(Number.isFinite)||!Math.hypot(...axis)||typeof initial!=='function')throw RangeError('Invalid spherical fluid configuration');
+ const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>{const d=Math.hypot(...a);return a.map(x=>x/d)},transport=(v,a,b)=>{const s=dot(v,b)/(1+dot(a,b));return v.map((x,i)=>x-s*(a[i]+b[i]))},normal=unit(axis);
+ const N=mesh.cells.length,centers=mesh.cells.map(c=>c.center),areas=Float64Array.from(mesh.cells,c=>c.area),f=Float64Array.from(centers,r=>2*omega*dot(normal,r));
+ const edges=mesh.edges.map(e=>{const a=mesh.vertices[e.a],b=mesh.vertices[e.b],r=unit(a.map((x,i)=>x+b[i])),n=unit(cross(b,a));return {...e,r,n}});
+ let state=new Float64Array(4*N),time=0,steps=0,lastCFL=0;
+ for(let i=0;i<N;i++){const q=initial(centers[i]),h=q.h,v=q.velocity;if(!Number.isFinite(h)||h<=0||!Array.isArray(v)||v.length!==3||!v.every(Number.isFinite)||Math.abs(dot(v,centers[i]))>1e-8)throw RangeError('Initial state must be positive and tangent');state.set([h,...v.map(x=>h*x)],4*i)}
+ function totals(s){let mass=0,energy=0,minH=Infinity,maxH=0,maxSpeed=0,maxRadial=0;for(let i=0;i<N;i++){const p=4*i,h=s[p],v=[s[p+1]/h,s[p+2]/h,s[p+3]/h];mass+=areas[i]*h;energy+=areas[i]*(.5*h*dot(v,v)+.5*g*(h-H)**2);minH=Math.min(minH,h);maxH=Math.max(maxH,h);maxSpeed=Math.max(maxSpeed,Math.hypot(...v));maxRadial=Math.max(maxRadial,Math.abs(dot(v,centers[i])))}return {mass,energy,minH,maxH,maxSpeed,maxRadial}}
+ const start=totals(state);
+ function rotate(s,dt){for(let i=0;i<N;i++){const p=4*i,m=[s[p+1],s[p+2],s[p+3]],b=cross(centers[i],m),co=Math.cos(f[i]*dt),si=Math.sin(f[i]*dt);for(let k=0;k<3;k++)s[p+1+k]=co*m[k]-si*b[k]}return s}
+ function valid(s){return !s.some((x,i)=>!Number.isFinite(x)||(i%4===0&&x<=0))}
+ function rhs(s){const d=new Float64Array(s.length),rates=new Float64Array(N),vel=centers.map((_,i)=>{const p=i*4,h=s[p];return [s[p+1]/h,s[p+2]/h,s[p+3]/h]});
+ for(const e of edges){const {left:L,right:R,r,n,length}=e,p=4*L,q=4*R,h=s[p],k=s[q],u=transport(vel[L],centers[L],r),v=transport(vel[R],centers[R],r),a=dot(u,n),b=dot(v,n),alpha=Math.max(Math.abs(a)+Math.sqrt(g*h),Math.abs(b)+Math.sqrt(g*k)),fm=.5*(h*a+k*b-alpha*(k-h)),pL=.5*g*h*h,pR=.5*g*k*k,P=.5*(pL+pR),F=u.map((x,j)=>.5*(h*x*a+k*v[j]*b-alpha*(k*v[j]-h*x))+P*n[j]);
+ const ml=transport(F.map((x,j)=>x-pL*n[j]),r,centers[L]),mr=transport(F.map((x,j)=>x-pR*n[j]),r,centers[R]),wl=length/areas[L],wr=length/areas[R];d[p]-=wl*fm;d[q]+=wr*fm;for(let j=0;j<3;j++){d[p+1+j]-=wl*ml[j];d[q+1+j]+=wr*mr[j]}rates[L]+=wl*alpha;rates[R]+=wr*alpha;
+ }let rate=0;for(const a of rates)rate=Math.max(rate,a);return {d,rate}}
+ function project(s){for(let i=0;i<N;i++){const p=4*i,r=centers[i],m=[s[p+1],s[p+2],s[p+3]],a=dot(m,r);for(let j=0;j<3;j++)s[p+1+j]-=a*r[j]}return s}
+ function advance(seconds){if(!Number.isFinite(seconds)||seconds<0||seconds>86400||time+seconds>7*86400)throw RangeError('Time outside reference range');const end=time+seconds;while(time<end-1e-8){let dt=Math.min(end-time,cfl/rhs(state).rate),accepted=false;for(let trial=0;trial<20;trial++){const a=rotate(state.slice(),dt/2),r=rhs(a);if(dt*r.rate>cfl){dt*=.5;continue}const b=project(a.map((x,i)=>x+dt*r.d[i]));if(!valid(b)){dt*=.5;continue}const w=rhs(b);if(dt*w.rate>cfl){dt*=.5;continue}const v=project(a.map((x,i)=>.5*(x+b[i]+dt*w.d[i])));if(!valid(v)){dt*=.5;continue}state=project(rotate(v,dt/2));time+=dt;steps++;lastCFL=dt*Math.max(r.rate,w.rate);accepted=true;break}if(!accepted)throw Error('CFL/positivity step rejected')}return diagnostics()}
+ function diagnostics(){const q=totals(state),h=new Float64Array(N),velocity=new Float64Array(3*N);for(let i=0;i<N;i++){h[i]=state[4*i];for(let j=0;j<3;j++)velocity[3*i+j]=state[4*i+1+j]/h[i]}return {...q,h,velocity,time,steps,lastCFL,massError:q.mass/start.mass-1,energyChange:start.energy?q.energy/start.energy-1:0}}
+ return {advance,diagnostics};
+}
