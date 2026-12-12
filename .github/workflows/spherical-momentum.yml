@@ -1,0 +1,19 @@
+name: Spherical momentum reference
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['science/atmosphere/spherical-momentum*','.github/workflows/spherical-momentum.yml']
+  push:
+    branches: [academy-spherical-momentum]
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node science/atmosphere/spherical-momentum.test.mjs
