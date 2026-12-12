@@ -204,7 +204,7 @@ function dotTexture() {
 
 let lastProbe=null;
 function showProbe(q){lastProbe=q;$('probe-local').disabled=!q;$('probe-dive').hidden=true;$('probe-coordinate').textContent=q?q.lat.toFixed(3)+'°, '+q.lon.toFixed(3)+'°':'Tap a data-covered ocean point';$('probe-speed').textContent=q?q.speed.toFixed(3)+' m/s':'—';$('probe-vector').textContent=q?q.u.toFixed(3)+' E / '+q.v.toFixed(3)+' N m/s':'—';$('probe-bearing').textContent=q&&q.speed>.001?q.bearing.toFixed(1)+'°':'—';$('probe-vorticity').textContent=q&&q.vorticity!==null?q.vorticity.toExponential(2)+' s⁻¹':'—';const rot=q?.rotation;for(const [id,key,unit] of [['probe-strain','strain','s⁻¹'],['probe-divergence','divergence','s⁻¹'],['probe-ow','ow','s⁻²'],['probe-swirl','swirl','s⁻¹']]){const el=$(id);if(el)el.textContent=rot?rot[key].toExponential(2)+' '+unit:'—'}const regime=$('probe-regime');if(regime)regime.textContent=rot?(rot.ow<0?'Rotation dominated':rot.ow>0?'Strain dominated':'Balanced'):'—';const trace=$('probe-trace');if(trace)trace.textContent=q?(q.pathSamples>=2?Math.round(q.pathKm)+' km · '+q.pathSamples+' samples':'No resolvable streamline'):'—';}
-function linkProbe(q,s){if(!s.source?.includes('HYCOM')||![.2,.25,.5,1].includes(Math.round(s.dx*100)/100))return;const a=$('probe-dive');a.href='./immersive-ocean.html?'+new URLSearchParams({lat:q.lat.toFixed(5),lon:q.lon.toFixed(5),time:s.time,resolution:String(Math.round(s.dx*100)/100)});a.hidden=false;}
+function linkProbe(q,s){const res=Math.round(s.dx*100)/100;if(!s.source?.includes('HYCOM')||![.2,.25,.5,1].includes(res)||Math.abs(q.lat)>80)return;const t=Date.parse(s.time),start=Date.UTC(2015,0,2);if(!Number.isFinite(t)||t<start||t>start+172800000||(res!==1&&t!==start))return;const a=$('probe-dive');a.href='./immersive-ocean.html?'+new URLSearchParams({lat:String(q.lat),lon:String(q.lon),time:new Date(t).toISOString(),resolution:String(res)});a.hidden=false;}
 function syncAtlas() {
   document.querySelectorAll('[data-current-visibility]').forEach(c=>{c.checked=!hiddenCurrents.has(c.dataset.currentVisibility);c.disabled=atlas.mode==='velocity';});
   $('atlas-cutaway').setAttribute('aria-pressed',String(atlas.cutaway));
@@ -585,6 +585,7 @@ function init3D() {
     },
     installTimeline(series,origin){return this.installVelocity(series.frame(0),origin,'world',series)},
     seekTimeline(seconds,transport){if(!atlas.timeline)throw Error('Historical timeline not loaded');const state=dataGlobe.seekTimeline(seconds,transport);probeMarker.visible=false;showProbe(null);atlas.mode='velocity';atlas.layer='surface';atlas.terrain=false;atlas.cutaway=false;atlas.isolate=false;syncAtlas();this.highlight(null);poke();return state},
+    restoreStation(lat,lon){const q=dataGlobe.inspect(lat,lon);if(!q)throw Error('Saved station is outside the valid source field');showProbe(q);probeMarker.position.copy(ll(q.lat,q.lon,R+.038));linkProbe(q,dataGlobe.state());target.lat=Math.max(-80,Math.min(80,lat));target.lon=lon;target.radius=2.25;if(reduce)Object.assign(view,target);poke();return q;},
     localDetail(){if(!lastProbe)return;const q=lastProbe,g=dataGlobe.windowAt(q.lat,q.lon),old=dataGlobe.state();this.installVelocity(g,old.origin+' · native geographic window',true);const p=dataGlobe.inspect(q.lat,q.lon);showProbe(p);probeMarker.visible=!!p;if(p){probeMarker.position.copy(ll(p.lat,p.lon,R+.038));linkProbe(p,dataGlobe.state());}poke();},
     installTerrain(rows,origin){
       const state=dataGlobe.installTerrain(rows,origin);atlas.terrainReady=true;atlas.terrain=true;atlas.layer='surface';atlas.cutaway=false;atlas.isolate=false;select(null,{camera:false});
@@ -699,6 +700,8 @@ document.addEventListener('ocean-velocity-ready',e=>{
 });
 document.addEventListener('ocean-timeline-ready',e=>{try{if(!sceneApi)throw Error('WebGL globe unavailable');e.detail.accept(sceneApi.installTimeline(e.detail.series,e.detail.origin))}catch(err){e.detail.reject(err)}});
 document.addEventListener('ocean-timeline-seek',e=>{try{if(!sceneApi)throw Error('WebGL globe unavailable');e.detail.accept(sceneApi.seekTimeline(e.detail.seconds,e.detail.transport))}catch(err){e.detail.reject(err)}});
+document.addEventListener('ocean-station-restore',e=>{try{if(!sceneApi)throw Error('WebGL globe unavailable');e.detail.accept(sceneApi.restoreStation(e.detail.lat,e.detail.lon))}catch(err){e.detail.reject(err)}});
+$('probe-dive')?.addEventListener('click',()=>document.dispatchEvent(new Event('ocean-timeline-pause')));
 document.addEventListener('ocean-relief-ready',e=>{
   try{if(!sceneApi)throw Error('WebGL globe unavailable');e.detail.accept(sceneApi.installTerrain(e.detail.rows,e.detail.origin))}
   catch(err){e.detail.reject(err)}
