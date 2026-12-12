@@ -1,0 +1,2404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spectral Prism · Photonics Engine · Optics &amp; Light · Hive Academy</title>
+  <meta name="robots" content="noindex,nofollow" />
+  <meta name="googlebot" content="noindex,nofollow" />
+  <meta name="theme-color" content="#03050a" />
+  <link rel="icon" href="/favicon.ico" />
+  <script>
+    /* Embed mode: prism.html?embed=1 is shown inside Optics &amp; Light, Tab 02. */
+    (function () {
+      var embed = false;
+      try { embed = new URLSearchParams(location.search).get('embed') === '1'; } catch (e) {}
+      window.__PRISM_EMBED__ = embed;
+      if (embed) document.documentElement.classList.add('embed');
+    })();
+  </script>
+  <!-- Tailwind utilities pre-compiled to prism.css (no remote runtime code) -->
+  <link rel="stylesheet" href="prism.css" />
+  <!-- Breadcrumb styles shared with the rest of Hive Academy -->
+  <link rel="stylesheet" href="prism-bc.css" />
+
+  <!-- ES module import map: Three.js r160 and OrbitControls, self-hosted and pinned -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three-0.160.0/three.module.min.js",
+        "three/addons/": "./vendor/three-0.160.0/addons/"
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg-deep: #03050a;
+      --bg-panel: #080d16;
+      --border-subtle: #192436;
+      --gold: #e8c78b;
+      --slate: #8da0b8;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: radial-gradient(circle at 20% 14%, #0c1322 0%, #050810 48%, #03050a 100%);
+      color: #f1f5f9;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    .obs-panel {
+      background: linear-gradient(180deg, rgba(11, 17, 28, 0.92) 0%, rgba(5, 8, 15, 0.97) 100%);
+      border: 1px solid rgba(28, 41, 60, 0.92);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(12px);
+    }
+
+    .metric-card {
+      background: radial-gradient(circle at 50% 0%, rgba(232, 199, 139, 0.09) 0%, rgba(7, 11, 19, 0.94) 78%);
+      border: 1px solid rgba(38, 54, 78, 0.88);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.045), 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Champagne-gold custom slider */
+    input[type="range"].gold-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: #141e2c;
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"].gold-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff8eb 0%, #e8c78b 65%, #c59f5c 100%);
+      border: 2px solid #06090f;
+      box-shadow: 0 0 0 1px rgba(232, 199, 139, 0.55), 0 0 12px rgba(232, 199, 139, 0.65);
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    input[type="range"].gold-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.14);
+      box-shadow: 0 0 0 2px rgba(232, 199, 139, 0.85), 0 0 16px rgba(232, 199, 139, 0.9);
+    }
+
+    input[type="range"].gold-slider::-moz-range-thumb {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff8eb 0%, #e8c78b 65%, #c59f5c 100%);
+      border: 2px solid #06090f;
+      box-shadow: 0 0 0 1px rgba(232, 199, 139, 0.55), 0 0 12px rgba(232, 199, 139, 0.65);
+      cursor: pointer;
+    }
+
+    .spectrum-bar {
+      background: linear-gradient(
+        90deg,
+        #6d28d9 0%,
+        #3b82f6 18%,
+        #06b6d4 35%,
+        #22c55e 52%,
+        #eab308 70%,
+        #f97316 84%,
+        #ef4444 100%
+      );
+      box-shadow: 0 0 12px rgba(96, 165, 250, 0.42);
+    }
+
+    select.obs-select {
+      background-color: rgba(8, 13, 21, 0.96);
+      border: 1px solid rgba(36, 52, 74, 0.9);
+      color: #f1f5f9;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    select.obs-select:hover,
+    select.obs-select:focus {
+      border-color: rgba(232, 199, 139, 0.65);
+    }
+
+    /* 3D Callout overlay */
+    #callout-layer {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    .callout-label {
+      position: absolute;
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      color: rgba(226, 232, 240, 0.92);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 1);
+      white-space: nowrap;
+      transform: translate(-50%, -50%);
+      transition: opacity 0.18s ease;
+    }
+
+    /* Subtle dark scrollbar for sidebar */
+    .obs-scroll::-webkit-scrollbar { width: 5px; }
+    .obs-scroll::-webkit-scrollbar-track { background: transparent; }
+    .obs-scroll::-webkit-scrollbar-thumb { background: rgba(51, 70, 94, 0.55); border-radius: 999px; }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      outline: none;
+    }
+
+    /* ---- Embed mode (inside Optics & Light, Tab 02) ---- */
+    html.embed, html.embed body { overflow: hidden !important; min-height: 0 !important; height: auto !important; background: transparent; }
+    html.embed .bc, html.embed .prism-head, html.embed .prism-back { display: none !important; }
+    html.embed .prism-wrap { padding-top: 0 !important; padding-bottom: 0 !important; padding-left: 0 !important; padding-right: 0 !important; }
+    html.embed aside { max-height: none !important; overflow: visible !important; }
+    html.embed canvas { touch-action: pan-y; }
+    .prism-back { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; font-size: 13px; font-weight: 500; color: #e8c78b; text-decoration: none; padding: 8px 2px; min-height: 40px; }
+    .prism-back:hover { text-decoration: underline; text-underline-offset: 4px; color: #ffd36b; }
+    .prism-back:focus-visible { outline: 2px solid #e8c78b; outline-offset: 2px; border-radius: 4px; }
+  </style>
+</head>
+<body class="prism-page min-h-screen flex flex-col">
+<!-- chl-bc -->
+<nav class="bc bc--deep bc--deeper" aria-label="Breadcrumb">
+  <div class="bc__in">
+    <ol class="bc__list" id="bc">
+      <li class="bc__item bc__item--home"><a href="https://codex-hive.com" aria-label="Codex Hive Labs, codex-hive.com"><picture><source type="image/webp" srcset="/chl-assets/codex-hive-mark-1x.webp 1x, /chl-assets/codex-hive-mark-2x.webp 2x, /chl-assets/codex-hive-mark-3x.webp 3x"><img src="/chl-assets/codex-hive-mark-1x.png" srcset="/chl-assets/codex-hive-mark-1x.png 1x, /chl-assets/codex-hive-mark-2x.png 2x, /chl-assets/codex-hive-mark-3x.png 3x" width="26" height="32" alt="" decoding="async"></picture><span class="bc__t">Codex Hive <span class="bc__labs">Labs</span></span></a></li>
+      <li class="bc__item bc__item--academy"><a href="/" aria-label="Hive Academy"><span class="bc__t">Hive Academy</span><span class="bc__dots" aria-hidden="true">…</span></a></li>
+      <li class="bc__item bc__item--module"><a href="/science/">Science</a></li>
+    <li class="bc__item bc__item--extra bc__item--matter"><a href="/science/matter/">Matter Explorer</a></li><li class="bc__item bc__item--extra"><a href="./">Optics &amp; Light</a></li><li class="bc__item bc__item--extra"><span class="cur" aria-current="page">Spectral Prism</span></li>
+    </ol>
+    <span class="bc__badge">Preview</span>
+  </div>
+</nav>
+<!-- /chl-bc -->
+  <!-- Main Observatory Container -->
+  <div class="prism-wrap w-full max-w-[1500px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-5 flex-1 flex flex-col gap-4">
+    <a class="prism-back" href="./">&larr; Back to Optics &amp; Light</a>
+
+    <!-- Top Header Bar -->
+    <header class="prism-head flex flex-col gap-1.5">
+      <div class="flex items-center justify-between text-[11px] sm:text-xs tracking-[0.14em] uppercase flex-wrap gap-2">
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <span class="inline-flex items-center gap-2 font-semibold text-[#e8c78b]">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+            </svg>
+            HIVE ACADEMY
+          </span>
+          <span class="text-[#2b3c52]">|</span>
+          <span class="text-[#8da0b8] font-medium">SCIENCE &middot; OPTICS &amp; LIGHT</span>
+        </div>
+        <div class="text-[#8da0b8] normal-case tracking-normal text-xs sm:text-sm font-normal">
+          Photonics Engine &middot; Darkroom v2.3
+        </div>
+      </div>
+
+      <div class="mt-0.5 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-white">
+            Spectral prism.
+          </h1>
+          <p class="mt-1 text-xs sm:text-sm text-[#8ca0b8] max-w-3xl leading-relaxed">
+            149-band Sellmeier &amp; Cauchy ray tracing through solid optical glass in a high-contrast darkroom with background rim separation and a live projection screen.
+          </p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Two-Column Responsive Layout -->
+    <main class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+      <!-- Left Main 3D Viewport -->
+      <section class="lg:col-span-8 xl:col-span-9 obs-panel rounded-2xl flex flex-col overflow-hidden min-h-[460px] sm:min-h-[560px] lg:min-h-[680px]">
+        <!-- Workspace Top Bar -->
+        <div class="px-4 sm:px-5 py-3 border-b border-[#192436] flex items-center justify-between flex-wrap gap-2 bg-[#070b13]/95">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="badge-model" class="text-[10.5px] font-semibold tracking-[0.13em] uppercase px-2.5 py-1 rounded-md bg-[#0f1928] border border-[#22334c] text-[#cbd5e1]">
+              SELLMEIER &middot; 149 BANDS
+            </span>
+            <span id="badge-scale" class="text-[10.5px] font-semibold tracking-[0.13em] uppercase px-2.5 py-1 rounded-md bg-emerald-950/60 border border-emerald-500/35 text-emerald-300">
+              PHYSICAL (1.00&times;)
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <!-- WebXR Quest 3S Button -->
+            <button
+              id="vr-btn"
+              type="button"
+              class="inline-flex items-center gap-1.5 text-[11px] font-medium tracking-wide px-3 py-1.5 rounded-lg border border-[#24354c] bg-[#0c1420] text-[#9cb0c7] hover:text-white hover:border-[#e8c78b]/60 transition-colors"
+              title="Meta Quest 3S / WebXR Stereoscopic Mode"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="7" width="20" height="10" rx="3"></rect>
+                <path d="M9 17l1.5-3h3L15 17"></path>
+              </svg>
+              <span id="vr-btn-text">WebXR Ready</span>
+            </button>
+
+            <button
+              id="reset-view-btn"
+              type="button"
+              class="text-[11px] font-medium tracking-wide px-3 py-1.5 rounded-lg border border-[#24354c] bg-[#0c1420] text-[#cbd5e1] hover:text-white hover:border-[#e8c78b]/60 transition-colors"
+            >
+              Reset view
+            </button>
+          </div>
+        </div>
+
+        <!-- 3D WebGL / WebXR Viewport Container -->
+        <div id="viewport-container" class="relative flex-1 w-full h-full min-h-[420px] sm:min-h-[520px] bg-[#03050a] cursor-grab active:cursor-grabbing">
+          <!-- WebGL Canvas mounts here -->
+
+          <!-- Diagnostic Fallback (hidden unless WebGL fails) -->
+          <div id="webgl-error" class="hidden absolute inset-0 flex items-center justify-center p-6 bg-[#050810]/95 z-30">
+            <div class="max-w-md rounded-xl border border-red-500/40 bg-red-950/30 p-5 text-center">
+              <h3 class="text-sm font-semibold text-red-300 uppercase tracking-wider">WebGL Initialization Error</h3>
+              <p id="webgl-error-msg" class="mt-2 text-xs text-slate-300 leading-relaxed"></p>
+            </div>
+          </div>
+
+          <!-- 3D-Tracked Callouts Overlay -->
+          <div id="callout-layer">
+            <svg id="callout-svg" class="w-full h-full absolute inset-0">
+              <polyline id="line-white" fill="none" stroke="rgba(226,232,240,0.45)" stroke-width="1" />
+              <circle id="dot-white" r="2.5" fill="#f8fafc" />
+
+              <polyline id="line-spectrum" fill="none" stroke="rgba(226,232,240,0.45)" stroke-width="1" />
+              <circle id="dot-spectrum" r="2.5" fill="#f8fafc" />
+
+              <polyline id="line-screen" fill="none" stroke="rgba(232,199,139,0.52)" stroke-width="1" />
+              <circle id="dot-screen" r="2.5" fill="#e8c78b" />
+
+              <polyline id="line-tir" fill="none" stroke="rgba(251,191,36,0.62)" stroke-width="1" />
+              <circle id="dot-tir" r="2.5" fill="#fbbf24" />
+            </svg>
+            <div id="label-white" class="callout-label">WHITE LIGHT</div>
+            <div id="label-prism" class="callout-label text-[#94a8c0]">60&deg; PRISM</div>
+            <div id="label-spectrum" class="callout-label">DISPERSED SPECTRUM</div>
+            <div id="label-screen" class="callout-label text-[#e8c78b]">PROJECTION SCREEN</div>
+            <div id="label-tir" class="callout-label text-amber-300" style="opacity:0;">INTERNAL TIR PATH</div>
+          </div>
+
+          <!-- Subtle Bottom-Left Interaction Hint -->
+          <div class="pointer-events-none absolute bottom-3 left-4 text-[11px] text-[#647892] hidden sm:block">
+            Drag to orbit &middot; Scroll to zoom &middot; Right-drag to pan
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Sidebar: OPTICAL INSTRUMENT -->
+      <aside class="lg:col-span-4 xl:col-span-3 obs-panel rounded-2xl p-4 sm:p-5 flex flex-col gap-4 lg:max-h-[740px] overflow-y-auto obs-scroll">
+        <!-- Panel Title -->
+        <div class="border-b border-[#192436] pb-2.5 flex items-center justify-between shrink-0">
+          <h2 class="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#e8c78b]/90">
+            OPTICAL INSTRUMENT
+          </h2>
+          <span class="text-[10px] tracking-wider uppercase text-[#5f738d]">60&deg; EQUILATERAL</span>
+        </div>
+
+        <!-- Physics Section -->
+        <div class="flex flex-col gap-3.5">
+          <!-- Glass Material Selector -->
+          <div class="flex flex-col gap-1.5">
+            <label for="glass-select" class="text-[10.5px] tracking-[0.1em] uppercase text-[#8da0b8]">
+              Glass Material
+            </label>
+            <select id="glass-select" class="obs-select text-xs font-medium rounded-lg px-3 py-2 w-full">
+              <option value="nsf11" selected>SCHOTT N-SF11 (Dense Flint)</option>
+              <option value="nbk7">SCHOTT N-BK7 (Borosilicate Crown)</option>
+              <option value="silica">Fused Silica (SiO₂ &middot; Malitson)</option>
+            </select>
+          </div>
+
+          <!-- Dispersion Model Toggle -->
+          <div class="flex flex-col gap-1.5">
+            <span class="text-[10.5px] tracking-[0.1em] uppercase text-[#8da0b8]">Dispersion Model</span>
+            <div class="grid grid-cols-2 p-1 rounded-lg bg-[#060a11] border border-[#192436] gap-1">
+              <button
+                id="model-sellmeier-btn"
+                type="button"
+                class="text-[11px] font-medium py-1.5 px-2 rounded-md bg-[#142032] text-white border border-[#e8c78b]/40 transition-all"
+              >
+                Sellmeier
+              </button>
+              <button
+                id="model-cauchy-btn"
+                type="button"
+                class="text-[11px] font-medium py-1.5 px-2 rounded-md text-[#8da0b8] hover:text-white border border-transparent transition-all"
+              >
+                Cauchy
+              </button>
+            </div>
+          </div>
+
+          <!-- Incidence Angle -->
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <label for="incidence-slider" class="text-[#cbd5e1]">Incidence angle (&theta;<sub>i</sub>)</label>
+              <span id="incidence-value" class="text-white font-semibold tabular-nums">48.0&deg;</span>
+            </div>
+            <input id="incidence-slider" type="range" min="20" max="75" step="0.5" value="48" class="gold-slider" />
+          </div>
+
+          <!-- Dispersion Scale -->
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <label for="scale-slider" class="text-[#cbd5e1]">Dispersion scale</label>
+              <span id="scale-value" class="text-emerald-300 font-semibold tabular-nums">1.00&times; Physical</span>
+            </div>
+            <input id="scale-slider" type="range" min="1.00" max="4.00" step="0.05" value="1.00" class="gold-slider" />
+          </div>
+        </div>
+
+        <!-- Live Telemetry Readout Card -->
+        <div class="metric-card rounded-xl p-3.5 flex flex-col gap-2.5 shrink-0">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-medium tracking-[0.14em] uppercase text-[#8da0b8]">
+              DISPERSION SPREAD
+            </span>
+            <span id="spread-readout" class="text-xl font-bold tracking-tight text-white tabular-nums">
+              7.86&deg;
+            </span>
+          </div>
+
+          <div class="w-full h-1.5 rounded-full bg-[#0e1624] overflow-hidden p-[1px]">
+            <div id="spread-bar" class="h-full rounded-full spectrum-bar transition-all duration-150" style="width: 45%;"></div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1 border-t border-[#192436] text-[11px]">
+            <div class="flex flex-col">
+              <span class="text-[#667a94] uppercase text-[9.5px] tracking-wider">n(750) &ndash; n(380)</span>
+              <span id="nrange-readout" class="text-[#e2e8f0] font-semibold tabular-nums">1.768 &ndash; 1.855</span>
+            </div>
+            <div class="flex flex-col text-right">
+              <span class="text-[#667a94] uppercase text-[9.5px] tracking-wider">Abbe V<sub>d</sub></span>
+              <span id="vd-readout" class="text-[#e2e8f0] font-semibold tabular-nums">25.68</span>
+            </div>
+          </div>
+
+          <!-- TIR Status Indicator -->
+          <div id="tir-status-box" class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#09101b] border border-[#192436] text-[11px]">
+            <span class="text-[#8da0b8] uppercase text-[9.5px] tracking-wider">TIR Status</span>
+            <span id="tir-status-text" class="text-emerald-300 font-medium tabular-nums text-right">0 / 149 bands TIR</span>
+          </div>
+        </div>
+
+        <!-- Visual Distribution & Darkroom Lighting Section -->
+        <div class="border-t border-[#192436] pt-3.5 flex flex-col gap-3">
+          <div class="flex flex-col">
+            <span class="text-[10.5px] font-semibold tracking-[0.14em] uppercase text-[#8da0b8]">
+              DARKROOM &amp; VISUAL DISTRIBUTION
+            </span>
+            <span class="text-[10.5px] text-[#5e718a] mt-0.5">
+              Lighting, screen rail &amp; spatial profile &mdash; refraction angles unchanged.
+            </span>
+          </div>
+
+          <!-- Background Accent / Rim Light Slider -->
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <label for="accent-slider" class="text-[#cbd5e1]">Background accent</label>
+              <span id="accent-value" class="text-white font-medium tabular-nums">60%</span>
+            </div>
+            <input id="accent-slider" type="range" min="0" max="100" step="1" value="60" class="gold-slider" />
+          </div>
+
+          <!-- Screen Distance -->
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <label for="screen-dist-slider" class="text-[#cbd5e1]">Screen distance</label>
+              <span id="screen-dist-value" class="text-white font-medium tabular-nums">6.8 m-eq</span>
+            </div>
+            <input id="screen-dist-slider" type="range" min="3.8" max="9.5" step="0.1" value="6.8" class="gold-slider" />
+          </div>
+
+          <!-- Beam Spread -->
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <label for="spread-slider" class="text-[#cbd5e1]">Beam spread (&theta;<sub>d</sub>)</label>
+              <span id="spread-slider-value" class="text-white font-medium tabular-nums">4.0%</span>
+            </div>
+            <input id="spread-slider" type="range" min="0" max="12" step="0.5" value="4" class="gold-slider" />
+          </div>
+
+          <!-- Scattering Softness -->
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <label for="softness-slider" class="text-[#cbd5e1]">Scattering softness</label>
+              <span id="softness-slider-value" class="text-white font-medium tabular-nums">35%</span>
+            </div>
+            <input id="softness-slider" type="range" min="0" max="100" step="1" value="35" class="gold-slider" />
+          </div>
+
+          <!-- Atmospheric Dust -->
+          <div class="flex flex-col gap-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <label for="dust-slider" class="text-[#cbd5e1]">Atmospheric dust</label>
+              <span id="dust-slider-value" class="text-white font-medium tabular-nums">50%</span>
+            </div>
+            <input id="dust-slider" type="range" min="0" max="100" step="1" value="50" class="gold-slider" />
+          </div>
+
+          <!-- Toggle: Central Ray Paths & Labels -->
+          <label class="flex items-center justify-between gap-2 pt-1 cursor-pointer select-none">
+            <span class="text-xs text-[#cbd5e1]">Show central ray paths &amp; labels</span>
+            <input id="rays-toggle" type="checkbox" checked class="accent-[#e8c78b] w-4 h-4 rounded cursor-pointer" />
+          </label>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- =========================================================================
+       MODULAR PHOTONICS ENGINE v2.3
+       1. PhotonicsCore   (Zero Three.js dependency — 149-band Sellmeier/Cauchy + TIR)
+       2. PhotonicsRender (Three.js + Multi-layer Solid Glass + Accent Rim Backdrop + Screen)
+       3. PhotonicsXR     (Meta Quest 3S / WebXR session & controller rig)
+       4. HiveAcademyUI   (Observatory controls, telemetry, ResizeObserver & error guard)
+  ========================================================================= -->
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // =========================================================================
+    // MODULE 1: PhotonicsCore (ZERO THREE.JS DEPENDENCY — PURE PHYSICS & MATH)
+    // =========================================================================
+    const PhotonicsCore = (() => {
+      // Exact 3-term SCHOTT Sellmeier coefficients (lambda in micrometers)
+      const MATERIALS = {
+        nsf11: {
+          id: 'nsf11',
+          name: 'SCHOTT N-SF11',
+          nd: 1.78472,
+          vd: 25.68,
+          B: [1.73759695, 0.313747346, 1.89878101],
+          C: [0.013188707, 0.0623068142, 155.23629]
+        },
+        nbk7: {
+          id: 'nbk7',
+          name: 'SCHOTT N-BK7',
+          nd: 1.51680,
+          vd: 64.17,
+          B: [1.03961212, 0.231792344, 1.01046945],
+          C: [0.00600069867, 0.0200179144, 103.560653]
+        },
+        silica: {
+          id: 'silica',
+          name: 'Fused Silica (SiO₂)',
+          nd: 1.45850,
+          vd: 67.82,
+          B: [0.6961663, 0.4079426, 0.8974794],
+          C: [0.00467914826, 0.0135120631, 97.9340025]
+        }
+      };
+
+      const LAMBDA_D = 0.5875618;
+      const LAMBDA_F = 0.4861327;
+      const LAMBDA_C = 0.6562725;
+
+      const NUM_BANDS = 149; // 380 nm to 750 nm at 2.5 nm steps
+      const LAMBDA_MIN_NM = 380.0;
+      const LAMBDA_MAX_NM = 750.0;
+      const LAMBDA_STEP_NM = (LAMBDA_MAX_NM - LAMBDA_MIN_NM) / (NUM_BANDS - 1);
+
+      function sellmeierIndex(mat, lambdaUm) {
+        const l2 = lambdaUm * lambdaUm;
+        const n2 = 1.0 +
+          (mat.B[0] * l2) / (l2 - mat.C[0]) +
+          (mat.B[1] * l2) / (l2 - mat.C[1]) +
+          (mat.B[2] * l2) / (l2 - mat.C[2]);
+        return Math.sqrt(Math.max(1.0, n2));
+      }
+
+      // Precompute 2-term Cauchy (A + B/λ^2) fitted to exact Sellmeier nF & nC
+      for (const key of Object.keys(MATERIALS)) {
+        const m = MATERIALS[key];
+        const nF = sellmeierIndex(m, LAMBDA_F);
+        const nC = sellmeierIndex(m, LAMBDA_C);
+        const invF2 = 1.0 / (LAMBDA_F * LAMBDA_F);
+        const invC2 = 1.0 / (LAMBDA_C * LAMBDA_C);
+        m.cauchyB = (nF - nC) / (invF2 - invC2);
+        m.cauchyA = nC - m.cauchyB * invC2;
+      }
+
+      function refractiveIndex(materialKey, lambdaNm, model = 'sellmeier', dispersionScale = 1.0) {
+        const mat = MATERIALS[materialKey] || MATERIALS.nsf11;
+        const lambdaUm = lambdaNm * 0.001;
+        const nBase = (model === 'cauchy')
+          ? (mat.cauchyA + mat.cauchyB / (lambdaUm * lambdaUm))
+          : sellmeierIndex(mat, lambdaUm);
+
+        if (Math.abs(dispersionScale - 1.0) < 1e-6) return nBase;
+        const nd = (model === 'cauchy')
+          ? (mat.cauchyA + mat.cauchyB / (LAMBDA_D * LAMBDA_D))
+          : sellmeierIndex(mat, LAMBDA_D);
+        return Math.max(1.01, nd + dispersionScale * (nBase - nd));
+      }
+
+      // CIE 1931 2-degree standard observer piecewise Gaussian approximation -> linear sRGB
+      function gaussian(x, mu, s1, s2) {
+        const t = (x - mu) * (x < mu ? s1 : s2);
+        return Math.exp(-0.5 * t * t);
+      }
+
+      function wavelengthToLinearRGB(lambdaNm) {
+        const x = 1.056 * gaussian(lambdaNm, 599.8, 0.0264, 0.0323)
+                + 0.362 * gaussian(lambdaNm, 442.0, 0.0624, 0.0374)
+                - 0.065 * gaussian(lambdaNm, 501.1, 0.0490, 0.0382);
+        const y = 0.821 * gaussian(lambdaNm, 568.8, 0.0213, 0.0247)
+                + 0.286 * gaussian(lambdaNm, 530.9, 0.0613, 0.0322);
+        const z = 1.217 * gaussian(lambdaNm, 437.0, 0.0845, 0.0278)
+                + 0.681 * gaussian(lambdaNm, 459.0, 0.0385, 0.0725);
+
+        let r =  3.2406 * x - 1.5372 * y - 0.4986 * z;
+        let g = -0.9689 * x + 1.8758 * y + 0.0415 * z;
+        let b =  0.0557 * x - 0.2040 * y + 1.0570 * z;
+
+        r = Math.max(0, r);
+        g = Math.max(0, g);
+        b = Math.max(0, b);
+
+        const maxC = Math.max(r, g, b, 1e-5);
+        const lumEnvelope = Math.min(1.0, Math.pow(y + 0.22 * z + 0.14 * x, 0.42));
+        const scale = lumEnvelope / Math.pow(maxC, 0.80);
+        return [
+          Math.min(1.0, r * scale),
+          Math.min(1.0, g * scale),
+          Math.min(1.0, b * scale)
+        ];
+      }
+
+      // 2D vector helpers (XZ optical plane)
+      const v2 = {
+        sub: (a, b) => [a[0] - b[0], a[1] - b[1]],
+        add: (a, b) => [a[0] + b[0], a[1] + b[1]],
+        mul: (a, s) => [a[0] * s, a[1] * s],
+        dot: (a, b) => a[0] * b[0] + a[1] * b[1],
+        cross: (a, b) => a[0] * b[1] - a[1] * b[0],
+        norm: (a) => {
+          const l = Math.hypot(a[0], a[1]) || 1;
+          return [a[0] / l, a[1] / l];
+        }
+      };
+
+      // Unpolarized Fresnel reflectance for interface n1 -> n2
+      function fresnelR(cosI, n1, n2) {
+        const sin2I = Math.max(0, 1 - cosI * cosI);
+        const ratio = n1 / n2;
+        const sin2T = ratio * ratio * sin2I;
+        if (sin2T >= 1.0) return 1.0;
+        const cosT = Math.sqrt(1.0 - sin2T);
+        const rs = (n1 * cosI - n2 * cosT) / (n1 * cosI + n2 * cosT);
+        const rp = (n2 * cosI - n1 * cosT) / (n2 * cosI + n1 * cosT);
+        return 0.5 * (rs * rs + rp * rp);
+      }
+
+      function intersectSegment(origin, dir, p1, p2) {
+        const e = v2.sub(p2, p1);
+        const denom = v2.cross(dir, e);
+        if (Math.abs(denom) < 1e-9) return null;
+        const qp = v2.sub(p1, origin);
+        const t = v2.cross(qp, e) / denom;
+        const u = v2.cross(qp, dir) / denom;
+        if (t > 1e-5 && u >= -1e-5 && u <= 1.0 + 1e-5) {
+          return { t, u, pt: [origin[0] + dir[0] * t, origin[1] + dir[1] * t] };
+        }
+        return null;
+      }
+
+      function buildPrismFaces(sideLength) {
+        const H = (sideLength * Math.sqrt(3)) / 2;
+        const vTop   = [0, -(2 / 3) * H];
+        const vLeft  = [-sideLength / 2, (1 / 3) * H];
+        const vRight = [ sideLength / 2, (1 / 3) * H];
+
+        const makeFace = (id, p1, p2) => {
+          const edge = v2.sub(p2, p1);
+          let n = v2.norm([edge[1], -edge[0]]);
+          const mid = [(p1[0] + p2[0]) * 0.5, (p1[1] + p2[1]) * 0.5];
+          if (v2.dot(n, mid) < 0) n = [-n[0], -n[1]];
+          return { id, p1, p2, normal: n };
+        };
+
+        return {
+          vTop, vLeft, vRight,
+          faces: [
+            makeFace(0, vLeft, vTop),   // Face 0: Left / Entry
+            makeFace(1, vTop, vRight),  // Face 1: Right / Exit
+            makeFace(2, vRight, vLeft)  // Face 2: Base
+          ]
+        };
+      }
+
+      function buildScreenPlane(screenDist, screenWidth = 9.2) {
+        const railAngle = 0.24;
+        const center = [Math.cos(railAngle) * screenDist, Math.sin(railAngle) * screenDist];
+        const normal = [-Math.cos(railAngle), -Math.sin(railAngle)];
+        const tangent = [-Math.sin(railAngle), Math.cos(railAngle)];
+        const halfW = screenWidth * 0.5;
+        const p1 = v2.add(center, v2.mul(tangent, -halfW));
+        const p2 = v2.add(center, v2.mul(tangent,  halfW));
+        return { center, normal, tangent, width: screenWidth, railAngle, p1, p2 };
+      }
+
+      function traceSingleBand(lambdaNm, prism, screen, entryPt, inDir, n, maxBounces = 4) {
+        const entryFace = prism.faces[0];
+        const nOut = entryFace.normal;
+        const cosI = Math.max(0, -v2.dot(inDir, nOut));
+        const R0 = fresnelR(cosI, 1.0, n);
+        let transmittance = 1.0 - R0;
+
+        const eta = 1.0 / n;
+        const k = 1.0 - eta * eta * (1.0 - cosI * cosI);
+        let dir = v2.norm(v2.add(v2.mul(inDir, eta), v2.mul(nOut, eta * cosI - Math.sqrt(Math.max(0, k)))));
+        let pos = entryPt;
+        let lastFaceId = 0;
+
+        const internalSegments = [];
+        let hadTIR = false;
+        let tirBounces = 0;
+        let exitPt = null;
+        let exitDir = null;
+        let exitFaceId = -1;
+
+        for (let bounce = 0; bounce <= maxBounces; bounce++) {
+          let hit = null;
+          let hitFace = null;
+          for (const face of prism.faces) {
+            if (face.id === lastFaceId) continue;
+            const res = intersectSegment(pos, dir, face.p1, face.p2);
+            if (res && (!hit || res.t < hit.t)) {
+              hit = res;
+              hitFace = face;
+            }
+          }
+          if (!hit || !hitFace) break;
+
+          internalSegments.push({ from: pos, to: hit.pt, faceId: hitFace.id });
+
+          const nInward = [-hitFace.normal[0], -hitFace.normal[1]];
+          const cosInternal = Math.max(0, -v2.dot(dir, nInward));
+          const sin2Internal = Math.max(0, 1.0 - cosInternal * cosInternal);
+          const sin2Exit = n * n * sin2Internal;
+
+          if (sin2Exit >= 1.0 - 1e-7) {
+            // Recursive Total Internal Reflection (R = 1.0)
+            hadTIR = true;
+            tirBounces++;
+            const dDotN = v2.dot(dir, nInward);
+            dir = v2.norm(v2.sub(dir, v2.mul(nInward, 2.0 * dDotN)));
+            pos = hit.pt;
+            lastFaceId = hitFace.id;
+          } else {
+            const Rexit = fresnelR(cosInternal, n, 1.0);
+            transmittance *= (1.0 - Rexit);
+            const cosExit = Math.sqrt(1.0 - sin2Exit);
+            exitDir = v2.norm(v2.add(v2.mul(dir, n), v2.mul(nInward, n * cosInternal - cosExit)));
+            exitPt = hit.pt;
+            exitFaceId = hitFace.id;
+            break;
+          }
+        }
+
+        let screenHit = null;
+        if (exitPt && exitDir) {
+          const hit = intersectSegment(exitPt, exitDir, screen.p1, screen.p2);
+          if (hit) {
+            const cosInc = Math.max(0, -v2.dot(exitDir, screen.normal));
+            screenHit = { u: hit.u, s: hit.t, pt: hit.pt, cosInc };
+          }
+        }
+
+        const exitAngle = exitDir ? Math.atan2(exitDir[1], exitDir[0]) : null;
+        return {
+          lambdaNm,
+          n,
+          rgb: wavelengthToLinearRGB(lambdaNm),
+          entryPt,
+          internalSegments,
+          hadTIR,
+          tirBounces,
+          exitFaceId,
+          exitPt,
+          exitDir,
+          exitAngle,
+          transmittance,
+          screenHit,
+          isDirectExit: !hadTIR && exitFaceId === 1 && exitDir !== null
+        };
+      }
+
+      function traceSpectrum({ materialKey, model, incidenceDeg, dispersionScale, screenDist = 6.8, prismSide = 3.2 }) {
+        const prism = buildPrismFaces(prismSide);
+        const screen = buildScreenPlane(screenDist, 9.2);
+        const entryFace = prism.faces[0];
+        const entryPt = [
+          entryFace.p1[0] + (entryFace.p2[0] - entryFace.p1[0]) * 0.54,
+          entryFace.p1[1] + (entryFace.p2[1] - entryFace.p1[1]) * 0.54
+        ];
+
+        const nIn = [-entryFace.normal[0], -entryFace.normal[1]];
+        const nInAngle = Math.atan2(nIn[1], nIn[0]);
+        const thetaI = (incidenceDeg * Math.PI) / 180.0;
+
+        const inAngle = nInAngle - thetaI;
+        const inDir = [Math.cos(inAngle), Math.sin(inAngle)];
+
+        const nOutAngle = Math.atan2(entryFace.normal[1], entryFace.normal[0]);
+        const reflAngle = nOutAngle + thetaI;
+        const reflDir = [Math.cos(reflAngle), Math.sin(reflAngle)];
+
+        const nMid = refractiveIndex(materialKey, 587.56, model, dispersionScale);
+        const entryReflectance = fresnelR(Math.cos(thetaI), 1.0, nMid);
+
+        const bands = [];
+        let tirCount = 0;
+        let maxTirLambda = 0;
+        const directBands = [];
+        let nMin = Infinity;
+        let nMax = -Infinity;
+
+        for (let i = 0; i < NUM_BANDS; i++) {
+          const lambdaNm = LAMBDA_MIN_NM + i * LAMBDA_STEP_NM;
+          const n = refractiveIndex(materialKey, lambdaNm, model, dispersionScale);
+          if (n < nMin) nMin = n;
+          if (n > nMax) nMax = n;
+          const band = traceSingleBand(lambdaNm, prism, screen, entryPt, inDir, n, 4);
+          bands.push(band);
+          if (band.hadTIR) {
+            tirCount++;
+            if (lambdaNm > maxTirLambda) maxTirLambda = lambdaNm;
+          }
+          if (band.isDirectExit) {
+            directBands.push(band);
+          }
+        }
+
+        let spreadDeg = 0;
+        if (directBands.length >= 2) {
+          spreadDeg = Math.abs(directBands[directBands.length - 1].exitAngle - directBands[0].exitAngle) * (180 / Math.PI);
+        }
+
+        const mat = MATERIALS[materialKey] || MATERIALS.nsf11;
+        return {
+          prism,
+          screen,
+          material: mat,
+          entryPt,
+          inDir,
+          inAngle,
+          reflDir,
+          reflAngle,
+          entryReflectance,
+          bands,
+          directBands,
+          tirCount,
+          maxTirLambda,
+          spreadDeg,
+          nMin,
+          nMax,
+          numBands: NUM_BANDS
+        };
+      }
+
+      return { MATERIALS, NUM_BANDS, refractiveIndex, wavelengthToLinearRGB, traceSpectrum };
+    })();
+
+
+    // =========================================================================
+    // MODULE 2: PhotonicsRender (THREE.JS + SOLID GLASS + ACCENT RIM + SCREEN)
+    // =========================================================================
+    const PhotonicsRender = (() => {
+      const PRISM_SIDE = 3.2;
+      const PRISM_HEIGHT = 2.6;
+      const BEAM_Y = 1.32;
+      const SCREEN_HEIGHT = 2.75;
+      const FALLBACK_FAN_LEN = 9.8;
+
+      let container, scene, camera, renderer, controls, xrRig;
+      let prismMesh, prismMat, emitterGroup;
+      let incidentBeam, reflectedBeam, entryGlow;
+      let exitVolumeMesh, exitVolumeMat;
+      let internalVolumeMesh, internalVolumeMat;
+      let spillMesh, spillMat;
+      let tirGroup, rayLinesGroup;
+      let dustPoints, dustMat;
+
+      // Background Accent / Rim Separation Lights
+      let backdropMat, rimSpotLight, rimDirLight;
+
+      // Back Projection Screen
+      let screenGroup, screenFaceMesh, screenCanvas, screenCtx, screenTexture;
+
+      const calloutAnchors = {
+        white: new THREE.Vector3(-3.0, BEAM_Y, 0.3),
+        prism: new THREE.Vector3(0.0, 0.15, 1.45),
+        spectrum: new THREE.Vector3(3.4, BEAM_Y, 0.7),
+        screen: new THREE.Vector3(6.6, SCREEN_HEIGHT + 0.1, 1.6),
+        tir: new THREE.Vector3(0.0, BEAM_Y, 0.5),
+        hasTir: false
+      };
+
+      const DEFAULT_CAM_POS = new THREE.Vector3(-2.6, 5.4, 11.4);
+      const DEFAULT_TARGET  = new THREE.Vector3(1.9, 1.15, 0.45);
+
+      // High-contrast procedural studio PMREM environment map for crisp glass reflections
+      function createDarkroomStudioEnv(glRenderer) {
+        const pmrem = new THREE.PMREMGenerator(glRenderer);
+        pmrem.compileEquirectangularShader();
+
+        const envScene = new THREE.Scene();
+        envScene.background = new THREE.Color(0x020408);
+
+        const addStrip = (w, h, color, pos) => {
+          const m = new THREE.Mesh(
+            new THREE.PlaneGeometry(w, h),
+            new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide })
+          );
+          m.position.set(pos[0], pos[1], pos[2]);
+          m.lookAt(0, 0, 0);
+          envScene.add(m);
+        };
+
+        addStrip(16, 2.0, 0xffffff, [0, 11, -1]);
+        addStrip(1.6, 10.0, 0xffffff, [-11, 4.5, -5]);
+        addStrip(1.6, 8.5, 0xbae6fd, [11, 3.5, 6]);
+        addStrip(10, 1.4, 0xe2e8f0, [0, 6, 11]);
+
+        const rt = pmrem.fromScene(envScene, 0.025);
+        pmrem.dispose();
+        return rt.texture;
+      }
+
+      // Curved Darkroom Cyclorama Backdrop with radial slate-blue/indigo halo for figure-ground separation
+      function createBackgroundCyclorama() {
+        const geo = new THREE.CylinderGeometry(16, 16, 14, 48, 1, true, Math.PI * 0.65, Math.PI * 0.75);
+        backdropMat = new THREE.ShaderMaterial({
+          side: THREE.BackSide,
+          depthWrite: false,
+          uniforms: {
+            uAccent: { value: 0.60 }
+          },
+          vertexShader: `
+            varying vec2 vUv;
+            void main() {
+              vUv = uv;
+              gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            }
+          `,
+          fragmentShader: `
+            uniform float uAccent;
+            varying vec2 vUv;
+            void main() {
+              // Radial studio halo centered behind the prism & projection screen
+              vec2 center = vec2(0.52, 0.28);
+              vec2 d = (vUv - center) * vec2(1.35, 1.85);
+              float dist = length(d);
+              // Strict ascending smoothstep: 1.0 - smoothstep(0.05, 0.85, dist)
+              float halo = 1.0 - smoothstep(0.05, 0.85, dist);
+              float core = 1.0 - smoothstep(0.0, 0.42, dist);
+              vec3 baseCol = vec3(0.012, 0.018, 0.032);
+              vec3 accentCol = vec3(0.08, 0.14, 0.26) * halo + vec3(0.10, 0.18, 0.34) * core * 0.65;
+              gl_FragColor = vec4(baseCol + accentCol * uAccent, 1.0);
+            }
+          `
+        });
+        const mesh = new THREE.Mesh(geo, backdropMat);
+        mesh.position.set(1.5, 5.5, -1.5);
+        return mesh;
+      }
+
+      // Matte-Charcoal Optical Bench with engraved goniometer ticks & millimeter grid
+      function createDarkBenchTexture(maxAniso) {
+        const size = 2048;
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#06090f';
+        ctx.fillRect(0, 0, size, size);
+
+        const grad = ctx.createRadialGradient(size / 2, size / 2, 100, size / 2, size / 2, size * 0.55);
+        grad.addColorStop(0, 'rgba(22, 34, 52, 0.28)');
+        grad.addColorStop(1, 'rgba(3, 5, 10, 0.88)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, size, size);
+
+        ctx.strokeStyle = 'rgba(130, 160, 198, 0.065)';
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= size; i += 64) {
+          ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, size); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(size, i); ctx.stroke();
+        }
+
+        const cx = size / 2;
+        const cy = size / 2;
+        ctx.strokeStyle = 'rgba(155, 185, 220, 0.14)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 340, 0, Math.PI * 2);
+        ctx.stroke();
+
+        for (let deg = 0; deg < 360; deg += 5) {
+          const rad = (deg * Math.PI) / 180;
+          const isMajor = deg % 30 === 0;
+          const rIn = isMajor ? 320 : 331;
+          const rOut = 344;
+          ctx.strokeStyle = isMajor ? 'rgba(190, 215, 245, 0.22)' : 'rgba(130, 160, 198, 0.10)';
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(rad) * rIn, cy + Math.sin(rad) * rIn);
+          ctx.lineTo(cx + Math.cos(rad) * rOut, cy + Math.sin(rad) * rOut);
+          ctx.stroke();
+        }
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.anisotropy = maxAniso;
+        return tex;
+      }
+
+      // Luminous Volumetric Gaussian Tube (STRICT GLSL: edge0 < edge1)
+      function createGaussianBeamTube(colorHex, baseOpacity) {
+        const geo = new THREE.CylinderGeometry(0.18, 0.18, 1.0, 20, 1, true);
+        geo.rotateZ(-Math.PI / 2);
+
+        const mat = new THREE.ShaderMaterial({
+          transparent: true,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+          uniforms: {
+            uColor: { value: new THREE.Color(colorHex) },
+            uOpacity: { value: baseOpacity },
+            uSoftness: { value: 0.35 }
+          },
+          vertexShader: `
+            varying vec3 vNormal;
+            varying vec3 vViewDir;
+            varying vec2 vUv;
+            void main() {
+              vUv = uv;
+              vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+              vNormal = normalize(normalMatrix * normal);
+              vViewDir = normalize(-mvPos.xyz);
+              gl_Position = projectionMatrix * mvPos;
+            }
+          `,
+          fragmentShader: `
+            uniform vec3 uColor;
+            uniform float uOpacity;
+            uniform float uSoftness;
+            varying vec3 vNormal;
+            varying vec3 vViewDir;
+            varying vec2 vUv;
+            void main() {
+              float ndotv = abs(dot(normalize(vNormal), normalize(vViewDir)));
+              float r = sqrt(max(0.0, 1.0 - ndotv * ndotv));
+              float w = mix(0.24, 0.58, uSoftness);
+              float core = exp(-2.0 * (r * r) / (w * w * 0.32));
+              float halo = exp(-2.0 * (r * r) / (w * w));
+              float endFade = smoothstep(0.0, 0.05, vUv.y) * (1.0 - smoothstep(0.95, 1.0, vUv.y));
+              vec3 col = uColor * (1.0 + core * 0.85);
+              gl_FragColor = vec4(col, (halo * 0.65 + core * 0.55) * endFade * uOpacity);
+            }
+          `
+        });
+
+        return new THREE.Mesh(geo, mat);
+      }
+
+      function positionTubeBetween(mesh, pStart, pEnd, radius = 1.0) {
+        const dx = pEnd[0] - pStart[0];
+        const dz = pEnd[1] - pStart[1];
+        const len = Math.hypot(dx, dz);
+        const angle = Math.atan2(dz, dx);
+        mesh.position.set((pStart[0] + pEnd[0]) * 0.5, BEAM_Y, (pStart[1] + pEnd[1]) * 0.5);
+        mesh.rotation.y = -angle;
+        mesh.scale.set(len, radius, radius);
+      }
+
+      function createGlowTexture() {
+        const c = document.createElement('canvas');
+        c.width = 128; c.height = 128;
+        const ctx = c.getContext('2d');
+        const g = ctx.createRadialGradient(64, 64, 2, 64, 64, 62);
+        g.addColorStop(0, 'rgba(255,255,255,1)');
+        g.addColorStop(0.28, 'rgba(220,240,255,0.68)');
+        g.addColorStop(1, 'rgba(180,220,255,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 128, 128);
+        return new THREE.CanvasTexture(c);
+      }
+
+      // 100% Opaque Back Projection Screen Assembly
+      function buildProjectionScreen(screenWidth) {
+        const grp = new THREE.Group();
+
+        screenCanvas = document.createElement('canvas');
+        screenCanvas.width = 512;
+        screenCanvas.height = 192;
+        screenCtx = screenCanvas.getContext('2d');
+        screenTexture = new THREE.CanvasTexture(screenCanvas);
+        screenTexture.colorSpace = THREE.SRGBColorSpace;
+        screenTexture.minFilter = THREE.LinearFilter;
+        screenTexture.magFilter = THREE.LinearFilter;
+
+        // 100% Opaque matte dark-slate ceramic/diffuser front face
+        const faceMat = new THREE.MeshStandardMaterial({
+          color: 0x161c28,
+          roughness: 0.88,
+          metalness: 0.05,
+          transparent: false,
+          depthWrite: true,
+          emissive: new THREE.Color(0xffffff),
+          emissiveMap: screenTexture,
+          emissiveIntensity: 1.55
+        });
+        screenFaceMesh = new THREE.Mesh(new THREE.PlaneGeometry(screenWidth, SCREEN_HEIGHT), faceMat);
+        screenFaceMesh.position.set(0, BEAM_Y + 0.12, 0.075);
+        grp.add(screenFaceMesh);
+
+        // Solid anodized aluminum backing & machined frame
+        const frameMat = new THREE.MeshStandardMaterial({ color: 0x0c111a, roughness: 0.42, metalness: 0.78 });
+        const trimMat  = new THREE.MeshStandardMaterial({ color: 0x31415a, roughness: 0.30, metalness: 0.88 });
+
+        const backing = new THREE.Mesh(new THREE.BoxGeometry(screenWidth + 0.28, SCREEN_HEIGHT + 0.26, 0.14), frameMat);
+        backing.position.set(0, BEAM_Y + 0.12, 0);
+        grp.add(backing);
+
+        const topRail = new THREE.Mesh(new THREE.BoxGeometry(screenWidth + 0.32, 0.07, 0.17), trimMat);
+        topRail.position.set(0, BEAM_Y + 0.12 + SCREEN_HEIGHT / 2 + 0.13, 0.01);
+        grp.add(topRail);
+
+        const botRail = new THREE.Mesh(new THREE.BoxGeometry(screenWidth + 0.32, 0.07, 0.17), trimMat);
+        botRail.position.set(0, BEAM_Y + 0.12 - SCREEN_HEIGHT / 2 - 0.13, 0.01);
+        grp.add(botRail);
+
+        // Dual vertical steel optical posts & heavy rail clamps
+        const postGeo = new THREE.CylinderGeometry(0.085, 0.085, 1.05, 20);
+        const clampGeo = new THREE.BoxGeometry(0.54, 0.16, 0.62);
+        const collarGeo = new THREE.CylinderGeometry(0.14, 0.14, 0.18, 20);
+        [-screenWidth * 0.36, screenWidth * 0.36].forEach((px) => {
+          const post = new THREE.Mesh(postGeo, trimMat);
+          post.position.set(px, 0.52, -0.02);
+          grp.add(post);
+
+          const collar = new THREE.Mesh(collarGeo, trimMat);
+          collar.position.set(px, 0.22, -0.02);
+          grp.add(collar);
+
+          const clamp = new THREE.Mesh(clampGeo, frameMat);
+          clamp.position.set(px, 0.08, -0.02);
+          grp.add(clamp);
+        });
+
+        // Soft colored light reflection cast onto bench right in front of screen base
+        const baseGlowGeo = new THREE.PlaneGeometry(screenWidth, 1.35);
+        baseGlowGeo.rotateX(-Math.PI / 2);
+        const baseGlowMesh = new THREE.Mesh(
+          baseGlowGeo,
+          new THREE.MeshBasicMaterial({
+            map: screenTexture,
+            transparent: true,
+            opacity: 0.36,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+          })
+        );
+        baseGlowMesh.position.set(0, 0.03, 0.72);
+        grp.add(baseGlowMesh);
+
+        return grp;
+      }
+
+      // Project all 149 rays onto the opaque back screen using the Gaussian beam profile
+      function updateProjectionScreenTexture(trace, visualState) {
+        const W = screenCanvas.width;
+        const H = screenCanvas.height;
+        const screenW = trace.screen.width;
+        const screenH = SCREEN_HEIGHT;
+
+        const bufR = new Float32Array(W * H);
+        const bufG = new Float32Array(W * H);
+        const bufB = new Float32Array(W * H);
+
+        const w0 = 0.085;
+        const tanThetaD = (visualState.beamSpread / 100.0) * 1.15;
+        const softnessScale = 0.72 + (visualState.softness / 100.0) * 1.15;
+        const beamCenterV = 0.5 + (0.12 / screenH);
+
+        for (let bIdx = 0; bIdx < trace.bands.length; bIdx++) {
+          const b = trace.bands[bIdx];
+          if (!b.screenHit || !b.isDirectExit) continue;
+
+          const { u, s, cosInc } = b.screenHit;
+          if (u < 0 || u > 1) continue;
+
+          const wS = Math.sqrt(w0 * w0 + s * s * tanThetaD * tanThetaD) * softnessScale;
+          const inv2W2 = 2.0 / (wS * wS + 1e-5);
+          const spreadAtten = Math.min(1.0, (w0 / Math.max(w0, wS)) * 1.85);
+          const beerLambert = Math.exp(-0.075 * s);
+          const amp = b.transmittance * cosInc * spreadAtten * beerLambert * 0.24;
+
+          const cx = (1.0 - u) * W;
+          const cy = beamCenterV * H;
+          const rxPx = Math.ceil((wS * 2.8 / screenW) * W) + 2;
+          const ryPx = Math.ceil((wS * 2.8 / screenH) * H) + 2;
+
+          const x0 = Math.max(0, Math.floor(cx - rxPx));
+          const x1 = Math.min(W - 1, Math.ceil(cx + rxPx));
+          const y0 = Math.max(0, Math.floor(cy - ryPx));
+          const y1 = Math.min(H - 1, Math.ceil(cy + ryPx));
+
+          const rCol = b.rgb[0] * amp;
+          const gCol = b.rgb[1] * amp;
+          const bCol = b.rgb[2] * amp;
+
+          for (let py = y0; py <= y1; py++) {
+            const dyWorld = ((py - cy) / H) * screenH;
+            const dy2 = dyWorld * dyWorld;
+            const rowOff = py * W;
+            for (let px = x0; px <= x1; px++) {
+              const dxWorld = ((px - cx) / W) * screenW;
+              const r2 = dxWorld * dxWorld + dy2;
+              const gVal = Math.exp(-r2 * inv2W2);
+              const idx = rowOff + px;
+              bufR[idx] += rCol * gVal;
+              bufG[idx] += gCol * gVal;
+              bufB[idx] += bCol * gVal;
+            }
+          }
+        }
+
+        const imgData = screenCtx.createImageData(W, H);
+        const data = imgData.data;
+
+        for (let i = 0; i < W * H; i++) {
+          const lr = bufR[i] * 1.45;
+          const lg = bufG[i] * 1.45;
+          const lb = bufB[i] * 1.45;
+
+          const tr = lr / (1.0 + lr * 0.45);
+          const tg = lg / (1.0 + lg * 0.45);
+          const tb = lb / (1.0 + lb * 0.45);
+
+          const p = i * 4;
+          data[p + 0] = Math.min(255, Math.round(Math.pow(Math.min(1, tr), 1 / 2.2) * 255));
+          data[p + 1] = Math.min(255, Math.round(Math.pow(Math.min(1, tg), 1 / 2.2) * 255));
+          data[p + 2] = Math.min(255, Math.round(Math.pow(Math.min(1, tb), 1 / 2.2) * 255));
+          data[p + 3] = 255;
+        }
+        screenCtx.putImageData(imgData, 0, 0);
+
+        // Subtle etched calibration ticks along top & bottom borders
+        screenCtx.strokeStyle = 'rgba(180, 205, 235, 0.22)';
+        screenCtx.lineWidth = 1;
+        for (let i = 1; i < 40; i++) {
+          const x = (i / 40) * W;
+          const hTick = (i % 5 === 0) ? 10 : 5;
+          screenCtx.beginPath();
+          screenCtx.moveTo(x, 0); screenCtx.lineTo(x, hTick);
+          screenCtx.moveTo(x, H); screenCtx.lineTo(x, H - hTick);
+          screenCtx.stroke();
+        }
+        screenTexture.needsUpdate = true;
+      }
+
+      // True 3D Closed Volumetric Spectral Envelope built from all 149 nonlinear trajectories
+      function buildVolumetricEnvelopeGeometry(directBands, beamSpreadPct) {
+        const geo = new THREE.BufferGeometry();
+        if (directBands.length < 2) {
+          geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(0), 3));
+          return geo;
+        }
+
+        const N = directBands.length;
+        const S_STEPS = 14;
+        const w0 = 0.085;
+        const tanThetaD = (beamSpreadPct / 100.0) * 1.15;
+
+        const positions = [], colors = [], uvs = [], indices = [];
+        const pushVert = (x, y, z, rgb, sNorm, rNorm) => {
+          positions.push(x, y, z);
+          colors.push(rgb[0], rgb[1], rgb[2]);
+          uvs.push(sNorm, rNorm);
+        };
+
+        const shells = [
+          { ySign:  1.0, rVal: 0.72 },
+          { ySign:  0.0, rVal: 0.00 },
+          { ySign: -1.0, rVal: 0.72 }
+        ];
+
+        for (let sh = 0; sh < shells.length; sh++) {
+          const baseVertex = positions.length / 3;
+          const { ySign, rVal } = shells[sh];
+          for (let j = 0; j < S_STEPS; j++) {
+            const sNorm = j / (S_STEPS - 1);
+            for (let i = 0; i < N; i++) {
+              const b = directBands[i];
+              const maxDist = b.screenHit ? Math.max(0.1, b.screenHit.s - 0.03) : FALLBACK_FAN_LEN;
+              const s = sNorm * maxDist;
+              const wS = Math.sqrt(w0 * w0 + s * s * tanThetaD * tanThetaD);
+              const y = BEAM_Y + ySign * wS;
+              const x = b.exitPt[0] + b.exitDir[0] * s;
+              const z = b.exitPt[1] + b.exitDir[1] * s;
+              const edgeU = i / (N - 1);
+              const edgeR = Math.max(rVal, Math.abs(edgeU - 0.5) * 2.0 > 0.92 ? 0.85 : 0.0);
+              pushVert(x, y, z, b.rgb, s / FALLBACK_FAN_LEN, edgeR);
+            }
+          }
+          for (let j = 0; j < S_STEPS - 1; j++) {
+            for (let i = 0; i < N - 1; i++) {
+              const a = baseVertex + j * N + i;
+              const b = baseVertex + j * N + (i + 1);
+              const c = baseVertex + (j + 1) * N + i;
+              const d = baseVertex + (j + 1) * N + (i + 1);
+              indices.push(a, b, c, b, d, c);
+            }
+          }
+        }
+
+        for (const bi of [0, N - 1]) {
+          const baseVertex = positions.length / 3;
+          const b = directBands[bi];
+          const maxDist = b.screenHit ? Math.max(0.1, b.screenHit.s - 0.03) : FALLBACK_FAN_LEN;
+          for (let j = 0; j < S_STEPS; j++) {
+            const sNorm = j / (S_STEPS - 1);
+            const s = sNorm * maxDist;
+            const wS = Math.sqrt(w0 * w0 + s * s * tanThetaD * tanThetaD);
+            const x = b.exitPt[0] + b.exitDir[0] * s;
+            const z = b.exitPt[1] + b.exitDir[1] * s;
+            pushVert(x, BEAM_Y + wS, z, b.rgb, s / FALLBACK_FAN_LEN, 0.85);
+            pushVert(x, BEAM_Y - wS, z, b.rgb, s / FALLBACK_FAN_LEN, 0.85);
+          }
+          for (let j = 0; j < S_STEPS - 1; j++) {
+            const a = baseVertex + j * 2;
+            const c = baseVertex + (j + 1) * 2;
+            indices.push(a, a + 1, c, a + 1, c + 1, c);
+          }
+        }
+
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+        geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+        geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+        geo.setIndex(indices);
+        return geo;
+      }
+
+      function buildInternalGeometry(bands) {
+        const geo = new THREE.BufferGeometry();
+        const valid = bands.filter(b => b.internalSegments.length > 0);
+        if (valid.length < 2) {
+          geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(0), 3));
+          return geo;
+        }
+        const N = valid.length;
+        const positions = [], colors = [], uvs = [], indices = [];
+        for (const dy of [-0.06, 0.0, 0.06]) {
+          const base = positions.length / 3;
+          for (let i = 0; i < N; i++) {
+            const b = valid[i];
+            const seg = b.internalSegments[0];
+            positions.push(seg.from[0], BEAM_Y + dy, seg.from[1]);
+            colors.push(1.0, 0.99, 0.97);
+            uvs.push(0.0, i / (N - 1));
+            positions.push(seg.to[0], BEAM_Y + dy, seg.to[1]);
+            colors.push(b.rgb[0], b.rgb[1], b.rgb[2]);
+            uvs.push(1.0, i / (N - 1));
+          }
+          for (let i = 0; i < N - 1; i++) {
+            const a = base + i * 2;
+            const b = base + (i + 1) * 2;
+            indices.push(a, a + 1, b, a + 1, b + 1, b);
+          }
+        }
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+        geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+        geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+        geo.setIndex(indices);
+        return geo;
+      }
+
+      function buildSpillGeometry(directBands) {
+        const geo = new THREE.BufferGeometry();
+        if (directBands.length < 2) {
+          geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(0), 3));
+          return geo;
+        }
+        const N = directBands.length;
+        const positions = [], colors = [], uvs = [], indices = [];
+        for (let i = 0; i < N; i++) {
+          const b = directBands[i];
+          const u = i / (N - 1);
+          const maxDist = b.screenHit ? Math.max(0.1, b.screenHit.s - 0.05) : FALLBACK_FAN_LEN * 0.9;
+          positions.push(b.exitPt[0], 0.025, b.exitPt[1]);
+          colors.push(b.rgb[0], b.rgb[1], b.rgb[2]);
+          uvs.push(0.0, u);
+          positions.push(b.exitPt[0] + b.exitDir[0] * maxDist, 0.025, b.exitPt[1] + b.exitDir[1] * maxDist);
+          colors.push(b.rgb[0], b.rgb[1], b.rgb[2]);
+          uvs.push(1.0, u);
+        }
+        for (let i = 0; i < N - 1; i++) {
+          const a = i * 2, b = (i + 1) * 2;
+          indices.push(a, a + 1, b, a + 1, b + 1, b);
+        }
+        geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+        geo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+        geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+        geo.setIndex(indices);
+        return geo;
+      }
+
+      function init(mountEl) {
+        container = mountEl;
+        const initW = Math.max(container.clientWidth, 640);
+        const initH = Math.max(container.clientHeight, 420);
+
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x03050a);
+        scene.fog = new THREE.FogExp2(0x03050a, 0.024);
+
+        camera = new THREE.PerspectiveCamera(36, initW / initH, 0.05, 100);
+        camera.position.copy(DEFAULT_CAM_POS);
+
+        renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(initW, initH, false);
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.25;
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        container.insertBefore(renderer.domElement, container.firstChild);
+
+        controls = new OrbitControls(camera, renderer.domElement);
+        controls.target.copy(DEFAULT_TARGET);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.06;
+        controls.minDistance = 4.2;
+        controls.maxDistance = 20.0;
+        controls.maxPolarAngle = Math.PI / 2 - 0.05;
+        controls.minPolarAngle = 0.12;
+        controls.update();
+
+        scene.environment = createDarkroomStudioEnv(renderer);
+
+        // Darkroom Base + Dedicated Background Accent / Rim Lighting
+        scene.add(new THREE.AmbientLight(0x647a96, 0.18));
+
+        const keyLight = new THREE.DirectionalLight(0xdbeafe, 0.48);
+        keyLight.position.set(-5, 9, 6);
+        scene.add(keyLight);
+
+        // Rim DirectionalLight from behind & slightly above for figure-ground separation
+        rimDirLight = new THREE.DirectionalLight(0x7dd3fc, 1.35);
+        rimDirLight.position.set(2.5, 6.5, -8.5);
+        scene.add(rimDirLight);
+
+        // Focused Rim SpotLight behind the prism & bench
+        rimSpotLight = new THREE.SpotLight(0x93c5fd, 14.0, 28, Math.PI / 3.2, 0.65, 1.2);
+        rimSpotLight.position.set(1.2, 5.2, -7.2);
+        rimSpotLight.target.position.set(1.0, 1.2, 0.2);
+        scene.add(rimSpotLight);
+        scene.add(rimSpotLight.target);
+
+        xrRig = new THREE.Group();
+        scene.add(xrRig);
+
+        // Curved Darkroom Cyclorama Backdrop (for soft indigo/slate separation halo)
+        xrRig.add(createBackgroundCyclorama());
+
+        // Matte-Charcoal Optical Bench
+        const bench = new THREE.Mesh(
+          new THREE.PlaneGeometry(38, 38),
+          new THREE.MeshStandardMaterial({
+            map: createDarkBenchTexture(renderer.capabilities.getMaxAnisotropy()),
+            roughness: 0.46,
+            metalness: 0.24
+          })
+        );
+        bench.rotation.x = -Math.PI / 2;
+        xrRig.add(bench);
+
+        // 60° Equilateral Prism & Matte Anodized Aluminum Mount
+        const H_TRI = (PRISM_SIDE * Math.sqrt(3)) / 2;
+        const vTop   = new THREE.Vector2(0, -(2 / 3) * H_TRI);
+        const vLeft  = new THREE.Vector2(-PRISM_SIDE / 2, (1 / 3) * H_TRI);
+        const vRight = new THREE.Vector2( PRISM_SIDE / 2, (1 / 3) * H_TRI);
+
+        const makeTriShape = (scale) => {
+          const s = new THREE.Shape();
+          s.moveTo(vTop.x * scale, vTop.y * scale);
+          s.lineTo(vRight.x * scale, vRight.y * scale);
+          s.lineTo(vLeft.x * scale, vLeft.y * scale);
+          s.closePath();
+          return s;
+        };
+
+        const mountGeo = new THREE.ExtrudeGeometry(makeTriShape(1.16), {
+          depth: 0.16, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.04, bevelSegments: 3
+        });
+        mountGeo.rotateX(Math.PI / 2);
+        const mountMesh = new THREE.Mesh(
+          mountGeo,
+          new THREE.MeshStandardMaterial({ color: 0x101620, roughness: 0.38, metalness: 0.82 })
+        );
+        mountMesh.position.y = 0.19;
+        xrRig.add(mountMesh);
+
+        const screwGeo = new THREE.CylinderGeometry(0.055, 0.055, 0.04, 6);
+        const screwMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.25, metalness: 0.92 });
+        const clipGeo  = new THREE.BoxGeometry(0.24, 0.12, 0.14);
+        const clipMat  = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.86 });
+        [vTop, vLeft, vRight].forEach((v) => {
+          const screw = new THREE.Mesh(screwGeo, screwMat);
+          screw.position.set(v.x * 1.07, 0.22, v.y * 1.07);
+          xrRig.add(screw);
+
+          const clip = new THREE.Mesh(clipGeo, clipMat);
+          clip.position.set(v.x * 0.96, 0.24, v.y * 0.96);
+          clip.lookAt(0, 0.24, 0);
+          xrRig.add(clip);
+        });
+
+        // MULTI-LAYER SOLID OPTICAL GLASS PRISM (No MeshPhysicalMaterial.transmission — 100% iframe-safe!)
+        const prismGeo = new THREE.ExtrudeGeometry(makeTriShape(1.0), {
+          depth: PRISM_HEIGHT, bevelEnabled: true, bevelThickness: 0.055, bevelSize: 0.045, bevelSegments: 4
+        });
+        prismGeo.rotateX(Math.PI / 2);
+
+        // Layer 1: Solid glass core mesh
+        prismMat = new THREE.MeshPhysicalMaterial({
+          color: 0x8eb8d8,
+          transparent: true,
+          opacity: 0.34,
+          roughness: 0.04,
+          metalness: 0.08,
+          clearcoat: 1.0,
+          clearcoatRoughness: 0.03,
+          ior: 1.78,
+          reflectivity: 1.0,
+          envMapIntensity: 2.2,
+          depthWrite: true,
+          side: THREE.DoubleSide
+        });
+        prismMesh = new THREE.Mesh(prismGeo, prismMat);
+        prismMesh.position.y = PRISM_HEIGHT + 0.22;
+        prismMesh.renderOrder = 3;
+        xrRig.add(prismMesh);
+
+        // Layer 2: Custom GLSL Fresnel glass-rim shell for bright cyan-white crystal reflections
+        const fresnelShellMat = new THREE.ShaderMaterial({
+          transparent: true,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+          side: THREE.FrontSide,
+          vertexShader: `
+            varying vec3 vNormal;
+            varying vec3 vViewDir;
+            void main() {
+              vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+              vNormal = normalize(normalMatrix * normal);
+              vViewDir = normalize(-mvPos.xyz);
+              gl_Position = projectionMatrix * mvPos;
+            }
+          `,
+          fragmentShader: `
+            varying vec3 vNormal;
+            varying vec3 vViewDir;
+            void main() {
+              float ndotv = clamp(abs(dot(normalize(vNormal), normalize(vViewDir))), 0.0, 1.0);
+              float fresnel = pow(1.0 - ndotv, 2.3);
+              vec3 glassTint = mix(vec3(0.45, 0.72, 0.96), vec3(0.92, 0.98, 1.0), fresnel);
+              float alpha = 0.08 + fresnel * 0.42;
+              gl_FragColor = vec4(glassTint, alpha);
+            }
+          `
+        });
+        const prismShell = new THREE.Mesh(prismGeo, fresnelShellMat);
+        prismShell.position.copy(prismMesh.position);
+        prismShell.scale.setScalar(1.003);
+        prismShell.renderOrder = 5;
+        xrRig.add(prismShell);
+
+        // Layer 3: Crisp beveled edge highlights
+        const prismEdges = new THREE.LineSegments(
+          new THREE.EdgesGeometry(prismGeo, 26),
+          new THREE.LineBasicMaterial({ color: 0xe2f0ff, transparent: true, opacity: 0.55 })
+        );
+        prismEdges.position.copy(prismMesh.position);
+        prismEdges.renderOrder = 6;
+        xrRig.add(prismEdges);
+
+        // Brass-ringed Collimator Emitter Tube
+        emitterGroup = new THREE.Group();
+        const barrelMat = new THREE.MeshStandardMaterial({ color: 0x0e141e, roughness: 0.36, metalness: 0.85 });
+        const brassMat  = new THREE.MeshStandardMaterial({ color: 0xc9a563, roughness: 0.28, metalness: 0.88 });
+
+        const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.25, 1.45, 24), barrelMat);
+        barrel.rotation.z = -Math.PI / 2;
+        barrel.position.x = -0.72;
+        emitterGroup.add(barrel);
+
+        const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.265, 0.265, 0.14, 24), brassMat);
+        collar.rotation.z = -Math.PI / 2;
+        collar.position.x = -0.05;
+        emitterGroup.add(collar);
+
+        const aperture = new THREE.Mesh(
+          new THREE.CircleGeometry(0.15, 24),
+          new THREE.MeshBasicMaterial({ color: 0xffffff })
+        );
+        aperture.rotation.y = Math.PI / 2;
+        aperture.position.x = 0.035;
+        emitterGroup.add(aperture);
+
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, BEAM_Y, 16), barrelMat);
+        post.position.set(-0.88, -BEAM_Y / 2, 0);
+        emitterGroup.add(post);
+
+        const foot = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.14, 0.54), barrelMat);
+        foot.position.set(-0.88, -BEAM_Y + 0.07, 0);
+        emitterGroup.add(foot);
+        xrRig.add(emitterGroup);
+
+        // Back Projection Screen
+        screenGroup = buildProjectionScreen(9.2);
+        xrRig.add(screenGroup);
+
+        // Incident & Fresnel Reflected Gaussian Tubes
+        incidentBeam  = createGaussianBeamTube(0xffffff, 1.0);
+        reflectedBeam = createGaussianBeamTube(0xe2f1ff, 0.34);
+        xrRig.add(incidentBeam);
+        xrRig.add(reflectedBeam);
+
+        entryGlow = new THREE.Sprite(
+          new THREE.SpriteMaterial({
+            map: createGlowTexture(),
+            transparent: true,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+            opacity: 0.95
+          })
+        );
+        entryGlow.scale.set(0.95, 0.95, 1);
+        xrRig.add(entryGlow);
+
+        // Internal Refracted Volume (STRICT GLSL)
+        internalVolumeMat = new THREE.ShaderMaterial({
+          transparent: true,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+          vertexColors: true,
+          vertexShader: `
+            varying vec3 vColor;
+            varying vec2 vUv;
+            void main() {
+              vColor = color;
+              vUv = uv;
+              gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            }
+          `,
+          fragmentShader: `
+            varying vec3 vColor;
+            varying vec2 vUv;
+            void main() {
+              float edge = smoothstep(0.0, 0.14, vUv.y) * (1.0 - smoothstep(0.86, 1.0, vUv.y));
+              gl_FragColor = vec4(vColor * 1.75, edge * 0.78);
+            }
+          `
+        });
+        internalVolumeMesh = new THREE.Mesh(new THREE.BufferGeometry(), internalVolumeMat);
+        internalVolumeMesh.renderOrder = 4;
+        xrRig.add(internalVolumeMesh);
+
+        // Exiting 3D Volumetric Gaussian Spectral Envelope (STRICT GLSL)
+        exitVolumeMat = new THREE.ShaderMaterial({
+          transparent: true,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+          vertexColors: true,
+          uniforms: {
+            uSpreadTan: { value: 0.046 },
+            uSoftness:  { value: 0.35 }
+          },
+          vertexShader: `
+            varying vec3 vColor;
+            varying vec2 vUv;
+            void main() {
+              vColor = color;
+              vUv = uv;
+              gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            }
+          `,
+          fragmentShader: `
+            uniform float uSpreadTan;
+            uniform float uSoftness;
+            varying vec3 vColor;
+            varying vec2 vUv;
+            void main() {
+              float s = vUv.x * 9.8;
+              float rNorm = vUv.y;
+              float w0 = 0.085;
+              float wS = sqrt(w0 * w0 + s * s * uSpreadTan * uSpreadTan);
+              float r = rNorm * wS;
+
+              float widthScale = mix(0.62, 1.35, uSoftness);
+              float effW = wS * widthScale;
+              float gauss = exp(-2.0 * (r * r) / (effW * effW + 1e-5));
+              float spreadAtten = clamp((w0 / wS) * 1.35, 0.42, 1.0);
+              float beerLambert = exp(-0.085 * s);
+
+              float alpha = gauss * spreadAtten * beerLambert * mix(0.56, 0.88, uSoftness);
+              gl_FragColor = vec4(vColor * 1.95, alpha);
+            }
+          `
+        });
+        exitVolumeMesh = new THREE.Mesh(new THREE.BufferGeometry(), exitVolumeMat);
+        exitVolumeMesh.renderOrder = 5;
+        xrRig.add(exitVolumeMesh);
+
+        // Bench Light Spill (STRICT GLSL)
+        spillMat = new THREE.ShaderMaterial({
+          transparent: true,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+          vertexColors: true,
+          vertexShader: `
+            varying vec3 vColor;
+            varying vec2 vUv;
+            void main() {
+              vColor = color;
+              vUv = uv;
+              gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            }
+          `,
+          fragmentShader: `
+            varying vec3 vColor;
+            varying vec2 vUv;
+            void main() {
+              float distFade = smoothstep(0.0, 0.12, vUv.x) * (1.0 - smoothstep(0.35, 1.0, vUv.x));
+              float edgeSoft = smoothstep(0.0, 0.18, vUv.y) * (1.0 - smoothstep(0.82, 1.0, vUv.y));
+              gl_FragColor = vec4(vColor * 1.35, distFade * edgeSoft * 0.32);
+            }
+          `
+        });
+        spillMesh = new THREE.Mesh(new THREE.BufferGeometry(), spillMat);
+        xrRig.add(spillMesh);
+
+        tirGroup = new THREE.Group();
+        rayLinesGroup = new THREE.Group();
+        xrRig.add(tirGroup);
+        xrRig.add(rayLinesGroup);
+
+        // Darkroom Atmospheric Dust Motes (STRICT GLSL: edge0 < edge1)
+        const MAX_DUST = 500;
+        const dustPos = new Float32Array(MAX_DUST * 3);
+        const dustSeed = new Float32Array(MAX_DUST);
+        const dustIndex = new Float32Array(MAX_DUST);
+        for (let i = 0; i < MAX_DUST; i++) {
+          dustPos[i * 3 + 0] = (Math.random() - 0.30) * 14.5;
+          dustPos[i * 3 + 1] = 0.25 + Math.random() * 3.0;
+          dustPos[i * 3 + 2] = (Math.random() - 0.5) * 8.5;
+          dustSeed[i] = Math.random() * Math.PI * 2;
+          dustIndex[i] = i / MAX_DUST;
+        }
+        const dustGeo = new THREE.BufferGeometry();
+        dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+        dustGeo.setAttribute('aSeed', new THREE.BufferAttribute(dustSeed, 1));
+        dustGeo.setAttribute('aFrac', new THREE.BufferAttribute(dustIndex, 1));
+
+        dustMat = new THREE.ShaderMaterial({
+          transparent: true,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+          uniforms: {
+            uTime: { value: 0 },
+            uDensity: { value: 0.5 },
+            uExitOrigin: { value: new THREE.Vector2(0.8, 0.0) },
+            uAngleMin: { value: 0.2 },
+            uAngleMax: { value: 0.5 },
+            uMaxDist: { value: 6.8 }
+          },
+          vertexShader: `
+            attribute float aSeed;
+            attribute float aFrac;
+            uniform float uTime;
+            uniform float uDensity;
+            uniform vec2 uExitOrigin;
+            uniform float uAngleMin;
+            uniform float uAngleMax;
+            uniform float uMaxDist;
+            varying vec3 vColor;
+            varying float vAlpha;
+
+            vec3 approxSpec(float t) {
+              vec3 c = clamp(abs(mod(t * 5.2 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0);
+              return mix(vec3(0.35, 0.15, 0.95), c, 0.85);
+            }
+
+            void main() {
+              if (aFrac > uDensity) {
+                vAlpha = 0.0;
+                gl_PointSize = 0.0;
+                gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+                return;
+              }
+              vec3 p = position;
+              p.y += sin(uTime * 0.35 + aSeed) * 0.11;
+              p.x += cos(uTime * 0.22 + aSeed * 1.6) * 0.13;
+
+              float yDist = abs(p.y - ${BEAM_Y.toFixed(2)});
+              vec2 rel = vec2(p.x - uExitOrigin.x, p.z - uExitOrigin.y);
+              float dist = length(rel);
+              float ang = atan(rel.y, rel.x);
+
+              float beforeScreen = 1.0 - smoothstep(uMaxDist - 0.5, uMaxDist, dist);
+              float inFan = step(0.0, rel.x) * beforeScreen
+                * smoothstep(uAngleMin - 0.10, uAngleMin + 0.02, ang)
+                * (1.0 - smoothstep(uAngleMax - 0.02, uAngleMax + 0.10, ang));
+
+              float fanGlow = inFan * exp(-yDist * 2.4) * exp(-dist * 0.12);
+              float t = clamp((ang - uAngleMin) / max(0.001, uAngleMax - uAngleMin), 0.0, 1.0);
+              vColor = mix(vec3(0.55, 0.65, 0.82), approxSpec(1.0 - t) * 1.6, fanGlow);
+              vAlpha = (0.04 + fanGlow * 0.82) * smoothstep(0.0, 0.15, uDensity);
+
+              vec4 mvPos = modelViewMatrix * vec4(p, 1.0);
+              gl_PointSize = (12.0 + fanGlow * 15.0) / max(0.5, -mvPos.z);
+              gl_Position = projectionMatrix * mvPos;
+            }
+          `,
+          fragmentShader: `
+            varying vec3 vColor;
+            varying float vAlpha;
+            void main() {
+              if (vAlpha <= 0.001) discard;
+              float d = length(gl_PointCoord - vec2(0.5));
+              if (d > 0.5) discard;
+              float soft = 1.0 - smoothstep(0.05, 0.5, d);
+              gl_FragColor = vec4(vColor, soft * vAlpha);
+            }
+          `
+        });
+        dustPoints = new THREE.Points(dustGeo, dustMat);
+        xrRig.add(dustPoints);
+
+        return { scene, camera, renderer, controls, xrRig };
+      }
+
+      function clearGroup(grp) {
+        while (grp.children.length > 0) {
+          const ch = grp.children.pop();
+          if (ch.geometry) ch.geometry.dispose();
+          if (ch.material) ch.material.dispose();
+        }
+      }
+
+      function updateFromTrace(trace, visualState) {
+        prismMat.ior = trace.material.nd;
+
+        // Update Background Accent / Rim Light separation intensity
+        const accentNorm = visualState.accent / 100.0;
+        if (backdropMat) backdropMat.uniforms.uAccent.value = accentNorm;
+        if (rimDirLight) rimDirLight.intensity = 0.25 + accentNorm * 1.85;
+        if (rimSpotLight) rimSpotLight.intensity = 2.0 + accentNorm * 22.0;
+
+        // Position Back Projection Screen
+        screenGroup.position.set(trace.screen.center[0], 0, trace.screen.center[1]);
+        screenGroup.rotation.y = Math.atan2(trace.screen.normal[0], trace.screen.normal[1]);
+        updateProjectionScreenTexture(trace, visualState);
+
+        // Position Collimator Emitter
+        const emitterPt = [
+          trace.entryPt[0] - trace.inDir[0] * 4.1,
+          trace.entryPt[1] - trace.inDir[1] * 4.1
+        ];
+        emitterGroup.position.set(emitterPt[0], BEAM_Y, emitterPt[1]);
+        emitterGroup.rotation.y = -trace.inAngle;
+
+        positionTubeBetween(incidentBeam, emitterPt, trace.entryPt, 1.05);
+        incidentBeam.material.uniforms.uSoftness.value = visualState.softness / 100.0;
+
+        const reflEnd = [
+          trace.entryPt[0] + trace.reflDir[0] * 4.5,
+          trace.entryPt[1] + trace.reflDir[1] * 4.5
+        ];
+        positionTubeBetween(reflectedBeam, trace.entryPt, reflEnd, 0.85);
+        reflectedBeam.material.uniforms.uOpacity.value = Math.min(0.85, 0.16 + trace.entryReflectance * 2.6);
+        reflectedBeam.material.uniforms.uSoftness.value = visualState.softness / 100.0;
+
+        entryGlow.position.set(trace.entryPt[0], BEAM_Y, trace.entryPt[1]);
+
+        internalVolumeMesh.geometry.dispose();
+        internalVolumeMesh.geometry = buildInternalGeometry(trace.bands);
+
+        exitVolumeMesh.geometry.dispose();
+        exitVolumeMesh.geometry = buildVolumetricEnvelopeGeometry(trace.directBands, visualState.beamSpread);
+        exitVolumeMat.uniforms.uSpreadTan.value = (visualState.beamSpread / 100.0) * 1.15;
+        exitVolumeMat.uniforms.uSoftness.value = visualState.softness / 100.0;
+
+        spillMesh.geometry.dispose();
+        spillMesh.geometry = buildSpillGeometry(trace.directBands);
+
+        dustMat.uniforms.uDensity.value = visualState.dust / 100.0;
+        dustMat.uniforms.uMaxDist.value = visualState.screenDist;
+        if (trace.directBands.length >= 2) {
+          const b0 = trace.directBands[0];
+          const b1 = trace.directBands[trace.directBands.length - 1];
+          dustMat.uniforms.uExitOrigin.value.set(
+            (b0.exitPt[0] + b1.exitPt[0]) * 0.5,
+            (b0.exitPt[1] + b1.exitPt[1]) * 0.5
+          );
+          dustMat.uniforms.uAngleMin.value = Math.min(b0.exitAngle, b1.exitAngle);
+          dustMat.uniforms.uAngleMax.value = Math.max(b0.exitAngle, b1.exitAngle);
+        }
+
+        // Render TIR Reflected Rays
+        clearGroup(tirGroup);
+        const tirBands = trace.bands.filter(b => b.hadTIR);
+        calloutAnchors.hasTir = tirBands.length > 0;
+        if (tirBands.length > 0) {
+          const step = Math.max(1, Math.floor(tirBands.length / 10));
+          for (let i = 0; i < tirBands.length; i += step) {
+            const b = tirBands[i];
+            const col = new THREE.Color(b.rgb[0], b.rgb[1], b.rgb[2]);
+            for (let s = 1; s < b.internalSegments.length; s++) {
+              const seg = b.internalSegments[s];
+              const tube = createGaussianBeamTube(col, 0.72);
+              positionTubeBetween(tube, seg.from, seg.to, 0.36);
+              tirGroup.add(tube);
+            }
+            if (b.exitPt && b.exitDir) {
+              const farPt = [
+                b.exitPt[0] + b.exitDir[0] * 4.8,
+                b.exitPt[1] + b.exitDir[1] * 4.8
+              ];
+              const tube = createGaussianBeamTube(col, 0.58);
+              positionTubeBetween(tube, b.exitPt, farPt, 0.45);
+              tirGroup.add(tube);
+            }
+          }
+          const midTir = tirBands[Math.floor(tirBands.length / 2)];
+          if (midTir.internalSegments.length >= 2) {
+            const seg = midTir.internalSegments[1];
+            calloutAnchors.tir.set((seg.from[0] + seg.to[0]) * 0.5, BEAM_Y, (seg.from[1] + seg.to[1]) * 0.5);
+          }
+        }
+
+        // Central Reference Ray Paths
+        clearGroup(rayLinesGroup);
+        rayLinesGroup.visible = visualState.showRays;
+        if (visualState.showRays) {
+          for (const idx of [8, 83, 128]) {
+            const b = trace.bands[idx];
+            if (!b) continue;
+            const pts = [new THREE.Vector3(emitterPt[0], BEAM_Y, emitterPt[1])];
+            for (const seg of b.internalSegments) {
+              pts.push(new THREE.Vector3(seg.from[0], BEAM_Y, seg.from[1]));
+              pts.push(new THREE.Vector3(seg.to[0], BEAM_Y, seg.to[1]));
+            }
+            if (b.exitPt && b.exitDir) {
+              const dist = b.screenHit ? b.screenHit.s : FALLBACK_FAN_LEN * 0.9;
+              pts.push(new THREE.Vector3(
+                b.exitPt[0] + b.exitDir[0] * dist,
+                BEAM_Y,
+                b.exitPt[1] + b.exitDir[1] * dist
+              ));
+            }
+            const lineGeo = new THREE.BufferGeometry().setFromPoints(pts);
+            const lineMat = new THREE.LineBasicMaterial({
+              color: new THREE.Color(b.rgb[0], b.rgb[1], b.rgb[2]),
+              transparent: true,
+              opacity: 0.78
+            });
+            rayLinesGroup.add(new THREE.Line(lineGeo, lineMat));
+          }
+        }
+
+        calloutAnchors.white.set((emitterPt[0] + trace.entryPt[0]) * 0.5, BEAM_Y, (emitterPt[1] + trace.entryPt[1]) * 0.5);
+        calloutAnchors.screen.set(trace.screen.center[0], SCREEN_HEIGHT + 0.15, trace.screen.center[1]);
+        if (trace.directBands.length > 0) {
+          const midB = trace.directBands[Math.floor(trace.directBands.length / 2)];
+          const midDist = midB.screenHit ? midB.screenHit.s * 0.5 : 3.2;
+          calloutAnchors.spectrum.set(
+            midB.exitPt[0] + midB.exitDir[0] * midDist,
+            BEAM_Y + 0.18,
+            midB.exitPt[1] + midB.exitDir[1] * midDist
+          );
+        }
+      }
+
+      function handleResize() {
+        if (!container || !renderer || !camera) return;
+        const w = Math.max(container.clientWidth, 320);
+        const h = Math.max(container.clientHeight, 260);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h, false);
+      }
+
+      return {
+        init,
+        updateFromTrace,
+        handleResize,
+        calloutAnchors,
+        DEFAULT_CAM_POS,
+        DEFAULT_TARGET,
+        getDustMat: () => dustMat
+      };
+    })();
+
+
+    // =========================================================================
+    // MODULE 3: PhotonicsXR (META QUEST 3S / WEBXR INTEGRATION)
+    // =========================================================================
+    const PhotonicsXR = (() => {
+      let currentSession = null;
+
+      function setup(renderer, scene, xrRig, vrBtn, vrBtnText) {
+        renderer.xr.enabled = true;
+        renderer.xr.setReferenceSpaceType('local-floor');
+
+        const rayGeo = new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(0, 0, 0),
+          new THREE.Vector3(0, 0, -3.5)
+        ]);
+        const rayMat = new THREE.LineBasicMaterial({ color: 0xe8c78b, transparent: true, opacity: 0.7 });
+
+        for (let i = 0; i < 2; i++) {
+          const controller = renderer.xr.getController(i);
+          controller.add(new THREE.Line(rayGeo, rayMat));
+          scene.add(controller);
+        }
+
+        renderer.xr.addEventListener('sessionstart', () => {
+          xrRig.scale.setScalar(0.18);
+          xrRig.position.set(-0.2, 0.85, -1.1);
+          vrBtnText.textContent = 'Exit VR';
+        });
+
+        renderer.xr.addEventListener('sessionend', () => {
+          xrRig.scale.setScalar(1.0);
+          xrRig.position.set(0, 0, 0);
+          currentSession = null;
+          vrBtnText.textContent = 'Enter VR (Quest 3S)';
+        });
+
+        if ('xr' in navigator && navigator.xr) {
+          navigator.xr.isSessionSupported('immersive-vr').then((supported) => {
+            if (supported) {
+              vrBtnText.textContent = 'Enter VR (Quest 3S)';
+              vrBtn.classList.add('border-[#e8c78b]/50', 'text-[#e8c78b]');
+              vrBtn.addEventListener('click', async () => {
+                if (!currentSession) {
+                  try {
+                    const session = await navigator.xr.requestSession('immersive-vr', {
+                      optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking']
+                    });
+                    currentSession = session;
+                    await renderer.xr.setSession(session);
+                  } catch (err) {
+                    vrBtnText.textContent = 'VR Session Unavailable';
+                  }
+                } else {
+                  await currentSession.end();
+                }
+              });
+            }
+          }).catch(() => {});
+        }
+      }
+
+      return { setup };
+    })();
+
+
+    // =========================================================================
+    // MODULE 4: HiveAcademyUI (CONTROLS, TELEMETRY, RESIZEOBSERVER & BOOT)
+    // =========================================================================
+    const state = {
+      materialKey: 'nsf11',
+      model: 'sellmeier',
+      incidenceDeg: 48.0,
+      dispersionScale: 1.00,
+      accent: 60,
+      screenDist: 6.8,
+      beamSpread: 4.0,
+      softness: 35,
+      dust: 50,
+      showRays: true
+    };
+
+    const viewportEl        = document.getElementById('viewport-container');
+    const webglErrorEl      = document.getElementById('webgl-error');
+    const webglErrorMsgEl   = document.getElementById('webgl-error-msg');
+    const glassSelect       = document.getElementById('glass-select');
+    const sellmeierBtn      = document.getElementById('model-sellmeier-btn');
+    const cauchyBtn         = document.getElementById('model-cauchy-btn');
+    const incidenceSlider   = document.getElementById('incidence-slider');
+    const incidenceVal      = document.getElementById('incidence-value');
+    const scaleSlider       = document.getElementById('scale-slider');
+    const scaleVal          = document.getElementById('scale-value');
+    const accentSlider      = document.getElementById('accent-slider');
+    const accentVal         = document.getElementById('accent-value');
+    const screenDistSlider  = document.getElementById('screen-dist-slider');
+    const screenDistVal     = document.getElementById('screen-dist-value');
+    const spreadSlider      = document.getElementById('spread-slider');
+    const spreadSliderVal   = document.getElementById('spread-slider-value');
+    const softnessSlider    = document.getElementById('softness-slider');
+    const softnessVal       = document.getElementById('softness-slider-value');
+    const dustSlider        = document.getElementById('dust-slider');
+    const dustVal           = document.getElementById('dust-slider-value');
+    const raysToggle        = document.getElementById('rays-toggle');
+    const resetViewBtn      = document.getElementById('reset-view-btn');
+    const vrBtn             = document.getElementById('vr-btn');
+    const vrBtnText         = document.getElementById('vr-btn-text');
+
+    const badgeModel        = document.getElementById('badge-model');
+    const badgeScale        = document.getElementById('badge-scale');
+    const spreadReadout     = document.getElementById('spread-readout');
+    const spreadBar         = document.getElementById('spread-bar');
+    const nRangeReadout     = document.getElementById('nrange-readout');
+    const vdReadout         = document.getElementById('vd-readout');
+    const tirStatusBox      = document.getElementById('tir-status-box');
+    const tirStatusText     = document.getElementById('tir-status-text');
+
+    const calloutLayer      = document.getElementById('callout-layer');
+    const lineWhite         = document.getElementById('line-white');
+    const dotWhite          = document.getElementById('dot-white');
+    const labelWhite        = document.getElementById('label-white');
+    const labelPrism        = document.getElementById('label-prism');
+    const lineSpectrum      = document.getElementById('line-spectrum');
+    const dotSpectrum       = document.getElementById('dot-spectrum');
+    const labelSpectrum     = document.getElementById('label-spectrum');
+    const lineScreen        = document.getElementById('line-screen');
+    const dotScreen         = document.getElementById('dot-screen');
+    const labelScreen       = document.getElementById('label-screen');
+    const lineTir           = document.getElementById('line-tir');
+    const dotTir            = document.getElementById('dot-tir');
+    const labelTir          = document.getElementById('label-tir');
+
+    function syncSliderFill(slider) {
+      const pct = ((parseFloat(slider.value) - parseFloat(slider.min)) /
+                   (parseFloat(slider.max) - parseFloat(slider.min))) * 100;
+      slider.style.background = `linear-gradient(90deg, #e8c78b 0%, #e8c78b ${pct}%, #141e2c ${pct}%, #141e2c 100%)`;
+    }
+
+    let scene, camera, renderer, controls, xrRig;
+
+    function bootApp() {
+      try {
+        const ctx = PhotonicsRender.init(viewportEl);
+        scene = ctx.scene;
+        camera = ctx.camera;
+        renderer = ctx.renderer;
+        controls = ctx.controls;
+        xrRig = ctx.xrRig;
+        if (window.__PRISM_EMBED__) {
+          // Embedded: let the page scroll past the viewport (no wheel capture); full interaction is in the full-screen view.
+          controls.enableZoom = false;
+        }
+
+        PhotonicsXR.setup(renderer, scene, xrRig, vrBtn, vrBtnText);
+
+        // ResizeObserver ensures canvas never stays 0x0 even inside dynamic iframes
+        if (typeof ResizeObserver !== 'undefined') {
+          const ro = new ResizeObserver(() => PhotonicsRender.handleResize());
+          ro.observe(viewportEl);
+        }
+        window.addEventListener('resize', () => PhotonicsRender.handleResize());
+
+        bindEvents();
+        [incidenceSlider, scaleSlider, accentSlider, screenDistSlider, spreadSlider, softnessSlider, dustSlider].forEach(syncSliderFill);
+        PhotonicsRender.handleResize();
+        runSimulation();
+
+        const clock = new THREE.Clock();
+        renderer.setAnimationLoop(() => {
+          const dt = Math.min(clock.getDelta(), 0.05);
+          const dustMat = PhotonicsRender.getDustMat();
+          if (dustMat) dustMat.uniforms.uTime.value += dt;
+
+          if (resetAnim && !renderer.xr.isPresenting) {
+            resetAnim.t = Math.min(1, resetAnim.t + dt * 2.5);
+            const ease = 1 - Math.pow(1 - resetAnim.t, 3);
+            camera.position.lerpVectors(resetAnim.startPos, PhotonicsRender.DEFAULT_CAM_POS, ease);
+            controls.target.lerpVectors(resetAnim.startTarget, PhotonicsRender.DEFAULT_TARGET, ease);
+            if (resetAnim.t >= 1) resetAnim = null;
+          }
+
+          if (!renderer.xr.isPresenting) controls.update();
+          renderer.render(scene, camera);
+          updateCallouts();
+        });
+      } catch (err) {
+        webglErrorEl.classList.remove('hidden');
+        webglErrorMsgEl.textContent = err && err.message ? err.message : 'Unable to initialize WebGL context.';
+      }
+    }
+
+    function runSimulation() {
+      const trace = PhotonicsCore.traceSpectrum({
+        materialKey: state.materialKey,
+        model: state.model,
+        incidenceDeg: state.incidenceDeg,
+        dispersionScale: state.dispersionScale,
+        screenDist: state.screenDist
+      });
+
+      PhotonicsRender.updateFromTrace(trace, {
+        accent: state.accent,
+        beamSpread: state.beamSpread,
+        softness: state.softness,
+        dust: state.dust,
+        screenDist: state.screenDist,
+        showRays: state.showRays
+      });
+
+      nRangeReadout.textContent = `${trace.nMin.toFixed(3)} – ${trace.nMax.toFixed(3)}`;
+      vdReadout.textContent = trace.material.vd.toFixed(2);
+
+      if (trace.directBands.length >= 2) {
+        spreadReadout.textContent = `${trace.spreadDeg.toFixed(2)}°`;
+        const barPct = Math.max(10, Math.min(100, (trace.spreadDeg / 22.0) * 100));
+        spreadBar.style.width = `${barPct.toFixed(1)}%`;
+      } else {
+        spreadReadout.textContent = 'TIR (0°)';
+        spreadBar.style.width = '0%';
+      }
+
+      if (trace.tirCount === 0) {
+        tirStatusText.textContent = `0 / ${trace.numBands} bands TIR`;
+        tirStatusText.className = 'text-emerald-300 font-medium tabular-nums text-right';
+        tirStatusBox.className = 'flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#09101b] border border-[#192436] text-[11px]';
+      } else {
+        const cutoff = Math.round(trace.maxTirLambda);
+        tirStatusText.textContent = `${trace.tirCount} / ${trace.numBands} TIR (< ${cutoff} nm)`;
+        tirStatusText.className = 'text-amber-300 font-semibold tabular-nums text-right';
+        tirStatusBox.className = 'flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-amber-950/35 border border-amber-500/40 text-[11px]';
+      }
+
+      badgeModel.textContent = `${state.model.toUpperCase()} · ${trace.numBands} BANDS`;
+      const isPhysical = Math.abs(state.dispersionScale - 1.0) < 0.01;
+      if (isPhysical) {
+        badgeScale.textContent = 'PHYSICAL (1.00×)';
+        badgeScale.className = 'text-[10.5px] font-semibold tracking-[0.13em] uppercase px-2.5 py-1 rounded-md bg-emerald-950/60 border border-emerald-500/35 text-emerald-300';
+        scaleVal.textContent = '1.00× Physical';
+        scaleVal.className = 'text-emerald-300 font-semibold tabular-nums';
+      } else {
+        badgeScale.textContent = `ILLUSTRATIVE (${state.dispersionScale.toFixed(2)}×)`;
+        badgeScale.className = 'text-[10.5px] font-semibold tracking-[0.13em] uppercase px-2.5 py-1 rounded-md bg-amber-950/60 border border-amber-500/40 text-amber-300';
+        scaleVal.textContent = `${state.dispersionScale.toFixed(2)}× Illustrative`;
+        scaleVal.className = 'text-amber-300 font-semibold tabular-nums';
+      }
+    }
+
+    let resetAnim = null;
+
+    function bindEvents() {
+      glassSelect.addEventListener('change', () => {
+        state.materialKey = glassSelect.value;
+        runSimulation();
+      });
+
+      const setModel = (model) => {
+        state.model = model;
+        const activeCls = 'text-[11px] font-medium py-1.5 px-2 rounded-md bg-[#142032] text-white border border-[#e8c78b]/40 transition-all';
+        const idleCls   = 'text-[11px] font-medium py-1.5 px-2 rounded-md text-[#8da0b8] hover:text-white border border-transparent transition-all';
+        sellmeierBtn.className = model === 'sellmeier' ? activeCls : idleCls;
+        cauchyBtn.className    = model === 'cauchy'    ? activeCls : idleCls;
+        runSimulation();
+      };
+      sellmeierBtn.addEventListener('click', () => setModel('sellmeier'));
+      cauchyBtn.addEventListener('click', () => setModel('cauchy'));
+
+      incidenceSlider.addEventListener('input', () => {
+        state.incidenceDeg = parseFloat(incidenceSlider.value);
+        incidenceVal.textContent = `${state.incidenceDeg.toFixed(1)}°`;
+        syncSliderFill(incidenceSlider);
+        runSimulation();
+      });
+
+      scaleSlider.addEventListener('input', () => {
+        state.dispersionScale = parseFloat(scaleSlider.value);
+        syncSliderFill(scaleSlider);
+        runSimulation();
+      });
+
+      accentSlider.addEventListener('input', () => {
+        state.accent = parseFloat(accentSlider.value);
+        accentVal.textContent = `${Math.round(state.accent)}%`;
+        syncSliderFill(accentSlider);
+        runSimulation();
+      });
+
+      screenDistSlider.addEventListener('input', () => {
+        state.screenDist = parseFloat(screenDistSlider.value);
+        screenDistVal.textContent = `${state.screenDist.toFixed(1)} m-eq`;
+        syncSliderFill(screenDistSlider);
+        runSimulation();
+      });
+
+      spreadSlider.addEventListener('input', () => {
+        state.beamSpread = parseFloat(spreadSlider.value);
+        spreadSliderVal.textContent = `${state.beamSpread.toFixed(1)}%`;
+        syncSliderFill(spreadSlider);
+        runSimulation();
+      });
+
+      softnessSlider.addEventListener('input', () => {
+        state.softness = parseFloat(softnessSlider.value);
+        softnessVal.textContent = `${Math.round(state.softness)}%`;
+        syncSliderFill(softnessSlider);
+        runSimulation();
+      });
+
+      dustSlider.addEventListener('input', () => {
+        state.dust = parseFloat(dustSlider.value);
+        dustVal.textContent = `${Math.round(state.dust)}%`;
+        syncSliderFill(dustSlider);
+        runSimulation();
+      });
+
+      raysToggle.addEventListener('change', () => {
+        state.showRays = raysToggle.checked;
+        calloutLayer.style.display = state.showRays ? 'block' : 'none';
+        runSimulation();
+      });
+
+      resetViewBtn.addEventListener('click', () => {
+        resetAnim = {
+          startPos: camera.position.clone(),
+          startTarget: controls.target.clone(),
+          t: 0
+        };
+      });
+      controls.addEventListener('start', () => { resetAnim = null; });
+    }
+
+    // 3D-Projected Callouts
+    const projV = new THREE.Vector3();
+    function project(v, w, h) {
+      projV.copy(v).project(camera);
+      return {
+        x: (projV.x * 0.5 + 0.5) * w,
+        y: (-projV.y * 0.5 + 0.5) * h,
+        visible: projV.z < 1.0
+      };
+    }
+
+    function updateCallouts() {
+      if (!state.showRays || !renderer || renderer.xr.isPresenting) {
+        calloutLayer.style.display = 'none';
+        return;
+      }
+      calloutLayer.style.display = 'block';
+      const w = viewportEl.clientWidth;
+      const h = viewportEl.clientHeight;
+      const anchors = PhotonicsRender.calloutAnchors;
+
+      const pw = project(anchors.white, w, h);
+      if (pw.visible) {
+        const lx = pw.x - 65, ly = pw.y - 42;
+        dotWhite.setAttribute('cx', pw.x); dotWhite.setAttribute('cy', pw.y);
+        lineWhite.setAttribute('points', `${pw.x},${pw.y} ${pw.x - 20},${ly} ${lx + 38},${ly}`);
+        labelWhite.style.left = `${lx}px`; labelWhite.style.top = `${ly}px`;
+        labelWhite.style.opacity = '1';
+      } else {
+        labelWhite.style.opacity = '0';
+      }
+
+      const pp = project(anchors.prism, w, h);
+      labelPrism.style.left = `${pp.x}px`;
+      labelPrism.style.top = `${pp.y + 18}px`;
+      labelPrism.style.opacity = pp.visible ? '0.9' : '0';
+
+      const ps = project(anchors.spectrum, w, h);
+      if (ps.visible) {
+        const lx = ps.x - 95, ly = ps.y - 58;
+        dotSpectrum.setAttribute('cx', ps.x); dotSpectrum.setAttribute('cy', ps.y);
+        lineSpectrum.setAttribute('points', `${ps.x},${ps.y} ${ps.x - 22},${ly} ${lx + 65},${ly}`);
+        labelSpectrum.style.left = `${lx}px`; labelSpectrum.style.top = `${ly}px`;
+        labelSpectrum.style.opacity = '1';
+      } else {
+        labelSpectrum.style.opacity = '0';
+      }
+
+      const psc = project(anchors.screen, w, h);
+      if (psc.visible) {
+        const lx = psc.x - 10, ly = psc.y - 26;
+        dotScreen.setAttribute('cx', psc.x); dotScreen.setAttribute('cy', psc.y);
+        lineScreen.setAttribute('points', `${psc.x},${psc.y} ${lx},${ly + 8}`);
+        labelScreen.style.left = `${lx}px`; labelScreen.style.top = `${ly}px`;
+        labelScreen.style.opacity = '0.92';
+      } else {
+        labelScreen.style.opacity = '0';
+      }
+
+      if (anchors.hasTir) {
+        const pt = project(anchors.tir, w, h);
+        const lx = pt.x + 75, ly = pt.y + 52;
+        dotTir.setAttribute('cx', pt.x); dotTir.setAttribute('cy', pt.y);
+        dotTir.style.opacity = '1'; lineTir.style.opacity = '1';
+        lineTir.setAttribute('points', `${pt.x},${pt.y} ${pt.x + 22},${ly} ${lx - 52},${ly}`);
+        labelTir.style.left = `${lx}px`; labelTir.style.top = `${ly}px`;
+        labelTir.style.opacity = pt.visible ? '1' : '0';
+      } else {
+        dotTir.style.opacity = '0';
+        lineTir.style.opacity = '0';
+        labelTir.style.opacity = '0';
+      }
+    }
+
+    // Embed mode: report the rendered content height so the host iframe can auto-size (no internal scrollbar).
+    if (window.__PRISM_EMBED__ && window.parent !== window) {
+      let lastH = 0;
+      const postHeight = () => {
+        const h = Math.ceil(document.body.getBoundingClientRect().height);
+        if (h > 0 && h !== lastH) {
+          lastH = h;
+          window.parent.postMessage({ type: 'hive-prism-height', height: h }, location.origin);
+        }
+      };
+      if (typeof ResizeObserver !== 'undefined') new ResizeObserver(postHeight).observe(document.body);
+      window.addEventListener('resize', postHeight);
+      window.addEventListener('load', postHeight);
+      window.addEventListener('message', (e) => {
+        if (e.origin === location.origin && e.data && e.data.type === 'hive-prism-measure') { lastH = 0; postHeight(); }
+      });
+      postHeight();
+    }
+
+    if (document.readyState === 'complete') {
+      bootApp();
+    } else {
+      window.addEventListener('load', bootApp);
+    }
+  </script>
+</body>
+</html>
