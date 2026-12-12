@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Thin Lens · Imaging · Optics &amp; Light · Hive Academy</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="googlebot" content="noindex, nofollow" />
+    <meta name="theme-color" content="#0A0F1A" />
+    <link rel="icon" href="/favicon.ico" />
+    <script>
+        /* Embed mode: lens.html?embed=1 is shown inside Optics & Light, Tab 03. */
+        (function () {
+            var embed = false;
+            try { embed = new URLSearchParams(location.search).get('embed') === '1'; } catch (e) {}
+            window.__LENS_EMBED__ = embed;
+            if (embed) document.documentElement.classList.add('embed');
+        })();
+    </script>
+
+    <!-- Tailwind utilities pre-compiled to lens.css (no remote runtime code) -->
+    <link rel="stylesheet" href="lens.css" />
+    <!-- Breadcrumb styles shared with the rest of Hive Academy -->
+    <link rel="stylesheet" href="prism-bc.css" />
+
+    <!-- ES module import map: Three.js r160 and OrbitControls, self-hosted and pinned -->
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "./vendor/three-0.160.0/three.module.min.js",
+            "three/addons/": "./vendor/three-0.160.0/addons/"
+        }
+    }
+    </script>
+
+    <style>
+        :root {
+            --bg-canvas: #0A0F1A;
+            --bg-card: #111827;
+            --border-hairline: #1E293B;
+            --accent-gold: #C9A84C;
+            --accent-cyan: #22D3EE;
+            --accent-teal: #14B8A6;
+            --text-primary: #F1F5F9;
+            --text-muted: #94A3B8;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--bg-canvas);
+            color: var(--text-primary);
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Space Grotesk', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+        }
+
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+        }
+
+        .lab-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-hairline);
+        }
+
+        .metric-card {
+            background: linear-gradient(180deg, rgba(17, 24, 39, 0.96) 0%, rgba(12, 18, 30, 0.98) 100%);
+            border: 1px solid var(--border-hairline);
+        }
+
+        .exp-pill {
+            background-color: #111827;
+            border: 1px solid #1E293B;
+            transition: border-color 0.18s ease, background-color 0.18s ease;
+        }
+
+        .exp-pill:hover {
+            border-color: #334155;
+            background-color: #162033;
+        }
+
+        .exp-pill.active {
+            background: linear-gradient(135deg, rgba(34, 211, 238, 0.16) 0%, rgba(20, 184, 166, 0.08) 100%);
+            border-color: rgba(34, 211, 238, 0.65);
+            box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.2), 0 8px 24px -10px rgba(34, 211, 238, 0.35);
+        }
+
+        /* Custom Range Sliders */
+        input[type="range"].lab-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 999px;
+            background: #1E293B;
+            outline: none;
+            cursor: pointer;
+        }
+
+        input[type="range"].lab-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 17px;
+            height: 17px;
+            border-radius: 50%;
+            background: #F1F5F9;
+            border: 2px solid #0A0F1A;
+            box-shadow: 0 0 0 2px rgba(201, 168, 76, 0.45), 0 2px 8px rgba(0, 0, 0, 0.55);
+            cursor: grab;
+            transition: transform 0.14s ease, box-shadow 0.14s ease;
+        }
+
+        input[type="range"].lab-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.12);
+            box-shadow: 0 0 0 4px rgba(201, 168, 76, 0.28), 0 2px 10px rgba(0, 0, 0, 0.65);
+        }
+
+        input[type="range"].lab-slider::-moz-range-thumb {
+            width: 17px;
+            height: 17px;
+            border-radius: 50%;
+            background: #F1F5F9;
+            border: 2px solid #0A0F1A;
+            box-shadow: 0 0 0 2px rgba(201, 168, 76, 0.45);
+            cursor: grab;
+        }
+
+        /* 3D Viewport */
+        #bench-viewport {
+            position: relative;
+            width: 100%;
+            height: 440px;
+            cursor: grab;
+            touch-action: none;
+            user-select: none;
+            background: radial-gradient(ellipse at 50% 38%, #101B2E 0%, #0A0F1A 70%, #070B13 100%);
+        }
+
+        @media (min-width: 1024px) {
+            #bench-viewport {
+                height: 490px;
+            }
+        }
+
+        #bench-viewport:active {
+            cursor: grabbing;
+        }
+
+        #bench-viewport canvas {
+            display: block;
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        /* Projected Floating Pill Badges */
+        .bench-badge {
+            position: absolute;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(10, 15, 26, 0.84);
+            border: 1px solid rgba(148, 163, 184, 0.3);
+            backdrop-filter: blur(4px);
+            font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            white-space: nowrap;
+            transition: opacity 0.15s ease;
+            z-index: 12;
+        }
+
+        .toolbar-btn {
+            background: rgba(10, 15, 26, 0.82);
+            border: 1px solid rgba(30, 41, 59, 0.95);
+            backdrop-filter: blur(8px);
+            color: #94A3B8;
+            transition: all 0.15s ease;
+        }
+
+        .toolbar-btn:hover {
+            color: #F1F5F9;
+            border-color: #475569;
+        }
+
+        .toolbar-btn.active {
+            color: #22D3EE;
+            border-color: rgba(34, 211, 238, 0.55);
+            background: rgba(34, 211, 238, 0.12);
+        }
+
+        .toolbar-btn.active-teal {
+            color: #14B8A6;
+            border-color: rgba(20, 184, 166, 0.55);
+            background: rgba(20, 184, 166, 0.14);
+        }
+
+        .seg-btn {
+            background: #0D1422;
+            border: 1px solid #1E293B;
+            color: #94A3B8;
+            transition: all 0.18s ease;
+        }
+
+        .seg-btn.active {
+            background: linear-gradient(135deg, rgba(34, 211, 238, 0.22) 0%, rgba(34, 211, 238, 0.09) 100%);
+            border-color: rgba(34, 211, 238, 0.72);
+            color: #F1F5F9;
+            box-shadow: 0 0 18px -6px rgba(34, 211, 238, 0.55);
+        }
+
+        #status-toast {
+            transition: opacity 0.22s ease, transform 0.22s ease;
+        }
+
+        /* ---- Page chrome (standalone) ---- */
+        .lens-back { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; font-size: 13px; font-weight: 500; color: #e8c78b; text-decoration: none; padding: 8px 2px; min-height: 40px; }
+        .lens-back:hover { text-decoration: underline; text-underline-offset: 4px; color: #ffd36b; }
+        .lens-back:focus-visible, .exp-pill:focus-visible { outline: 2px solid #e8c78b; outline-offset: 2px; border-radius: 8px; }
+        a.exp-pill { display: block; text-decoration: none; }
+        .lens-page .bc { margin: 0; }
+
+        /* ---- Embed mode (inside Optics & Light, Tab 03) ---- */
+        html.embed, html.embed body { overflow: hidden !important; min-height: 0 !important; height: auto !important; background: #0A0F1A; }
+        html.embed .bc, html.embed .lens-head, html.embed .lens-pills, html.embed .lens-back, html.embed .lens-eyebrow, html.embed .lens-foot { display: none !important; }
+        html.embed .lens-wrap { padding: 0 !important; }
+        html.embed #bench-viewport, html.embed #bench-viewport canvas { touch-action: pan-y !important; }
+
+        /* ---- Reduced motion ---- */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+        }
+    </style>
+</head>
+<body class="prism-page lens-page min-h-screen flex flex-col">
+<!-- chl-bc -->
+<nav class="bc bc--deep bc--deeper" aria-label="Breadcrumb">
+  <div class="bc__in">
+    <ol class="bc__list" id="bc">
+      <li class="bc__item bc__item--home"><a href="https://codex-hive.com" aria-label="Codex Hive Labs, codex-hive.com"><picture><source type="image/webp" srcset="/chl-assets/codex-hive-mark-1x.webp 1x, /chl-assets/codex-hive-mark-2x.webp 2x, /chl-assets/codex-hive-mark-3x.webp 3x"><img src="/chl-assets/codex-hive-mark-1x.png" srcset="/chl-assets/codex-hive-mark-1x.png 1x, /chl-assets/codex-hive-mark-2x.png 2x, /chl-assets/codex-hive-mark-3x.png 3x" width="26" height="32" alt="" decoding="async"></picture><span class="bc__t">Codex Hive <span class="bc__labs">Labs</span></span></a></li>
+      <li class="bc__item bc__item--academy"><a href="/" aria-label="Hive Academy"><span class="bc__t">Hive Academy</span><span class="bc__dots" aria-hidden="true">…</span></a></li>
+      <li class="bc__item bc__item--module"><a href="/science/">Science</a></li>
+    <li class="bc__item bc__item--extra bc__item--matter"><a href="/science/matter/">Matter Explorer</a></li><li class="bc__item bc__item--extra"><a href="./">Optics &amp; Light</a></li><li class="bc__item bc__item--extra"><span class="cur" aria-current="page">Thin Lens</span></li>
+    </ol>
+    <span class="bc__badge">Preview</span>
+  </div>
+</nav>
+<!-- /chl-bc -->
+
+    <!-- Main Container -->
+    <div class="lens-wrap w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 flex-1 flex flex-col">
+        <a class="lens-back" href="./">&larr; Back to Optics &amp; Light</a>
+
+        <!-- Header -->
+        <header class="lens-head mb-5">
+            <div class="flex items-center justify-between gap-4 mb-2">
+                <div class="flex items-center gap-2 text-[#C9A84C]">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+                        <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+                    </svg>
+                    <span class="text-[11px] sm:text-xs font-semibold tracking-[0.18em] uppercase font-mono-tech">
+                        Hive Academy / Optics
+                    </span>
+                </div>
+                <span class="text-[11px] font-mono-tech uppercase tracking-[0.14em] text-[#94A3B8] hidden sm:inline">
+                    Codex Hive Labs
+                </span>
+            </div>
+
+            <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-[-0.025em] text-[#F1F5F9] leading-tight">
+                Optics
+            </h1>
+            <p class="text-sm sm:text-[15px] text-[#94A3B8] mt-1.5 max-w-3xl leading-relaxed">
+                An illuminated optical bench. Bend a beam, split white light into its spectrum, focus an image and reveal the wave nature of light.
+            </p>
+        </header>
+
+        <!-- 5-Pill Experiment Selector Bar -->
+        <nav aria-label="Optics experiments" class="lens-pills grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 mb-6">
+            <a href="./#interface" data-exp="01" class="exp-pill rounded-xl px-3.5 py-2.5 text-left cursor-pointer">
+                <div class="text-[10px] font-mono-tech uppercase tracking-[0.14em] text-[#C9A84C]">01 &middot; Snell</div>
+                <div class="text-xs sm:text-[13px] font-semibold text-[#F1F5F9] mt-0.5 leading-snug">Reflection &amp; refraction</div>
+            </a>
+
+            <a href="./#prism" data-exp="02" class="exp-pill rounded-xl px-3.5 py-2.5 text-left cursor-pointer">
+                <div class="text-[10px] font-mono-tech uppercase tracking-[0.14em] text-[#94A3B8]">02 &middot; Dispersion</div>
+                <div class="text-xs sm:text-[13px] font-semibold text-[#F1F5F9] mt-0.5 leading-snug">Spectral prism</div>
+            </a>
+
+            <a href="lens.html" aria-current="page" data-exp="03" class="exp-pill active rounded-xl px-3.5 py-2.5 text-left cursor-pointer">
+                <div class="text-[10px] font-mono-tech uppercase tracking-[0.14em] text-[#22D3EE]">03 &middot; Imaging</div>
+                <div class="text-xs sm:text-[13px] font-semibold text-[#F1F5F9] mt-0.5 leading-snug">Optical lenses</div>
+            </a>
+
+            <a href="./#diffraction" data-exp="04" class="exp-pill rounded-xl px-3.5 py-2.5 text-left cursor-pointer">
+                <div class="text-[10px] font-mono-tech uppercase tracking-[0.14em] text-[#94A3B8]">04 &middot; Wave Optics</div>
+                <div class="text-xs sm:text-[13px] font-semibold text-[#F1F5F9] mt-0.5 leading-snug">Interference &amp; diffraction</div>
+            </a>
+
+            <a href="./#wave" data-exp="05" class="exp-pill col-span-2 sm:col-span-1 rounded-xl px-3.5 py-2.5 text-left cursor-pointer">
+                <div class="text-[10px] font-mono-tech uppercase tracking-[0.14em] text-[#14B8A6]">05 &middot; Maxwell</div>
+                <div class="text-xs sm:text-[13px] font-semibold text-[#F1F5F9] mt-0.5 leading-snug">Light &amp; polarization</div>
+            </a>
+        </nav>
+
+        <!-- Experiment Heading -->
+        <div class="mb-5">
+            <div class="lens-eyebrow text-[11px] font-mono-tech font-semibold uppercase tracking-[0.18em] text-[#C9A84C]">
+                Experiment 03 &middot; Imaging
+            </div>
+            <div class="flex flex-wrap items-baseline justify-between gap-2 mt-1">
+                <h2 id="experiment-title" class="text-2xl sm:text-3xl font-bold text-[#F1F5F9] tracking-[-0.02em]">
+                    Converging thin lens
+                </h2>
+                <span class="text-xs sm:text-[13px] text-[#94A3B8]">
+                    Ideal paraxial rays &middot; distances and heights rescaled
+                </span>
+            </div>
+        </div>
+
+        <!-- Main Two-Column Observatory Layout -->
+        <main class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+            <!-- LEFT COLUMN: 3D Optical Bench + Reciprocal-Distance Graph -->
+            <div class="lg:col-span-7 xl:col-span-8 space-y-5">
+
+                <!-- 3D Grounded Optical Bench Card -->
+                <section class="lab-card rounded-2xl overflow-hidden shadow-2xl relative">
+                    <!-- Corner Viewport Toolbar -->
+                    <div class="absolute top-3.5 left-3.5 right-3.5 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+                        <div class="inline-flex items-center gap-1 pointer-events-auto">
+                            <button id="btn-mode-3d" type="button" class="toolbar-btn active rounded-lg px-2.5 py-1.5 text-[11px] font-mono-tech font-medium cursor-pointer">
+                                3D Bench
+                            </button>
+                            <button id="btn-mode-2d" type="button" class="toolbar-btn rounded-lg px-2.5 py-1.5 text-[11px] font-mono-tech font-medium cursor-pointer">
+                                2D Ortho
+                            </button>
+                        </div>
+
+                        <div class="inline-flex items-center gap-1.5 pointer-events-auto">
+                            <button id="btn-focal-ray" type="button" class="toolbar-btn rounded-lg px-2.5 py-1.5 text-[11px] font-mono-tech font-medium cursor-pointer">
+                                3rd Focal Ray
+                            </button>
+                            <button id="btn-reset-cam" type="button" class="toolbar-btn rounded-lg px-2.5 py-1.5 text-[11px] font-mono-tech font-medium cursor-pointer">
+                                Reset View
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Interactive 3D Canvas Container -->
+                    <div id="bench-viewport">
+                        <!-- Projected HTML Badges -->
+                        <div id="badge-object" class="bench-badge text-[#22D3EE]" style="border-color: rgba(34, 211, 238, 0.45);">OBJECT</div>
+                        <div id="badge-image" class="bench-badge text-[#F1F5F9]" style="border-color: rgba(201, 168, 76, 0.45);">IMAGE</div>
+                        <div id="badge-f1" class="bench-badge text-[#C9A84C]" style="border-color: rgba(201, 168, 76, 0.35);">F</div>
+                        <div id="badge-f2" class="bench-badge text-[#C9A84C]" style="border-color: rgba(201, 168, 76, 0.35);">F</div>
+
+                        <!-- Fallback message if WebGL is unavailable -->
+                        <div id="webgl-fallback" class="hidden absolute inset-0 flex items-center justify-center p-6 text-center text-sm text-[#94A3B8]">
+                            <div>
+                                <div class="text-[#F1F5F9] font-semibold mb-1">WebGL Viewport Unavailable</div>
+                                <p>Your browser or device could not initialize a 3D WebGL context. Live telemetry and the reciprocal-distance graph remain active.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Viewport Caption Bar -->
+                    <div class="px-4 py-2.5 bg-[#0D1422] border-t border-[#1E293B] flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs text-[#94A3B8]">
+                        <span>Cyan: parallel ray &middot; gold: central ray &middot; dashed: virtual extension</span>
+                        <span id="viewport-hint" class="font-mono-tech text-[10px] uppercase tracking-[0.12em] text-[#64748B]">Drag to orbit &middot; Scroll to zoom</span>
+                    </div>
+                </section>
+
+                <!-- Reciprocal-Distance Relationship Graph -->
+                <section class="lab-card rounded-2xl p-5 shadow-xl">
+                    <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-bold text-[#F1F5F9] tracking-[-0.01em]">
+                                Reciprocal-distance relationship
+                            </h3>
+                            <p class="text-xs text-[#94A3B8] mt-0.5">
+                                Linear thin-lens plot: <span class="font-mono-tech text-[#22D3EE]">1/d&#7522; = 1/f &minus; 1/d&#8320;</span>
+                            </p>
+                        </div>
+                        <div id="graph-coord-pill" class="font-mono-tech text-[11px] px-2.5 py-1 rounded-lg bg-[#0A0F1A] border border-[#1E293B] text-[#22D3EE]">
+                            (2.86, 3.81) m&sup1;
+                        </div>
+                    </div>
+
+                    <div class="w-full overflow-hidden">
+                        <svg id="reciprocal-svg" viewBox="0 0 640 245" class="w-full h-auto block" role="img" aria-label="Reciprocal distance graph of 1 over image distance versus 1 over object distance"></svg>
+                    </div>
+
+                    <div class="mt-3 pl-3 border-l-2 border-[#C9A84C]/70 text-xs text-[#94A3B8] leading-relaxed">
+                        A straight line in reciprocal distance. The horizontal intercept (<span class="font-mono-tech text-[#C9A84C]">1/d&#8320; = 1/f</span>) marks the focal plane of a converging lens where exiting rays become parallel.
+                    </div>
+                </section>
+            </div>
+
+            <!-- RIGHT COLUMN: 2x3 Telemetry Grid + Optical Controls -->
+            <div class="lg:col-span-5 xl:col-span-4 space-y-5">
+
+                <!-- 2x3 Symmetrical Metric Card Grid -->
+                <section aria-label="Live optical telemetry" class="grid grid-cols-2 gap-3">
+                    <div class="metric-card rounded-xl p-3.5">
+                        <div class="text-[11px] text-[#94A3B8] font-medium">Image distance</div>
+                        <div id="metric-di" class="text-lg sm:text-xl font-bold font-mono-tech text-[#C9A84C] mt-1 leading-tight">
+                            26.3 cm
+                        </div>
+                    </div>
+
+                    <div class="metric-card rounded-xl p-3.5">
+                        <div class="text-[11px] text-[#94A3B8] font-medium">Magnification</div>
+                        <div id="metric-m" class="text-lg sm:text-xl font-bold font-mono-tech text-[#22D3EE] mt-1 leading-tight">
+                            -0.75&times;
+                        </div>
+                    </div>
+
+                    <div class="metric-card rounded-xl p-3.5">
+                        <div class="flex items-center justify-between gap-1.5">
+                            <span class="text-[11px] text-[#94A3B8] font-medium">Image</span>
+                            <span id="metric-regime" class="font-mono-tech text-[10px] px-1.5 py-0.5 rounded bg-[#22D3EE]/12 border border-[#22D3EE]/35 text-[#22D3EE]">
+                                d&#8320; &gt; 2f
+                            </span>
+                        </div>
+                        <div id="metric-type" class="text-sm sm:text-base font-bold text-[#F1F5F9] mt-1.5 leading-snug">
+                            Real, inverted
+                        </div>
+                    </div>
+
+                    <div class="metric-card rounded-xl p-3.5">
+                        <div class="text-[11px] text-[#94A3B8] font-medium">Focal length</div>
+                        <div id="metric-f" class="text-lg sm:text-xl font-bold font-mono-tech text-[#C9A84C] mt-1 leading-tight">
+                            15 cm
+                        </div>
+                    </div>
+
+                    <div class="metric-card rounded-xl p-3.5">
+                        <div class="text-[11px] text-[#94A3B8] font-medium">Object distance</div>
+                        <div id="metric-do" class="text-lg sm:text-xl font-bold font-mono-tech text-[#F1F5F9] mt-1 leading-tight">
+                            35 cm
+                        </div>
+                    </div>
+
+                    <div class="metric-card rounded-xl p-3.5">
+                        <div class="text-[11px] text-[#94A3B8] font-medium">Image height</div>
+                        <div id="metric-hi" class="text-lg sm:text-xl font-bold font-mono-tech text-[#22D3EE] mt-1 leading-tight">
+                            -3.8 cm
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Optical Controls Card -->
+                <section class="lab-card rounded-2xl p-5 shadow-xl space-y-5">
+                    <div>
+                        <div class="text-[11px] font-mono-tech font-semibold uppercase tracking-[0.18em] text-[#C9A84C]">
+                            Optical Controls
+                        </div>
+                        <h3 class="text-xl font-bold text-[#F1F5F9] mt-1">
+                            Set optical geometry
+                        </h3>
+                    </div>
+
+                    <!-- Converging / Diverging Segmented Toggle -->
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button id="btn-converging" type="button" class="seg-btn active rounded-xl py-2.5 px-3 text-sm font-semibold cursor-pointer">
+                            Converging
+                        </button>
+                        <button id="btn-diverging" type="button" class="seg-btn rounded-xl py-2.5 px-3 text-sm font-semibold cursor-pointer">
+                            Diverging
+                        </button>
+                    </div>
+
+                    <!-- Sliders -->
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex items-baseline justify-between mb-2">
+                                <label for="slider-f" class="text-xs sm:text-sm font-medium text-[#E2E8F0]">
+                                    Focal length magnitude (cm)
+                                </label>
+                                <span id="val-f" class="text-sm font-mono-tech font-semibold text-[#C9A84C]">15</span>
+                            </div>
+                            <input id="slider-f" type="range" min="5" max="40" step="0.5" value="15" class="lab-slider" />
+                        </div>
+
+                        <div>
+                            <div class="flex items-baseline justify-between mb-2">
+                                <label for="slider-do" class="text-xs sm:text-sm font-medium text-[#E2E8F0]">
+                                    Object distance (cm)
+                                </label>
+                                <span id="val-do" class="text-sm font-mono-tech font-semibold text-[#C9A84C]">35</span>
+                            </div>
+                            <input id="slider-do" type="range" min="5" max="80" step="0.5" value="35" class="lab-slider" />
+                        </div>
+
+                        <div>
+                            <div class="flex items-baseline justify-between mb-2">
+                                <label for="slider-ho" class="text-xs sm:text-sm font-medium text-[#E2E8F0]">
+                                    Object height (cm)
+                                </label>
+                                <span id="val-ho" class="text-sm font-mono-tech font-semibold text-[#C9A84C]">5.00</span>
+                            </div>
+                            <input id="slider-ho" type="range" min="1" max="10" step="0.25" value="5" class="lab-slider" />
+                        </div>
+                    </div>
+
+                    <!-- THE PHYSICS Callout -->
+                    <div class="rounded-xl bg-[#0A0F1A] border border-[#1E293B] p-4">
+                        <div class="text-[10px] font-mono-tech font-semibold uppercase tracking-[0.18em] text-[#C9A84C] mb-1.5">
+                            The Physics
+                        </div>
+                        <div class="text-lg font-mono-tech font-semibold text-[#F1F5F9] tracking-tight">
+                            1/f = 1/d&#8320; + 1/d&#7522;
+                        </div>
+                        <p id="physics-note" class="text-xs text-[#94A3B8] mt-2 leading-relaxed">
+                            Real, inverted image. Magnification is negative for an inverted image and positive for an upright image.
+                        </p>
+                    </div>
+
+                    <!-- Reset Experiment Button -->
+                    <button id="btn-reset-exp" type="button" class="w-full py-2.5 px-4 rounded-xl bg-[#182234] hover:bg-[#1F2D45] active:bg-[#131C2B] border border-[#2B3B54] text-sm font-semibold text-[#F1F5F9] transition-colors cursor-pointer">
+                        Reset experiment
+                    </button>
+                </section>
+            </div>
+        </main>
+
+        <!-- Scientific Scope Footer -->
+        <footer class="lens-foot mt-6 lab-card rounded-2xl p-5">
+            <h3 class="text-sm font-bold text-[#F1F5F9] mb-1.5">Scientific scope</h3>
+            <p class="text-xs text-[#94A3B8] leading-relaxed">
+                Analytic geometric paraxial thin-lens optics, not a full electromagnetic wave or thick-lens aberration solver. Lens curvature, ray brightness, and optical bench distances are rescaled for clear visual instruction; no laser-safety or optical-design certification is implied.
+                <span class="text-[#C9A84C] font-medium ml-1">Reference: OpenStax University Physics, Volume 3.</span>
+            </p>
+        </footer>
+    </div>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+        // =========================================================================
+        // 1. STATE & EXACT PARAXIAL THIN-LENS PHYSICS
+        // =========================================================================
+        const state = {
+            lensType: 'converging', // 'converging' | 'diverging'
+            focalMag: 15.0,         // cm (5 - 40)
+            d_o: 35.0,              // cm (5 - 80)
+            h_o: 5.00,              // cm (1.00 - 10.00)
+            showFocalRay: false,
+            cameraMode: '3d',       // '3d' | '2d'
+            f: 15.0,
+            d_i: 26.25,
+            m: -0.75,
+            h_i: -3.75,
+            isSingular: false,
+            isVirtual: false,
+            regimeLabel: 'd₀ > 2f',
+            imageTypeText: 'Real, inverted',
+            physicsExplanation: ''
+        };
+
+        function computeOptics() {
+            state.f = state.lensType === 'converging' ? state.focalMag : -state.focalMag;
+
+            // Singular focal-plane guard (prevents Infinity / NaN propagation)
+            if (state.lensType === 'converging' && Math.abs(state.d_o - state.f) < 0.05) {
+                state.isSingular = true;
+                state.isVirtual = false;
+                state.d_i = 0;
+                state.m = 0;
+                state.h_i = 0;
+                state.regimeLabel = 'd₀ = f';
+                state.imageTypeText = 'At infinity';
+                state.physicsExplanation = 'Object is at the focal plane (d₀ = f). Refracted rays exit parallel and form no finite image.';
+                return;
+            }
+
+            state.isSingular = false;
+            state.d_i = (state.f * state.d_o) / (state.d_o - state.f);
+            state.m = -state.d_i / state.d_o;
+            state.h_i = state.m * state.h_o;
+            state.isVirtual = state.d_i < 0;
+
+            if (state.lensType === 'diverging') {
+                state.regimeLabel = 'f < 0';
+                state.imageTypeText = 'Virtual, upright';
+                state.physicsExplanation = 'A diverging lens (f < 0) always forms a diminished, upright virtual image on the same side as the object.';
+            } else if (state.d_o > 2 * state.f + 0.25) {
+                state.regimeLabel = 'd₀ > 2f';
+                state.imageTypeText = 'Real, inverted';
+                state.physicsExplanation = 'Real, inverted, and diminished image. Magnification is negative for an inverted image and positive for an upright image.';
+            } else if (Math.abs(state.d_o - 2 * state.f) <= 0.25) {
+                state.regimeLabel = 'd₀ = 2f';
+                state.imageTypeText = 'Real, inverted';
+                state.physicsExplanation = 'At d₀ = 2f, the converging lens forms a real, inverted image of equal size (m = −1×) at dᵢ = 2f.';
+            } else if (state.d_o > state.f) {
+                state.regimeLabel = 'f < d₀ < 2f';
+                state.imageTypeText = 'Real, inverted';
+                state.physicsExplanation = 'Between f and 2f, the converging lens forms a magnified, real, inverted image beyond 2f.';
+            } else {
+                state.regimeLabel = 'd₀ < f';
+                state.imageTypeText = 'Virtual, upright';
+                state.physicsExplanation = 'Inside the focal length (d₀ < f), refracted rays diverge and trace backward to a magnified, upright virtual image.';
+            }
+        }
+
+        // =========================================================================
+        // 2. DOM REFERENCES & UI UPDATES
+        // =========================================================================
+        const elExpTitle = document.getElementById('experiment-title');
+        const elMetricDi = document.getElementById('metric-di');
+        const elMetricM = document.getElementById('metric-m');
+        const elMetricType = document.getElementById('metric-type');
+        const elMetricRegime = document.getElementById('metric-regime');
+        const elMetricF = document.getElementById('metric-f');
+        const elMetricDo = document.getElementById('metric-do');
+        const elMetricHi = document.getElementById('metric-hi');
+        const elPhysicsNote = document.getElementById('physics-note');
+        const elGraphCoordPill = document.getElementById('graph-coord-pill');
+        const svgEl = document.getElementById('reciprocal-svg');
+
+        const sliderF = document.getElementById('slider-f');
+        const sliderDo = document.getElementById('slider-do');
+        const sliderHo = document.getElementById('slider-ho');
+        const valF = document.getElementById('val-f');
+        const valDo = document.getElementById('val-do');
+        const valHo = document.getElementById('val-ho');
+
+        const btnConverging = document.getElementById('btn-converging');
+        const btnDiverging = document.getElementById('btn-diverging');
+        const btnResetExp = document.getElementById('btn-reset-exp');
+        const btnMode3d = document.getElementById('btn-mode-3d');
+        const btnMode2d = document.getElementById('btn-mode-2d');
+        const btnFocalRay = document.getElementById('btn-focal-ray');
+        const btnResetCam = document.getElementById('btn-reset-cam');
+
+        const badgeObject = document.getElementById('badge-object');
+        const badgeImage = document.getElementById('badge-image');
+        const badgeF1 = document.getElementById('badge-f1');
+        const badgeF2 = document.getElementById('badge-f2');
+
+        function updateSliderFill(slider) {
+            if (!slider) return;
+            const min = parseFloat(slider.min);
+            const max = parseFloat(slider.max);
+            const val = parseFloat(slider.value);
+            const pct = ((val - min) / (max - min)) * 100;
+            slider.style.background = `linear-gradient(to right, #C9A84C 0%, #C9A84C ${pct}%, #1E293B ${pct}%, #1E293B 100%)`;
+        }
+
+        function fmtCm(v) {
+            if (!Number.isFinite(v)) return '∞';
+            if (Math.abs(v) >= 100) return v.toFixed(0) + ' cm';
+            return (Math.round(v * 10) / 10).toFixed(1) + ' cm';
+        }
+
+        function fmtClean(v) {
+            return Number.isInteger(v) ? String(v) : v.toFixed(1);
+        }
+
+        function renderReciprocalGraph() {
+            if (!svgEl) return;
+            const W = 640, H = 245;
+            const padL = 54, padR = 24, padT = 20, padB = 38;
+            const plotW = W - padL - padR;
+            const plotH = H - padT - padB;
+
+            const xMin = 0, xMax = 20;
+            const yMin = -40, yMax = 20;
+
+            const mapX = (x) => padL + ((x - xMin) / (xMax - xMin)) * plotW;
+            const mapY = (y) => padT + ((yMax - y) / (yMax - yMin)) * plotH;
+
+            const invF = 100 / state.f;
+            const invDo = 100 / state.d_o;
+            const invDi = state.isSingular ? 0 : (100 / state.d_i);
+
+            if (elGraphCoordPill) {
+                elGraphCoordPill.textContent = `(${invDo.toFixed(2)}, ${invDi.toFixed(2)}) m⁻¹`;
+            }
+
+            let html = '';
+
+            // Round Y ticks: 20, 10, 0, -10, -20, -30, -40
+            const yTicks = [20, 10, 0, -10, -20, -30, -40];
+            yTicks.forEach((yt) => {
+                const py = mapY(yt);
+                const isZero = yt === 0;
+                html += `<line x1="${padL}" y1="${py}" x2="${W - padR}" y2="${py}" stroke="${isZero ? '#475569' : '#1E293B'}" stroke-width="${isZero ? 1.5 : 1}" ${isZero ? '' : 'stroke-dasharray="3 4"'} />`;
+                html += `<text x="${padL - 10}" y="${py + 4}" text-anchor="end" fill="${isZero ? '#F1F5F9' : '#94A3B8'}" font-family="JetBrains Mono, monospace" font-size="10.5">${yt}</text>`;
+            });
+
+            // X ticks: 0, 5, 10, 15, 20
+            const xTicks = [0, 5, 10, 15, 20];
+            xTicks.forEach((xt) => {
+                const px = mapX(xt);
+                html += `<line x1="${px}" y1="${padT}" x2="${px}" y2="${H - padB}" stroke="#1E293B" stroke-width="1" stroke-dasharray="3 4" />`;
+                html += `<text x="${px}" y="${H - padB + 16}" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="10.5">${xt}</text>`;
+            });
+
+            // Axis labels
+            html += `<text x="${padL + plotW / 2}" y="${H - 6}" text-anchor="middle" fill="#94A3B8" font-family="Inter, sans-serif" font-size="11">1 / object distance (m⁻¹)</text>`;
+            html += `<text x="14" y="${padT + plotH / 2}" text-anchor="middle" fill="#94A3B8" font-family="Inter, sans-serif" font-size="11" transform="rotate(-90 14 ${padT + plotH / 2})">1 / image distance (m⁻¹)</text>`;
+
+            html += `<defs><clipPath id="plot-clip"><rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" /></clipPath></defs>`;
+
+            // Linear equation: y = invF - x
+            html += `<line x1="${mapX(0)}" y1="${mapY(invF)}" x2="${mapX(20)}" y2="${mapY(invF - 20)}" stroke="#22D3EE" stroke-width="2.4" clip-path="url(#plot-clip)" />`;
+
+            // Horizontal intercept (1/f, 0) for converging lens
+            if (state.lensType === 'converging' && invF >= xMin && invF <= xMax) {
+                const ix = mapX(invF);
+                const iy = mapY(0);
+                html += `<circle cx="${ix}" cy="${iy}" r="4.5" fill="#0A0F1A" stroke="#C9A84C" stroke-width="2" />`;
+                html += `<text x="${ix}" y="${iy - 10}" text-anchor="middle" fill="#C9A84C" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600">1/f = ${invF.toFixed(1)}</text>`;
+            }
+
+            // Live operating point dot
+            if (Number.isFinite(invDo) && Number.isFinite(invDi) && invDo >= xMin && invDo <= xMax && invDi >= yMin && invDi <= yMax) {
+                const cx = mapX(invDo);
+                const cy = mapY(invDi);
+                html += `<circle cx="${cx}" cy="${cy}" r="9" fill="rgba(34, 211, 238, 0.22)" />`;
+                html += `<circle cx="${cx}" cy="${cy}" r="4.5" fill="#F1F5F9" stroke="#22D3EE" stroke-width="2.2" />`;
+            }
+
+            svgEl.innerHTML = html;
+        }
+
+        function updateUI() {
+            elExpTitle.textContent = state.lensType === 'converging' ? 'Converging thin lens' : 'Diverging thin lens';
+            btnConverging.classList.toggle('active', state.lensType === 'converging');
+            btnDiverging.classList.toggle('active', state.lensType === 'diverging');
+
+            valF.textContent = fmtClean(state.focalMag);
+            valDo.textContent = fmtClean(state.d_o);
+            valHo.textContent = state.h_o.toFixed(2);
+
+            updateSliderFill(sliderF);
+            updateSliderFill(sliderDo);
+            updateSliderFill(sliderHo);
+
+            elMetricF.textContent = (state.f > 0 ? '' : '-') + fmtClean(Math.abs(state.f)) + ' cm';
+            elMetricDo.textContent = fmtClean(state.d_o) + ' cm';
+            elMetricType.textContent = state.imageTypeText;
+            elMetricRegime.textContent = state.regimeLabel;
+            elPhysicsNote.textContent = state.physicsExplanation;
+
+            if (state.isSingular) {
+                elMetricDi.textContent = '∞ (focal plane)';
+                elMetricM.textContent = '∞';
+                elMetricHi.textContent = '∞';
+            } else {
+                elMetricDi.textContent = fmtCm(state.d_i);
+                const mRounded = (Math.round(state.m * 100) / 100).toFixed(2);
+                elMetricM.textContent = mRounded + '×';
+                elMetricHi.textContent = fmtCm(state.h_i);
+            }
+
+            renderReciprocalGraph();
+        }
+
+        // =========================================================================
+        // 3. PROCEDURAL 2D CANVAS TEXTURES (100% WebGL-Safe, Zero Custom Shaders)
+        // =========================================================================
+        function createBreadboardTexture() {
+            const c = document.createElement('canvas');
+            c.width = 1024;
+            c.height = 512;
+            const ctx = c.getContext('2d');
+
+            ctx.fillStyle = '#0e1524';
+            ctx.fillRect(0, 0, c.width, c.height);
+
+            // Subtle brushed horizontal grain
+            for (let y = 0; y < c.height; y += 2) {
+                ctx.fillStyle = `rgba(180, 204, 232, ${0.014 + (y % 4 === 0 ? 0.012 : 0)})`;
+                ctx.fillRect(0, y, c.width, 1);
+            }
+
+            // M6-tapped hole grid
+            const cols = 32;
+            const rows = 16;
+            const stepX = c.width / cols;
+            const stepY = c.height / rows;
+
+            for (let ix = 1; ix < cols; ix++) {
+                for (let iy = 1; iy < rows; iy++) {
+                    const cx = ix * stepX;
+                    const cy = iy * stepY;
+
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 5.2, 0, Math.PI * 2);
+                    ctx.fillStyle = 'rgba(148, 163, 184, 0.24)';
+                    ctx.fill();
+
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 3.5, 0, Math.PI * 2);
+                    ctx.fillStyle = '#04070d';
+                    ctx.fill();
+                }
+            }
+
+            const tex = new THREE.CanvasTexture(c);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            tex.anisotropy = 4;
+            return tex;
+        }
+
+        function createRulerTexture() {
+            const c = document.createElement('canvas');
+            c.width = 1024;
+            c.height = 96;
+            const ctx = c.getContext('2d');
+
+            ctx.fillStyle = '#111927';
+            ctx.fillRect(0, 0, c.width, c.height);
+
+            // Top metallic highlight line
+            ctx.fillStyle = '#334155';
+            ctx.fillRect(0, 0, c.width, 4);
+
+            ctx.strokeStyle = '#94A3B8';
+            ctx.fillStyle = '#CBD5E1';
+            ctx.font = '600 18px JetBrains Mono, monospace';
+            ctx.textAlign = 'center';
+
+            const totalTicks = 80;
+            for (let i = 0; i <= totalTicks; i++) {
+                const x = (i / totalTicks) * c.width;
+                const isMajor = i % 10 === 0;
+                const isMid = i % 5 === 0;
+                const tickH = isMajor ? 34 : (isMid ? 22 : 12);
+
+                ctx.lineWidth = isMajor ? 2.2 : 1.2;
+                ctx.beginPath();
+                ctx.moveTo(x, 6);
+                ctx.lineTo(x, 6 + tickH);
+                ctx.stroke();
+
+                if (isMajor && i > 0 && i < totalTicks) {
+                    const cmVal = Math.abs(i - totalTicks / 2) * 2;
+                    ctx.fillText(String(cmVal), x, 68);
+                }
+            }
+
+            // Center 0 cm gold mark
+            ctx.fillStyle = '#C9A84C';
+            ctx.fillRect(c.width / 2 - 2, 4, 4, 40);
+            ctx.fillText('0', c.width / 2, 68);
+
+            const tex = new THREE.CanvasTexture(c);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            tex.anisotropy = 4;
+            return tex;
+        }
+
+        function createReticleTexture() {
+            const c = document.createElement('canvas');
+            c.width = 256;
+            c.height = 384;
+            const ctx = c.getContext('2d');
+
+            // Frosted translucent glass base
+            ctx.fillStyle = 'rgba(203, 213, 225, 0.14)';
+            ctx.fillRect(0, 0, c.width, c.height);
+
+            // Fine scientific reticle grid
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+            ctx.lineWidth = 1;
+            for (let x = 32; x < c.width; x += 32) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, c.height);
+                ctx.stroke();
+            }
+            for (let y = 32; y < c.height; y += 32) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(c.width, y);
+                ctx.stroke();
+            }
+
+            // Center crosshair
+            ctx.strokeStyle = 'rgba(201, 168, 76, 0.55)';
+            ctx.lineWidth = 1.8;
+            ctx.beginPath();
+            ctx.moveTo(c.width / 2, 16);
+            ctx.lineTo(c.width / 2, c.height - 16);
+            ctx.moveTo(16, c.height / 2);
+            ctx.lineTo(c.width - 16, c.height / 2);
+            ctx.stroke();
+
+            // Border
+            ctx.strokeStyle = 'rgba(226, 232, 240, 0.45)';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(2, 2, c.width - 4, c.height - 4);
+
+            const tex = new THREE.CanvasTexture(c);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            return tex;
+        }
+
+        function createRadialGlowTexture(innerRGBA, midRGBA, outerRGBA) {
+            const c = document.createElement('canvas');
+            c.width = 128;
+            c.height = 128;
+            const ctx = c.getContext('2d');
+            const g = ctx.createRadialGradient(64, 64, 2, 64, 64, 62);
+            g.addColorStop(0, innerRGBA);
+            g.addColorStop(0.35, midRGBA);
+            g.addColorStop(1, outerRGBA);
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, 128, 128);
+            const tex = new THREE.CanvasTexture(c);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            return tex;
+        }
+
+        // =========================================================================
+        // 4. THREE.JS GROUNDED 3D OPTICAL BENCH SCENE
+        // =========================================================================
+        const viewport = document.getElementById('bench-viewport');
+        const fallbackEl = document.getElementById('webgl-fallback');
+
+        let renderer = null;
+        let scene = null;
+        let camera = null;
+        let controls = null;
+        let webglReady = false;
+
+        // Scene object handles
+        const RAIL_Y = -2.15;
+        const RAIL_LEN = 13.4;
+        const TABLE_TOP_Y = RAIL_Y - 0.34;
+        const TABLE_THICK = 0.46;
+        const TABLE_W = 17.6;
+        const TABLE_D = 7.6;
+        const FLOOR_Y = TABLE_TOP_Y - 4.0;
+        const LENS_RADIUS = 1.68;
+
+        const CAM_3D_POS = new THREE.Vector3(3.1, 2.55, 11.9);
+        const CAM_3D_TARGET = new THREE.Vector3(0, -0.45, 0);
+        const CAM_2D_POS = new THREE.Vector3(0, -0.25, 13.2);
+        const CAM_2D_TARGET = new THREE.Vector3(0, -0.25, 0);
+
+        let lensMesh = null;
+        let objectGroup = null;
+        let objArrowGroup = null;
+        let screenGroup = null;
+        let imgArrowGroup = null;
+        let fMarkerLeft = null;
+        let fMarkerRight = null;
+        let rayGroup = null;
+        let dustPoints = null;
+        let tableGlowObj = null;
+        let tableGlowImg = null;
+        let tableGlowLens = null;
+
+        const badgeAnchors = {
+            obj: new THREE.Vector3(-3, 1.5, 0),
+            img: new THREE.Vector3(2.2, -1.2, 0),
+            f1: new THREE.Vector3(-1.5, -0.45, 0),
+            f2: new THREE.Vector3(1.5, -0.45, 0),
+            showImg: true
+        };
+
+        // Shared textures & materials created once
+        let glowCyanTex, glowGoldTex, glowTealTex, glowWhiteTex, contactShadowTex;
+
+        const EMBED = !!window.__LENS_EMBED__;
+        const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+        function webglSupported() {
+            try {
+                const c = document.createElement('canvas');
+                return !!(c.getContext('webgl2') || c.getContext('webgl') || c.getContext('experimental-webgl'));
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function showFallback() {
+            webglReady = false;
+            if (fallbackEl) fallbackEl.classList.remove('hidden');
+            document.querySelectorAll('.bench-badge').forEach((b) => { b.style.display = 'none'; });
+        }
+
+        function hideFallback() {
+            if (fallbackEl) fallbackEl.classList.add('hidden');
+            document.querySelectorAll('.bench-badge').forEach((b) => { b.style.display = ''; });
+        }
+
+        function initThreeScene() {
+            try {
+                if (!webglSupported()) throw new Error('no-webgl');
+                const w = Math.max(1, viewport.clientWidth);
+                const h = Math.max(1, viewport.clientHeight);
+
+                renderer = new THREE.WebGLRenderer({
+                    antialias: true,
+                    alpha: true,
+                    powerPreference: 'high-performance'
+                });
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+                renderer.setSize(w, h);
+                renderer.setClearColor(0x000000, 0);
+                renderer.shadowMap.enabled = true;
+                renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+                renderer.toneMapping = THREE.ACESFilmicToneMapping;
+                renderer.toneMappingExposure = 1.1;
+                viewport.appendChild(renderer.domElement);
+                renderer.domElement.addEventListener('webglcontextlost', (ev) => { ev.preventDefault(); showFallback(); });
+                renderer.domElement.addEventListener('webglcontextrestored', () => { hideFallback(); webglReady = true; syncAll(); });
+
+                scene = new THREE.Scene();
+                scene.fog = new THREE.FogExp2(0x070b14, 0.022);
+
+                camera = new THREE.PerspectiveCamera(34, w / h, 0.1, 100);
+                camera.position.copy(CAM_3D_POS);
+
+                controls = new OrbitControls(camera, renderer.domElement);
+                controls.target.copy(CAM_3D_TARGET);
+                controls.enableDamping = !reduceMotion;
+                if (EMBED) controls.enableZoom = false; // embedded: wheel scrolls the page; zoom is in the full-screen view
+                controls.dampingFactor = 0.08;
+                controls.enablePan = false;
+                controls.minDistance = 7.0;
+                controls.maxDistance = 19.5;
+                controls.minPolarAngle = 0.35;
+                // Clamp polar angle so camera never clips below the breadboard surface
+                controls.maxPolarAngle = Math.PI * 0.485;
+                controls.update();
+
+                // Shared procedural glow & shadow textures
+                glowCyanTex = createRadialGlowTexture('rgba(34,211,238,0.95)', 'rgba(34,211,238,0.35)', 'rgba(34,211,238,0)');
+                glowGoldTex = createRadialGlowTexture('rgba(201,168,76,0.95)', 'rgba(201,168,76,0.35)', 'rgba(201,168,76,0)');
+                glowTealTex = createRadialGlowTexture('rgba(20,184,166,0.95)', 'rgba(20,184,166,0.35)', 'rgba(20,184,166,0)');
+                glowWhiteTex = createRadialGlowTexture('rgba(241,245,249,0.9)', 'rgba(148,163,184,0.28)', 'rgba(148,163,184,0)');
+                contactShadowTex = createRadialGlowTexture('rgba(2,5,10,0.85)', 'rgba(2,5,10,0.42)', 'rgba(2,5,10,0)');
+
+                // Studio Dark-Room Lighting
+                scene.add(new THREE.AmbientLight(0x64748b, 0.65));
+
+                const keySpot = new THREE.SpotLight(0xeef6ff, 48, 36, Math.PI / 3.1, 0.65, 1.3);
+                keySpot.position.set(2.8, 10.5, 5.2);
+                keySpot.target.position.set(0, TABLE_TOP_Y, 0);
+                keySpot.castShadow = true;
+                keySpot.shadow.mapSize.width = 1024;
+                keySpot.shadow.mapSize.height = 1024;
+                keySpot.shadow.camera.near = 2.5;
+                keySpot.shadow.camera.far = 26;
+                keySpot.shadow.bias = -0.0005;
+                scene.add(keySpot);
+                scene.add(keySpot.target);
+
+                const rimLight = new THREE.DirectionalLight(0x22d3ee, 0.65);
+                rimLight.position.set(-6, 4.5, -5);
+                scene.add(rimLight);
+
+                const fillLight = new THREE.PointLight(0xc9a84c, 6.5, 18);
+                fillLight.position.set(0, 1.8, 4.2);
+                scene.add(fillLight);
+
+                buildGroundedTableAndRail();
+                buildLensAssembly();
+                buildCarriagesAndArrows();
+                buildFocalMarkers();
+                buildDustMotes();
+
+                rayGroup = new THREE.Group();
+                scene.add(rayGroup);
+
+                webglReady = true;
+            } catch (err) {
+                if (!err || err.message !== 'no-webgl') console.warn('WebGL initialization failed:', err);
+                if (renderer && renderer.domElement && renderer.domElement.parentNode) renderer.domElement.parentNode.removeChild(renderer.domElement);
+                renderer = null; scene = null; camera = null; controls = null;
+                showFallback();
+            }
+        }
+
+        function buildGroundedTableAndRail() {
+            const tableGroup = new THREE.Group();
+
+            const breadboardTopMat = new THREE.MeshStandardMaterial({
+                map: createBreadboardTexture(),
+                color: 0xdbe5f2,
+                metalness: 0.6,
+                roughness: 0.36
+            });
+            const breadboardSideMat = new THREE.MeshStandardMaterial({
+                color: 0x162032,
+                metalness: 0.82,
+                roughness: 0.28
+            });
+
+            // Breadboard slab
+            const slab = new THREE.Mesh(
+                new THREE.BoxGeometry(TABLE_W, TABLE_THICK, TABLE_D),
+                [breadboardSideMat, breadboardSideMat, breadboardTopMat, breadboardSideMat, breadboardSideMat, breadboardSideMat]
+            );
+            slab.position.y = TABLE_TOP_Y - TABLE_THICK * 0.5;
+            slab.receiveShadow = true;
+            slab.castShadow = true;
+            tableGroup.add(slab);
+
+            // Chamfered brushed-metal edge trim
+            const trimMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.88, roughness: 0.24 });
+            const trimFB = new THREE.BoxGeometry(TABLE_W + 0.08, 0.07, 0.09);
+            const trimLR = new THREE.BoxGeometry(0.09, 0.07, TABLE_D + 0.08);
+            [TABLE_D * 0.5, -TABLE_D * 0.5].forEach((zPos) => {
+                const m = new THREE.Mesh(trimFB, trimMat);
+                m.position.set(0, TABLE_TOP_Y - 0.02, zPos);
+                tableGroup.add(m);
+            });
+            [TABLE_W * 0.5, -TABLE_W * 0.5].forEach((xPos) => {
+                const m = new THREE.Mesh(trimLR, trimMat);
+                m.position.set(xPos, TABLE_TOP_Y - 0.02, 0);
+                tableGroup.add(m);
+            });
+
+            // Four vibration-isolation legs with muted-gold isolation rings
+            const legMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.78, roughness: 0.35 });
+            const goldRingMat = new THREE.MeshStandardMaterial({ color: 0xc9a84c, metalness: 0.85, roughness: 0.28 });
+            const legH = (TABLE_TOP_Y - TABLE_THICK) - FLOOR_Y;
+
+            [
+                [-TABLE_W * 0.42, -TABLE_D * 0.36],
+                [TABLE_W * 0.42, -TABLE_D * 0.36],
+                [-TABLE_W * 0.42, TABLE_D * 0.36],
+                [TABLE_W * 0.42, TABLE_D * 0.36]
+            ].forEach(([lx, lz]) => {
+                const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, legH, 24), legMat);
+                leg.position.set(lx, FLOOR_Y + legH * 0.5, lz);
+                tableGroup.add(leg);
+
+                const flange = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.16, 24), breadboardSideMat);
+                flange.position.set(lx, TABLE_TOP_Y - TABLE_THICK - 0.08, lz);
+                tableGroup.add(flange);
+
+                const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.08, 24), goldRingMat);
+                ring.position.set(lx, TABLE_TOP_Y - TABLE_THICK - 0.32, lz);
+                tableGroup.add(ring);
+            });
+
+            // Dark-room laboratory floor
+            const floorPlane = new THREE.Mesh(
+                new THREE.PlaneGeometry(54, 54),
+                new THREE.MeshStandardMaterial({ color: 0x070b14, roughness: 0.9, metalness: 0.1 })
+            );
+            floorPlane.rotation.x = -Math.PI / 2;
+            floorPlane.position.y = FLOOR_Y;
+            floorPlane.receiveShadow = true;
+            tableGroup.add(floorPlane);
+
+            // Live additive tabletop reflection pools (track object, lens, and image)
+            tableGlowObj = new THREE.Mesh(
+                new THREE.PlaneGeometry(4.6, 3.4),
+                new THREE.MeshBasicMaterial({ map: glowCyanTex, transparent: true, opacity: 0.26, blending: THREE.AdditiveBlending, depthWrite: false })
+            );
+            tableGlowObj.rotation.x = -Math.PI / 2;
+            tableGlowObj.position.set(-3.0, TABLE_TOP_Y + 0.008, 0);
+            tableGroup.add(tableGlowObj);
+
+            tableGlowLens = new THREE.Mesh(
+                new THREE.PlaneGeometry(3.8, 3.2),
+                new THREE.MeshBasicMaterial({ map: glowWhiteTex, transparent: true, opacity: 0.14, blending: THREE.AdditiveBlending, depthWrite: false })
+            );
+            tableGlowLens.rotation.x = -Math.PI / 2;
+            tableGlowLens.position.set(0, TABLE_TOP_Y + 0.008, 0);
+            tableGroup.add(tableGlowLens);
+
+            tableGlowImg = new THREE.Mesh(
+                new THREE.PlaneGeometry(4.4, 3.2),
+                new THREE.MeshBasicMaterial({ map: glowGoldTex, transparent: true, opacity: 0.26, blending: THREE.AdditiveBlending, depthWrite: false })
+            );
+            tableGlowImg.rotation.x = -Math.PI / 2;
+            tableGlowImg.position.set(2.2, TABLE_TOP_Y + 0.008, 0);
+            tableGroup.add(tableGlowImg);
+
+            scene.add(tableGroup);
+
+            // Anodized Aluminum Optical Rail
+            const railGroup = new THREE.Group();
+            const railMatDark = new THREE.MeshStandardMaterial({ color: 0x111927, metalness: 0.78, roughness: 0.34 });
+            const railMatTop = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.85, roughness: 0.22 });
+            const railFrontMat = new THREE.MeshStandardMaterial({
+                map: createRulerTexture(),
+                metalness: 0.45,
+                roughness: 0.38
+            });
+
+            const railBody = new THREE.Mesh(
+                new THREE.BoxGeometry(RAIL_LEN, 0.32, 0.78),
+                [railMatDark, railMatDark, railMatTop, railMatDark, railFrontMat, railMatDark]
+            );
+            railBody.position.y = RAIL_Y;
+            railBody.castShadow = true;
+            railBody.receiveShadow = true;
+            railGroup.add(railBody);
+
+            // Brushed metallic specular top strips
+            const stripMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.92, roughness: 0.16 });
+            [-0.26, 0.26].forEach((zOff) => {
+                const strip = new THREE.Mesh(new THREE.BoxGeometry(RAIL_LEN, 0.03, 0.08), stripMat);
+                strip.position.set(0, RAIL_Y + 0.175, zOff);
+                railGroup.add(strip);
+            });
+
+            // Bolted machined steel pedestals + hex cap screws + soft contact shadows
+            const clampMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.85, roughness: 0.28 });
+            const boltMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.92, roughness: 0.2 });
+            const pedH = (RAIL_Y - 0.16) - TABLE_TOP_Y;
+
+            [-RAIL_LEN * 0.46, 0, RAIL_LEN * 0.46].forEach((px) => {
+                const foot = new THREE.Mesh(new THREE.BoxGeometry(0.86, pedH + 0.06, 1.38), clampMat);
+                foot.position.set(px, TABLE_TOP_Y + (pedH + 0.06) * 0.5, 0);
+                foot.castShadow = true;
+                foot.receiveShadow = true;
+                railGroup.add(foot);
+
+                [-0.44, 0.44].forEach((zLip) => {
+                    const lip = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.24, 0.12), clampMat);
+                    lip.position.set(px, RAIL_Y - 0.06, zLip);
+                    railGroup.add(lip);
+                });
+
+                [[-0.28, -0.54], [0.28, -0.54], [-0.28, 0.54], [0.28, 0.54]].forEach(([bx, bz]) => {
+                    const screw = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.07, 6), boltMat);
+                    screw.position.set(px + bx, TABLE_TOP_Y + pedH + 0.08, bz);
+                    railGroup.add(screw);
+                });
+
+                const aoDecal = new THREE.Mesh(
+                    new THREE.PlaneGeometry(1.7, 2.2),
+                    new THREE.MeshBasicMaterial({ map: contactShadowTex, transparent: true, depthWrite: false, opacity: 0.72 })
+                );
+                aoDecal.rotation.x = -Math.PI / 2;
+                aoDecal.position.set(px, TABLE_TOP_Y + 0.004, 0);
+                railGroup.add(aoDecal);
+            });
+
+            const railShadowStrip = new THREE.Mesh(
+                new THREE.PlaneGeometry(RAIL_LEN + 0.8, 1.5),
+                new THREE.MeshBasicMaterial({ map: contactShadowTex, transparent: true, depthWrite: false, opacity: 0.45 })
+            );
+            railShadowStrip.rotation.x = -Math.PI / 2;
+            railShadowStrip.position.set(0, TABLE_TOP_Y + 0.003, 0);
+            railGroup.add(railShadowStrip);
+
+            scene.add(railGroup);
+
+            // Dashed Optical Axis Line (Y = 0)
+            const axisPts = [new THREE.Vector3(-RAIL_LEN * 0.49, 0, 0), new THREE.Vector3(RAIL_LEN * 0.49, 0, 0)];
+            const axisGeo = new THREE.BufferGeometry().setFromPoints(axisPts);
+            const axisMat = new THREE.LineDashedMaterial({
+                color: 0x64748b,
+                dashSize: 0.22,
+                gapSize: 0.16,
+                transparent: true,
+                opacity: 0.65
+            });
+            const axisLine = new THREE.Line(axisGeo, axisMat);
+            axisLine.computeLineDistances();
+            scene.add(axisLine);
+        }
+
+        function createLensGeometry(isConverging, focalMag) {
+            const R = LENS_RADIUS;
+            const power = THREE.MathUtils.clamp(1.0 - (focalMag - 5) / 35, 0.15, 1.0);
+            const pts = [];
+            const segs = 28;
+
+            if (isConverging) {
+                const centerHalf = 0.12 + power * 0.24;
+                const edgeHalf = 0.04;
+                for (let i = 0; i <= segs; i++) {
+                    const t = i / segs;
+                    const r = t * R;
+                    const y = edgeHalf + (centerHalf - edgeHalf) * (1 - t * t);
+                    pts.push(new THREE.Vector2(r, y));
+                }
+                for (let i = segs; i >= 0; i--) {
+                    const t = i / segs;
+                    const r = t * R;
+                    const y = -(edgeHalf + (centerHalf - edgeHalf) * (1 - t * t));
+                    pts.push(new THREE.Vector2(r, y));
+                }
+            } else {
+                const centerHalf = 0.045;
+                const edgeHalf = 0.14 + power * 0.22;
+                for (let i = 0; i <= segs; i++) {
+                    const t = i / segs;
+                    const r = t * R;
+                    const y = centerHalf + (edgeHalf - centerHalf) * (t * t);
+                    pts.push(new THREE.Vector2(r, y));
+                }
+                for (let i = segs; i >= 0; i--) {
+                    const t = i / segs;
+                    const r = t * R;
+                    const y = -(centerHalf + (edgeHalf - centerHalf) * (t * t));
+                    pts.push(new THREE.Vector2(r, y));
+                }
+            }
+
+            const geo = new THREE.LatheGeometry(pts, 48);
+            geo.rotateZ(Math.PI / 2);
+            geo.computeVertexNormals();
+            return geo;
+        }
+
+        function buildLensAssembly() {
+            const lensGroup = new THREE.Group();
+            const anodizedMat = new THREE.MeshStandardMaterial({ color: 0x161f30, metalness: 0.85, roughness: 0.28 });
+            const brassMat = new THREE.MeshStandardMaterial({ color: 0xc9a84c, metalness: 0.86, roughness: 0.26 });
+
+            const glassMat = new THREE.MeshPhysicalMaterial({
+                color: 0xd8f3ff,
+                transmission: 0.92,
+                opacity: 1.0,
+                transparent: true,
+                roughness: 0.06,
+                metalness: 0.02,
+                ior: 1.52,
+                thickness: 0.45,
+                clearcoat: 1.0,
+                clearcoatRoughness: 0.05
+            });
+
+            lensMesh = new THREE.Mesh(createLensGeometry(true, state.focalMag), glassMat);
+            lensGroup.add(lensMesh);
+
+            // Slim matte-black machined ring housing
+            const ring = new THREE.Mesh(new THREE.TorusGeometry(LENS_RADIUS + 0.05, 0.072, 18, 64), anodizedMat);
+            ring.rotation.y = Math.PI / 2;
+            ring.castShadow = true;
+            lensGroup.add(ring);
+
+            const postH = Math.abs(RAIL_Y) - LENS_RADIUS + 0.15;
+            const post = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.075, postH, 16), anodizedMat);
+            post.position.y = -(LENS_RADIUS + (Math.abs(RAIL_Y) - LENS_RADIUS) * 0.5);
+            post.castShadow = true;
+            lensGroup.add(post);
+
+            const carriage = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.26, 0.94), anodizedMat);
+            carriage.position.y = RAIL_Y + 0.22;
+            carriage.castShadow = true;
+            carriage.receiveShadow = true;
+            lensGroup.add(carriage);
+
+            const thumb = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.16, 16), brassMat);
+            thumb.rotation.x = Math.PI / 2;
+            thumb.position.set(0, RAIL_Y + 0.22, 0.52);
+            lensGroup.add(thumb);
+
+            scene.add(lensGroup);
+        }
+
+        function createCarriageBase() {
+            const g = new THREE.Group();
+            const anodizedMat = new THREE.MeshStandardMaterial({ color: 0x161f30, metalness: 0.85, roughness: 0.28 });
+            const boltMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.9, roughness: 0.22 });
+            const brassMat = new THREE.MeshStandardMaterial({ color: 0xc9a84c, metalness: 0.86, roughness: 0.26 });
+
+            const base = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.26, 0.94), anodizedMat);
+            base.position.y = RAIL_Y + 0.21;
+            base.castShadow = true;
+            base.receiveShadow = true;
+            g.add(base);
+
+            const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.105, 0.18, 16), anodizedMat);
+            collar.position.y = RAIL_Y + 0.39;
+            collar.castShadow = true;
+            g.add(collar);
+
+            const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.12, 10), boltMat);
+            stem.rotation.x = Math.PI / 2;
+            stem.position.set(0, RAIL_Y + 0.21, 0.48);
+            g.add(stem);
+
+            const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 0.11, 16), brassMat);
+            knob.rotation.x = Math.PI / 2;
+            knob.position.set(0, RAIL_Y + 0.21, 0.56);
+            g.add(knob);
+
+            return g;
+        }
+
+        function createArrowMesh(colorHex, isGhosted = false) {
+            const g = new THREE.Group();
+            const mat = new THREE.MeshBasicMaterial({
+                color: colorHex,
+                transparent: true,
+                opacity: isGhosted ? 0.52 : 0.96
+            });
+            const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 1.0, 12), mat);
+            shaft.name = 'shaft';
+            const head = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.28, 16), mat);
+            head.name = 'head';
+            g.add(shaft, head);
+            return g;
+        }
+
+        function updateArrowMesh(arrowGroup, height, colorHex, opacity = 0.96) {
+            const dir = height >= 0 ? 1 : -1;
+            const absH = Math.max(0.18, Math.abs(height));
+            const headH = Math.min(0.28, absH * 0.42);
+            const shaftH = Math.max(0.04, absH - headH);
+
+            const shaft = arrowGroup.getObjectByName('shaft');
+            const head = arrowGroup.getObjectByName('head');
+            if (!shaft || !head) return;
+
+            shaft.scale.set(1, shaftH, 1);
+            shaft.position.y = dir * (shaftH * 0.5);
+            shaft.material.color.setHex(colorHex);
+            shaft.material.opacity = opacity;
+
+            head.scale.set(1, headH / 0.28, 1);
+            head.position.y = dir * (shaftH + headH * 0.5);
+            head.rotation.z = dir > 0 ? 0 : Math.PI;
+            head.material.color.setHex(colorHex);
+            head.material.opacity = opacity;
+        }
+
+        function buildCarriagesAndArrows() {
+            const anodizedMat = new THREE.MeshStandardMaterial({ color: 0x161f30, metalness: 0.85, roughness: 0.28 });
+
+            // Object Carriage
+            objectGroup = new THREE.Group();
+            objectGroup.add(createCarriageBase());
+
+            const objPost = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, Math.abs(RAIL_Y) - 0.35, 12), anodizedMat);
+            objPost.position.y = RAIL_Y * 0.5 + 0.18;
+            objPost.castShadow = true;
+            objectGroup.add(objPost);
+
+            objArrowGroup = createArrowMesh(0x22d3ee, false);
+            objectGroup.add(objArrowGroup);
+            scene.add(objectGroup);
+
+            // Frosted-Glass Image Screen Carriage
+            screenGroup = new THREE.Group();
+            screenGroup.add(createCarriageBase());
+
+            const screenPost = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.72, 12), anodizedMat);
+            screenPost.position.y = RAIL_Y + 0.65;
+            screenPost.castShadow = true;
+            screenGroup.add(screenPost);
+
+            const screenGlass = new THREE.Mesh(
+                new THREE.PlaneGeometry(1.45, 2.35),
+                new THREE.MeshStandardMaterial({
+                    map: createReticleTexture(),
+                    transparent: true,
+                    opacity: 0.88,
+                    roughness: 0.42,
+                    metalness: 0.08,
+                    side: THREE.DoubleSide,
+                    depthWrite: false
+                })
+            );
+            screenGlass.rotation.y = Math.PI / 2;
+            screenGlass.position.set(0.02, -0.05, 0);
+            screenGroup.add(screenGlass);
+
+            // Slim screen frame
+            const frameTop = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 1.52), anodizedMat);
+            frameTop.position.set(0.02, 1.13, 0);
+            const frameBot = frameTop.clone();
+            frameBot.position.set(0.02, -1.23, 0);
+            screenGroup.add(frameTop, frameBot);
+            scene.add(screenGroup);
+
+            // Image Arrow (positioned at d_i; solid on screen for real, ghosted for virtual)
+            imgArrowGroup = createArrowMesh(0xc9a84c, false);
+            scene.add(imgArrowGroup);
+        }
+
+        function buildFocalMarkers() {
+            const makeMarker = () => {
+                const g = new THREE.Group();
+                const dot = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.065, 16, 16),
+                    new THREE.MeshBasicMaterial({ color: 0xc9a84c })
+                );
+                const halo = new THREE.Sprite(
+                    new THREE.SpriteMaterial({ map: glowGoldTex, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false })
+                );
+                halo.scale.set(0.45, 0.45, 1);
+                g.add(dot, halo);
+                return g;
+            };
+            fMarkerLeft = makeMarker();
+            fMarkerRight = makeMarker();
+            scene.add(fMarkerLeft, fMarkerRight);
+        }
+
+        function buildDustMotes() {
+            const count = 220;
+            const positions = new Float32Array(count * 3);
+            for (let i = 0; i < count; i++) {
+                positions[i * 3 + 0] = (Math.random() - 0.5) * 14.5;
+                positions[i * 3 + 1] = (Math.random() - 0.5) * 4.6;
+                positions[i * 3 + 2] = (Math.random() - 0.5) * 5.2;
+            }
+            const geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            const mat = new THREE.PointsMaterial({
+                map: glowWhiteTex,
+                size: 0.11,
+                transparent: true,
+                opacity: 0.34,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false
+            });
+            dustPoints = new THREE.Points(geo, mat);
+            scene.add(dustPoints);
+        }
+
+        // =========================================================================
+        // 5. VOLUMETRIC RAY BUILDER (Core + Soft Additive Halo + Glint Sprites)
+        // =========================================================================
+        function clearRayGroup() {
+            if (!rayGroup) return;
+            while (rayGroup.children.length > 0) {
+                const child = rayGroup.children[0];
+                if (child.geometry) child.geometry.dispose();
+                if (child.material) child.material.dispose();
+                rayGroup.remove(child);
+            }
+        }
+
+        function addBeamSegment(p1, p2, colorHex, isDashed = false) {
+            const dist = p1.distanceTo(p2);
+            if (!Number.isFinite(dist) || dist < 0.01) return;
+
+            if (isDashed) {
+                const geo = new THREE.BufferGeometry().setFromPoints([p1, p2]);
+                const mat = new THREE.LineDashedMaterial({
+                    color: colorHex,
+                    dashSize: 0.16,
+                    gapSize: 0.12,
+                    transparent: true,
+                    opacity: 0.72
+                });
+                const line = new THREE.Line(geo, mat);
+                line.computeLineDistances();
+                rayGroup.add(line);
+                return;
+            }
+
+            const dir = new THREE.Vector3().subVectors(p2, p1);
+            const mid = new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5);
+            const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+
+            // Crisp bright inner core
+            const coreGeo = new THREE.CylinderGeometry(0.017, 0.017, dist, 8, 1, true);
+            const coreMat = new THREE.MeshBasicMaterial({
+                color: colorHex,
+                transparent: true,
+                opacity: 0.95,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false
+            });
+            const core = new THREE.Mesh(coreGeo, coreMat);
+            core.position.copy(mid);
+            core.quaternion.copy(quat);
+            rayGroup.add(core);
+
+            // Soft outer volumetric glow shell
+            const haloGeo = new THREE.CylinderGeometry(0.068, 0.068, dist, 8, 1, true);
+            const haloMat = new THREE.MeshBasicMaterial({
+                color: colorHex,
+                transparent: true,
+                opacity: 0.24,
+                blending: THREE.AdditiveBlending,
+                depthWrite: false
+            });
+            const halo = new THREE.Mesh(haloGeo, haloMat);
+            halo.position.copy(mid);
+            halo.quaternion.copy(quat);
+            rayGroup.add(halo);
+        }
+
+        function addRefractionFlare(pos, tex, scale = 0.55) {
+            const sp = new THREE.Sprite(
+                new THREE.SpriteMaterial({
+                    map: tex,
+                    transparent: true,
+                    opacity: 0.9,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false
+                })
+            );
+            sp.position.copy(pos);
+            sp.scale.set(scale, scale, 1);
+            rayGroup.add(sp);
+        }
+
+        function update3DScene() {
+            if (!webglReady) return;
+
+            // Safely rebuild parametric lens geometry and dispose old BufferGeometry
+            if (lensMesh) {
+                const oldGeo = lensMesh.geometry;
+                lensMesh.geometry = createLensGeometry(state.lensType === 'converging', state.focalMag);
+                if (oldGeo) oldGeo.dispose();
+            }
+
+            // World-space rescaling so bench always fits cleanly inside the rail
+            const maxHorizCm = Math.max(
+                state.d_o,
+                state.focalMag * 1.4,
+                (!state.isSingular && Number.isFinite(state.d_i)) ? Math.min(Math.abs(state.d_i), 110) : 40,
+                40
+            );
+            const cmToX = 5.45 / maxHorizCm;
+            const cmToY = 0.24;
+
+            const objX = -THREE.MathUtils.clamp(state.d_o * cmToX, 0.55, 5.85);
+            const objY = THREE.MathUtils.clamp(state.h_o * cmToY, 0.24, 1.55);
+            const fDistX = THREE.MathUtils.clamp(state.focalMag * cmToX, 0.45, 5.6);
+
+            // Position object carriage & arrow
+            objectGroup.position.x = objX;
+            updateArrowMesh(objArrowGroup, objY, 0x22d3ee, 0.96);
+
+            // Position focal markers
+            fMarkerLeft.position.set(-fDistX, 0, 0);
+            fMarkerRight.position.set(fDistX, 0, 0);
+
+            badgeAnchors.obj.set(objX, objY + 0.34, 0);
+            badgeAnchors.f1.set(-fDistX, -0.34, 0);
+            badgeAnchors.f2.set(fDistX, -0.34, 0);
+
+            // Rebuild rays
+            clearRayGroup();
+
+            const pObjTip = new THREE.Vector3(objX, objY, 0);
+            const pLensTop = new THREE.Vector3(0, objY, 0);
+            const pLensCenter = new THREE.Vector3(0, 0, 0);
+            const rightEdgeX = 6.2;
+
+            addRefractionFlare(pLensTop, glowCyanTex, 0.58);
+            addRefractionFlare(pLensCenter, glowGoldTex, 0.52);
+
+            if (state.isSingular) {
+                // Parallel exiting rays when d_o = f
+                addBeamSegment(pObjTip, pLensTop, 0x22d3ee, false);
+                const slope = -objY / fDistX;
+                const pExit1 = new THREE.Vector3(rightEdgeX, objY + slope * rightEdgeX, 0);
+                addBeamSegment(pLensTop, pExit1, 0x22d3ee, false);
+
+                addBeamSegment(pObjTip, pLensCenter, 0xc9a84c, false);
+                const pExit2 = new THREE.Vector3(rightEdgeX, slope * rightEdgeX, 0);
+                addBeamSegment(pLensCenter, pExit2, 0xc9a84c, false);
+
+                screenGroup.visible = false;
+                imgArrowGroup.visible = false;
+                badgeAnchors.showImg = false;
+
+                tableGlowObj.position.x = objX;
+                tableGlowImg.visible = false;
+            } else {
+                const imgX = THREE.MathUtils.clamp(state.d_i * cmToX, -5.85, 5.85);
+                const imgY = THREE.MathUtils.clamp(state.h_i * cmToY, -1.62, 1.62);
+                const pImgTip = new THREE.Vector3(imgX, imgY, 0);
+
+                // Update tabletop reflection pools
+                tableGlowObj.position.x = objX;
+                tableGlowImg.visible = true;
+                tableGlowImg.position.x = imgX;
+                tableGlowImg.material.map = state.isVirtual ? glowCyanTex : glowGoldTex;
+                tableGlowImg.material.opacity = state.isVirtual ? 0.16 : 0.26;
+                tableGlowImg.material.needsUpdate = true;
+
+                // Image screen (real) vs ghosted virtual arrow
+                if (state.isVirtual) {
+                    screenGroup.visible = false;
+                    imgArrowGroup.visible = true;
+                    imgArrowGroup.position.set(imgX, 0, 0);
+                    updateArrowMesh(imgArrowGroup, imgY, 0x22d3ee, 0.52);
+                } else {
+                    screenGroup.visible = true;
+                    screenGroup.position.x = imgX;
+                    imgArrowGroup.visible = true;
+                    imgArrowGroup.position.set(imgX - 0.02, 0, 0);
+                    updateArrowMesh(imgArrowGroup, imgY, 0xc9a84c, 0.96);
+                }
+
+                badgeAnchors.img.set(imgX, imgY + (imgY >= 0 ? 0.34 : -0.34), 0);
+                badgeAnchors.showImg = true;
+
+                // 1. Cyan Parallel Ray
+                addBeamSegment(pObjTip, pLensTop, 0x22d3ee, false);
+                if (state.isVirtual) {
+                    // Diverges to the right along line from virtual image tip through pLensTop
+                    const dirOut = new THREE.Vector3().subVectors(pLensTop, pImgTip).normalize();
+                    const tEdge = (rightEdgeX - pLensTop.x) / Math.max(0.001, dirOut.x);
+                    const pRight = pLensTop.clone().addScaledVector(dirOut, Math.min(tEdge, 7.5));
+                    addBeamSegment(pLensTop, pRight, 0x22d3ee, false);
+                    addBeamSegment(pLensTop, pImgTip, 0x22d3ee, true);
+                } else {
+                    addBeamSegment(pLensTop, pImgTip, 0x22d3ee, false);
+                }
+
+                // 2. Gold Central Ray
+                addBeamSegment(pObjTip, pLensCenter, 0xc9a84c, false);
+                if (state.isVirtual) {
+                    const dirC = new THREE.Vector3().subVectors(pLensCenter, pObjTip).normalize();
+                    const tEdge = (rightEdgeX - pLensCenter.x) / Math.max(0.001, dirC.x);
+                    const pRight = pLensCenter.clone().addScaledVector(dirC, Math.min(tEdge, 7.5));
+                    addBeamSegment(pLensCenter, pRight, 0xc9a84c, false);
+                    addBeamSegment(pLensCenter, pImgTip, 0xc9a84c, true);
+                } else {
+                    addBeamSegment(pLensCenter, pImgTip, 0xc9a84c, false);
+                }
+
+                // 3. Optional Teal 3rd Focal Ray
+                if (state.showFocalRay) {
+                    const pLensHit = new THREE.Vector3(0, imgY, 0);
+                    addRefractionFlare(pLensHit, glowTealTex, 0.48);
+                    addBeamSegment(pObjTip, pLensHit, 0x14b8a6, false);
+
+                    if (state.isVirtual) {
+                        const pRight = new THREE.Vector3(rightEdgeX, imgY, 0);
+                        addBeamSegment(pLensHit, pRight, 0x14b8a6, false);
+                        addBeamSegment(pLensHit, pImgTip, 0x14b8a6, true);
+                    } else {
+                        addBeamSegment(pLensHit, pImgTip, 0x14b8a6, false);
+                    }
+                }
+            }
+        }
+
+        function projectBadge(el, worldPos, visible = true) {
+            if (!el || !camera || !viewport) return;
+            if (!visible) {
+                el.style.opacity = '0';
+                return;
+            }
+            const v = worldPos.clone().project(camera);
+            if (v.z > 1) {
+                el.style.opacity = '0';
+                return;
+            }
+            const x = (v.x * 0.5 + 0.5) * viewport.clientWidth;
+            const y = (-v.y * 0.5 + 0.5) * viewport.clientHeight;
+            el.style.left = `${x}px`;
+            el.style.top = `${y}px`;
+            el.style.opacity = '1';
+        }
+
+        function setCameraPreset(mode) {
+            state.cameraMode = mode;
+            btnMode3d.classList.toggle('active', mode === '3d');
+            btnMode2d.classList.toggle('active', mode === '2d');
+            if (!camera || !controls) return;
+
+            if (mode === '2d') {
+                camera.position.copy(CAM_2D_POS);
+                controls.target.copy(CAM_2D_TARGET);
+            } else {
+                camera.position.copy(CAM_3D_POS);
+                controls.target.copy(CAM_3D_TARGET);
+            }
+            controls.update();
+        }
+
+        // =========================================================================
+        // 6. EVENT LISTENERS
+        // =========================================================================
+        function syncAll() {
+            computeOptics();
+            updateUI();
+            update3DScene();
+        }
+
+        sliderF.addEventListener('input', (e) => {
+            state.focalMag = parseFloat(e.target.value);
+            syncAll();
+        });
+
+        sliderDo.addEventListener('input', (e) => {
+            state.d_o = parseFloat(e.target.value);
+            syncAll();
+        });
+
+        sliderHo.addEventListener('input', (e) => {
+            state.h_o = parseFloat(e.target.value);
+            syncAll();
+        });
+
+        btnConverging.addEventListener('click', () => {
+            state.lensType = 'converging';
+            syncAll();
+        });
+
+        btnDiverging.addEventListener('click', () => {
+            state.lensType = 'diverging';
+            syncAll();
+        });
+
+        btnFocalRay.addEventListener('click', () => {
+            state.showFocalRay = !state.showFocalRay;
+            btnFocalRay.classList.toggle('active-teal', state.showFocalRay);
+            update3DScene();
+        });
+
+        btnMode3d.addEventListener('click', () => setCameraPreset('3d'));
+        btnMode2d.addEventListener('click', () => setCameraPreset('2d'));
+        btnResetCam.addEventListener('click', () => setCameraPreset(state.cameraMode));
+
+        btnResetExp.addEventListener('click', () => {
+            state.lensType = 'converging';
+            state.focalMag = 15.0;
+            state.d_o = 35.0;
+            state.h_o = 5.00;
+            sliderF.value = '15';
+            sliderDo.value = '35';
+            sliderHo.value = '5';
+            syncAll();
+            setCameraPreset('3d');
+        });
+
+        function handleResize() {
+            if (!webglReady || !renderer || !camera || !viewport) return;
+            const w = Math.max(1, viewport.clientWidth);
+            const h = Math.max(1, viewport.clientHeight);
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h);
+        }
+
+        window.addEventListener('resize', handleResize);
+
+        // =========================================================================
+        // 7. ANIMATION LOOP & INITIALIZATION
+        // =========================================================================
+        const clock = new THREE.Clock();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            if (!webglReady || !renderer || !scene || !camera) return;
+
+            const t = clock.getElapsedTime();
+            if (dustPoints && !reduceMotion) {
+                dustPoints.rotation.y = t * 0.015;
+                dustPoints.position.y = Math.sin(t * 0.4) * 0.05;
+            }
+
+            if (controls) controls.update();
+            renderer.render(scene, camera);
+
+            projectBadge(badgeObject, badgeAnchors.obj, true);
+            projectBadge(badgeImage, badgeAnchors.img, badgeAnchors.showImg);
+            projectBadge(badgeF1, badgeAnchors.f1, true);
+            projectBadge(badgeF2, badgeAnchors.f2, true);
+        }
+
+        window.addEventListener('load', () => {
+            initThreeScene();
+            syncAll();
+            handleResize();
+            if (webglReady) animate();
+        });
+
+        // Embed mode: report the rendered content height so the host iframe can auto-size (no internal scrollbar).
+        if (EMBED) {
+            const hint = document.getElementById('viewport-hint');
+            if (hint) hint.textContent = 'Drag to orbit \u00b7 Open full-screen to zoom';
+            if (window.parent !== window) {
+                let lastH = 0;
+                const postHeight = () => {
+                    const h = Math.ceil(document.body.getBoundingClientRect().height);
+                    if (h > 0 && h !== lastH) {
+                        lastH = h;
+                        window.parent.postMessage({ type: 'hive-lens-height', height: h }, location.origin);
+                    }
+                };
+                if (typeof ResizeObserver !== 'undefined') new ResizeObserver(postHeight).observe(document.body);
+                window.addEventListener('resize', postHeight);
+                window.addEventListener('load', postHeight);
+                window.addEventListener('message', (e) => {
+                    if (e.origin === location.origin && e.data && e.data.type === 'hive-lens-measure') { lastH = 0; postHeight(); }
+                });
+                postHeight();
+            }
+        }
+    </script>
+</body>
+</html>
