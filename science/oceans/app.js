@@ -8,11 +8,12 @@ import * as THREE from 'three';
 import { ribbonTracer } from './flow-model.mjs';
 import { createDataGlobe } from './data-globe.mjs';
 import { createEarthVisual } from './globe-visual.mjs';
+import {zones,pressure} from './depth-model.mjs';
 
 const R = 1.4;
 // Atlas state follows the Cellular Atlas pattern: selection, isolation, layer visibility and spacing.
 const hiddenCurrents = new Set();
-const atlas = { layer: 'surface', isolate: false, spacing: 0, pace: 1, paused: false, labels: false, tracers: true, relief: true, clouds: true, streamlines:true, texture:true, fieldMode:'speed', cutaway: false, mode:'schematic', terrain:false, velocityReady:false, terrainReady:false };
+const atlas = { depthZone:'all', exchange:true, layer: 'surface', isolate: false, spacing: 0, pace: 1, paused: false, labels: false, tracers: true, relief: true, clouds: true, streamlines:true, texture:true, fieldMode:'speed', cutaway: false, mode:'schematic', terrain:false, velocityReady:false, terrainReady:false };
 const D = Math.PI / 180;
 const COLORS = { warm: 0xff8a3d, cold: 0x57b3ff, deep: 0xa78bfa };
 // Widths are visual weights, not measured widths.
@@ -213,6 +214,7 @@ function syncAtlas() {
   $('atlas-spacing').disabled = atlas.layer === 'surface';
   $('atlas-spacing').value = String(atlas.spacing);
   $('atlas-spacing-out').textContent = atlas.spacing + '%';
+  const depthTools=$('depth-inspection');if(depthTools){depthTools.hidden=atlas.mode==='velocity'||atlas.layer==='surface';const selected=atlas.depthZone==='all'?null:zones[Number(atlas.depthZone)];$('depth-zone-select').value=atlas.depthZone;$('depth-zone-readout').textContent=selected?selected.name+' · '+selected.a.toLocaleString()+'–'+selected.b.toLocaleString()+' m · '+pressure(selected.a).toFixed(1)+'–'+pressure(selected.b).toFixed(1)+' MPa (reference)':'All five reference ocean zones · 0–11,000 m';$('depth-exchange').setAttribute('aria-pressed',String(atlas.exchange));}
   const data=atlas.mode==='velocity';
   $('flow-inspector').hidden=!data;$('atlas-streamlines').disabled=!data;$('atlas-texture').disabled=!data;$('atlas-focus-field').disabled=!data;$('atlas-field').disabled=!data;$('vorticity-legend').hidden=!data||atlas.fieldMode!=='vorticity';const owLegend=$('ow-legend');if(owLegend)owLegend.hidden=!data||atlas.fieldMode!=='ow'||atlas.terrain;
   $('data-mode').setAttribute('aria-pressed',String(data));
@@ -296,18 +298,26 @@ function init3D() {
     new THREE.MeshBasicMaterial({color:0x587eaa,wireframe:true,transparent:true,opacity:.075,depthWrite:false}));
   depthShell.visible = false;
   scene.add(depthShell);
-  const depthScale = () => .88 - .18 * atlas.spacing / 100;
+  // Ocean depth is exaggerated nonlinearly so thin upper layers remain legible.
+  // This cross-section is a reference ruler, not a bathymetric section or global water shell.
+  const radiusAtDepth=z=>1-(.23+.29*atlas.spacing/100)*Math.sqrt(z/11000);
+  const depthScale=()=>radiusAtDepth(3000);
   const zoneGroup=new THREE.Group();scene.add(zoneGroup);
-  const zoneColors=[0x297eb1,0x254b85,0x382b68,0x211c42];
-  const zoneMeshes=zoneColors.map((color,i)=>{
-    const mesh=new THREE.Mesh(new THREE.SphereGeometry(R,48,32,0,Math.PI*2,0,Math.PI),
-      new THREE.MeshBasicMaterial({color,transparent:true,opacity:.12,depthWrite:false,wireframe:true}));
+  const axisZ=new THREE.Vector3(0,0,1);
+  const zoneMeshes=zones.map(z=>{
+    const geo=new THREE.RingGeometry(.5,1,128,1);
+    const mesh=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:z.color,transparent:true,opacity:.26,depthWrite:false,side:THREE.DoubleSide}));
     mesh.renderOrder=1;zoneGroup.add(mesh);return mesh;
   });
   function updateZones(){
-    zoneGroup.visible=atlas.cutaway && atlas.layer!=='surface';
-    const gap=1-depthScale();
-    zoneMeshes.forEach((mesh,i)=>mesh.scale.setScalar(1-gap*(i+1)/4));
+    zoneGroup.visible=atlas.mode==='schematic'&&atlas.cutaway&&atlas.layer!=='surface';
+    for(let i=0;i<zones.length;i++){
+      const mesh=zoneMeshes[i],z=zones[i],outer=R*radiusAtDepth(z.a),inner=R*radiusAtDepth(z.b);
+      // Rebuild only when the depth spacing changes, never per frame.
+      if(mesh.userData.spacing!==atlas.spacing){mesh.geometry.dispose();mesh.geometry=new THREE.RingGeometry(inner,outer,128,1);mesh.userData.spacing=atlas.spacing}
+      mesh.visible=atlas.depthZone==='all'||atlas.depthZone===String(i);
+      mesh.material.opacity=atlas.depthZone==='all'?.29:.65;
+    }
   }
   // Schematic vertical exchange markers, not actual localized upwelling measurements.
   const exchange = new THREE.Group();scene.add(exchange);
@@ -318,12 +328,12 @@ function init3D() {
     const arrow=new THREE.Mesh(new THREE.ConeGeometry(.021,.06,8),new THREE.MeshBasicMaterial({color:d.color,transparent:true,opacity:.9,depthWrite:false}));
     arrow.renderOrder=4;exchange.add(arrow);return {...d,line,arrow};
   });
-  function updateExchange(){
+  function updateExchange(t=0){
     for(const d of links){
       const inner=ll(d.lat,d.lon,(R+.02)*depthScale()),outer=ll(d.lat,d.lon,R+.02);
       const a=d.rising?inner:outer,b=d.rising?outer:inner;
       const attr=d.line.geometry.attributes.position;attr.setXYZ(0,a.x,a.y,a.z);attr.setXYZ(1,b.x,b.y,b.z);attr.needsUpdate=true;
-      d.arrow.position.copy(a).lerp(b,.68);d.arrow.quaternion.setFromUnitVectors(up,b.clone().sub(a).normalize());
+      d.arrow.position.copy(a).lerp(b,.12+.76*((t*.35)%1));d.arrow.quaternion.setFromUnitVectors(up,b.clone().sub(a).normalize());
     }
   }
 
@@ -451,6 +461,7 @@ function init3D() {
     out.copy(f.lookup[i]).lerp(f.lookup[j],q-i).addScaledVector(sampleSide,lane*f.width*taper*variation).setLength(R+.027);
   }
   function placeFlows(t) {
+    if(exchange.visible)updateExchange(t);
     for (const f of flows) {
       if (!f.group.visible || !f.layerGroup.visible) continue;
       f.streamMat.uniforms.phase.value = t * f.speed * 12;
@@ -474,6 +485,7 @@ function init3D() {
     camera.up.set(0, 1, 0);
     camera.lookAt(0, 0, 0);
     cutPlane.normal.copy(camera.position).normalize().negate();
+    zoneGroup.quaternion.setFromUnitVectors(axisZ,cutPlane.normal);
     sun.position.copy(camera.position).normalize().multiplyScalar(3).add(new THREE.Vector3(-2.2, 2.6, 1));earthVisual.updateLight(sun.position);
   }
   function placeLabel() {
@@ -547,7 +559,7 @@ function init3D() {
       depthShell.visible = xray&&!atlas.cutaway;
       updateZones();
       depthShell.scale.setScalar(depthScale() / .88);
-      exchange.visible=!data&&atlas.layer==='all' && !hiddenCurrents.has('conveyor') && (!atlas.isolate || !id || id==='conveyor');
+      exchange.visible=atlas.exchange&&!data&&atlas.layer==='all' && !hiddenCurrents.has('conveyor') && (!atlas.isolate || !id || id==='conveyor');
       updateExchange();
       for (const cur of CURRENTS) {
         const layerOK = atlas.layer === 'surface' ? cur.id !== 'conveyor' : atlas.layer === 'deep' ? cur.id === 'conveyor' : true;
@@ -660,7 +672,7 @@ function init3D() {
   placeFlows(0);
   sceneApi.highlight(null);
   poke();
-  window.__oceanStats = () => ({ calls: stats.calls, triangles: stats.triangles, current, reduce, layer:atlas.layer, paused:atlas.paused, pace:atlas.pace, labels:atlas.labels, bands:flows.length,clouds:clouds.visible,visual:'cinematic-earth-v1',assetsReady:earthVisual.assetsReady(),camera:{lat:view.lat,lon:view.lon,radius:view.radius},dataMode:atlas.mode,terrainMode:atlas.terrain&&atlas.layer==='surface',data:dataGlobe.state(), tracers:atlas.tracers?flows.filter(f=>f.group.visible&&f.layerGroup.visible).reduce((n,f)=>n+f.n,0):0 });
+  window.__oceanStats = () => ({ calls: stats.calls, triangles: stats.triangles, current, reduce, layer:atlas.layer, depthZone:atlas.depthZone, exchange:atlas.exchange, paused:atlas.paused, pace:atlas.pace, labels:atlas.labels, bands:flows.length,clouds:clouds.visible,visual:'cinematic-earth-v1',assetsReady:earthVisual.assetsReady(),camera:{lat:view.lat,lon:view.lon,radius:view.radius},dataMode:atlas.mode,terrainMode:atlas.terrain&&atlas.layer==='surface',data:dataGlobe.state(), tracers:atlas.tracers?flows.filter(f=>f.group.visible&&f.layerGroup.visible).reduce((n,f)=>n+f.n,0):0 });
 }
 
 function ignoreKey(el) {
@@ -678,6 +690,8 @@ document.querySelectorAll('[data-ocean-layer]').forEach(b => b.addEventListener(
 $('atlas-isolate').addEventListener('click', () => {atlas.isolate = !atlas.isolate;syncAtlas();sceneApi?.highlight(current);});
 $('atlas-all').addEventListener('click', () => {document.dispatchEvent(new Event('ocean-timeline-pause'));hiddenCurrents.clear();atlas.mode='schematic';atlas.isolate = false;atlas.layer = 'all';atlas.spacing = 0;select(null,{camera:true});});
 $('atlas-spacing').addEventListener('input', e => {atlas.spacing = Number(e.target.value);syncAtlas();sceneApi?.highlight(current);});
+$('depth-zone-select')?.addEventListener('change',e=>{atlas.depthZone=e.target.value;atlas.cutaway=true;syncAtlas();sceneApi?.highlight(current)});
+$('depth-exchange')?.addEventListener('click',()=>{atlas.exchange=!atlas.exchange;syncAtlas();sceneApi?.highlight(current)});
 syncAtlas();
 document.addEventListener('ocean-velocity-ready',e=>{
   try{if(!sceneApi)throw Error('WebGL globe unavailable');e.detail.accept(sceneApi.installVelocity(e.detail.grid,e.detail.origin,e.detail.focus))}
