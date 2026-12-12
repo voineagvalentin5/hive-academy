@@ -202,7 +202,7 @@ function dotTexture() {
 }
 
 let lastProbe=null;
-function showProbe(q){lastProbe=q;$('probe-local').disabled=!q;$('probe-dive').hidden=true;$('probe-coordinate').textContent=q?q.lat.toFixed(3)+'°, '+q.lon.toFixed(3)+'°':'Tap a data-covered ocean point';$('probe-speed').textContent=q?q.speed.toFixed(3)+' m/s':'—';$('probe-vector').textContent=q?q.u.toFixed(3)+' E / '+q.v.toFixed(3)+' N m/s':'—';$('probe-bearing').textContent=q&&q.speed>.001?q.bearing.toFixed(1)+'°':'—';$('probe-vorticity').textContent=q&&q.vorticity!==null?q.vorticity.toExponential(2)+' s⁻¹':'—';}
+function showProbe(q){lastProbe=q;$('probe-local').disabled=!q;$('probe-dive').hidden=true;$('probe-coordinate').textContent=q?q.lat.toFixed(3)+'°, '+q.lon.toFixed(3)+'°':'Tap a data-covered ocean point';$('probe-speed').textContent=q?q.speed.toFixed(3)+' m/s':'—';$('probe-vector').textContent=q?q.u.toFixed(3)+' E / '+q.v.toFixed(3)+' N m/s':'—';$('probe-bearing').textContent=q&&q.speed>.001?q.bearing.toFixed(1)+'°':'—';$('probe-vorticity').textContent=q&&q.vorticity!==null?q.vorticity.toExponential(2)+' s⁻¹':'—';const trace=$('probe-trace');if(trace)trace.textContent=q?(q.pathSamples>=2?Math.round(q.pathKm)+' km · '+q.pathSamples+' samples':'No resolvable streamline'):'—';}
 function linkProbe(q,s){if(!s.source?.includes('HYCOM')||![.2,.25,.5,1].includes(Math.round(s.dx*100)/100))return;const a=$('probe-dive');a.href='./immersive-ocean.html?'+new URLSearchParams({lat:q.lat.toFixed(5),lon:q.lon.toFixed(5),time:s.time,resolution:String(Math.round(s.dx*100)/100)});a.hidden=false;}
 function syncAtlas() {
   document.querySelectorAll('[data-current-visibility]').forEach(c=>{c.checked=!hiddenCurrents.has(c.dataset.currentVisibility);c.disabled=atlas.mode==='velocity';});
@@ -573,7 +573,7 @@ function init3D() {
     },
     installTimeline(series,origin){return this.installVelocity(series.frame(0),origin,'world',series)},
     seekTimeline(seconds,transport){if(!atlas.timeline)throw Error('Historical timeline not loaded');const state=dataGlobe.seekTimeline(seconds,transport);probeMarker.visible=false;showProbe(null);atlas.mode='velocity';atlas.layer='surface';atlas.terrain=false;atlas.cutaway=false;atlas.isolate=false;syncAtlas();this.highlight(null);poke();return state},
-    localDetail(){if(!lastProbe)return;const q=lastProbe,g=dataGlobe.windowAt(q.lat,q.lon),old=dataGlobe.state();this.installVelocity(g,old.origin+' · native geographic window',true);const p=dataGlobe.probe(q.lat,q.lon);showProbe(p);if(p)linkProbe(p,dataGlobe.state());},
+    localDetail(){if(!lastProbe)return;const q=lastProbe,g=dataGlobe.windowAt(q.lat,q.lon),old=dataGlobe.state();this.installVelocity(g,old.origin+' · native geographic window',true);const p=dataGlobe.inspect(q.lat,q.lon);showProbe(p);probeMarker.visible=!!p;if(p){probeMarker.position.copy(ll(p.lat,p.lon,R+.038));linkProbe(p,dataGlobe.state());}poke();},
     installTerrain(rows,origin){
       const state=dataGlobe.installTerrain(rows,origin);atlas.terrainReady=true;atlas.terrain=true;atlas.layer='surface';atlas.cutaway=false;atlas.isolate=false;select(null,{camera:false});
       $('atlas-cutaway').setAttribute('aria-pressed','false');return state;
@@ -611,7 +611,7 @@ function init3D() {
       ndc.y = -((y - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(ndc, camera);
       const globeHit = raycaster.intersectObject(globe, false)[0];
-      if(atlas.mode==='velocity'){if(!globeHit||atlas.terrain)return;const p=globeHit.point.clone().normalize();const lat=Math.asin(p.y)/D,lon=Math.atan2(-p.z,p.x)/D,q=dataGlobe.probe(lat,lon);showProbe(q);probeMarker.visible=!!q;if(q){probeMarker.position.copy(ll(lat,lon,R+.038));linkProbe(q,dataGlobe.state());}poke();return;}
+      if(atlas.mode==='velocity'){if(!globeHit||atlas.terrain)return;const p=globeHit.point.clone().normalize();const lat=Math.asin(p.y)/D,lon=Math.atan2(-p.z,p.x)/D,q=dataGlobe.inspect(lat,lon);showProbe(q);probeMarker.visible=!!q;if(q){probeMarker.position.copy(ll(lat,lon,R+.038));linkProbe(q,dataGlobe.state());}poke();return;}
       const maxD = atlas.layer === 'surface' && globeHit ? globeHit.distance + 0.05 : Infinity;
       const hits = raycaster.intersectObjects(hitMeshes.filter((m) => m.parent.visible && m.parent.parent.visible), false).filter((h) => h.distance < maxD && h.point.dot(camera.position) > 0);
       if (hits.length) select(hits[0].object.userData.id, { camera: false });
