@@ -1,0 +1,53 @@
+/* Hive Academy scientific presentation system v1.
+   Explicit page opt-in. Presentation only: never modify a canvas, scene camera,
+   scientific palette, plotted geometry, data readout units or numerical models. */
+body[data-hive-lab]{
+ --lab-bg:#07111c;--lab-panel:#101e2c;--lab-panel-deep:#0a1520;
+ --lab-line:#304558;--lab-gold:#e8c78b;--lab-ink:#e8eff6;
+ --lab-muted:#b2c4d3;--lab-focus:#8ad9ed;--lab-radius:16px;
+ --lab-shadow:0 12px 34px #0003,0 1px 0 #ffffff09 inset;
+ color-scheme:dark;
+}
+body[data-hive-lab] :is(.life-panel,.panel,.graphpanel,.workspace,.tools,.expedition-stage,.dive-panel,.digital-main,.method>div){
+ border-color:var(--lab-line);border-radius:var(--lab-radius);
+ background:linear-gradient(145deg,var(--lab-panel),var(--lab-panel-deep));
+ box-shadow:var(--lab-shadow);min-width:0;
+}
+body[data-hive-lab] :is(.life-stage,.globe,.viewport,.canvas-wrap,.optical-scene,.thermal-scene,.depth-map,#expedition-view){
+ border-color:#38536a;border-radius:14px;box-shadow:0 0 0 1px #ffffff06 inset,0 10px 30px #0003;
+}
+body[data-hive-lab="atmosphere-lab"] .stage,
+body[data-hive-lab="ocean-lab"] .stage{
+ border:1px solid #38536a;border-radius:var(--lab-radius);background:#0a1926;box-shadow:var(--lab-shadow);
+}
+body[data-hive-lab] :is(.eyebrow,.kicker,.hd-kicker,.dive-kicker,.atmo-kicker){color:var(--lab-gold);letter-spacing:.13em}
+body[data-hive-lab] :is(.life-note,.help,.fine,.atlas-note,.graphpanel__desc,.view-heading p:last-child){color:var(--lab-muted);line-height:1.6}
+body[data-hive-lab] :is(.life-metrics,.metrics,.instruments,.metric-grid,.metricgrid,.digital-instruments,.energy-strip)>div{
+ min-width:0;border-color:#31495b;border-radius:10px;font-variant-numeric:tabular-nums;
+}
+body[data-hive-lab] :is(.life-metrics,.metrics,.instruments,.metric-grid,.metricgrid,.digital-instruments,.energy-strip) :is(strong,b,output){
+ font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
+}
+body[data-hive-lab] :is(.life-inspect,.formula-card,.plot-box,.wave-readout,.digital-detail){
+ border-color:#375269;border-radius:10px;background-color:#0a1724;
+}
+body[data-hive-lab] :is(button,select,input,a,summary,canvas):focus-visible{outline:2px solid var(--lab-focus);outline-offset:3px}
+body[data-hive-lab] :is(.panel,.life-panel,.tools,.graphpanel,.workspace,.dive-panel) :is(input[type=range],input[type=checkbox]){accent-color:var(--lab-gold)}
+body[data-hive-lab] :is(.panel,.life-panel,.tools,.graphpanel,.workspace,.dive-panel) :is(button,select):not(.callout):not(.pick):not(.aa-card):not(.seg){
+ min-height:44px;max-width:100%;
+}
+body[data-hive-lab] :is(.panel,.life-panel,.tools,.workspace,.dive-panel) button[aria-pressed=true]:not(.callout):not(.pick):not(.aa-card):not(.seg){
+ outline:1px solid var(--lab-gold);outline-offset:-1px;
+}
+body[data-hive-lab] :is(.panel,.life-panel,.graphpanel,.tools,.workspace,.dive-panel) button:disabled{opacity:.5;cursor:not-allowed}
+body[data-hive-lab] :is(.panel,.life-panel,.tools,.workspace,.dive-panel) output{font-variant-numeric:tabular-nums}
+body[data-hive-lab] :is(.bc,.dna-nav,.mast,.expedition-header,.dive-header){border-bottom-color:var(--lab-line)}
+body[data-hive-lab] :is(.life-head,.thermo-intro,.expedition-intro,.pagehead__intro,.intro) h1{letter-spacing:-.025em;text-wrap:balance}
+body[data-hive-lab] :is(.life-grid,.thermo-workspace,.expedition-layout,.digital-layout,.layout,.studio)>*{min-width:0}
+body[data-hive-lab] :is(.table-wrap,.seq-strip){max-width:100%;overflow-x:auto}
+@media(max-width:700px){
+ body[data-hive-lab] :is(.life-panel,.panel,.graphpanel,.workspace,.expedition-stage,.dive-panel){border-radius:12px}
+ body[data-hive-lab] :is(.life-stage,.globe,.viewport,.canvas-wrap,.optical-scene,.thermal-scene,#expedition-view){border-radius:10px}
+ body[data-hive-lab] :is(.panel,.life-panel,.tools,.workspace,.dive-panel) :is(input[type=range]){min-height:32px}
+}
+@media(prefers-reduced-motion:reduce){body[data-hive-lab] :is(button,select,a){transition:none!important}}
