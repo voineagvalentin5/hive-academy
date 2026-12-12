@@ -198,6 +198,7 @@
             background: rgba(34, 211, 238, 0.12);
         }
 
+        #vr-btn.vr-supported { border-color: rgba(201, 168, 76, 0.55); color: #E8C78B; }
         .toolbar-btn.active-teal {
             color: #14B8A6;
             border-color: rgba(20, 184, 166, 0.55);
@@ -346,7 +347,15 @@
                             </button>
                         </div>
 
-                        <div class="inline-flex items-center gap-1.5 pointer-events-auto">
+                        <div class="inline-flex flex-wrap items-center gap-1.5 pointer-events-auto">
+                            <!-- WebXR Quest 3S Button (same pattern as prism.html) -->
+                            <button id="vr-btn" type="button" class="toolbar-btn inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[11px] font-mono-tech font-medium cursor-pointer" title="Meta Quest 3S / WebXR Stereoscopic Mode">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="2" y="7" width="20" height="10" rx="3"></rect>
+                                    <path d="M9 17l1.5-3h3L15 17"></path>
+                                </svg>
+                                <span id="vr-btn-text">WebXR Ready</span>
+                            </button>
                             <button id="btn-focal-ray" type="button" class="toolbar-btn rounded-lg px-2.5 py-1.5 text-[11px] font-mono-tech font-medium cursor-pointer">
                                 3rd Focal Ray
                             </button>
@@ -962,6 +971,7 @@
         let fMarkerRight = null;
         let rayGroup = null;
         let dustPoints = null;
+        let xrRig = null;
         let tableGlowObj = null;
         let tableGlowImg = null;
         let tableGlowLens = null;
@@ -1071,6 +1081,10 @@
                 fillLight.position.set(0, 1.8, 4.2);
                 scene.add(fillLight);
 
+                // XR rig: holds the whole optical bench so it can be placed in front of the viewer in WebXR (as in prism.html)
+                xrRig = new THREE.Group();
+                scene.add(xrRig);
+
                 buildGroundedTableAndRail();
                 buildLensAssembly();
                 buildCarriagesAndArrows();
@@ -1078,7 +1092,7 @@
                 buildDustMotes();
 
                 rayGroup = new THREE.Group();
-                scene.add(rayGroup);
+                xrRig.add(rayGroup);
 
                 webglReady = true;
             } catch (err) {
@@ -1188,7 +1202,7 @@
             tableGlowImg.position.set(2.2, TABLE_TOP_Y + 0.008, 0);
             tableGroup.add(tableGlowImg);
 
-            scene.add(tableGroup);
+            xrRig.add(tableGroup);
 
             // Anodized Aluminum Optical Rail
             const railGroup = new THREE.Group();
@@ -1258,7 +1272,7 @@
             railShadowStrip.position.set(0, TABLE_TOP_Y + 0.003, 0);
             railGroup.add(railShadowStrip);
 
-            scene.add(railGroup);
+            xrRig.add(railGroup);
 
             // Dashed Optical Axis Line (Y = 0)
             const axisPts = [new THREE.Vector3(-RAIL_LEN * 0.49, 0, 0), new THREE.Vector3(RAIL_LEN * 0.49, 0, 0)];
@@ -1272,7 +1286,7 @@
             });
             const axisLine = new THREE.Line(axisGeo, axisMat);
             axisLine.computeLineDistances();
-            scene.add(axisLine);
+            xrRig.add(axisLine);
         }
 
         function createLensGeometry(isConverging, focalMag) {
@@ -1363,7 +1377,7 @@
             thumb.position.set(0, RAIL_Y + 0.22, 0.52);
             lensGroup.add(thumb);
 
-            scene.add(lensGroup);
+            xrRig.add(lensGroup);
         }
 
         function createCarriageBase() {
@@ -1447,7 +1461,7 @@
 
             objArrowGroup = createArrowMesh(0x22d3ee, false);
             objectGroup.add(objArrowGroup);
-            scene.add(objectGroup);
+            xrRig.add(objectGroup);
 
             // Frosted-Glass Image Screen Carriage
             screenGroup = new THREE.Group();
@@ -1480,11 +1494,11 @@
             const frameBot = frameTop.clone();
             frameBot.position.set(0.02, -1.23, 0);
             screenGroup.add(frameTop, frameBot);
-            scene.add(screenGroup);
+            xrRig.add(screenGroup);
 
             // Image Arrow (positioned at d_i; solid on screen for real, ghosted for virtual)
             imgArrowGroup = createArrowMesh(0xc9a84c, false);
-            scene.add(imgArrowGroup);
+            xrRig.add(imgArrowGroup);
         }
 
         function buildFocalMarkers() {
@@ -1503,7 +1517,7 @@
             };
             fMarkerLeft = makeMarker();
             fMarkerRight = makeMarker();
-            scene.add(fMarkerLeft, fMarkerRight);
+            xrRig.add(fMarkerLeft, fMarkerRight);
         }
 
         function buildDustMotes() {
@@ -1525,7 +1539,7 @@
                 depthWrite: false
             });
             dustPoints = new THREE.Points(geo, mat);
-            scene.add(dustPoints);
+            xrRig.add(dustPoints);
         }
 
         // =========================================================================
@@ -1845,14 +1859,103 @@
 
         window.addEventListener('resize', handleResize);
 
+
+        // =========================================================================
+        // WEBXR (META QUEST 3S) - mirrors the PhotonicsXR pattern in prism.html
+        // =========================================================================
+        const vrBtn = document.getElementById('vr-btn');
+        const vrBtnText = document.getElementById('vr-btn-text');
+        const XR_RIG_SCALE = 0.18;
+        // prism.html places its bench top (world y = 0) at 0.85 m; the lens table top sits at TABLE_TOP_Y,
+        // so lift the rig so the table top lands at the same ~0.85 m height in front of the viewer.
+        const XR_RIG_POS = new THREE.Vector3(-0.2, 0.85 - TABLE_TOP_Y * XR_RIG_SCALE, -1.1);
+        let xrSession = null;
+        let xrSavedCam = null;
+
+        function setupLensXR() {
+            if (!vrBtn || !vrBtnText) return;
+            if (!webglReady || !renderer || !scene || !xrRig) { vrBtn.hidden = true; return; }
+            renderer.xr.enabled = true;
+            renderer.xr.setReferenceSpaceType('local-floor');
+
+            const rayGeo = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(0, 0, 0),
+                new THREE.Vector3(0, 0, -3.5)
+            ]);
+            const rayMat = new THREE.LineBasicMaterial({ color: 0xe8c78b, transparent: true, opacity: 0.7 });
+            for (let i = 0; i < 2; i++) {
+                const controller = renderer.xr.getController(i);
+                controller.add(new THREE.Line(rayGeo, rayMat));
+                scene.add(controller);
+            }
+
+            renderer.xr.addEventListener('sessionstart', () => {
+                xrSavedCam = {
+                    pos: camera.position.clone(),
+                    quat: camera.quaternion.clone(),
+                    target: controls ? controls.target.clone() : null,
+                    enabled: controls ? controls.enabled : true
+                };
+                xrRig.scale.setScalar(XR_RIG_SCALE);
+                xrRig.position.copy(XR_RIG_POS);
+                if (controls) controls.enabled = false;
+                document.querySelectorAll('.bench-badge').forEach((b) => { b.style.display = 'none'; });
+                vrBtnText.textContent = 'Exit VR';
+            });
+
+            renderer.xr.addEventListener('sessionend', () => {
+                xrRig.scale.setScalar(1.0);
+                xrRig.position.set(0, 0, 0);
+                xrSession = null;
+                if (xrSavedCam) {
+                    camera.position.copy(xrSavedCam.pos);
+                    camera.quaternion.copy(xrSavedCam.quat);
+                    if (controls) {
+                        if (xrSavedCam.target) controls.target.copy(xrSavedCam.target);
+                        controls.enabled = xrSavedCam.enabled;
+                        controls.update();
+                    }
+                    xrSavedCam = null;
+                }
+                document.querySelectorAll('.bench-badge').forEach((b) => { b.style.display = ''; });
+                vrBtnText.textContent = 'Enter VR (Quest 3S)';
+                handleResize();
+            });
+
+            if ('xr' in navigator && navigator.xr) {
+                navigator.xr.isSessionSupported('immersive-vr').then((supported) => {
+                    if (supported) {
+                        vrBtnText.textContent = 'Enter VR (Quest 3S)';
+                        vrBtn.classList.add('vr-supported');
+                        vrBtn.addEventListener('click', async () => {
+                            if (!xrSession) {
+                                try {
+                                    const session = await navigator.xr.requestSession('immersive-vr', {
+                                        optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking']
+                                    });
+                                    xrSession = session;
+                                    await renderer.xr.setSession(session);
+                                } catch (err) {
+                                    xrSession = null;
+                                    vrBtnText.textContent = 'VR Session Unavailable';
+                                }
+                            } else {
+                                try { await xrSession.end(); } catch (err) { /* session already ended */ }
+                            }
+                        });
+                    }
+                }).catch(() => {});
+            }
+        }
+
         // =========================================================================
         // 7. ANIMATION LOOP & INITIALIZATION
         // =========================================================================
         const clock = new THREE.Clock();
 
         function animate() {
-            requestAnimationFrame(animate);
             if (!webglReady || !renderer || !scene || !camera) return;
+            const inXR = renderer.xr.isPresenting;
 
             const t = clock.getElapsedTime();
             if (dustPoints && !reduceMotion) {
@@ -1860,8 +1963,9 @@
                 dustPoints.position.y = Math.sin(t * 0.4) * 0.05;
             }
 
-            if (controls) controls.update();
+            if (controls && !inXR) controls.update();
             renderer.render(scene, camera);
+            if (inXR) return; // 2D DOM badges are hidden while presenting in VR
 
             projectBadge(badgeObject, badgeAnchors.obj, true);
             projectBadge(badgeImage, badgeAnchors.img, badgeAnchors.showImg);
@@ -1871,9 +1975,10 @@
 
         window.addEventListener('load', () => {
             initThreeScene();
+            setupLensXR();
             syncAll();
             handleResize();
-            if (webglReady) animate();
+            if (webglReady) renderer.setAnimationLoop(animate);
         });
 
         // Embed mode: report the rendered content height so the host iframe can auto-size (no internal scrollbar).
