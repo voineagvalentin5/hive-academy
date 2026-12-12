@@ -98,7 +98,14 @@
       </div>
       <label class="atlas-label" for="atlas-spacing">Depth separation <output id="atlas-spacing-out">0%</output></label>
       <input type="range" id="atlas-spacing" min="0" max="100" value="0" disabled>
-      <p class="atlas-note">X-ray mode reveals exaggerated radial layers, not bathymetry. In Combined mode, schematic arrows indicate rising and sinking branches of overturning circulation. Their locations are illustrative, not observed exchange sites.</p>
+      <section id="depth-inspection" class="flow-inspector" aria-label="Reference depth inspection" hidden>
+<p class="eyebrow">OCEAN DEPTH INSPECTOR · SCHEMATIC</p>
+<label class="atlas-label" for="depth-zone-select">Reference ocean zone</label>
+<select id="depth-zone-select" style="width:100%;background:#111b2a;color:#e1eef9;border:1px solid #41546c;border-radius:7px;padding:8px"><option value="all">All reference zones</option><option value="0">Sunlight · 0–200 m</option><option value="1">Twilight · 200–1,000 m</option><option value="2">Midnight · 1,000–4,000 m</option><option value="3">Abyssal · 4,000–6,000 m</option><option value="4">Hadal · 6,000–11,000 m</option></select>
+<p id="depth-zone-readout" class="atlas-note" aria-live="polite">All five reference ocean zones · 0–11,000 m</p>
+<div class="atlas-controls"><button type="button" id="depth-exchange" class="btn btn--ghost" aria-pressed="true">Vertical exchange arrows</button></div>
+<p class="atlas-note">Selecting a zone opens the cutaway and highlights its reference band. The concentric bands are a nonlinear depth ruler, not water everywhere at those depths; hadal water occurs only in deep trenches. Pressure uses the existing constant-density classroom model. The deep conveyor is placed at a representative 3,000 m, not a measured trajectory. Animated rising and sinking arrows join schematic branches in Combined mode; speed and location are illustrative.</p>
+</section><p class="atlas-note">X-ray mode exaggerates radial depth; it does not show measured bathymetry or deep velocity.</p>
       <h3>Explore an ocean basin</h3>
       <div class="atlas-controls" role="group" aria-label="Regional camera presets">
         <button type="button" class="btn btn--ghost" data-ocean-region="world">Global</button>
