@@ -349,23 +349,35 @@ function init3D() {
       // Animated stream ribbons use longitudinal and cross-stream UV.
       // Direction only; the phase rate is intentionally not a measured velocity.
       const streamMat = new THREE.ShaderMaterial({
-        uniforms: { tint: {value:new THREE.Color(color)}, phase:{value:0}, alpha:{value:.65} },
+        uniforms: { tint: {value:new THREE.Color(color)}, phase:{value:0}, alpha:{value:.65}, closed:{value:part.closed?1:0} },
         transparent:true, depthWrite:false, side:THREE.DoubleSide, blending:THREE.NormalBlending,
         vertexShader:'varying vec2 flowUV; void main(){flowUV=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
         fragmentShader:`
-          varying vec2 flowUV; uniform vec3 tint; uniform float phase; uniform float alpha;
+          varying vec2 flowUV;
+          uniform vec3 tint;
+          uniform float phase,alpha,closed;
+          const float TAU=6.28318530718;
+          // Illustrative, periodic advected texture, not a hydrodynamic solution.
           void main(){
             float u=flowUV.x,v=flowUV.y;
-            float edge=pow(max(0.,1.-pow(abs(v-.5)*2.,1.5)),1.7);
-            float lane=v*10.+.24*sin(u*32.+.75*sin(u*13.))+.12*sin(u*77.+v*9.);
-            float thread=pow(.5+.5*cos(6.2831853*lane),3.);
-            float a=fract(u*14.-phase+floor(lane+.5)*.193);
-            float streak=smoothstep(.02,.19,a)*(1.-smoothstep(.46,.96,a));
-            float filament=thread*(.28+.72*streak);
-            float core=exp(-pow((v-.5)*3.4,2.));
-            float fine=pow(.5+.5*cos(6.2831853*(u*29.-phase*1.9+v*2.1)),7.)*thread;
-            vec3 c=mix(tint,vec3(1.),.32*filament+.18*fine);
-            gl_FragColor=vec4(c,alpha*edge*(.29+.44*filament+.17*core+.10*fine));
+            float y=2.*v-1.;
+            float edge=pow(max(0.,1.-y*y),1.6);
+            float ends=mix(smoothstep(0.,.045,u)*smoothstep(0.,.045,1.-u),1.,closed);
+            // The lane profile matches the classroom tracer's faster central flow.
+            float speed=1.-.28*y*y;
+            float x=u-phase/12.*speed;
+            // Integer longitudinal harmonics avoid a seam in closed currents.
+            float bend=.055*sin(TAU*(3.*x+.7*v))+.023*sin(TAU*(7.*x-1.3*v));
+            float w=v+bend;
+            float broad=.5+.5*sin(TAU*(2.*x+2.3*w)+.8*sin(TAU*(5.*x-w)));
+            float filament=pow(.5+.5*cos(TAU*(9.*w+.18*sin(TAU*4.*x))),4.);
+            float streak=.5+.5*sin(TAU*(11.*x+3.*w)+1.1*sin(TAU*(3.*x-2.*w)));
+            float detail=pow(.5+.5*cos(TAU*(23.*x+7.*w)),5.);
+            float texture=.38*broad+.38*filament*(.35+.65*streak)+.10*detail;
+            float core=exp(-3.5*y*y);
+            vec3 color=mix(tint*.65,tint,.35+.65*broad);
+            color=mix(color,vec3(1.),.24*filament*streak+.11*detail);
+            gl_FragColor=vec4(color,alpha*edge*ends*(.26+.30*core+.65*texture));
             #include <colorspace_fragment>
           }`
       });
@@ -547,10 +559,10 @@ function init3D() {
         f.layerGroup.scale.setScalar(deep ? depthScale() : 1);
         const dim = !!id && f.id !== id;
         f.streamMat.uniforms.alpha.value = dim ? .09 : .92;
-        f.tubeMat.opacity = dim ? .025 : id ? .30 : .15;
-        f.coneMat.opacity = dim ? 0.12 : 0.88;
+        f.tubeMat.opacity = dim ? .015 : id ? .16 : .07;
+        f.coneMat.opacity = dim ? 0.08 : id ? .80 : .56;
         f.dotMat.opacity = dim ? .045 : .72;
-        f.trailMat.opacity=dim?.035:.67;f.pts.visible=atlas.tracers;f.trails.visible=atlas.tracers;
+        f.trailMat.opacity=dim?.025:.46;f.pts.visible=atlas.tracers;f.trails.visible=atlas.tracers;
       }
       poke();
     },
