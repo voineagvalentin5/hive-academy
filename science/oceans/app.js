@@ -493,7 +493,7 @@ function init3D() {
     }
   }
   function render() {
-    if(atlas.mode!=='velocity'||atlas.terrain)probeMarker.visible=false;
+    probeMarker.visible=Boolean(atlas.mode==='velocity'&&!atlas.terrain&&lastProbe);
     applyCamera();
     renderer.render(scene, camera);
     placeLabel();
