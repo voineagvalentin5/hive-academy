@@ -283,11 +283,33 @@ function buildShell(r0, r1, nAz, nPhi, az0, az1) {
 }
 
 function rockMaterial({ color, emissive, intensity, opacity = 1, metalness, roughness }) {
-  return new THREE.MeshStandardMaterial({
+  const material = new THREE.MeshStandardMaterial({
     color, emissive, emissiveIntensity: intensity,
     metalness, roughness, transparent: true, opacity,
     side: THREE.DoubleSide, depthWrite: true,
   });
+  // Illustrative material microstructure in object space; no inferred rock composition
+  // or temperature field. The layer classification and boundaries remain unchanged.
+  material.onBeforeCompile = shader => {
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vRockPosition;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRockPosition=position;');
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>
+      varying vec3 vRockPosition;
+      float rockHash(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}
+      float rockNoise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+        return mix(mix(mix(rockHash(i),rockHash(i+vec3(1,0,0)),f.x),mix(rockHash(i+vec3(0,1,0)),rockHash(i+vec3(1,1,0)),f.x),f.y),
+        mix(mix(rockHash(i+vec3(0,0,1)),rockHash(i+vec3(1,0,1)),f.x),mix(rockHash(i+vec3(0,1,1)),rockHash(i+vec3(1,1,1)),f.x),f.y),f.z);}
+      `).replace('#include <color_fragment>', `#include <color_fragment>
+        vec3 pRock=vRockPosition;
+        float broad=rockNoise(pRock*12.);
+        float fine=rockNoise(pRock*48.);
+        float grain=mix(broad,fine,.32);
+        diffuseColor.rgb*=mix(.82,1.16,grain);
+      `).replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
+        roughnessFactor=clamp(roughnessFactor+(grain-.5)*.14,.08,1.);
+      `);
+  };
+  material.customProgramCacheKey=()=> 'hive-rock-microstructure-v1';
+  return material;
 }
 
 function latLon(lat, lon, radius) {
@@ -343,8 +365,8 @@ function init3D() {
   const target = { ...view };
   const shells = [];
   const pickables = [];
-  const nAz = small ? 18 : 24;
-  const nPhi = small ? 12 : 16;
+  const nAz = small ? 28 : 48;
+  const nPhi = small ? 20 : 32;
 
   scene.add(new THREE.AmbientLight(0xc8d0dc, 0.38));
   scene.add(new THREE.HemisphereLight(0xffe6c8, 0x2a140c, 0.28));
@@ -388,7 +410,7 @@ function init3D() {
   });
 
   const innerMat = rockMaterial({ color: 0xffe7a8, emissive: 0xfff2c4, intensity: 1.15, opacity: 1, metalness: 0.62, roughness: 0.22 });
-  const inner = new THREE.Mesh(new THREE.SphereGeometry(0.275, small ? 14 : 18, small ? 10 : 12), innerMat);
+  const inner = new THREE.Mesh(new THREE.SphereGeometry(0.275, small ? 24 : 40, small ? 16 : 28), innerMat);
   inner.userData.layer = 'inner';
   inner.userData.baseOpacity = 1;
   inner.userData.baseIntensity = 1.15;

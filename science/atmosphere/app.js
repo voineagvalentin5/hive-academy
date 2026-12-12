@@ -647,8 +647,8 @@ function init3D() {
   const q = small ? '1k' : '2k';
   const aniso = small ? 2 : 4;
   const seg = small
-    ? { earth: [40, 24], sheet: [28, 18], shell: [24, 16], stars: 110 }
-    : { earth: [64, 40], sheet: [40, 28], shell: [32, 22], stars: 180 };
+    ? { earth: [64, 40], sheet: [40, 26], shell: [32, 22], stars: 110 }
+    : { earth: [112, 72], sheet: [72, 48], shell: [48, 32], stars: 180 };
 
   scene.add(new THREE.AmbientLight(0x1a2438, 0.22));
   const sun = new THREE.DirectionalLight(0xfff2dd, 2.35);
@@ -689,8 +689,13 @@ function init3D() {
           vec3 nightC = max(texture2D(nightMap, vUv).rgb - vec3(0.02, 0.02, 0.05), 0.0);
           nightC = pow(nightC, vec3(0.72)) * vec3(1.05, 0.98, 0.82);
           vec3 H = normalize(L + V);
-          float spec = pow(max(dot(N, H), 0.0), 42.0) * texture2D(specMap, vUv).r * smoothstep(-0.05, 0.35, ndl);
-          vec3 color = mix(nightC, dayC, day) + vec3(1.0, 0.97, 0.92) * spec * 0.7;
+          float ocean = clamp(texture2D(specMap, vUv).r,0.0,1.0);
+          float lit = smoothstep(-0.05, 0.35, ndl);
+          float spec = pow(max(dot(N, H), 0.0), 64.0) * ocean * lit;
+          float broad = pow(max(dot(N, H), 0.0), 12.0) * ocean * lit;
+          float fresnel = pow(1.0-max(dot(N,V),0.0),3.0);
+          vec3 daylight=dayC*(0.72+0.28*max(ndl,0.0));
+          vec3 color = mix(nightC, daylight, day) + vec3(1.0, 0.97, 0.92) * spec * 0.58 + vec3(0.46,0.66,0.85)*broad*0.08 + vec3(0.13,0.24,0.38)*fresnel*ocean*lit*0.2;
           gl_FragColor = vec4(color, 1.0);
         }
       `,
@@ -778,12 +783,19 @@ function init3D() {
       uniform float uOpacity;
       uniform vec3 uSun;
       void main() {
-        float d = texture2D(cloudMap, vUv + vec2(uOffset, 0.0)).r;
+        vec2 uv=vUv+vec2(uOffset,0.0);
+        float d = texture2D(cloudMap, uv).r;
         if (d < 0.08) discard;
-        float ndl = dot(normalize(vNormal), normalize(uSun));
+        vec3 N=normalize(vNormal),L=normalize(uSun);
+        float ndl = dot(N,L);
         float light = 0.25 + 0.75 * smoothstep(-0.2, 0.45, ndl);
+        // Texture-derived relief cue, not retrieved cloud altitude or optical thickness.
+        float low=texture2D(cloudMap,uv+vec2(-.0018,.0012)).r;
+        float high=texture2D(cloudMap,uv+vec2(.0018,-.0012)).r;
+        float relief=clamp(.86+(low-high)*.28,.68,1.12);
         float alpha = smoothstep(0.08, 0.55, d) * uOpacity * light;
-        gl_FragColor = vec4(vec3(0.95, 0.96, 0.98) * light, alpha);
+        vec3 cloudColor=mix(vec3(.72,.81,.93),vec3(1.0,.97,.91),smoothstep(-.1,.65,ndl));
+        gl_FragColor = vec4(cloudColor * light * relief, alpha);
       }
     `,
   }));
