@@ -1,0 +1,19 @@
+name: Barotropic jet benchmark
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['science/atmosphere/jet-*','science/atmosphere/JET_REFERENCE.md','.github/workflows/barotropic-jet.yml']
+  push:
+    branches: [academy-barotropic-jet]
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node science/atmosphere/jet-reference.test.mjs
