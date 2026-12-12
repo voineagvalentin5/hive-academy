@@ -202,7 +202,7 @@ function dotTexture() {
 }
 
 let lastProbe=null;
-function showProbe(q){lastProbe=q;$('probe-local').disabled=!q;$('probe-dive').hidden=true;$('probe-coordinate').textContent=q?q.lat.toFixed(3)+'°, '+q.lon.toFixed(3)+'°':'Tap a data-covered ocean point';$('probe-speed').textContent=q?q.speed.toFixed(3)+' m/s':'—';$('probe-vector').textContent=q?q.u.toFixed(3)+' E / '+q.v.toFixed(3)+' N m/s':'—';$('probe-bearing').textContent=q&&q.speed>.001?q.bearing.toFixed(1)+'°':'—';$('probe-vorticity').textContent=q&&q.vorticity!==null?q.vorticity.toExponential(2)+' s⁻¹':'—';const trace=$('probe-trace');if(trace)trace.textContent=q?(q.pathSamples>=2?Math.round(q.pathKm)+' km · '+q.pathSamples+' samples':'No resolvable streamline'):'—';}
+function showProbe(q){lastProbe=q;$('probe-local').disabled=!q;$('probe-dive').hidden=true;$('probe-coordinate').textContent=q?q.lat.toFixed(3)+'°, '+q.lon.toFixed(3)+'°':'Tap a data-covered ocean point';$('probe-speed').textContent=q?q.speed.toFixed(3)+' m/s':'—';$('probe-vector').textContent=q?q.u.toFixed(3)+' E / '+q.v.toFixed(3)+' N m/s':'—';$('probe-bearing').textContent=q&&q.speed>.001?q.bearing.toFixed(1)+'°':'—';$('probe-vorticity').textContent=q&&q.vorticity!==null?q.vorticity.toExponential(2)+' s⁻¹':'—';const rot=q?.rotation;for(const [id,key,unit] of [['probe-strain','strain','s⁻¹'],['probe-divergence','divergence','s⁻¹'],['probe-ow','ow','s⁻²'],['probe-swirl','swirl','s⁻¹']]){const el=$(id);if(el)el.textContent=rot?rot[key].toExponential(2)+' '+unit:'—'}const regime=$('probe-regime');if(regime)regime.textContent=rot?(rot.ow<0?'Rotation dominated':rot.ow>0?'Strain dominated':'Balanced'):'—';const trace=$('probe-trace');if(trace)trace.textContent=q?(q.pathSamples>=2?Math.round(q.pathKm)+' km · '+q.pathSamples+' samples':'No resolvable streamline'):'—';}
 function linkProbe(q,s){if(!s.source?.includes('HYCOM')||![.2,.25,.5,1].includes(Math.round(s.dx*100)/100))return;const a=$('probe-dive');a.href='./immersive-ocean.html?'+new URLSearchParams({lat:q.lat.toFixed(5),lon:q.lon.toFixed(5),time:s.time,resolution:String(Math.round(s.dx*100)/100)});a.hidden=false;}
 function syncAtlas() {
   document.querySelectorAll('[data-current-visibility]').forEach(c=>{c.checked=!hiddenCurrents.has(c.dataset.currentVisibility);c.disabled=atlas.mode==='velocity';});
@@ -214,7 +214,7 @@ function syncAtlas() {
   $('atlas-spacing').value = String(atlas.spacing);
   $('atlas-spacing-out').textContent = atlas.spacing + '%';
   const data=atlas.mode==='velocity';
-  $('flow-inspector').hidden=!data;$('atlas-streamlines').disabled=!data;$('atlas-texture').disabled=!data;$('atlas-focus-field').disabled=!data;$('atlas-field').disabled=!data;$('vorticity-legend').hidden=!data||atlas.fieldMode!=='vorticity';
+  $('flow-inspector').hidden=!data;$('atlas-streamlines').disabled=!data;$('atlas-texture').disabled=!data;$('atlas-focus-field').disabled=!data;$('atlas-field').disabled=!data;$('vorticity-legend').hidden=!data||atlas.fieldMode!=='vorticity';const owLegend=$('ow-legend');if(owLegend)owLegend.hidden=!data||atlas.fieldMode!=='ow'||atlas.terrain;
   $('data-mode').setAttribute('aria-pressed',String(data));
   $('data-mode').disabled=!atlas.velocityReady;
   $('schematic-mode').setAttribute('aria-pressed',String(!data));
