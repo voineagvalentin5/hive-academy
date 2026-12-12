@@ -51,3 +51,8 @@ body[data-hive-lab] :is(.table-wrap,.seq-strip){max-width:100%;overflow-x:auto}
  body[data-hive-lab] :is(.panel,.life-panel,.tools,.workspace,.dive-panel) :is(input[type=range]){min-height:32px}
 }
 @media(prefers-reduced-motion:reduce){body[data-hive-lab] :is(button,select,a){transition:none!important}}
+
+/* Preserve the prism's spectral graphics; match the outer instrument surfaces. */
+body[data-hive-lab] .obs-panel{border-color:var(--lab-line);border-radius:var(--lab-radius);box-shadow:var(--lab-shadow)}
+body[data-hive-lab] .obs-panel :is(button,select):focus-visible{outline:2px solid var(--lab-focus);outline-offset:2px}
+body[data-hive-lab] :is(.matter-cards,.cards) .card{border-color:var(--lab-line);border-radius:var(--lab-radius);box-shadow:var(--lab-shadow)}
