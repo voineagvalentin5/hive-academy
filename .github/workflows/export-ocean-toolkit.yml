@@ -1,0 +1,40 @@
+name: Export Ocean Observatory toolkit
+on:
+  push:
+    branches: [ocean-toolkit-export]
+    paths: ['.github/workflows/export-ocean-toolkit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble toolkit
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/toolkit"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/toolkit"
+          cd "$RUNNER_TEMP/toolkit"
+          printf '%s\n' "Source repository: $GITHUB_REPOSITORY" "Export commit: $GITHUB_SHA" "Source branch: ocean-physics-recovery (export snapshot)" > EXPORT-PROVENANCE.txt
+          cat > START-HERE.md <<'EOF'
+          # Hive Academy Ocean Observatory toolkit
+          This is the tracked source tree from the development snapshot, not a production deployment.
+          Main ocean code, bundled historical data, data acquisition, solvers, reference tests and technical documentation are under science/oceans/.
+          Serve the extracted repository root over HTTP (python -m http.server 8000), then open http://localhost:8000/science/oceans/.
+          Local pages may rely on external CDN assets; an internet connection can be required. See the original project documentation and workflow files for dependency versions and commands.
+          AeroJAX is a separately obtained upstream numerical reference; its code is not bundled unless it was already tracked in the source tree. Follow its license and pinned revision in science/oceans/cfd/README.md. GSW-Python is a separately installed reference/preprocessing dependency. Follow its own license.
+          HYCOM source and provenance are recorded in bundled data and acquisition scripts. Historical fields are not live forecasts. The recovery solver remains experimental; consult R4-MIXING.md, R5-THERMODYNAMICS.md and R6-MULTILAYER.md for physical limitations.
+          EOF
+          find science/oceans -type f | sort > OCEAN-FILE-INDEX.txt
+          find science/oceans -type f -print0 | sort -z | xargs -0 sha256sum > OCEAN-SHA256SUMS.txt
+          test -s science/oceans/multilayer-model.mjs
+          test -s science/oceans/cfd/wake-model.mjs
+          test -s science/oceans/data/global-hd-manifest.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hive-ocean-toolkit
+          path: ${{ runner.temp }}/toolkit/
+          include-hidden-files: true
+          retention-days: 14
