@@ -4,7 +4,7 @@ on:
   pull_request:
     paths: ['science/atmosphere/beta-channel*','.github/workflows/beta-channel.yml']
   push:
-    branches: [academy-variable-coriolis]
+    branches: [academy-variable-coriolis, academy-channel-muscl]
 permissions:
   contents: read
 jobs:
@@ -17,3 +17,5 @@ jobs:
         with:
           node-version: '22'
       - run: node science/atmosphere/beta-channel.test.mjs
+
+      - run: node science/atmosphere/beta-channel-muscl.test.mjs
