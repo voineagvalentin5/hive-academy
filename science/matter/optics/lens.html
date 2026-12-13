@@ -334,7 +334,7 @@
             <!-- LEFT COLUMN: 3D Optical Bench + Reciprocal-Distance Graph -->
             <div class="lg:col-span-7 xl:col-span-8 space-y-5">
 
-                <!-- 3D Grounded Optical Bench Card -->
+                <!-- 3D Darkroom Optical Bench Card -->
                 <section class="lab-card rounded-2xl overflow-hidden shadow-2xl relative">
                     <!-- Corner Viewport Toolbar -->
                     <div class="absolute top-3.5 left-3.5 right-3.5 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
@@ -522,6 +522,31 @@
                         </div>
                     </div>
 
+                    <!-- Darkroom (Photonics Engine v2.4 studio) -->
+                    <div class="space-y-4 border-t border-[#1E293B] pt-4">
+                        <div class="text-[10px] font-mono-tech font-semibold uppercase tracking-[0.18em] text-[#94A3B8]">
+                            Darkroom
+                        </div>
+                        <div>
+                            <div class="flex items-baseline justify-between mb-2">
+                                <label for="slider-accent" class="text-xs sm:text-sm font-medium text-[#E2E8F0]">
+                                    Background accent
+                                </label>
+                                <span id="val-accent" class="text-sm font-mono-tech font-semibold text-[#C9A84C]">60%</span>
+                            </div>
+                            <input id="slider-accent" type="range" min="0" max="100" step="1" value="60" class="lab-slider" />
+                        </div>
+                        <div>
+                            <div class="flex items-baseline justify-between mb-2">
+                                <label for="slider-dust" class="text-xs sm:text-sm font-medium text-[#E2E8F0]">
+                                    Atmospheric dust
+                                </label>
+                                <span id="val-dust" class="text-sm font-mono-tech font-semibold text-[#C9A84C]">50%</span>
+                            </div>
+                            <input id="slider-dust" type="range" min="0" max="100" step="1" value="50" class="lab-slider" />
+                        </div>
+                    </div>
+
                     <!-- THE PHYSICS Callout -->
                     <div class="rounded-xl bg-[#0A0F1A] border border-[#1E293B] p-4">
                         <div class="text-[10px] font-mono-tech font-semibold uppercase tracking-[0.18em] text-[#C9A84C] mb-1.5">
@@ -556,6 +581,7 @@
     <script type="module">
         import * as THREE from 'three';
         import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        import * as DR from './photonics-darkroom.js';
 
         // =========================================================================
         // 1. STATE & EXACT PARAXIAL THIN-LENS PHYSICS
@@ -566,6 +592,8 @@
             d_o: 35.0,              // cm (5 - 80)
             h_o: 5.00,              // cm (1.00 - 10.00)
             showFocalRay: false,
+            accent: 60,             // % background accent / rim light (Darkroom v2.4)
+            dust: 50,               // % atmospheric dust density
             cameraMode: '3d',       // '3d' | '2d'
             f: 15.0,
             d_i: 26.25,
@@ -779,59 +807,15 @@
         }
 
         // =========================================================================
-        // 3. PROCEDURAL 2D CANVAS TEXTURES (100% WebGL-Safe, Zero Custom Shaders)
+        // 3. PROCEDURAL 2D CANVAS TEXTURES (WebGL-safe, generated at runtime, no network)
         // =========================================================================
-        function createBreadboardTexture() {
-            const c = document.createElement('canvas');
-            c.width = 1024;
-            c.height = 512;
-            const ctx = c.getContext('2d');
-
-            ctx.fillStyle = '#0e1524';
-            ctx.fillRect(0, 0, c.width, c.height);
-
-            // Subtle brushed horizontal grain
-            for (let y = 0; y < c.height; y += 2) {
-                ctx.fillStyle = `rgba(180, 204, 232, ${0.014 + (y % 4 === 0 ? 0.012 : 0)})`;
-                ctx.fillRect(0, y, c.width, 1);
-            }
-
-            // M6-tapped hole grid
-            const cols = 32;
-            const rows = 16;
-            const stepX = c.width / cols;
-            const stepY = c.height / rows;
-
-            for (let ix = 1; ix < cols; ix++) {
-                for (let iy = 1; iy < rows; iy++) {
-                    const cx = ix * stepX;
-                    const cy = iy * stepY;
-
-                    ctx.beginPath();
-                    ctx.arc(cx, cy, 5.2, 0, Math.PI * 2);
-                    ctx.fillStyle = 'rgba(148, 163, 184, 0.24)';
-                    ctx.fill();
-
-                    ctx.beginPath();
-                    ctx.arc(cx, cy, 3.5, 0, Math.PI * 2);
-                    ctx.fillStyle = '#04070d';
-                    ctx.fill();
-                }
-            }
-
-            const tex = new THREE.CanvasTexture(c);
-            tex.colorSpace = THREE.SRGBColorSpace;
-            tex.anisotropy = 4;
-            return tex;
-        }
-
         function createRulerTexture() {
             const c = document.createElement('canvas');
             c.width = 1024;
             c.height = 96;
             const ctx = c.getContext('2d');
 
-            ctx.fillStyle = '#111927';
+            ctx.fillStyle = '#0d1420';
             ctx.fillRect(0, 0, c.width, c.height);
 
             // Top metallic highlight line
@@ -873,34 +857,35 @@
             return tex;
         }
 
-        function createReticleTexture() {
+        // Opaque frosted projection screen face with a fine scientific reticle
+        function createFrostedScreenTexture() {
             const c = document.createElement('canvas');
             c.width = 256;
             c.height = 384;
             const ctx = c.getContext('2d');
 
-            // Frosted translucent glass base
-            ctx.fillStyle = 'rgba(203, 213, 225, 0.14)';
+            const g = ctx.createLinearGradient(0, 0, 0, c.height);
+            g.addColorStop(0, '#9aa7b8');
+            g.addColorStop(1, '#808d9f');
+            ctx.fillStyle = g;
             ctx.fillRect(0, 0, c.width, c.height);
 
-            // Fine scientific reticle grid
-            ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
-            ctx.lineWidth = 1;
-            for (let x = 32; x < c.width; x += 32) {
-                ctx.beginPath();
-                ctx.moveTo(x, 0);
-                ctx.lineTo(x, c.height);
-                ctx.stroke();
-            }
-            for (let y = 32; y < c.height; y += 32) {
-                ctx.beginPath();
-                ctx.moveTo(0, y);
-                ctx.lineTo(c.width, y);
-                ctx.stroke();
+            // Frosted grain
+            for (let i = 0; i < 1400; i++) {
+                ctx.fillStyle = 'rgba(255,255,255,' + (0.02 + Math.random() * 0.05).toFixed(3) + ')';
+                ctx.fillRect(Math.random() * c.width, Math.random() * c.height, 1.4, 1.4);
             }
 
-            // Center crosshair
-            ctx.strokeStyle = 'rgba(201, 168, 76, 0.55)';
+            ctx.strokeStyle = 'rgba(30, 41, 59, 0.28)';
+            ctx.lineWidth = 1;
+            for (let x = 32; x < c.width; x += 32) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, c.height); ctx.stroke();
+            }
+            for (let y = 32; y < c.height; y += 32) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(c.width, y); ctx.stroke();
+            }
+
+            ctx.strokeStyle = 'rgba(120, 90, 20, 0.7)';
             ctx.lineWidth = 1.8;
             ctx.beginPath();
             ctx.moveTo(c.width / 2, 16);
@@ -909,8 +894,7 @@
             ctx.lineTo(c.width - 16, c.height / 2);
             ctx.stroke();
 
-            // Border
-            ctx.strokeStyle = 'rgba(226, 232, 240, 0.45)';
+            ctx.strokeStyle = 'rgba(15, 23, 42, 0.7)';
             ctx.lineWidth = 4;
             ctx.strokeRect(2, 2, c.width - 4, c.height - 4);
 
@@ -936,7 +920,7 @@
         }
 
         // =========================================================================
-        // 4. THREE.JS GROUNDED 3D OPTICAL BENCH SCENE
+        // 4. THREE.JS DARKROOM OPTICAL BENCH (Photonics Engine · Darkroom v2.4 visuals)
         // =========================================================================
         const viewport = document.getElementById('bench-viewport');
         const fallbackEl = document.getElementById('webgl-fallback');
@@ -951,27 +935,29 @@
         const RAIL_Y = -2.15;
         const RAIL_LEN = 13.4;
         const TABLE_TOP_Y = RAIL_Y - 0.34;
-        const TABLE_THICK = 0.46;
-        const TABLE_W = 17.6;
-        const TABLE_D = 7.6;
-        const FLOOR_Y = TABLE_TOP_Y - 4.0;
         const LENS_RADIUS = 1.68;
 
-        const CAM_3D_POS = new THREE.Vector3(3.1, 2.55, 11.9);
-        const CAM_3D_TARGET = new THREE.Vector3(0, -0.45, 0);
+        const CAM_3D_POS = new THREE.Vector3(-2.2, 2.7, 12.6);
+        const CAM_3D_TARGET = new THREE.Vector3(0.3, -0.5, 0);
         const CAM_2D_POS = new THREE.Vector3(0, -0.25, 13.2);
         const CAM_2D_TARGET = new THREE.Vector3(0, -0.25, 0);
 
         let lensMesh = null;
+        let lensShell = null;
+        let lensEdges = null;
         let objectGroup = null;
         let objArrowGroup = null;
+        let objGlow = null;
         let screenGroup = null;
         let imgArrowGroup = null;
+        let imgGlow = null;
         let fMarkerLeft = null;
         let fMarkerRight = null;
         let rayGroup = null;
-        let dustPoints = null;
+        let dust = null;
         let xrRig = null;
+        let studioLights = null;
+        let cyclorama = null;
         let tableGlowObj = null;
         let tableGlowImg = null;
         let tableGlowLens = null;
@@ -1018,22 +1004,20 @@
 
                 renderer = new THREE.WebGLRenderer({
                     antialias: true,
-                    alpha: true,
                     powerPreference: 'high-performance'
                 });
                 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
                 renderer.setSize(w, h);
-                renderer.setClearColor(0x000000, 0);
-                renderer.shadowMap.enabled = true;
-                renderer.shadowMap.type = THREE.PCFSoftShadowMap;
                 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-                renderer.toneMappingExposure = 1.1;
+                renderer.toneMappingExposure = 1.25;
+                renderer.outputColorSpace = THREE.SRGBColorSpace;
                 viewport.appendChild(renderer.domElement);
                 renderer.domElement.addEventListener('webglcontextlost', (ev) => { ev.preventDefault(); showFallback(); });
                 renderer.domElement.addEventListener('webglcontextrestored', () => { hideFallback(); webglReady = true; syncAll(); });
 
                 scene = new THREE.Scene();
-                scene.fog = new THREE.FogExp2(0x070b14, 0.022);
+                scene.background = new THREE.Color(0x03050a);
+                scene.fog = new THREE.FogExp2(0x03050a, 0.02);
 
                 camera = new THREE.PerspectiveCamera(34, w / h, 0.1, 100);
                 camera.position.copy(CAM_3D_POS);
@@ -1047,8 +1031,9 @@
                 controls.minDistance = 7.0;
                 controls.maxDistance = 19.5;
                 controls.minPolarAngle = 0.35;
-                // Clamp polar angle so camera never clips below the breadboard surface
+                // Clamp polar angle so camera never clips below the bench surface
                 controls.maxPolarAngle = Math.PI * 0.485;
+                controls.addEventListener('start', () => { userMoved = true; });
                 controls.update();
 
                 // Shared procedural glow & shadow textures
@@ -1058,38 +1043,27 @@
                 glowWhiteTex = createRadialGlowTexture('rgba(241,245,249,0.9)', 'rgba(148,163,184,0.28)', 'rgba(148,163,184,0)');
                 contactShadowTex = createRadialGlowTexture('rgba(2,5,10,0.85)', 'rgba(2,5,10,0.42)', 'rgba(2,5,10,0)');
 
-                // Studio Dark-Room Lighting
-                scene.add(new THREE.AmbientLight(0x64748b, 0.65));
-
-                const keySpot = new THREE.SpotLight(0xeef6ff, 48, 36, Math.PI / 3.1, 0.65, 1.3);
-                keySpot.position.set(2.8, 10.5, 5.2);
-                keySpot.target.position.set(0, TABLE_TOP_Y, 0);
-                keySpot.castShadow = true;
-                keySpot.shadow.mapSize.width = 1024;
-                keySpot.shadow.mapSize.height = 1024;
-                keySpot.shadow.camera.near = 2.5;
-                keySpot.shadow.camera.far = 26;
-                keySpot.shadow.bias = -0.0005;
-                scene.add(keySpot);
-                scene.add(keySpot.target);
-
-                const rimLight = new THREE.DirectionalLight(0x22d3ee, 0.65);
-                rimLight.position.set(-6, 4.5, -5);
-                scene.add(rimLight);
-
-                const fillLight = new THREE.PointLight(0xc9a84c, 6.5, 18);
-                fillLight.position.set(0, 1.8, 4.2);
-                scene.add(fillLight);
+                // Darkroom studio: PMREM environment + ambient, key, rim directional and rim spotlight
+                scene.environment = DR.createDarkroomStudioEnv(renderer);
+                studioLights = DR.addStudioLights(scene, { spotPos: [1.0, 4.4, -7.2], spotTarget: [0, -0.6, 0] });
 
                 // XR rig: holds the whole optical bench so it can be placed in front of the viewer in WebXR (as in prism.html)
                 xrRig = new THREE.Group();
                 scene.add(xrRig);
 
-                buildGroundedTableAndRail();
+                // Curved cyclorama backdrop (background accent)
+                cyclorama = DR.createBackgroundCyclorama(0, 3.2, -1.5, state.accent / 100);
+                xrRig.add(cyclorama.mesh);
+                DR.applyBackgroundAccent(state.accent, cyclorama.material, studioLights);
+
+                buildBenchAndRail();
                 buildLensAssembly();
                 buildCarriagesAndArrows();
                 buildFocalMarkers();
-                buildDustMotes();
+
+                // Atmospheric dust motes (density follows the slider)
+                dust = DR.createDustMotes({ count: 520, x: [-7.5, 7.5], y: [-2.3, 2.8], z: [-3.4, 3.4], beamY: 0, density: state.dust / 100 });
+                xrRig.add(dust.points);
 
                 rayGroup = new THREE.Group();
                 xrRig.add(rayGroup);
@@ -1103,88 +1077,30 @@
             }
         }
 
-        function buildGroundedTableAndRail() {
-            const tableGroup = new THREE.Group();
+        function buildBenchAndRail() {
+            const benchGroup = new THREE.Group();
 
-            const breadboardTopMat = new THREE.MeshStandardMaterial({
-                map: createBreadboardTexture(),
-                color: 0xdbe5f2,
-                metalness: 0.6,
-                roughness: 0.36
-            });
-            const breadboardSideMat = new THREE.MeshStandardMaterial({
-                color: 0x162032,
-                metalness: 0.82,
-                roughness: 0.28
-            });
-
-            // Breadboard slab
-            const slab = new THREE.Mesh(
-                new THREE.BoxGeometry(TABLE_W, TABLE_THICK, TABLE_D),
-                [breadboardSideMat, breadboardSideMat, breadboardTopMat, breadboardSideMat, breadboardSideMat, breadboardSideMat]
+            // Matte-charcoal bench with radial gradient, millimetre grid and protractor ticks
+            const bench = new THREE.Mesh(
+                new THREE.PlaneGeometry(38, 38),
+                new THREE.MeshStandardMaterial({
+                    map: DR.createDarkBenchTexture(renderer.capabilities.getMaxAnisotropy()),
+                    roughness: 0.46,
+                    metalness: 0.24
+                })
             );
-            slab.position.y = TABLE_TOP_Y - TABLE_THICK * 0.5;
-            slab.receiveShadow = true;
-            slab.castShadow = true;
-            tableGroup.add(slab);
+            bench.rotation.x = -Math.PI / 2;
+            bench.position.y = TABLE_TOP_Y;
+            benchGroup.add(bench);
 
-            // Chamfered brushed-metal edge trim
-            const trimMat = new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.88, roughness: 0.24 });
-            const trimFB = new THREE.BoxGeometry(TABLE_W + 0.08, 0.07, 0.09);
-            const trimLR = new THREE.BoxGeometry(0.09, 0.07, TABLE_D + 0.08);
-            [TABLE_D * 0.5, -TABLE_D * 0.5].forEach((zPos) => {
-                const m = new THREE.Mesh(trimFB, trimMat);
-                m.position.set(0, TABLE_TOP_Y - 0.02, zPos);
-                tableGroup.add(m);
-            });
-            [TABLE_W * 0.5, -TABLE_W * 0.5].forEach((xPos) => {
-                const m = new THREE.Mesh(trimLR, trimMat);
-                m.position.set(xPos, TABLE_TOP_Y - 0.02, 0);
-                tableGroup.add(m);
-            });
-
-            // Four vibration-isolation legs with muted-gold isolation rings
-            const legMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.78, roughness: 0.35 });
-            const goldRingMat = new THREE.MeshStandardMaterial({ color: 0xc9a84c, metalness: 0.85, roughness: 0.28 });
-            const legH = (TABLE_TOP_Y - TABLE_THICK) - FLOOR_Y;
-
-            [
-                [-TABLE_W * 0.42, -TABLE_D * 0.36],
-                [TABLE_W * 0.42, -TABLE_D * 0.36],
-                [-TABLE_W * 0.42, TABLE_D * 0.36],
-                [TABLE_W * 0.42, TABLE_D * 0.36]
-            ].forEach(([lx, lz]) => {
-                const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, legH, 24), legMat);
-                leg.position.set(lx, FLOOR_Y + legH * 0.5, lz);
-                tableGroup.add(leg);
-
-                const flange = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.16, 24), breadboardSideMat);
-                flange.position.set(lx, TABLE_TOP_Y - TABLE_THICK - 0.08, lz);
-                tableGroup.add(flange);
-
-                const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.08, 24), goldRingMat);
-                ring.position.set(lx, TABLE_TOP_Y - TABLE_THICK - 0.32, lz);
-                tableGroup.add(ring);
-            });
-
-            // Dark-room laboratory floor
-            const floorPlane = new THREE.Mesh(
-                new THREE.PlaneGeometry(54, 54),
-                new THREE.MeshStandardMaterial({ color: 0x070b14, roughness: 0.9, metalness: 0.1 })
-            );
-            floorPlane.rotation.x = -Math.PI / 2;
-            floorPlane.position.y = FLOOR_Y;
-            floorPlane.receiveShadow = true;
-            tableGroup.add(floorPlane);
-
-            // Live additive tabletop reflection pools (track object, lens, and image)
+            // Live additive bench reflection pools (track object, lens, and image)
             tableGlowObj = new THREE.Mesh(
                 new THREE.PlaneGeometry(4.6, 3.4),
                 new THREE.MeshBasicMaterial({ map: glowCyanTex, transparent: true, opacity: 0.26, blending: THREE.AdditiveBlending, depthWrite: false })
             );
             tableGlowObj.rotation.x = -Math.PI / 2;
             tableGlowObj.position.set(-3.0, TABLE_TOP_Y + 0.008, 0);
-            tableGroup.add(tableGlowObj);
+            benchGroup.add(tableGlowObj);
 
             tableGlowLens = new THREE.Mesh(
                 new THREE.PlaneGeometry(3.8, 3.2),
@@ -1192,7 +1108,7 @@
             );
             tableGlowLens.rotation.x = -Math.PI / 2;
             tableGlowLens.position.set(0, TABLE_TOP_Y + 0.008, 0);
-            tableGroup.add(tableGlowLens);
+            benchGroup.add(tableGlowLens);
 
             tableGlowImg = new THREE.Mesh(
                 new THREE.PlaneGeometry(4.4, 3.2),
@@ -1200,11 +1116,11 @@
             );
             tableGlowImg.rotation.x = -Math.PI / 2;
             tableGlowImg.position.set(2.2, TABLE_TOP_Y + 0.008, 0);
-            tableGroup.add(tableGlowImg);
+            benchGroup.add(tableGlowImg);
 
-            xrRig.add(tableGroup);
+            xrRig.add(benchGroup);
 
-            // Anodized Aluminum Optical Rail
+            // Anodised optical rail with engraved ruler
             const railGroup = new THREE.Group();
             const railMatDark = new THREE.MeshStandardMaterial({ color: 0x111927, metalness: 0.78, roughness: 0.34 });
             const railMatTop = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.85, roughness: 0.22 });
@@ -1219,8 +1135,6 @@
                 [railMatDark, railMatDark, railMatTop, railMatDark, railFrontMat, railMatDark]
             );
             railBody.position.y = RAIL_Y;
-            railBody.castShadow = true;
-            railBody.receiveShadow = true;
             railGroup.add(railBody);
 
             // Brushed metallic specular top strips
@@ -1231,7 +1145,7 @@
                 railGroup.add(strip);
             });
 
-            // Bolted machined steel pedestals + hex cap screws + soft contact shadows
+            // Machined steel pedestals + hex cap screws + soft contact shadows
             const clampMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.85, roughness: 0.28 });
             const boltMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.92, roughness: 0.2 });
             const pedH = (RAIL_Y - 0.16) - TABLE_TOP_Y;
@@ -1239,8 +1153,6 @@
             [-RAIL_LEN * 0.46, 0, RAIL_LEN * 0.46].forEach((px) => {
                 const foot = new THREE.Mesh(new THREE.BoxGeometry(0.86, pedH + 0.06, 1.38), clampMat);
                 foot.position.set(px, TABLE_TOP_Y + (pedH + 0.06) * 0.5, 0);
-                foot.castShadow = true;
-                foot.receiveShadow = true;
                 railGroup.add(foot);
 
                 [-0.44, 0.44].forEach((zLip) => {
@@ -1264,14 +1176,6 @@
                 railGroup.add(aoDecal);
             });
 
-            const railShadowStrip = new THREE.Mesh(
-                new THREE.PlaneGeometry(RAIL_LEN + 0.8, 1.5),
-                new THREE.MeshBasicMaterial({ map: contactShadowTex, transparent: true, depthWrite: false, opacity: 0.45 })
-            );
-            railShadowStrip.rotation.x = -Math.PI / 2;
-            railShadowStrip.position.set(0, TABLE_TOP_Y + 0.003, 0);
-            railGroup.add(railShadowStrip);
-
             xrRig.add(railGroup);
 
             // Dashed Optical Axis Line (Y = 0)
@@ -1282,7 +1186,7 @@
                 dashSize: 0.22,
                 gapSize: 0.16,
                 transparent: true,
-                opacity: 0.65
+                opacity: 0.55
             });
             const axisLine = new THREE.Line(axisGeo, axisMat);
             axisLine.computeLineDistances();
@@ -1327,87 +1231,92 @@
                 }
             }
 
-            const geo = new THREE.LatheGeometry(pts, 48);
+            const geo = new THREE.LatheGeometry(pts, 64);
             geo.rotateZ(Math.PI / 2);
             geo.computeVertexNormals();
             return geo;
         }
 
+        // 3-layer BK7 crown-glass lens in a machined ring mount (no transmission pass: iframe-safe)
         function buildLensAssembly() {
             const lensGroup = new THREE.Group();
             const anodizedMat = new THREE.MeshStandardMaterial({ color: 0x161f30, metalness: 0.85, roughness: 0.28 });
-            const brassMat = new THREE.MeshStandardMaterial({ color: 0xc9a84c, metalness: 0.86, roughness: 0.26 });
+            const ringTrimMat = new THREE.MeshStandardMaterial({ color: 0x31415a, metalness: 0.88, roughness: 0.3 });
+            const brassMat = new THREE.MeshStandardMaterial({ color: DR.BRASS, metalness: 0.88, roughness: 0.28 });
 
-            const glassMat = new THREE.MeshPhysicalMaterial({
-                color: 0xd8f3ff,
-                transmission: 0.92,
-                opacity: 1.0,
+            const geo = createLensGeometry(true, state.focalMag);
+
+            // Layer 1: BK7 crown glass core (n = 1.5168)
+            lensMesh = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({
+                color: 0xcfe6f6,
                 transparent: true,
-                roughness: 0.06,
-                metalness: 0.02,
-                ior: 1.52,
-                thickness: 0.45,
+                opacity: 0.32,
+                roughness: 0.04,
+                metalness: 0.06,
                 clearcoat: 1.0,
-                clearcoatRoughness: 0.05
-            });
-
-            lensMesh = new THREE.Mesh(createLensGeometry(true, state.focalMag), glassMat);
+                clearcoatRoughness: 0.03,
+                ior: 1.5168,
+                reflectivity: 1.0,
+                envMapIntensity: 2.2,
+                depthWrite: true,
+                side: THREE.DoubleSide
+            }));
+            lensMesh.renderOrder = 3;
             lensGroup.add(lensMesh);
 
-            // Slim matte-black machined ring housing
-            const ring = new THREE.Mesh(new THREE.TorusGeometry(LENS_RADIUS + 0.05, 0.072, 18, 64), anodizedMat);
+            // Layer 2: additive Fresnel glass shell for bright cyan-white crystal rims
+            lensShell = new THREE.Mesh(geo, DR.createFresnelGlassShellMaterial());
+            lensShell.scale.setScalar(1.003);
+            lensShell.renderOrder = 5;
+            lensGroup.add(lensShell);
+
+            // Layer 3: crisp beveled edge highlights
+            lensEdges = new THREE.LineSegments(
+                new THREE.EdgesGeometry(geo, 26),
+                new THREE.LineBasicMaterial({ color: 0xe2f0ff, transparent: true, opacity: 0.6 })
+            );
+            lensEdges.renderOrder = 6;
+            lensGroup.add(lensEdges);
+
+            // Machined ring mount with retaining ring and brass clamp screws
+            const ring = new THREE.Mesh(new THREE.TorusGeometry(LENS_RADIUS + 0.06, 0.08, 18, 72), anodizedMat);
             ring.rotation.y = Math.PI / 2;
-            ring.castShadow = true;
             lensGroup.add(ring);
+
+            const retainer = new THREE.Mesh(new THREE.TorusGeometry(LENS_RADIUS + 0.06, 0.028, 12, 72), ringTrimMat);
+            retainer.rotation.y = Math.PI / 2;
+            retainer.position.x = 0.09;
+            lensGroup.add(retainer);
+
+            for (let k = 0; k < 4; k++) {
+                const a = k * Math.PI / 2 + Math.PI / 4;
+                const screw = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.1, 12), brassMat);
+                screw.position.set(0.0, Math.sin(a) * (LENS_RADIUS + 0.14), Math.cos(a) * (LENS_RADIUS + 0.14));
+                screw.rotation.x = Math.PI / 2 - a;
+                lensGroup.add(screw);
+            }
 
             const postH = Math.abs(RAIL_Y) - LENS_RADIUS + 0.15;
             const post = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.075, postH, 16), anodizedMat);
             post.position.y = -(LENS_RADIUS + (Math.abs(RAIL_Y) - LENS_RADIUS) * 0.5);
-            post.castShadow = true;
             lensGroup.add(post);
 
-            const carriage = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.26, 0.94), anodizedMat);
-            carriage.position.y = RAIL_Y + 0.22;
-            carriage.castShadow = true;
-            carriage.receiveShadow = true;
-            lensGroup.add(carriage);
-
-            const thumb = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.16, 16), brassMat);
-            thumb.rotation.x = Math.PI / 2;
-            thumb.position.set(0, RAIL_Y + 0.22, 0.52);
-            lensGroup.add(thumb);
+            lensGroup.add(DR.createMachinedCarriage(RAIL_Y, { width: 0.62, depth: 0.94 }));
 
             xrRig.add(lensGroup);
         }
 
-        function createCarriageBase() {
-            const g = new THREE.Group();
-            const anodizedMat = new THREE.MeshStandardMaterial({ color: 0x161f30, metalness: 0.85, roughness: 0.28 });
-            const boltMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.9, roughness: 0.22 });
-            const brassMat = new THREE.MeshStandardMaterial({ color: 0xc9a84c, metalness: 0.86, roughness: 0.26 });
-
-            const base = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.26, 0.94), anodizedMat);
-            base.position.y = RAIL_Y + 0.21;
-            base.castShadow = true;
-            base.receiveShadow = true;
-            g.add(base);
-
-            const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.105, 0.18, 16), anodizedMat);
-            collar.position.y = RAIL_Y + 0.39;
-            collar.castShadow = true;
-            g.add(collar);
-
-            const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.12, 10), boltMat);
-            stem.rotation.x = Math.PI / 2;
-            stem.position.set(0, RAIL_Y + 0.21, 0.48);
-            g.add(stem);
-
-            const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.072, 0.11, 16), brassMat);
-            knob.rotation.x = Math.PI / 2;
-            knob.position.set(0, RAIL_Y + 0.21, 0.56);
-            g.add(knob);
-
-            return g;
+        // Rebuild all three glass layers when the focal length or lens type changes
+        function updateLensGlass() {
+            if (!lensMesh) return;
+            const geo = createLensGeometry(state.lensType === 'converging', state.focalMag);
+            const oldGeo = lensMesh.geometry;
+            const oldEdges = lensEdges.geometry;
+            lensMesh.geometry = geo;
+            lensShell.geometry = geo;
+            lensEdges.geometry = new THREE.EdgesGeometry(geo, 26);
+            if (oldGeo) oldGeo.dispose();
+            if (oldEdges) oldEdges.dispose();
         }
 
         function createArrowMesh(colorHex, isGhosted = false) {
@@ -1447,57 +1356,75 @@
             head.material.opacity = opacity;
         }
 
+        function makeGlowSprite(tex, opacity) {
+            const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+                map: tex, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false
+            }));
+            return sp;
+        }
+
         function buildCarriagesAndArrows() {
             const anodizedMat = new THREE.MeshStandardMaterial({ color: 0x161f30, metalness: 0.85, roughness: 0.28 });
+            const trimMat = new THREE.MeshStandardMaterial({ color: 0x31415a, metalness: 0.88, roughness: 0.3 });
 
-            // Object Carriage
+            // Backlit cyan object-arrow carriage
             objectGroup = new THREE.Group();
-            objectGroup.add(createCarriageBase());
+            objectGroup.add(DR.createMachinedCarriage(RAIL_Y));
 
             const objPost = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, Math.abs(RAIL_Y) - 0.35, 12), anodizedMat);
             objPost.position.y = RAIL_Y * 0.5 + 0.18;
-            objPost.castShadow = true;
             objectGroup.add(objPost);
+
+            const led = new THREE.Mesh(new THREE.SphereGeometry(0.075, 16, 16), new THREE.MeshBasicMaterial({ color: 0x67e8f9 }));
+            led.position.y = 0.0;
+            objectGroup.add(led);
+
+            objGlow = makeGlowSprite(glowCyanTex, 0.55);
+            objGlow.position.set(0, 0.4, -0.07);
+            objectGroup.add(objGlow);
 
             objArrowGroup = createArrowMesh(0x22d3ee, false);
             objectGroup.add(objArrowGroup);
             xrRig.add(objectGroup);
 
-            // Frosted-Glass Image Screen Carriage
+            // Opaque frosted projection-screen carriage
             screenGroup = new THREE.Group();
-            screenGroup.add(createCarriageBase());
+            screenGroup.add(DR.createMachinedCarriage(RAIL_Y));
 
             const screenPost = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 0.72, 12), anodizedMat);
             screenPost.position.y = RAIL_Y + 0.65;
-            screenPost.castShadow = true;
             screenGroup.add(screenPost);
 
-            const screenGlass = new THREE.Mesh(
+            const screenFace = new THREE.Mesh(
                 new THREE.PlaneGeometry(1.45, 2.35),
                 new THREE.MeshStandardMaterial({
-                    map: createReticleTexture(),
-                    transparent: true,
-                    opacity: 0.88,
-                    roughness: 0.42,
-                    metalness: 0.08,
-                    side: THREE.DoubleSide,
-                    depthWrite: false
+                    map: createFrostedScreenTexture(),
+                    emissive: new THREE.Color(0x1a2230),
+                    roughness: 0.92,
+                    metalness: 0.02,
+                    side: THREE.DoubleSide
                 })
             );
-            screenGlass.rotation.y = Math.PI / 2;
-            screenGlass.position.set(0.02, -0.05, 0);
-            screenGroup.add(screenGlass);
+            screenFace.rotation.y = Math.PI / 2;
+            screenFace.position.set(0.0, -0.05, 0);
+            screenGroup.add(screenFace);
 
-            // Slim screen frame
-            const frameTop = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 1.52), anodizedMat);
-            frameTop.position.set(0.02, 1.13, 0);
+            // Solid machined backing frame
+            const backing = new THREE.Mesh(new THREE.BoxGeometry(0.05, 2.43, 1.53), anodizedMat);
+            backing.position.set(0.04, -0.05, 0);
+            screenGroup.add(backing);
+            const frameTop = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.07, 1.6), trimMat);
+            frameTop.position.set(0.0, 1.17, 0);
             const frameBot = frameTop.clone();
-            frameBot.position.set(0.02, -1.23, 0);
+            frameBot.position.set(0.0, -1.27, 0);
             screenGroup.add(frameTop, frameBot);
             xrRig.add(screenGroup);
 
-            // Image Arrow (positioned at d_i; solid on screen for real, ghosted for virtual)
+            // Gold image arrow (positioned at d_i; solid on screen for real, ghosted for virtual)
             imgArrowGroup = createArrowMesh(0xc9a84c, false);
+            imgGlow = makeGlowSprite(glowGoldTex, 0.5);
+            imgGlow.position.set(0, 0.4, -0.07);
+            imgArrowGroup.add(imgGlow);
             xrRig.add(imgArrowGroup);
         }
 
@@ -1505,14 +1432,16 @@
             const makeMarker = () => {
                 const g = new THREE.Group();
                 const dot = new THREE.Mesh(
-                    new THREE.SphereGeometry(0.065, 16, 16),
-                    new THREE.MeshBasicMaterial({ color: 0xc9a84c })
+                    new THREE.SphereGeometry(0.07, 16, 16),
+                    new THREE.MeshBasicMaterial({ color: 0xe8c78b })
                 );
-                const halo = new THREE.Sprite(
-                    new THREE.SpriteMaterial({ map: glowGoldTex, transparent: true, opacity: 0.75, blending: THREE.AdditiveBlending, depthWrite: false })
+                const halo = makeGlowSprite(glowGoldTex, 0.85);
+                halo.scale.set(0.55, 0.55, 1);
+                const tick = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.012, 0.012, 0.5, 8),
+                    new THREE.MeshBasicMaterial({ color: 0xc9a84c, transparent: true, opacity: 0.55 })
                 );
-                halo.scale.set(0.45, 0.45, 1);
-                g.add(dot, halo);
+                g.add(dot, halo, tick);
                 return g;
             };
             fMarkerLeft = makeMarker();
@@ -1520,39 +1449,13 @@
             xrRig.add(fMarkerLeft, fMarkerRight);
         }
 
-        function buildDustMotes() {
-            const count = 220;
-            const positions = new Float32Array(count * 3);
-            for (let i = 0; i < count; i++) {
-                positions[i * 3 + 0] = (Math.random() - 0.5) * 14.5;
-                positions[i * 3 + 1] = (Math.random() - 0.5) * 4.6;
-                positions[i * 3 + 2] = (Math.random() - 0.5) * 5.2;
-            }
-            const geo = new THREE.BufferGeometry();
-            geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-            const mat = new THREE.PointsMaterial({
-                map: glowWhiteTex,
-                size: 0.11,
-                transparent: true,
-                opacity: 0.34,
-                blending: THREE.AdditiveBlending,
-                depthWrite: false
-            });
-            dustPoints = new THREE.Points(geo, mat);
-            xrRig.add(dustPoints);
-        }
+        // =========================================================================
+        // 5. VOLUMETRIC RAY BUILDER (luminous core + additive halo, dashed virtual extensions)
+        // =========================================================================
+        const RAY_RADIUS = 0.2;
 
-        // =========================================================================
-        // 5. VOLUMETRIC RAY BUILDER (Core + Soft Additive Halo + Glint Sprites)
-        // =========================================================================
         function clearRayGroup() {
-            if (!rayGroup) return;
-            while (rayGroup.children.length > 0) {
-                const child = rayGroup.children[0];
-                if (child.geometry) child.geometry.dispose();
-                if (child.material) child.material.dispose();
-                rayGroup.remove(child);
-            }
+            if (rayGroup) DR.clearGroup(rayGroup);
         }
 
         function addBeamSegment(p1, p2, colorHex, isDashed = false) {
@@ -1574,49 +1477,12 @@
                 return;
             }
 
-            const dir = new THREE.Vector3().subVectors(p2, p1);
-            const mid = new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5);
-            const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
-
-            // Crisp bright inner core
-            const coreGeo = new THREE.CylinderGeometry(0.017, 0.017, dist, 8, 1, true);
-            const coreMat = new THREE.MeshBasicMaterial({
-                color: colorHex,
-                transparent: true,
-                opacity: 0.95,
-                blending: THREE.AdditiveBlending,
-                depthWrite: false
-            });
-            const core = new THREE.Mesh(coreGeo, coreMat);
-            core.position.copy(mid);
-            core.quaternion.copy(quat);
-            rayGroup.add(core);
-
-            // Soft outer volumetric glow shell
-            const haloGeo = new THREE.CylinderGeometry(0.068, 0.068, dist, 8, 1, true);
-            const haloMat = new THREE.MeshBasicMaterial({
-                color: colorHex,
-                transparent: true,
-                opacity: 0.24,
-                blending: THREE.AdditiveBlending,
-                depthWrite: false
-            });
-            const halo = new THREE.Mesh(haloGeo, haloMat);
-            halo.position.copy(mid);
-            halo.quaternion.copy(quat);
-            rayGroup.add(halo);
+            const tube = DR.createRayTube(colorHex, 0.95, 0.35);
+            if (DR.placeRayTube(tube, p1, p2, RAY_RADIUS, 0.14)) rayGroup.add(tube);
         }
 
         function addRefractionFlare(pos, tex, scale = 0.55) {
-            const sp = new THREE.Sprite(
-                new THREE.SpriteMaterial({
-                    map: tex,
-                    transparent: true,
-                    opacity: 0.9,
-                    blending: THREE.AdditiveBlending,
-                    depthWrite: false
-                })
-            );
+            const sp = makeGlowSprite(tex, 0.9);
             sp.position.copy(pos);
             sp.scale.set(scale, scale, 1);
             rayGroup.add(sp);
@@ -1625,12 +1491,8 @@
         function update3DScene() {
             if (!webglReady) return;
 
-            // Safely rebuild parametric lens geometry and dispose old BufferGeometry
-            if (lensMesh) {
-                const oldGeo = lensMesh.geometry;
-                lensMesh.geometry = createLensGeometry(state.lensType === 'converging', state.focalMag);
-                if (oldGeo) oldGeo.dispose();
-            }
+            // Safely rebuild parametric lens geometry (all three glass layers) and dispose old BufferGeometry
+            updateLensGlass();
 
             // World-space rescaling so bench always fits cleanly inside the rail
             const maxHorizCm = Math.max(
@@ -1646,9 +1508,11 @@
             const objY = THREE.MathUtils.clamp(state.h_o * cmToY, 0.24, 1.55);
             const fDistX = THREE.MathUtils.clamp(state.focalMag * cmToX, 0.45, 5.6);
 
-            // Position object carriage & arrow
+            // Position object carriage & arrow (backlight glow follows the arrow)
             objectGroup.position.x = objX;
             updateArrowMesh(objArrowGroup, objY, 0x22d3ee, 0.96);
+            objGlow.position.y = objY * 0.5;
+            objGlow.scale.set(0.9 + objY * 0.9, 0.9 + objY * 1.5, 1);
 
             // Position focal markers
             fMarkerLeft.position.set(-fDistX, 0, 0);
@@ -1691,7 +1555,7 @@
                 const imgY = THREE.MathUtils.clamp(state.h_i * cmToY, -1.62, 1.62);
                 const pImgTip = new THREE.Vector3(imgX, imgY, 0);
 
-                // Update tabletop reflection pools
+                // Update bench reflection pools
                 tableGlowObj.position.x = objX;
                 tableGlowImg.visible = true;
                 tableGlowImg.position.x = imgX;
@@ -1700,18 +1564,25 @@
                 tableGlowImg.material.needsUpdate = true;
 
                 // Image screen (real) vs ghosted virtual arrow
+                imgGlow.position.y = imgY * 0.5;
+                imgGlow.scale.set(0.9 + Math.abs(imgY) * 0.9, 0.9 + Math.abs(imgY) * 1.5, 1);
                 if (state.isVirtual) {
                     screenGroup.visible = false;
                     imgArrowGroup.visible = true;
                     imgArrowGroup.position.set(imgX, 0, 0);
                     updateArrowMesh(imgArrowGroup, imgY, 0x22d3ee, 0.52);
+                    imgGlow.material.map = glowCyanTex;
+                    imgGlow.material.opacity = 0.22;
                 } else {
                     screenGroup.visible = true;
                     screenGroup.position.x = imgX;
                     imgArrowGroup.visible = true;
-                    imgArrowGroup.position.set(imgX - 0.02, 0, 0);
+                    imgArrowGroup.position.set(imgX - 0.06, 0, 0);
                     updateArrowMesh(imgArrowGroup, imgY, 0xc9a84c, 0.96);
+                    imgGlow.material.map = glowGoldTex;
+                    imgGlow.material.opacity = 0.5;
                 }
+                imgGlow.material.needsUpdate = true;
 
                 badgeAnchors.img.set(imgX, imgY + (imgY >= 0 ? 0.34 : -0.34), 0);
                 badgeAnchors.showImg = true;
@@ -1776,19 +1647,28 @@
             el.style.opacity = '1';
         }
 
+        // Narrow viewports get a wider field of view so the whole bench stays in frame
+        let userMoved = false;
+        const _fitOff = new THREE.Vector3();
+        function viewFit(camPos, camTarget) {
+            const aspect = Math.max(0.3, viewport.clientWidth / Math.max(1, viewport.clientHeight));
+            const fov = THREE.MathUtils.clamp(34 + (1.45 - aspect) * 45, 34, 62);
+            if (Math.abs(camera.fov - fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
+            const tH = Math.tan(THREE.MathUtils.degToRad(fov / 2)) * aspect;
+            return Math.max(1, 6.6 / tH / camPos.distanceTo(camTarget));
+        }
+
         function setCameraPreset(mode) {
             state.cameraMode = mode;
             btnMode3d.classList.toggle('active', mode === '3d');
             btnMode2d.classList.toggle('active', mode === '2d');
             if (!camera || !controls) return;
 
-            if (mode === '2d') {
-                camera.position.copy(CAM_2D_POS);
-                controls.target.copy(CAM_2D_TARGET);
-            } else {
-                camera.position.copy(CAM_3D_POS);
-                controls.target.copy(CAM_3D_TARGET);
-            }
+            const pos = mode === '2d' ? CAM_2D_POS : CAM_3D_POS;
+            const target = mode === '2d' ? CAM_2D_TARGET : CAM_3D_TARGET;
+            const fit = viewFit(pos, target);
+            camera.position.copy(target).add(_fitOff.copy(pos).sub(target).multiplyScalar(fit));
+            controls.target.copy(target);
             controls.update();
         }
 
@@ -1816,6 +1696,21 @@
             syncAll();
         });
 
+        const sliderAccent = document.getElementById('slider-accent');
+        const sliderDust = document.getElementById('slider-dust');
+        function syncDarkroom() {
+            document.getElementById('val-accent').textContent = Math.round(state.accent) + '%';
+            document.getElementById('val-dust').textContent = Math.round(state.dust) + '%';
+            updateSliderFill(sliderAccent);
+            updateSliderFill(sliderDust);
+            if (webglReady) {
+                DR.applyBackgroundAccent(state.accent, cyclorama.material, studioLights);
+                dust.material.uniforms.uDensity.value = state.dust / 100;
+            }
+        }
+        sliderAccent.addEventListener('input', (e) => { state.accent = parseFloat(e.target.value); syncDarkroom(); });
+        sliderDust.addEventListener('input', (e) => { state.dust = parseFloat(e.target.value); syncDarkroom(); });
+
         btnConverging.addEventListener('click', () => {
             state.lensType = 'converging';
             syncAll();
@@ -1834,7 +1729,7 @@
 
         btnMode3d.addEventListener('click', () => setCameraPreset('3d'));
         btnMode2d.addEventListener('click', () => setCameraPreset('2d'));
-        btnResetCam.addEventListener('click', () => setCameraPreset(state.cameraMode));
+        btnResetCam.addEventListener('click', () => { userMoved = false; setCameraPreset(state.cameraMode); });
 
         btnResetExp.addEventListener('click', () => {
             state.lensType = 'converging';
@@ -1844,7 +1739,13 @@
             sliderF.value = '15';
             sliderDo.value = '35';
             sliderHo.value = '5';
+            state.accent = 60;
+            state.dust = 50;
+            sliderAccent.value = '60';
+            sliderDust.value = '50';
+            syncDarkroom();
             syncAll();
+            userMoved = false;
             setCameraPreset('3d');
         });
 
@@ -1855,6 +1756,7 @@
             camera.aspect = w / h;
             camera.updateProjectionMatrix();
             renderer.setSize(w, h);
+            if (!userMoved) setCameraPreset(state.cameraMode);
         }
 
         window.addEventListener('resize', handleResize);
@@ -1957,11 +1859,9 @@
             if (!webglReady || !renderer || !scene || !camera) return;
             const inXR = renderer.xr.isPresenting;
 
-            const t = clock.getElapsedTime();
-            if (dustPoints && !reduceMotion) {
-                dustPoints.rotation.y = t * 0.015;
-                dustPoints.position.y = Math.sin(t * 0.4) * 0.05;
-            }
+            const dt = Math.min(clock.getDelta(), 0.05);
+            // Dust drifts only when motion is allowed and the tab is visible
+            if (dust && !reduceMotion && !document.hidden) dust.material.uniforms.uTime.value += dt;
 
             if (controls && !inXR) controls.update();
             renderer.render(scene, camera);
@@ -1977,6 +1877,7 @@
             initThreeScene();
             setupLensXR();
             syncAll();
+            syncDarkroom();
             handleResize();
             if (webglReady) renderer.setAnimationLoop(animate);
         });
