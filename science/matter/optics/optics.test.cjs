@@ -37,4 +37,15 @@ assert.ok(h.includes('&larr; Back to Optics &amp; Light')&&h.includes('Hive Acad
 assert.ok(i.includes('id="interface3d"')&&i.includes('id="interface3dFrame"')&&i.includes('data-src="interface.html?embed=1"')&&i.includes('href="interface.html"'));
 assert.ok((i.match(/allow="xr-spatial-tracking; fullscreen"/g)||[]).length===5);
 assert.ok(j.includes("['interface','interface3d','interface3dFrame']")&&j.includes("'hive-interface-height':'interface3dFrame'")&&c.includes('.interface3d__frame'));});
+check('Tab 01 air/water presets and water surface',()=>{const h=rd('interface.html');
+for(const k of ['air-glass','air-water','water-air','water-air-tir','glass-air-tir','glass-air-brewster'])assert.ok(h.includes('data-preset="'+k+'"'),'preset button '+k);
+assert.ok(h.includes("'air-water':          { m1: 'air',   m2: 'water', theta: 45 }"));
+assert.ok(h.includes("'water-air':          { m1: 'water', m2: 'air',   theta: 30 }"));
+assert.ok(h.includes("const PRESET_CYCLE = ['air-glass', 'air-water', 'water-air', 'water-air-tir', 'glass-air-tir', 'glass-air-brewster'];"));
+assert.ok(h.includes('function buildWaterSurface(')&&h.includes("const water = key === 'water';"));
+assert.ok(h.includes('waterSurfaces.forEach((w) => { w.mat.uniforms.uTime.value = evTime; });'));
+assert.ok(/!reduceMotion && !document\.hidden[\s\S]{0,400}waterSurfaces\.forEach/.test(h),'ripples animate only when motion is allowed');
+let a=O.fresnel(1,1.333,45);near(a.r,Math.asin(Math.sin(45*O.rad)/1.333)*O.deg);assert.ok(!a.tir&&a.R>0&&a.T<1);
+let b=O.fresnel(1.333,1,30);near(b.r,Math.asin(1.333*Math.sin(30*O.rad))*O.deg);assert.ok(!b.tir);near(b.critical,Math.asin(1/1.333)*O.deg);
+assert.ok(O.fresnel(1.333,1,60).tir);});
 console.log(n+' tests passed');

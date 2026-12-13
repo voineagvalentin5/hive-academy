@@ -317,8 +317,10 @@
                         <div class="text-[10px] font-mono-tech font-semibold uppercase tracking-[0.18em] text-[#94A3B8] mb-2">Quick presets</div>
                         <div class="grid grid-cols-2 gap-2" role="group" aria-label="Interface presets">
                             <button type="button" data-preset="air-glass" aria-pressed="true" class="seg-btn active rounded-lg px-2 py-2 text-[11px] sm:text-xs font-semibold cursor-pointer">Air &rarr; Glass</button>
-                            <button type="button" data-preset="glass-air-tir" aria-pressed="false" class="seg-btn rounded-lg px-2 py-2 text-[11px] sm:text-xs font-semibold cursor-pointer">Glass &rarr; Air &middot; TIR</button>
+                            <button type="button" data-preset="air-water" aria-pressed="false" class="seg-btn rounded-lg px-2 py-2 text-[11px] sm:text-xs font-semibold cursor-pointer">Air &rarr; Water</button>
+                            <button type="button" data-preset="water-air" aria-pressed="false" class="seg-btn rounded-lg px-2 py-2 text-[11px] sm:text-xs font-semibold cursor-pointer">Water &rarr; Air</button>
                             <button type="button" data-preset="water-air-tir" aria-pressed="false" class="seg-btn rounded-lg px-2 py-2 text-[11px] sm:text-xs font-semibold cursor-pointer">Water &rarr; Air &middot; TIR</button>
+                            <button type="button" data-preset="glass-air-tir" aria-pressed="false" class="seg-btn rounded-lg px-2 py-2 text-[11px] sm:text-xs font-semibold cursor-pointer">Glass &rarr; Air &middot; TIR</button>
                             <button type="button" data-preset="glass-air-brewster" aria-pressed="false" class="seg-btn rounded-lg px-2 py-2 text-[11px] sm:text-xs font-semibold cursor-pointer">Glass &rarr; Air &middot; Brewster</button>
                         </div>
                     </div>
@@ -417,12 +419,14 @@
             diamond: { lower: 'diamond', name: 'Diamond',         short: 'DIAMOND', n: 2.417, tint: 0xf0f9ff }
         };
         const PRESETS = {
-            'air-glass':          { m1: 'air',   m2: 'bk7', theta: 45 },
+            'air-glass':          { m1: 'air',   m2: 'bk7',   theta: 45 },
+            'air-water':          { m1: 'air',   m2: 'water', theta: 45 },
+            'water-air':          { m1: 'water', m2: 'air',   theta: 30 },
             'glass-air-tir':      { m1: 'bk7',   m2: 'air', theta: 55 },
             'water-air-tir':      { m1: 'water', m2: 'air', theta: 60 },
             'glass-air-brewster': { m1: 'bk7',   m2: 'air', theta: null }   // null = Brewster angle of the pair
         };
-        const PRESET_CYCLE = ['air-glass', 'glass-air-tir', 'water-air-tir', 'glass-air-brewster'];
+        const PRESET_CYCLE = ['air-glass', 'air-water', 'water-air', 'water-air-tir', 'glass-air-tir', 'glass-air-brewster'];
         const DEFAULTS = { theta: 45, m1: 'air', m2: 'bk7', n1: 1.000, n2: 1.517, lambda: 532, accent: 60, dust: 50 };
         const state = Object.assign({ arcs: true, labels: true }, DEFAULTS);
 
@@ -607,8 +611,8 @@
             if (!svg || webglReady) return;
             svg.replaceChildren();
             const p = lastPhys || phys(), cx = 200, cy = 120, L = 105, a = state.theta * RAD, col = lamCss(state.lambda);
-            svg.appendChild(svgEl('rect', { x: 0, y: 0, width: 400, height: 120, fill: state.n1 > 1.0005 ? '#1e3a5f' : '#0d1422', opacity: 0.7 }));
-            svg.appendChild(svgEl('rect', { x: 0, y: 120, width: 400, height: 120, fill: state.n2 > 1.0005 ? '#1e3a5f' : '#0d1422', opacity: 0.7 }));
+            svg.appendChild(svgEl('rect', { x: 0, y: 0, width: 400, height: 120, fill: state.m1 === 'water' ? '#0e7490' : (state.n1 > 1.0005 ? '#1e3a5f' : '#0d1422'), opacity: 0.7 }));
+            svg.appendChild(svgEl('rect', { x: 0, y: 120, width: 400, height: 120, fill: state.m2 === 'water' ? '#0e7490' : (state.n2 > 1.0005 ? '#1e3a5f' : '#0d1422'), opacity: 0.7 }));
             svg.appendChild(svgEl('line', { x1: 0, y1: cy, x2: 400, y2: cy, stroke: '#7dd3fc', 'stroke-width': 1.4 }));
             svg.appendChild(svgEl('line', { x1: cx, y1: 8, x2: cx, y2: 232, stroke: '#94A3B8', 'stroke-width': 1, 'stroke-dasharray': '5 4' }));
             const ray = (x2, y2, op) => svg.appendChild(svgEl('line', { x1: cx, y1: cy, x2, y2, stroke: col, 'stroke-width': 3, opacity: op, 'stroke-linecap': 'round' }));
@@ -889,9 +893,12 @@
                 edges.renderOrder = 3;
                 const grp = new THREE.Group();
                 grp.add(body, shell, edges);
+                const ws = buildWaterSurface(k === 'upper');
+                grp.add(ws.mesh);
+                waterSurfaces.push(ws);
                 grp.position.copy(P);
                 xrRig.add(grp);
-                blocks[k] = { grp, glass, edges };
+                blocks[k] = { grp, body, glass, shell, edges, upper: k === 'upper', ws: ws.mesh };
             });
             // Glowing interface line along the flat faces
             boundaryLine = DR.createRayTube(0x7dd3fc, 0.35, 0.6);
@@ -977,6 +984,33 @@
             xrRig.add(evanescent);
         }
 
+        // Animated water surface: gentle ripples + shimmer on the flat boundary of each water volume
+        const waterSurfaces = [];
+        function buildWaterSurface(upper) {
+            const mat = new THREE.ShaderMaterial({
+                transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
+                uniforms: { uTime: { value: 0 }, uColor: { value: new THREE.Color(0x2dd4ee) }, uHighlight: { value: new THREE.Color(0xcffafe) } },
+                vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+                fragmentShader: [
+                    'uniform float uTime; uniform vec3 uColor; uniform vec3 uHighlight; varying vec2 vUv;',
+                    'void main(){',
+                    '  vec2 q = vec2(vUv.x * 2.0 - 1.0, vUv.y * 2.0 - 1.0);',   // across the block width / thickness
+                    '  float crest = sin(q.x * 9.0 + uTime * 1.3) * 0.5 + sin(q.x * 17.0 - uTime * 0.9 + q.y * 6.0) * 0.3 + sin(q.y * 11.0 + uTime * 0.7) * 0.2;',
+                    '  float line = exp(-pow(q.y * 6.5 - crest * 0.55, 2.0));',
+                    '  float shimmer = 0.55 + 0.45 * sin(q.x * 23.0 - uTime * 2.1) * sin(q.y * 7.0 + uTime * 1.1);',
+                    '  float edge = 1.0 - smoothstep(0.82, 1.0, abs(q.x));',
+                    '  float a = (line * 0.55 + 0.12) * shimmer * edge;',
+                    '  gl_FragColor = vec4(mix(uColor, uHighlight, line), a);',
+                    '}'
+                ].join('\n')
+            });
+            const m = new THREE.Mesh(new THREE.PlaneGeometry(BLOCK_R * 2 - 0.06, BLOCK_T - 0.06), mat);
+            m.rotation.x = -Math.PI / 2;
+            m.position.set(0, upper ? 0.012 : -0.012, 0);
+            m.renderOrder = 5;
+            return { mesh: m, mat };
+        }
+
         const arcMats = {};
         function arcMesh(r, start, len, color) {
             if (len < 0.2 * RAD) return null;
@@ -998,7 +1032,24 @@
             b.glass.ior = Math.min(2.333, n);
             b.glass.envMapIntensity = 1.2 + 1.4 * k;
             b.edges.material.opacity = 0.22 + 0.35 * k;
+            // Water: translucent aqua-blue volume, softer rim and a rippling surface; glass keeps its crisp clear shell
+            const water = key === 'water';
+            if (water) {
+                b.glass.color.setHex(0x0fb5cf);
+                b.glass.opacity = 0.46;
+                b.glass.roughness = 0.1;
+                b.glass.envMapIntensity = 1.0;
+                b.edges.material.color.setHex(0x67e8f9);
+                b.edges.material.opacity = 0.55;
+            } else {
+                b.glass.roughness = 0.04;
+                b.edges.material.color.setHex(0xbfe9ff);
+            }
+            b.shell.visible = !water;
+            b.water = water;
+            b.ws.visible = water;
         }
+
 
         function updateVisuals() {
             if (!webglReady) { renderFallbackDiagram(); return; }
@@ -1037,6 +1088,8 @@
             }
             evanescent.position.z = state.n2 > 1.0005 ? 0.0 : 0.0;
 
+            // Air is open space (no solid volume): the interface line stays clearly visible so air vs. water reads at a glance
+            boundaryLine.material.uniforms.uOpacity.value = (state.m1 === 'air' || state.m2 === 'air' || state.n1 < 1.0005 || state.n2 < 1.0005) ? 0.75 : 0.35;
             tintBlock(blocks.upper, state.n1, state.m1);
             tintBlock(blocks.lower, state.n2, state.m2);
 
@@ -1292,6 +1345,7 @@
                 dust.material.uniforms.uTime.value += dt;
                 evTime += dt;
                 evanescent.material.uniforms.uTime.value = evTime;
+                waterSurfaces.forEach((w) => { w.mat.uniforms.uTime.value = evTime; });
             }
 
             if (controls && !inXR) controls.update();
