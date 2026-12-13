@@ -14,6 +14,11 @@ check('diffraction center and symmetry',()=>{near(O.diffraction(550,80,200,1,0,t
 check('single slit first null',()=>{let s=550e-9/80e-6,y=s/Math.sqrt(1-s*s);near(O.diffraction(550,80,200,1,y,false),0)});
 check('double slit minimum',()=>{let s=550e-9/(2*200e-6),y=s/Math.sqrt(1-s*s);near(O.diffraction(550,80,200,1,y,true),0)});
 check('fringe spacing and photon energy',()=>{near(O.fringe(500,200,1),.0025);near(O.photon(500).ev,2.4796839687);near(O.photon(500).frequency,599584916000000,1e-12)});
+check('Fresnel s/p split, Brewster and TIR',()=>{for(let i=0;i<=89;i+=0.5){let a=O.fresnel(1,1.517,i),b=O.interfaceRay(1,1.517,i);near(a.R,b.R);near(a.r,b.r);near(a.R,(a.Rs+a.Rp)/2);near(a.Rs+a.Ts,1);near(a.Rp+a.Tp,1);assert.ok(a.Rs>=a.Rp-1e-12)}
+let n=O.fresnel(1,1.5,0);near(n.Rs,.04);near(n.Rp,.04);let b=O.fresnel(1,1.5,Math.atan(1.5)*O.deg);near(b.brewster,56.309932474);assert.ok(b.Rp<1e-20);let g=O.fresnel(1.5,1,Math.atan(1/1.5)*O.deg);assert.ok(g.Rp<1e-20&&!g.tir);
+let t=O.fresnel(1.517,1,50);assert.ok(t.tir&&t.r===null&&t.Rs===1&&t.Rp===1&&t.T===0);near(t.critical,Math.asin(1/1.517)*O.deg);assert.ok(O.fresnel(1,1.517,60).critical===null);
+let w=O.fresnel(1.333,1,48.5);assert.ok(!w.tir&&w.r>80);assert.ok(O.fresnel(1.333,1,48.7).tir)});
+check('evanescent penetration depth',()=>{near(O.evanescentDepth(1.5,1,60,532),532/(2*Math.PI*Math.sqrt(1.5*1.5*.75-1)));assert.ok(O.evanescentDepth(1.5,1,30,532)===null);assert.ok(O.evanescentDepth(1.5,1,80,532)<O.evanescentDepth(1.5,1,45,532))});
 const fs=require('node:fs'),path=require('node:path'),rd=n=>fs.readFileSync(path.join(__dirname,n),'utf8');
 check('Tab 05 polarization bench is self-hosted, noindex and wired',()=>{const h=rd('polarization.html'),i=rd('index.html'),j=rd('optics.js');
 assert.ok(!/<(script|link)[^>]+(src|href)=["']https?:/i.test(h),'no remote script/link');assert.ok(!/cdn\.tailwindcss|cdnjs|googleapis|gstatic/i.test(h));
@@ -21,4 +26,15 @@ assert.ok(/name="robots" content="noindex, nofollow"/.test(h)&&/name="googlebot"
 assert.ok(h.includes('./vendor/three-0.160.0/three.module.min.js')&&h.includes("requestSession('immersive-vr'"));
 assert.ok(i.includes('id="polarization3d"')&&i.includes('data-src="polarization.html?embed=1"')&&i.includes('allow="xr-spatial-tracking; fullscreen"'));
 assert.ok(j.includes("'wave','polarization3d','polarization3dFrame'")&&j.includes('hive-polarization-height'));});
+check('Tab 01 interface bench is self-hosted, noindex and wired',()=>{const h=rd('interface.html'),i=rd('index.html'),j=rd('optics.js'),c=rd('optics.css');
+assert.ok(!/<(script|link|img|iframe)[^>]+(src|href)=["']https?:/i.test(h),'no remote script/link');assert.ok(!/cdn\.tailwindcss|cdnjs|unpkg|jsdelivr|googleapis|gstatic/i.test(h));
+assert.ok(/name="robots" content="noindex, nofollow"/.test(h)&&/name="googlebot" content="noindex, nofollow"/.test(h));
+assert.ok(h.includes('href="interface.css"')&&fs.existsSync(path.join(__dirname,'interface.css'))&&rd('interface.css').length>4000);
+assert.ok(h.includes('./vendor/three-0.160.0/three.module.min.js')&&h.includes("from './photonics-darkroom.js'")&&h.includes('O.fresnel('));
+assert.ok(h.includes("isSessionSupported('immersive-vr')")&&h.includes("requestSession('immersive-vr'")&&h.includes("'local-floor', 'bounded-floor', 'hand-tracking'")&&h.includes('Enter VR (Quest 3S)')&&h.includes('VR Unavailable'));
+assert.ok(h.includes("type: 'hive-interface-height'")&&h.includes('controls.enableZoom = false')&&h.includes('touch-action: pan-y'));
+assert.ok(h.includes('&larr; Back to Optics &amp; Light')&&h.includes('Hive Academy'));
+assert.ok(i.includes('id="interface3d"')&&i.includes('id="interface3dFrame"')&&i.includes('data-src="interface.html?embed=1"')&&i.includes('href="interface.html"'));
+assert.ok((i.match(/allow="xr-spatial-tracking; fullscreen"/g)||[]).length===5);
+assert.ok(j.includes("['interface','interface3d','interface3dFrame']")&&j.includes("'hive-interface-height':'interface3dFrame'")&&c.includes('.interface3d__frame'));});
 console.log(n+' tests passed');
