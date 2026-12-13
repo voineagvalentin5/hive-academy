@@ -5,12 +5,14 @@ import { createLab3D, THREE, HONEY, AMBER, LEVEL, QA, QB } from '/math/labs/lab3
 
 const E = window.HiveGraphs, M = window.HiveGraph3D;
 const view = document.getElementById('view');
+// the full-screen page on a phone: a closer camera, so the walk and the board are easy to read
+const PHONE_FULL = !document.documentElement.classList.contains('embed') && Math.min(window.innerWidth, window.innerHeight) <= 600;
 const SCENE_OF = { hill: 'hill', stop: 'track', rate: 'race', draw: 'track', taxi: 'taxi', plans: 'taxi' };
 let model = null;          // { round, t, km, who, t1, t2, pts }
 let roundIdx = 0, playing = false;
 
 const lab = createLab3D({
-  view, target: [0.1, 0.85, -0.3], dist: 6.7, fitAspect: 1.55, camDir: [0, 0.42, 1], tableRadius: 3.4, shadowBox: 4.5,
+  view, target: [0.1, 0.85, -0.3], dist: PHONE_FULL ? 5.6 : 6.7, fitAspect: PHONE_FULL ? 1.35 : 1.55, camDir: [0, 0.42, 1], tableRadius: 3.4, shadowBox: 4.5,
   panelPos: [0, 3.6, -1.6], previewLift: 0.9,
   previewRays: [[[-1.4, 0.5, 3.4], [-0.6, 0.35, 0]], [[1.6, 0.5, 3.4], [1.2, 1.4, -1.38]]],
   onTrigger: () => { if (!lab.EMBED) triggerAction(); },
@@ -166,7 +168,8 @@ const wAna = walker(QA), wBen = walker(QB); roots.race.add(wAna, wBen);
 const tagAna = lab.label({ scale: 0.6 }), tagBen = lab.label({ scale: 0.6 }); roots.race.add(tagAna, tagBen);
 const ghost = walker(0xffffff); ghost.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.35; } }); roots.race.add(ghost);
 const riseBar = new THREE.Mesh(new THREE.BoxGeometry(1, 0.03, 0.06), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 0.4 })); roots.race.add(riseBar);
-const riseTag = lab.label({ scale: 1.1 }); roots.race.add(riseTag);
+const riseTag = lab.label({ scale: 1.1 }); riseTag.material.depthTest = false; riseTag.renderOrder = 6; // always readable, never hidden behind a walker
+roots.race.add(riseTag);
 // taxi
 const kmX = (k) => M.trackX(k, 8);
 const taxiLane = { A: -0.5, B: 0.4 };

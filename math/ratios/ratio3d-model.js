@@ -8,7 +8,8 @@
   else root.HiveRatio3D = api;
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   var COUNTER = { x0: -2.95, x1: 0.85, z0: -1.0, z1: 1.0 };  // where trays may sit (the columns stand to the right)
-  var MAX_TRAYS = 16;          // drawn trays; more batches still count, and a tag says how many
+  var MAX_TRAYS = 16;
+  var GROW = 2.0;              // biggest a single row of trays grows          // drawn trays; more batches still count, and a tag says how many
   var TOWER_H = 1.5;           // the height the goal amount reaches on a column (the column itself is taller)
   var TOWER_MAX = 2.0;
   var BUCKET_H = 1.0;
@@ -42,15 +43,20 @@
     var t = traySize(unit), gap = 0.1, n = Math.min(count, MAX_TRAYS);
     var span = COUNTER.x1 - COUNTER.x0, perRow = Math.max(1, Math.floor((span + gap) / (t.w + gap)));
     var rows = Math.ceil(n / perRow), scale = 1;
-    var depth = rows * t.d + (rows - 1) * gap;
     var maxDepth = COUNTER.z1 - COUNTER.z0;
+    /* one row of a few trays grows to fill the counter, so a batch or two is easy to read */
+    if (rows === 1) {
+      var wide = n * t.w + (n - 1) * gap;
+      scale = Math.max(1, Math.min(GROW, span / wide, maxDepth / t.d));
+    }
+    var depth = (rows * t.d + (rows - 1) * gap) * scale;
     if (depth > maxDepth) scale = maxDepth / depth;
     var out = [];
     for (var i = 0; i < n; i++) {
       var r = Math.floor(i / perRow), c = i % perRow;
       var inRow = Math.min(perRow, n - r * perRow);
-      var rowW = inRow * t.w + (inRow - 1) * gap;
-      var x = COUNTER.x0 + (span - rowW) / 2 + t.w / 2 + c * (t.w + gap);
+      var rowW = (inRow * t.w + (inRow - 1) * gap) * scale;
+      var x = COUNTER.x0 + (span - rowW) / 2 + (t.w / 2 + c * (t.w + gap)) * scale;
       var z = (COUNTER.z1 - t.d / 2 * scale) - r * (t.d + gap) * scale;
       out.push({ x: x, z: z, w: t.w, d: t.d, scale: scale });
     }

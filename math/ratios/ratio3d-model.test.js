@@ -20,14 +20,15 @@ recipes.forEach(function (r) {
       var L = M.trayLayout(count, u);
       assert.strictEqual(L.length, Math.min(count, M.MAX_TRAYS));
       L.forEach(function (p, i) {
-        assert.ok(p.x - p.w / 2 >= M.COUNTER.x0 - 1e-9 && p.x + p.w / 2 <= M.COUNTER.x1 + 1e-9, r.id + ": inside the counter (x)");
+        assert.ok(p.x - p.w * p.scale / 2 >= M.COUNTER.x0 - 1e-9 && p.x + p.w * p.scale / 2 <= M.COUNTER.x1 + 1e-9, r.id + ": inside the counter (x)");
         assert.ok(p.z - p.d * p.scale / 2 >= M.COUNTER.z0 - 1e-9 && p.z + p.d * p.scale / 2 <= M.COUNTER.z1 + 1e-9, r.id + ": inside the counter (z)");
         L.forEach(function (q, j) {
           if (j <= i) return;
-          var apart = Math.abs(p.x - q.x) >= (p.w + q.w) / 2 - 1e-9 || Math.abs(p.z - q.z) >= (p.d * p.scale + q.d * q.scale) / 2 - 1e-9;
+          var apart = Math.abs(p.x - q.x) >= (p.w * p.scale + q.w * q.scale) / 2 - 1e-9 || Math.abs(p.z - q.z) >= (p.d * p.scale + q.d * q.scale) / 2 - 1e-9;
           assert.ok(apart, r.id + ": trays do not overlap");
         });
       });
+      if (L.length === 1) assert.ok(L[0].scale > 1, r.id + ": one tray grows so it is easy to read");
       // the two columns always stand in the ratio of one batch: that is the whole lesson
       var tot = E.totals(r, u, count);
       var hA = tot.a * hU, hB = tot.b * hU;

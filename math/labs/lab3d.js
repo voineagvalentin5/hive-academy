@@ -21,14 +21,29 @@ export function createLab3D(o) {
   const reduced = () => !!(mq && mq.matches);
   const post = (msg) => { if (EMBED && window.parent !== window) window.parent.postMessage(msg, location.origin); };
 
-  let renderer;
+  let renderer, NOGL = false;
   try {
+    // check first, so a device without WebGL gets the flat view without renderer errors in the console
+    const probe = document.createElement('canvas');
+    const gl = probe.getContext('webgl2') || probe.getContext('webgl');
+    if (!gl) throw new Error('no gl');
+    const lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
     renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     if (!renderer.getContext()) throw new Error('no gl');
   } catch (err) {
     const n = document.getElementById('nogl'); if (n) n.hidden = false;
     post({ type: 'hive-lab3d-nogl' });
-    throw err;
+    // stop this module quietly: the page already shows its "needs WebGL" note (or the lesson swaps in the flat picture)
+    NOGL = true;
+    renderer = null;
+  }
+  if (NOGL) {
+    // a quiet stand-in, so the page's own setup finishes without errors; nothing is drawn
+    const stub = () => new Proxy(function () {}, { get: (t, k) => (k === Symbol.toPrimitive ? () => '' : (k in t ? t[k] : stub())), apply: () => stub(), set: () => true });
+    const noop = () => {};
+    return { THREE, scene: stub(), rig: stub(), camera: stub(), renderer: stub(), controls: stub(), mats: stub(), EMBED, XR_PREVIEW, QS,
+      reduced: () => false, wake: noop, label: () => { const g = stub(); g.userData = { set: noop }; return g; }, canvasPlane: () => stub(), drawPanel: noop, panel: stub(),
+      onFrame: noop, busy: () => false, start: noop, setupVRButton: noop, nogl: true };
   }
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
