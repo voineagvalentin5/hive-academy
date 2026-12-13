@@ -9,7 +9,9 @@ for(const n of [32,63,128])for(const f of [1e-4,-1e-4,0]){
  if(f){check(max(s.tendency(balance))<1e-15,'discrete geostrophic equilibrium');const stationary=twoLayerReference({...opts,initial:balance,reference:()=>balance}).advance(86400);check(stationary.energyNormError<1e-12,'stationary for one day');}
  const init=a.map((x,i)=>x+b[i]+balance[i]),ref=spectralReference(s,init),t=12345,expected=ext.exact(t).map((x,i)=>x+internal.exact(t)[i]+balance[i]);
  check(Math.sqrt(s.energy(diff(ref(0),init))/s.energy(init))<1e-12,'Fourier reconstruction');check(Math.sqrt(s.energy(diff(ref(t),expected))/s.energy(init))<1e-11,'independent traveling modes plus equilibrium');
- const initial=init.map((x,i)=>x+.01*Math.sin(i*1.731)+.003*Math.cos(i*.13)),exact=spectralReference(s,initial),p0=linearPV(s,initial),solver=twoLayerReference({...opts,initial,reference:exact}),q=solver.advance(21600);
+ const initial=init.map((x,i)=>x+.01*Math.sin(i*1.731)+.003*Math.cos(i*.13)),exact=spectralReference(s,initial),p0=linearPV(s,initial),solver=twoLayerReference({...opts,initial,reference:exact}),coarse=twoLayerReference({...opts,initial,reference:exact}).advance(21600),q=solver.advance(21600,{dt:solver.dtMax/4});
+ console.log('broadband timestep audit',JSON.stringify({n,f,coarseError:coarse.energyNormError,refinedError:q.energyNormError,coarseEnergy:coarse.energyDrift,refinedEnergy:q.energyDrift}));
+ check(q.energyNormError<coarse.energyNormError/10,'broadband temporal refinement');
  check(q.energyNormError<.0005,'arbitrary broadband state vs exact semidiscrete evolution');check(Math.abs(q.energyDrift)<.001,'energy budget');check(max(diff(linearPV(s,q.state),p0))<1e-15,'layer linear PV invariant');
  check(Math.abs(s.energy(exact(21600))/s.energy(initial)-1)<1e-11,'spectral energy invariant');
  check(Math.abs(q.massAnomaly1-solver.dx*initial.slice(0,n).reduce((a,b)=>a+b,0))<1e-6,'upper mass');
