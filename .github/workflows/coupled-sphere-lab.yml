@@ -1,0 +1,32 @@
+name: Coupled spherical observatory validation
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['science/atmosphere/coupled-sphere*','science/atmosphere/two-layer-spherical*','science/atmosphere/prognostic-observatory.html','.github/workflows/coupled-sphere-lab.yml']
+  push:
+    branches: [academy-coupled-sphere-lab]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node science/atmosphere/two-layer-spherical.test.mjs
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/obs-test" --no-package-lock playwright@1.56.1
+          "$RUNNER_TEMP/obs-test/node_modules/.bin/playwright" install --with-deps chromium
+      - run: |
+          python3 -m http.server 8000 >/tmp/obs-http.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8000/science/atmosphere/coupled-sphere.html >/dev/null && break; sleep 1; done
+          OCEAN_PLAYWRIGHT="$RUNNER_TEMP/obs-test/node_modules/playwright" node science/atmosphere/coupled-sphere-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coupled-sphere-screenshots
+          path: coupled-sphere-*.png
+          if-no-files-found: ignore
