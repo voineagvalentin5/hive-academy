@@ -14,4 +14,11 @@ check('diffraction center and symmetry',()=>{near(O.diffraction(550,80,200,1,0,t
 check('single slit first null',()=>{let s=550e-9/80e-6,y=s/Math.sqrt(1-s*s);near(O.diffraction(550,80,200,1,y,false),0)});
 check('double slit minimum',()=>{let s=550e-9/(2*200e-6),y=s/Math.sqrt(1-s*s);near(O.diffraction(550,80,200,1,y,true),0)});
 check('fringe spacing and photon energy',()=>{near(O.fringe(500,200,1),.0025);near(O.photon(500).ev,2.4796839687);near(O.photon(500).frequency,599584916000000,1e-12)});
+const fs=require('node:fs'),path=require('node:path'),rd=n=>fs.readFileSync(path.join(__dirname,n),'utf8');
+check('Tab 05 polarization bench is self-hosted, noindex and wired',()=>{const h=rd('polarization.html'),i=rd('index.html'),j=rd('optics.js');
+assert.ok(!/<(script|link)[^>]+(src|href)=["']https?:/i.test(h),'no remote script/link');assert.ok(!/cdn\.tailwindcss|cdnjs|googleapis|gstatic/i.test(h));
+assert.ok(/name="robots" content="noindex, nofollow"/.test(h)&&/name="googlebot" content="noindex, nofollow"/.test(h));
+assert.ok(h.includes('./vendor/three-0.160.0/three.module.min.js')&&h.includes("requestSession('immersive-vr'"));
+assert.ok(i.includes('id="polarization3d"')&&i.includes('data-src="polarization.html?embed=1"')&&i.includes('allow="xr-spatial-tracking; fullscreen"'));
+assert.ok(j.includes("'wave','polarization3d','polarization3dFrame'")&&j.includes('hive-polarization-height'));});
 console.log(n+' tests passed');
