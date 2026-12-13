@@ -1,0 +1,19 @@
+name: Atmospheric balanced two-layer reference
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['science/atmosphere/two-layer-balanced*','science/atmosphere/two-layer-reference*','science/atmosphere/TWO_LAYER_BALANCED.md','.github/workflows/atmospheric-two-layer-balanced.yml']
+  push:
+    branches: [academy-two-layer-balanced]
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node science/atmosphere/two-layer-reference.test.mjs
+      - run: node science/atmosphere/two-layer-balanced.test.mjs
