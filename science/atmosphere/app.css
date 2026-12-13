@@ -32,9 +32,7 @@
   overflow:hidden;
   border:1px solid var(--line);
   background:
-    radial-gradient(70% 60% at 68% 42%,rgba(201,154,75,.16),transparent 62%),
-    radial-gradient(80% 70% at 30% 80%,rgba(40,70,110,.35),transparent 60%),
-    #111216;
+    radial-gradient(ellipse at 47% 43%,#152f47 0%,#081523 46%,#030810 84%);
   user-select:none;
   touch-action:none;
 }
@@ -156,7 +154,7 @@ body.no-webgl #scene,body.no-webgl .labels{display:none}
   .note--full{display:none}
   .note--short{display:block}
   .studio{grid-template-columns:1fr}
-  .globe{height:240px;min-height:0}
+  .globe{height:clamp(330px,106vw,490px);min-height:0}
   .glass{position:relative;width:auto;max-height:none;margin-top:0}
   .graphpanel{height:auto;min-height:0;overflow:visible}
   #graph{height:460px;min-height:0}
@@ -166,3 +164,6 @@ body.no-webgl #scene,body.no-webgl .labels{display:none}
 @media (max-width:480px){
   .tools .btn{width:auto}
 }
+
+/* Focus on the globe; labels and controls stay secondary to the image. */
+.globe [hidden]{display:none!important}.boot{display:flex;flex-direction:column;justify-content:center;gap:16px;pointer-events:none;background:radial-gradient(ellipse,#122d42,#050c15);font-size:12px;letter-spacing:.035em}.boot-orb{width:min(38vw,145px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 31% 24%,#567e9a,#16364e 48%,#050c15 79%);box-shadow:0 0 22px #397fa34d,inset 0 0 12px #7ac5f04a}.tools button[aria-pressed="true"]{color:#e7ca8f;border-color:#d1ad6c;background:#293340}.tools button{min-height:44px}.scale-badge{font-size:10px;padding:5px 9px}.tag{font-size:10px;box-shadow:none}.glass{backdrop-filter:none;background:linear-gradient(165deg,#152432,#0b1520)}@media(max-width:800px){.globe{border-radius:14px}.tag{font-size:9px;max-width:46%;padding:3px 6px}.glass h2{font-size:20px}.tools__nav{gap:6px}.tools__nav .btn{font-size:12px}}
