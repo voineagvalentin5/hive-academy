@@ -1,0 +1,14 @@
+// Independently masked scalar fields, strictly aligned with wind archive coordinates.
+export function historicalThermodynamics(data,wind){
+ const {latitudes:lat,longitudes:lon,times,levels,frames,source,units}=data;
+ if(!Array.isArray(lat)||!Array.isArray(lon)||!Array.isArray(times)||!Array.isArray(levels)||!Array.isArray(frames)||units?.temperature!=='K'||units?.height!=='m'||typeof source?.name!=='string'||typeof source?.url!=='string')throw Error('Invalid thermodynamic archive schema');
+ const nx=lon.length,ny=lat.length,N=nx*ny,ts=times.map(Date.parse);
+ if(nx<4||ny<3||N>100000||nx*wind.dx!==360||Math.abs((ny-1)*wind.dy-180)>1e-7||lon.some((x,i)=>!Number.isFinite(x)||Math.abs(x-i*wind.dx)>1e-7)||lat.some((x,i)=>!Number.isFinite(x)||Math.abs(x-(-90+i*wind.dy))>1e-7)||ts.length!==wind.times.length||ts.some((x,i)=>x!==wind.times[i])||levels.length!==wind.levels.length||new Set(levels).size!==levels.length||levels.some(p=>!wind.levels.includes(p))||frames.length!==levels.length*times.length)throw Error('Thermodynamic archive does not align with wind grid/time/levels');
+ const map=new Map();for(const f of frames){const key=f.time+'|'+f.level;if(map.has(key)||!times.includes(f.time)||!levels.includes(f.level))throw Error('Invalid scalar frame coordinates');for(const [field,min,max] of [['temperature',150,350],['height',-700,35000]])if(!Array.isArray(f[field])||f[field].length!==N||f[field].some(x=>x!==null&&(!Number.isFinite(x)||x<min||x>max)))throw Error('Invalid '+field+' frame');map.set(key,f)}
+ function sample(t,p,latitude,longitude){if(![t,latitude,longitude].every(Number.isFinite)||Math.abs(latitude)>90||t<ts[0]||t>ts.at(-1)||!levels.includes(p))return null;let k=ts.findIndex(x=>x>=t),j=ts[k]===t?k:Math.max(0,k-1),a=k===j?0:(t-ts[j])/(ts[k]-ts[j]),x=((longitude%360+360)%360)/wind.dx,y=Math.min(ny-1,Math.max(0,(latitude+90)/wind.dy)),i=Math.floor(x),l=Math.floor(y),xx=x-i,yy=y-l,wrap=i=>((i%nx)+nx)%nx,ids=[l*nx+wrap(i),l*nx+wrap(i+1),Math.min(ny-1,l+1)*nx+wrap(i),Math.min(ny-1,l+1)*nx+wrap(i+1)],w=[(1-xx)*(1-yy),xx*(1-yy),(1-xx)*yy,xx*yy],f=map.get(times[j]+'|'+p),g=map.get(times[k]+'|'+p);
+ const get=field=>{let s=0;for(let n=0;n<4;n++){if(w[n]<1e-12)continue;const b=f[field][ids[n]],c=g[field][ids[n]];if(b===null||c===null)return null;s+=w[n]*((1-a)*b+a*c)}return s};
+ const temperature=get('temperature'),height=get('height');return {temperature,height,potentialTemperature:temperature===null?null:temperature*Math.pow(1000/p,287.05/1004.0),density:temperature===null?null:p*100/(287.05*temperature)};
+ }
+ return {sample,source,levels,times:ts};
+}
+export function heightRadius(height,exaggeration=100){if(!Number.isFinite(height)||!Number.isFinite(exaggeration)||exaggeration<1||exaggeration>150)throw RangeError('Invalid height or display exaggeration');return 1+height*exaggeration/6371220;}
