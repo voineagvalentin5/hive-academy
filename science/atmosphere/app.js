@@ -23,7 +23,7 @@ const LAYERS = [
   { id: 'thermosphere', km0: 85, km1: THERMO_TOP, color: 0x3a4a86, opacity: 0.10 },
   { id: 'exosphere', km0: THERMO_TOP, km1: 10000, color: 0x6a625c, opacity: 0.07 },
 ];
-const SUN = new THREE.Vector3(0.72, 0.2, -0.66).normalize();
+const SUN = new THREE.Vector3(0.62, 0.38, 0.69).normalize();
 
 const ORDER = [...document.querySelectorAll('.lesson[data-layer]')].map((n) => n.dataset.layer);
 
@@ -62,6 +62,8 @@ const overview = {
 let current = null;
 let reduce = motionPref();
 let sceneApi = null;
+let earthOnly = !layerFromHash();
+let animate = false;
 const stats = { calls: 0, triangles: 0 };
 
 $('motion').setAttribute('aria-pressed', reduce ? 'true' : 'false');
@@ -139,7 +141,7 @@ function setPressed(id) {
 
 function frameFor(id) {
   // 34° vertical FOV. Distance is chosen so the selected shell, the Earth, and the cut all sit in frame.
-  if (!id) return { radius: 8.5, theta: 0.78, phi: 1.18 };
+  if (!id) return { radius: earthOnly ? 5.8 : 12.7, theta: 0.78, phi: 1.18 };
   const layer = LAYERS.find((l) => l.id === id);
   const inner = layer.km0 === 0 ? EARTH_R : radiusAt(layer.km0);
   const outer = radiusAt(layer.km1);
@@ -154,6 +156,7 @@ function frameFor(id) {
 function select(id, opts = {}) {
   if (id && !ORDER.includes(id)) id = null;
   current = id;
+  if(id && earthOnly){earthOnly=false;sceneApi?.mode();}
   showCard(id);
   setPressed(id);
   highlightGraph(id);
@@ -308,8 +311,8 @@ const EARTH_VS = `
 `;
 
 let requestDraw = () => {};
-function loadMap(url, anisotropy) {
-  const tex = new THREE.TextureLoader().load(url, () => requestDraw());
+function loadMap(url, anisotropy, ready=()=>{}) {
+  const tex = new THREE.TextureLoader().load(url, () => {ready();requestDraw();},undefined,()=>{ready(false);requestDraw();});
   tex.colorSpace = THREE.NoColorSpace || THREE.LinearSRGBColorSpace;
   tex.wrapS = THREE.RepeatWrapping;
   tex.anisotropy = anisotropy;
@@ -623,12 +626,12 @@ function makeISS() {
 }
 
 function init3D() {
-  const small = Math.min(window.innerWidth, window.innerHeight) < 760;
+  const small = matchMedia('(pointer: coarse)').matches || Math.min(window.innerWidth, window.innerHeight) < 760;
   const renderer = new THREE.WebGLRenderer({
     canvas,
     antialias: !small,
     alpha: true,
-    powerPreference: small ? 'low-power' : 'high-performance',
+    powerPreference: 'default',
     failIfMajorPerformanceCaveat: false,
   });
   if (!renderer.getContext()) throw new Error('no webgl');
@@ -647,7 +650,7 @@ function init3D() {
   const q = small ? '1k' : '2k';
   const aniso = small ? 2 : 4;
   const seg = small
-    ? { earth: [40, 24], sheet: [28, 18], shell: [24, 16], stars: 110 }
+    ? { earth: [64, 40], sheet: [40, 26], shell: [28, 18], stars: 90 }
     : { earth: [64, 40], sheet: [40, 28], shell: [32, 22], stars: 180 };
 
   scene.add(new THREE.AmbientLight(0x1a2438, 0.22));
@@ -655,19 +658,22 @@ function init3D() {
   sun.position.copy(SUN).multiplyScalar(12);
   scene.add(sun);
 
-  const dayMap = loadMap(`textures/earth-day-${q}.jpg`, aniso);
-  const nightMap = loadMap(`textures/earth-night-${q}.jpg`, aniso);
-  const specMap = loadMap(`textures/earth-spec-${q}.jpg`, aniso);
-  const cloudMap = loadMap(`textures/clouds-${q}.jpg`, aniso);
+  let dayReady=false,cloudReady=false,renderCount=0,firstEarthMs=null,firstRenderMs=null;
+  const solid=(r,g,b)=>{const t=new THREE.DataTexture(new Uint8Array([r,g,b,255]),1,1,THREE.RGBAFormat);t.needsUpdate=true;return t;};
+  const dayMap = loadMap(`textures/earth-day-${q}.jpg`, aniso,ok=>{if(ok!==false){dayReady=true;firstEarthMs=performance.now();earth.material.uniforms.dayMap.value=dayMap;}});
+  const cloudMap = loadMap(`textures/clouds-${q}.jpg`, aniso,ok=>{if(ok!==false){cloudReady=true;clouds.material.uniforms.cloudMap.value=cloudMap;}});
+  const nightFallback=solid(4,9,16),specFallback=solid(12,12,12),dayFallback=solid(29,69,99),cloudFallback=solid(0,0,0);
+  // Start with two critical maps. Desktop detail textures arrive after the first frame; mobile avoids two extra uploads.
+  let nightMap=nightFallback,specMap=specFallback;
 
   const earth = new THREE.Mesh(
     new THREE.SphereGeometry(EARTH_R * 0.992, seg.earth[0], seg.earth[1]),
     new THREE.ShaderMaterial({
       toneMapped: false,
       uniforms: {
-        dayMap: { value: dayMap },
-        nightMap: { value: nightMap },
-        specMap: { value: specMap },
+        dayMap: { value: dayFallback },
+        nightMap: { value: nightFallback },
+        specMap: { value: specFallback },
         uSun: { value: SUN.clone() },
       },
       vertexShader: EARTH_VS,
@@ -690,7 +696,8 @@ function init3D() {
           nightC = pow(nightC, vec3(0.72)) * vec3(1.05, 0.98, 0.82);
           vec3 H = normalize(L + V);
           float spec = pow(max(dot(N, H), 0.0), 42.0) * texture2D(specMap, vUv).r * smoothstep(-0.05, 0.35, ndl);
-          vec3 color = mix(nightC, dayC, day) + vec3(1.0, 0.97, 0.92) * spec * 0.7;
+          vec3 daylight = dayC * (0.68 + 0.32 * max(ndl,0.0));
+          vec3 color = mix(dayC * 0.12 + nightC, daylight, day) + vec3(1.0, 0.97, 0.92) * spec * 0.45;
           gl_FragColor = vec4(color, 1.0);
         }
       `,
@@ -719,7 +726,7 @@ function init3D() {
           vec3 V = normalize(cameraPosition - vWorld);
           float fres = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 2.6);
           float ndl = dot(N, normalize(uSun));
-          float warm = smoothstep(0.4, -0.35, ndl);
+          float warm = 1.0-smoothstep(-0.35, 0.4, ndl);
           vec3 col = mix(vec3(0.40, 0.66, 1.0), vec3(1.0, 0.52, 0.26), warm);
           float alpha = fres * mix(0.92, 0.55, warm);
           if (alpha < 0.02) discard;
@@ -757,13 +764,13 @@ function init3D() {
   pickables.push(ozone);
   dimmable.push(ozone);
 
-  const clouds = new THREE.Mesh(buildSheet(EARTH_R * 1.012, seg.sheet[0], seg.sheet[1]), new THREE.ShaderMaterial({
+  const clouds = new THREE.Mesh(new THREE.SphereGeometry(EARTH_R * 1.008, seg.earth[0], seg.earth[1]), new THREE.ShaderMaterial({
     transparent: true,
     depthWrite: false,
-    side: THREE.DoubleSide,
+    side: THREE.FrontSide,
     toneMapped: false,
     uniforms: {
-      cloudMap: { value: cloudMap },
+      cloudMap: { value: cloudFallback },
       uOffset: { value: 0 },
       uOpacity: { value: 0.72 },
       uSun: { value: SUN.clone() },
@@ -968,7 +975,9 @@ function init3D() {
 
   function applyCamera() {
     const sp = Math.sin(view.phi), cp = Math.cos(view.phi);
-    camera.position.set(view.radius * sp * Math.cos(view.theta), view.radius * cp, view.radius * sp * Math.sin(view.theta));
+    const fitScale=Math.max(1,1/Math.max(.4,camera.aspect));
+    const radius=view.radius*fitScale;
+    camera.position.set(radius * sp * Math.cos(view.theta), radius * cp, radius * sp * Math.sin(view.theta));
     camera.lookAt(0, 0, 0);
   }
 
@@ -1028,7 +1037,9 @@ function init3D() {
     applyCamera();
     placeISS();
     renderer.render(scene, camera);
-    placeLabels();
+    renderCount++;
+    if(firstRenderMs===null){firstRenderMs=performance.now();if(!small){setTimeout(()=>{nightMap=loadMap(`textures/earth-night-${q}.jpg`,aniso,ok=>{if(ok!==false)earth.material.uniforms.nightMap.value=nightMap;});specMap=loadMap(`textures/earth-spec-${q}.jpg`,aniso,ok=>{if(ok!==false)earth.material.uniforms.specMap.value=specMap;});},0);}}
+    if(!earthOnly)placeLabels();
     stats.calls = renderer.info.render.calls;
     stats.triangles = renderer.info.render.triangles;
     const text = `Draw calls: ${stats.calls}. Triangles: ${stats.triangles}.`;
@@ -1039,16 +1050,19 @@ function init3D() {
     const w = globeEl.clientWidth || 800;
     const h = globeEl.clientHeight || 480;
     const ratio = pixelRatio(window.devicePixelRatio || 1,{cap:small || w < 760 ? 1.25 : 1.5});
-    renderer.setPixelRatio(ratio);
-    renderer.setSize(w, h, false);
+    if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);
+    if(canvas.width!==Math.floor(w*ratio)||canvas.height!==Math.floor(h*ratio))renderer.setSize(w, h, false);
     camera.aspect = w / Math.max(1, h);
     camera.updateProjectionMatrix();
   }
 
   let running = false;
   let last = 0;
+  let inView=true;
   function loop(now) {
     if (!running) return;
+    if(document.hidden||!inView){running=false;last=0;return;}
+    if(last && now-last<1000/30){requestAnimationFrame(loop);return;}
     const dt = Math.min(0.05, last ? (now - last) / 1000 : 0);
     last = now;
     const easeK = reduce ? 1 : 1 - Math.exp(-dt * 5.5);
@@ -1058,7 +1072,7 @@ function init3D() {
     view.theta += dT * easeK;
     view.phi += (target.phi - view.phi) * easeK;
     const settled = Math.abs(target.radius - view.radius) < 0.01 && Math.abs(dT) < 0.002 && Math.abs(target.phi - view.phi) < 0.002;
-    if (!reduce) {
+    if (!reduce && animate) {
       issT += dt * 0.18;
       meteorT += dt * 0.05;
       satT += dt;
@@ -1070,14 +1084,15 @@ function init3D() {
     }
     placeSats(reduce ? 0.6 : satT);
     render();
-    if (reduce && settled) { running = false; return; }
+    if ((!animate || reduce) && settled) { running = false; return; }
     requestAnimationFrame(loop);
   }
   function poke() {
-    if (!running) { running = true; last = 0; requestAnimationFrame(loop); }
+    if (!running && inView && !document.hidden) { running = true; last = 0; requestAnimationFrame(loop); }
   }
 
   sceneApi = {
+    mode(){for(const o of [...dimmable,rings,orbit])o.visible=!earthOnly||o===clouds;labelsEl.hidden=earthOnly; $('earth-mode').setAttribute('aria-pressed',String(earthOnly));$('cutaway-mode').setAttribute('aria-pressed',String(!earthOnly));$('scale-badge').hidden=earthOnly;poke();},
     highlight(id) {
       for (const mesh of dimmable) {
         const dim = !!id && mesh.userData.layer !== id;
@@ -1119,7 +1134,7 @@ function init3D() {
       ndc.x = ((clientX - rect.left) / rect.width) * 2 - 1;
       ndc.y = -((clientY - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(ndc, camera);
-      const hits = raycaster.intersectObjects(pickables, false);
+      const hits = raycaster.intersectObjects(pickables.filter(o=>o.visible), false);
       if (hits.length && hits[0].object.userData.layer) select(hits[0].object.userData.layer, { camera: false });
     },
   };
@@ -1171,13 +1186,15 @@ function init3D() {
   });
 
   new ResizeObserver(() => { resize(); poke(); }).observe(globeEl);
+  if('IntersectionObserver' in window)new IntersectionObserver(entries=>{inView=entries[0].isIntersecting;if(inView)poke();},{rootMargin:'80px'}).observe(globeEl);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) poke(); });
   resize();
   placeISS();
   placeSats(0.6);
   requestDraw = poke;
+  sceneApi.mode();
   poke();
-  window.__atmoStats = () => ({ calls: stats.calls, triangles: stats.triangles, layer: current, reduce });
+  window.__atmoStats = () => ({ calls: stats.calls, triangles: stats.triangles, layer: current, reduce, earthOnly, animate, dayReady, cloudReady, firstEarthMs, firstRenderMs, renderCount, running, pixelRatio:renderer.getPixelRatio(),width:canvas.width,height:canvas.height });
 }
 
 function ignoreKey(el) {
@@ -1189,6 +1206,9 @@ function ignoreKey(el) {
 function wire() {
   buildChips();
   buildGraph();
+  $('earth-mode').addEventListener('click',()=>{earthOnly=true;select(null,{camera:false});sceneApi?.mode();sceneApi?.frame(null);});
+  $('cutaway-mode').addEventListener('click',()=>{earthOnly=false;select(null,{camera:false});sceneApi?.mode();sceneApi?.frame(null);});
+  $('animate-scene').addEventListener('click',()=>{animate=!animate;$('animate-scene').setAttribute('aria-pressed',String(animate));sceneApi?.frame(current);});
   $('next').addEventListener('click', () => step(1));
   $('prev').addEventListener('click', () => step(-1));
   $('zoom-in').addEventListener('click', () => sceneApi && sceneApi.zoom(0.82));
