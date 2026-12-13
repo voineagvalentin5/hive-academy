@@ -1,0 +1,2550 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Cellular Atlas · Life Atlas · Hive Academy</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="googlebot" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0A0F1A" />
+  <meta name="description" content="An interactive 3D holographic atlas of an animal cell, a plant cell and a bacterial cell, with selectable organelles and Meta Quest 3S WebXR support." />
+  <link rel="icon" href="/favicon.ico" />
+  <script>
+    /* Embed mode: cellular-atlas.html?embed=1 is shown inside Life Atlas, 01 Cellular atlas. */
+    (function () {
+      var embed = false;
+      try { embed = new URLSearchParams(location.search).get('embed') === '1'; } catch (e) {}
+      window.__ATLAS_EMBED__ = embed;
+      if (embed) document.documentElement.classList.add('embed');
+    })();
+  </script>
+  <!-- Tailwind utilities pre-compiled to cellular-atlas.css (no remote runtime code) -->
+  <link rel="stylesheet" href="cellular-atlas.css" />
+  <!-- Breadcrumb styles shared with the rest of Hive Academy -->
+  <link rel="stylesheet" href="cellular-atlas-bc.css" />
+
+  <!-- Import map: Three.js r160 and OrbitControls, self-hosted and pinned (shared with Optics & Light) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../matter/optics/vendor/three-0.160.0/three.module.min.js",
+        "three/addons/": "../matter/optics/vendor/three-0.160.0/addons/"
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg-page: #0A0F1A;
+      --bg-card: #0E1624;
+      --border-subtle: #1D2B3E;
+      --accent-gold: #C9A84C;
+      --accent-honey: #E5B96F;
+      --accent-cyan: #38BDF8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: #F1F5F9;
+      overflow-x: hidden;
+    }
+
+    /* Deep-ocean / dark-navy hologram backdrop */
+    .hologram-stage {
+      background: radial-gradient(circle at 38% 32%, #0D2336 0%, #0A1524 46%, #07131E 75%, #060B14 100%);
+    }
+
+    /* Subtle animated soft-glow bokeh discs behind transparent WebGL canvas */
+    .bokeh-disc {
+      position: absolute;
+      border-radius: 9999px;
+      pointer-events: none;
+      filter: blur(34px);
+      opacity: 0.22;
+      will-change: transform;
+      animation: bokehDrift var(--dur, 18s) ease-in-out infinite alternate;
+    }
+
+    @keyframes bokehDrift {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(var(--dx, 24px), var(--dy, -18px), 0) scale(1.12); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bokeh-disc { animation: none !important; }
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Specimen Switcher Pills */
+    .specimen-btn {
+      background: rgba(16, 25, 39, 0.85);
+      border: 1px solid #223349;
+      color: #CBD5E1;
+      transition: all 0.18s ease;
+    }
+    .specimen-btn:hover {
+      border-color: rgba(229, 185, 111, 0.55);
+      color: #FFFFFF;
+    }
+    .specimen-btn[aria-pressed="true"] {
+      background: linear-gradient(135deg, #E5B96F 0%, #C9A84C 100%);
+      border-color: #F3D598;
+      color: #090E17;
+      font-weight: 600;
+      box-shadow: 0 0 18px rgba(201, 168, 76, 0.28);
+    }
+
+    /* 3D Projected Label Callouts */
+    .callout-pin {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      cursor: pointer;
+      transition: opacity 0.18s ease, transform 0.15s ease, border-color 0.18s ease, background-color 0.18s ease;
+      user-select: none;
+      z-index: 20;
+    }
+    .callout-pin:hover {
+      transform: translate(-50%, -50%) scale(1.06);
+      border-color: rgba(229, 185, 111, 0.85);
+      background-color: rgba(10, 15, 26, 0.94);
+    }
+    .callout-pin[aria-pressed="true"] {
+      border-color: #E5B96F;
+      background-color: rgba(201, 168, 76, 0.24);
+      color: #FEF3C7;
+      box-shadow: 0 0 16px rgba(201, 168, 76, 0.35);
+    }
+
+    /* Control & toggle buttons */
+    .ctrl-btn {
+      background: rgba(14, 22, 36, 0.88);
+      border: 1px solid #223349;
+      color: #E2E8F0;
+      transition: all 0.16s ease;
+    }
+    .ctrl-btn:hover {
+      background: #162438;
+      border-color: #3A5475;
+      color: #FFFFFF;
+    }
+    .ctrl-btn:active {
+      transform: scale(0.97);
+      border-color: #C9A84C;
+    }
+
+    .vp-toggle {
+      background: rgba(10, 15, 26, 0.68);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      color: #CBD5E1;
+      transition: all 0.18s ease;
+    }
+    .vp-toggle:hover {
+      border-color: rgba(201, 168, 76, 0.65);
+      color: #FFFFFF;
+    }
+    .vp-toggle[aria-pressed="true"] {
+      background: rgba(201, 168, 76, 0.18);
+      border-color: rgba(229, 185, 111, 0.85);
+      color: #FDE68A;
+    }
+
+    .filter-pill {
+      background: #111A29;
+      border: 1px solid #223247;
+      color: #CBD5E1;
+      transition: all 0.16s ease;
+    }
+    .filter-pill:hover {
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #FFFFFF;
+    }
+    .filter-pill[aria-pressed="true"] {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: #38BDF8;
+      color: #E0F2FE;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.18);
+    }
+
+    .part-pill {
+      background: #101927;
+      border: 1px solid #203044;
+      color: #CBD5E1;
+      transition: all 0.16s ease;
+    }
+    .part-pill:hover {
+      border-color: rgba(201, 168, 76, 0.65);
+      color: #FFFFFF;
+    }
+    .part-pill[aria-pressed="true"] {
+      background: rgba(201, 168, 76, 0.18);
+      border-color: #E5B96F;
+      color: #FEF3C7;
+      box-shadow: 0 0 14px rgba(201, 168, 76, 0.24);
+    }
+
+    /* Glassmorphic floating inspector card */
+    .inspector-glass {
+      background: linear-gradient(145deg, rgba(11, 18, 30, 0.88), rgba(7, 15, 25, 0.94));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .layer-check { accent-color: #C9A84C; }
+
+    html { color-scheme: dark; }
+    body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    /* Reduced motion: no drifting bokeh, no spinner, no fades */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+    .part-pill, .specimen-btn, .filter-pill, .vp-toggle, .ctrl-btn { min-height: 36px; }
+    .specimen-btn { min-height: 44px; }
+    :focus-visible { outline: 2px solid #8adff1; outline-offset: 2px; }
+    #vr-btn.vr-supported { border-color: rgba(201, 168, 76, 0.7); color: #F3D598; background: rgba(201, 168, 76, 0.12); }
+    #vr-btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+    #atlas-still { transition: opacity 0.45s ease; }
+    #atlas-still.gone { opacity: 0; pointer-events: none; }
+    /* While a VR session is presenting, the 2D label layer is hidden */
+    html.xr-active #labels-layer, html.xr-active #leader-svg { display: none !important; }
+    /* ---- Embed mode (inside Life Atlas, 01 Cellular atlas) ---- */
+    html.embed, html.embed body { overflow: hidden !important; min-height: 0 !important; height: auto !important; background: transparent; }
+    html.embed .atlas-bc, html.embed .atlas-modules { display: none !important; }
+    html.embed main { padding: 0 !important; max-width: none !important; }
+    html.embed .atlas-card { border: 0 !important; box-shadow: none !important; padding: 0 !important; background: transparent !important; }
+    html.embed .atlas-scope { display: none !important; }
+    /* Phone: keep the inspector compact so the specimen stays visible */
+    @media (max-width: 639px) { #insp-facts { display: none !important; } #floating-inspector { padding: 10px 12px !important; } #viewport-wrapper > .top-3.right-3 { top: 2.9rem; left: 0.75rem; right: 0.75rem; max-width: none; justify-content: flex-start; } }
+  </style>
+</head>
+<body class="cell3d-page min-h-screen flex flex-col antialiased selection:bg-[#C9A84C]/30 selection:text-[#FEF3C7]">
+
+<!-- chl-bc -->
+<nav class="atlas-bc bc bc--deep bc--deeper" aria-label="Breadcrumb">
+  <div class="bc__in">
+    <ol class="bc__list" id="bc">
+      <li class="bc__item bc__item--home"><a href="https://codex-hive.com" aria-label="Codex Hive Labs, codex-hive.com"><picture><source type="image/webp" srcset="/chl-assets/codex-hive-mark-1x.webp 1x, /chl-assets/codex-hive-mark-2x.webp 2x, /chl-assets/codex-hive-mark-3x.webp 3x"><img src="/chl-assets/codex-hive-mark-1x.png" srcset="/chl-assets/codex-hive-mark-1x.png 1x, /chl-assets/codex-hive-mark-2x.png 2x, /chl-assets/codex-hive-mark-3x.png 3x" width="26" height="32" alt="" decoding="async"></picture><span class="bc__t">Codex Hive <span class="bc__labs">Labs</span></span></a></li>
+      <li class="bc__item bc__item--academy"><a href="/" aria-label="Hive Academy"><span class="bc__t">Hive Academy</span><span class="bc__dots" aria-hidden="true">…</span></a></li>
+      <li class="bc__item bc__item--module"><a href="/science/">Science</a></li>
+    <li class="bc__item bc__item--extra"><a href="/science/biology/">Life Atlas</a></li><li class="bc__item bc__item--extra"><span class="cur" aria-current="page">3D Cellular Atlas</span></li>
+    </ol>
+    <span class="bc__badge">Preview</span>
+  </div>
+</nav>
+<!-- /chl-bc -->
+
+  <!-- Life Atlas module links (02 and 03 open the existing Life Atlas experiments) -->
+  <div class="atlas-modules max-w-6xl w-full mx-auto px-4 sm:px-6 pt-4">
+    <nav aria-label="Life Atlas modules" class="flex flex-wrap items-center gap-2.5">
+      <span aria-current="page" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#E5B96F] text-[#0A0F1A] shadow-[0_0_20px_rgba(229,185,111,0.22)] border border-[#F3D598]">01 &middot; Cellular atlas</span>
+      <a href="./#diffusion" class="px-4 py-2.5 rounded-xl text-sm font-medium transition-all bg-[#101927] text-slate-200 border border-[#2c3a4f] hover:border-[#E5B96F]/60 hover:text-white">02 &middot; Membrane transport</a>
+      <a href="./#enzyme" class="px-4 py-2.5 rounded-xl text-sm font-medium transition-all bg-[#101927] text-slate-200 border border-[#2c3a4f] hover:border-[#E5B96F]/60 hover:text-white">03 &middot; Enzyme kinetics</a>
+      <a href="./" class="px-4 py-2.5 rounded-xl text-sm font-medium transition-all bg-[#101927] text-slate-200 border border-[#2c3a4f] hover:border-[#E5B96F]/60 hover:text-white">&larr; Back to Life Atlas</a>
+    </nav>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 space-y-4">
+
+    <!-- Unified Hologram Viewer Card -->
+    <section class="atlas-card bg-[#0E1624] border border-[#1D2B3E] rounded-2xl p-4 sm:p-5 shadow-2xl space-y-4">
+
+      <!-- Prominent 3-Way Specimen Switcher (the only specimen selector on the page and inside Life Atlas) -->
+      <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Select cellular specimen">
+        <button type="button" class="specimen-btn px-4 py-2 rounded-xl text-sm" data-specimen="animal" aria-pressed="true">Animal Cell</button>
+        <button type="button" class="specimen-btn px-4 py-2 rounded-xl text-sm" data-specimen="plant" aria-pressed="false">Plant Cell</button>
+        <button type="button" class="specimen-btn px-4 py-2 rounded-xl text-sm" data-specimen="bacteria" aria-pressed="false">Bacterial Cell</button>
+      </div>
+
+      <!-- Card Title & Dynamic Category Filter Pills -->
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-3">
+        <div>
+          <p id="specimen-eyebrow" class="text-[11px] font-semibold tracking-[0.16em] uppercase text-[#C9A84C]">
+            HOLOGRAPHIC SPECIMEN &middot; EUKARYOTE &middot; 10–30 &micro;M
+          </p>
+          <h1 id="specimen-title" class="text-xl sm:text-2xl font-bold text-white tracking-tight mt-0.5" aria-live="polite">
+            Representative Animal Cell
+          </h1>
+        </div>
+
+        <!-- Dynamic Group / Category Filter Pills -->
+        <div id="category-filters" class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter organelles by functional category">
+          <!-- Populated dynamically per specimen -->
+        </div>
+      </div>
+
+      <!-- 3D Hologram Viewport -->
+      <div id="viewport-wrapper" class="relative w-full h-[430px] sm:h-[510px] lg:h-[560px] rounded-2xl overflow-hidden border border-[#20334A] hologram-stage select-none">
+
+        <!-- Soft-Glow Animated Bokeh Discs Behind Transparent WebGL Canvas -->
+        <div class="absolute inset-0 overflow-hidden pointer-events-none z-0" aria-hidden="true">
+          <div class="bokeh-disc" style="width:230px;height:230px;top:8%;left:9%;background:radial-gradient(circle,#0EA5E9,transparent 70%);--dur:20s;--dx:26px;--dy:20px;"></div>
+          <div class="bokeh-disc" style="width:290px;height:290px;bottom:5%;right:7%;background:radial-gradient(circle,#14B8A6,transparent 70%);--dur:24s;--dx:-28px;--dy:-18px;"></div>
+          <div class="bokeh-disc" style="width:170px;height:170px;top:52%;left:18%;background:radial-gradient(circle,#C9A84C,transparent 70%);opacity:0.12;--dur:17s;--dx:18px;--dy:-22px;"></div>
+          <div class="bokeh-disc" style="width:200px;height:200px;top:14%;right:22%;background:radial-gradient(circle,#38BDF8,transparent 70%);opacity:0.16;--dur:22s;--dx:-20px;--dy:24px;"></div>
+        </div>
+
+        <!-- Three.js Transparent WebGL Canvas Mount -->
+        <div id="canvas-container" class="relative z-10 w-full h-full cursor-grab active:cursor-grabbing" role="img" aria-label="Interactive 3D holographic cell. The structure buttons below give the same information as text."></div>
+
+        <!-- SVG Leader Lines Overlay (for 3D Callouts) -->
+        <svg id="leader-svg" class="absolute inset-0 w-full h-full pointer-events-none z-15 hidden" aria-hidden="true"></svg>
+
+        <!-- 3D Projected HTML Callout Pins -->
+        <div id="labels-layer" class="absolute inset-0 pointer-events-none overflow-hidden z-20 hidden"></div>
+
+        <!-- Top-Left Status Badges -->
+        <div class="absolute top-3 left-3 sm:top-4 sm:left-4 pointer-events-none z-20 flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#0A0F1A]/70 backdrop-blur-md border border-cyan-400/25 text-[10px] sm:text-[11px] font-medium tracking-[0.14em] uppercase text-cyan-200/90">
+            HOLOGRAM &middot; NOT TO SCALE
+          </span>
+          <span id="state-badge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-lg bg-[#0A0F1A]/70 backdrop-blur-md border border-[#C9A84C]/35 text-[10px] font-medium tracking-wider uppercase text-[#FDE68A]">
+            Overview
+          </span>
+        </div>
+
+        <!-- Top-Right Viewport Controls (Shell Mode, Isolate, Labels, Auto-Rotate) -->
+        <div class="absolute top-3 right-3 sm:top-4 sm:right-4 z-20 flex flex-wrap justify-end gap-1.5 max-w-[65%] sm:max-w-none">
+          <button id="btn-shell" class="vp-toggle px-2.5 py-1.5 rounded-lg text-[11px] font-medium" aria-pressed="true" title="Cycle outer shell: Cutaway / Full / Hidden">
+            Shell: <span id="shell-mode-text">Cutaway</span>
+          </button>
+          <button id="btn-isolate" class="vp-toggle px-2.5 py-1.5 rounded-lg text-[11px] font-medium" aria-pressed="false" title="Hide everything except selected part or active group">
+            Isolate
+          </button>
+          <button id="btn-labels" class="vp-toggle px-2.5 py-1.5 rounded-lg text-[11px] font-medium" aria-pressed="false" title="Toggle 3D callout labels with leader lines">
+            Labels
+          </button>
+          <button id="btn-autorotate" class="vp-toggle px-2.5 py-1.5 rounded-lg text-[11px] font-medium" aria-pressed="true" title="Toggle gentle auto-rotation">
+            Auto-Rotate
+          </button>
+        </div>
+
+        <!-- Floating Glassmorphic Inspector Card -->
+        <aside id="floating-inspector" class="inspector-glass absolute bottom-3 left-3 right-3 sm:right-auto sm:w-[375px] z-20 rounded-xl border border-[#243852] p-3.5 shadow-2xl transition-all">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="insp-swatch" class="w-2.5 h-2.5 rounded-full shrink-0 bg-[#38BDF8]"></span>
+              <h2 id="insp-name" class="text-sm sm:text-base font-semibold text-white truncate">Animal Cell Hologram</h2>
+            </div>
+            <button id="btn-clear-selection" class="hidden text-[11px] text-slate-400 hover:text-[#E5B96F] px-1.5 py-0.5 rounded border border-slate-700/80 hover:border-[#C9A84C]/60 transition-colors shrink-0">
+              Clear
+            </button>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+            <span id="insp-domain-badge" class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-400/25">
+              Eukaryote &middot; 10–30 &micro;m
+            </span>
+            <span id="insp-role" class="text-[11px] text-[#E5B96F] font-medium truncate">
+              8 Interactive Structures
+            </span>
+          </div>
+          <p id="insp-desc" class="text-xs text-slate-300 leading-relaxed mt-2">
+            Click any organelle directly on the 3D hologram or select a part pill below to highlight it in warm honey gold while dimming the rest into holographic context.
+          </p>
+          <ul id="insp-facts" class="hidden mt-2 pt-2 border-t border-slate-700/60 text-[11px] text-slate-300 space-y-0.5 list-disc list-inside"></ul>
+        </aside>
+
+        <!-- Still image: shown while the 3D scene loads, and kept if WebGL is unavailable or lost -->
+        <img id="atlas-still" src="cellular-atlas-still-animal-wide.webp" width="1593" height="840" decoding="async" fetchpriority="high"
+             alt="Still image of the 3D holographic cell specimen."
+             class="absolute inset-0 z-[5] w-full h-full object-cover pointer-events-none select-none" />
+
+        <!-- Subtle loading indicator -->
+        <div id="loading-overlay" class="absolute left-3 top-14 z-30 flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#06131c]/80 backdrop-blur-sm border border-slate-500/20 transition-opacity duration-500">
+          <div class="w-4 h-4 rounded-full border-2 border-[#C9A84C]/30 border-t-[#38BDF8] animate-spin"></div>
+          <p class="text-[11px] font-medium tracking-wider uppercase text-slate-300">Loading 3D cell&hellip;</p>
+        </div>
+
+        <!-- Fallback notice (no WebGL, or the graphics context was lost) -->
+        <div id="webgl-error" role="status" class="hidden absolute left-3 right-3 top-14 z-30 px-4 py-2.5 rounded-xl bg-[#0b131e]/92 backdrop-blur-md border border-[#E5B96F]/45 text-xs sm:text-sm text-slate-100 shadow-xl text-center">
+          The interactive 3D view is unavailable on this device, so a still image is shown. The specimen and structure buttons below still explain every part.
+        </div>
+      </div>
+
+      <!-- Camera Controls & Dynamic Structural Layer Bitmask Bar -->
+      <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 pt-0.5">
+        <!-- Camera Control Buttons -->
+        <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Camera controls">
+          <button id="ctrl-rot-left" class="ctrl-btn px-3 py-2 rounded-xl text-xs font-medium">Rotate left</button>
+          <button id="ctrl-rot-right" class="ctrl-btn px-3 py-2 rounded-xl text-xs font-medium">Rotate right</button>
+          <button id="ctrl-tilt-up" class="ctrl-btn px-3 py-2 rounded-xl text-xs font-medium">Tilt up</button>
+          <button id="ctrl-tilt-down" class="ctrl-btn px-3 py-2 rounded-xl text-xs font-medium">Tilt down</button>
+          <button id="ctrl-zoom-in" class="ctrl-btn px-3 py-2 rounded-xl text-xs font-medium">Zoom in</button>
+          <button id="ctrl-zoom-out" class="ctrl-btn px-3 py-2 rounded-xl text-xs font-medium">Zoom out</button>
+          <button id="ctrl-reset" class="ctrl-btn px-3 py-2 rounded-xl text-xs font-medium text-[#E5B96F] border-[#C9A84C]/40 hover:border-[#E5B96F]">Reset view</button>
+          <!-- WebXR Quest 3S button (same pattern as Optics prism.html and lens.html) -->
+          <button id="vr-btn" type="button" class="ctrl-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium" title="Meta Quest 3S / WebXR Stereoscopic Mode">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="10" rx="3"></rect><path d="M9 17l1.5-3h3L15 17"></path></svg>
+            <span id="vr-btn-text">WebXR Ready</span>
+          </button>
+        </div>
+
+        <!-- Dynamic Bitmask Layer Checkboxes -->
+        <div id="layer-checkboxes" class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 px-3 py-2 rounded-xl bg-[#0A101B] border border-[#1B2A3E]" role="group" aria-label="Structural layer visibility">
+          <!-- Populated dynamically per specimen -->
+        </div>
+      </div>
+
+      <!-- Organelle Part Selection Pills -->
+      <div class="border-t border-[#1D2B3E] pt-3.5 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-400">Structure Selection</span>
+          <span class="text-[11px] text-slate-500">Click in 3D or select a pill to focus &amp; dim context</span>
+        </div>
+        <div id="part-pills" class="flex flex-wrap items-center gap-2" role="group" aria-label="Select cellular structure">
+          <!-- Dynamically populated per specimen -->
+        </div>
+      </div>
+
+      <p class="atlas-scope text-[11px] sm:text-xs text-slate-500 leading-relaxed">Original procedural models, not micrographs or measured geometry. Organelle sizes, colors and positions are illustrative and vary by cell type; not to scale.</p>
+
+    </section>
+  </main>
+
+  <!-- Main Three.js Application -->
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // =========================================================================
+    // 1. REDUCED MOTION & UNIFIED SPECIMEN CATALOG
+    // =========================================================================
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const SPECIMEN_CONFIG = {
+      animal: {
+        id: 'animal',
+        title: 'Representative Animal Cell',
+        eyebrow: 'HOLOGRAPHIC SPECIMEN · EUKARYOTE · 10–30 µM',
+        domainBadge: 'Eukaryote · 10–30 µm',
+        overviewDesc:
+          'Flexible eukaryotic cell enclosed by a fluid phospholipid bilayer, housing membrane-bound organelles for energy conversion, protein trafficking, and genetic regulation.',
+        defaultCamPos: new THREE.Vector3(0.45, 1.15, 8.2),
+        defaultCamTarget: new THREE.Vector3(0, 0, 0),
+        categories: [
+          { id: 'all', label: 'All' },
+          { id: 'boundary', label: 'Boundary' },
+          { id: 'genetic', label: 'Genetic' },
+          { id: 'energy', label: 'Energy' },
+          { id: 'transport', label: 'Transport' },
+          { id: 'structural', label: 'Structural' }
+        ],
+        layers: [
+          { bit: 1, label: 'Membrane' },
+          { bit: 2, label: 'Nucleus & ER' },
+          { bit: 4, label: 'Mitochondria' },
+          { bit: 8, label: 'Golgi & Vesicles' },
+          { bit: 16, label: 'Cytoskeleton' }
+        ],
+        parts: {
+          'a-membrane': {
+            partId: 'a-membrane', name: 'Plasma Membrane', category: 'boundary', layerMask: 1,
+            swatch: '#38BDF8', role: 'Selective Barrier & Signaling',
+            description: 'Undulating phospholipid bilayer studded with Y-shaped glycoprotein receptors and transmembrane channel proteins.',
+            facts: ['Fluid-mosaic lipid bilayer', 'Regulates ion & nutrient transport', 'Surface receptors mediate cell signaling'],
+            anchor: new THREE.Vector3(-2.65, 1.5, 0.85), labelOffset: new THREE.Vector2(-52, -26),
+            camPos: new THREE.Vector3(-5.1, 2.2, 5.4), camTarget: new THREE.Vector3(-1.3, 0.7, 0.4)
+          },
+          'a-nucleus': {
+            partId: 'a-nucleus', name: 'Nucleus & Nucleolus', category: 'genetic', layerMask: 2,
+            swatch: '#A78BFA', role: 'Genetic Control Center',
+            description: 'Double-layered nuclear envelope perforated by nuclear pore complexes, enclosing fibrous chromatin DNA and a dense central nucleolus.',
+            facts: ['Stores linear chromosomal DNA', 'Nucleolus assembles ribosome subunits', 'Nuclear pores regulate RNA export'],
+            anchor: new THREE.Vector3(0.0, 0.42, 0.9), labelOffset: new THREE.Vector2(38, -32),
+            camPos: new THREE.Vector3(2.4, 1.5, 4.4), camTarget: new THREE.Vector3(0, 0.1, 0)
+          },
+          'a-er': {
+            partId: 'a-er', name: 'Rough & Smooth ER', category: 'genetic', layerMask: 2,
+            swatch: '#D6A985', role: 'Protein & Lipid Synthesis',
+            description: 'Folded cisternae continuous with the nuclear envelope. Ribosome-studded Rough ER folds proteins; tubular Smooth ER synthesizes lipids.',
+            facts: ['Studded with bound 80S ribosomes', 'Smooth ER detoxifies & stores Ca²⁺', 'Delivers cargo to the Golgi'],
+            anchor: new THREE.Vector3(-1.25, -0.85, 1.05), labelOffset: new THREE.Vector2(-56, 22),
+            camPos: new THREE.Vector3(-2.8, -0.7, 5.0), camTarget: new THREE.Vector3(-0.6, -0.4, 0.3)
+          },
+          'a-mitochondria': {
+            partId: 'a-mitochondria', name: 'Mitochondria', category: 'energy', layerMask: 4,
+            swatch: '#F59E0B', role: 'ATP Energy Generation',
+            description: 'Double-membraned bioenergetic powerhouses whose serpentine inner cristae maximize surface area for oxidative phosphorylation.',
+            facts: ['Produces cellular ATP', 'Contains its own circular mtDNA', 'Folded inner cristae host ATP synthase'],
+            anchor: new THREE.Vector3(1.45, 1.65, 0.45), labelOffset: new THREE.Vector2(50, -28),
+            camPos: new THREE.Vector3(3.4, 2.7, 4.4), camTarget: new THREE.Vector3(1.2, 1.2, 0.3)
+          },
+          'a-golgi': {
+            partId: 'a-golgi', name: 'Golgi Apparatus', category: 'transport', layerMask: 8,
+            swatch: '#A3C9A8', role: 'Sorting & Secretory Packaging',
+            description: 'Stacked crescent-shaped cisternae that modify, tag, and package proteins into budding secretory vesicles.',
+            facts: ['Polarized cis-to-trans stack', 'Applies glycosylation tags', 'Buds off secretory vesicles'],
+            anchor: new THREE.Vector3(2.15, -0.1, 0.55), labelOffset: new THREE.Vector2(54, 14),
+            camPos: new THREE.Vector3(5.0, 0.7, 4.2), camTarget: new THREE.Vector3(1.85, -0.1, 0.25)
+          },
+          'a-vesicles': {
+            partId: 'a-vesicles', name: 'Lysosomes & Vesicles', category: 'transport', layerMask: 8,
+            swatch: '#7DD3FC', role: 'Digestion & Trafficking',
+            description: 'Membrane-bound spheres transporting cargo through the cytosol alongside acidic enzyme-rich lysosomes that recycle macromolecules.',
+            facts: ['Lysosomes contain hydrolytic enzymes', 'Vesicles shuttle ER/Golgi cargo', 'Maintain cellular housekeeping'],
+            anchor: new THREE.Vector3(-2.05, -0.72, 0.75), labelOffset: new THREE.Vector2(-56, 26),
+            camPos: new THREE.Vector3(-4.2, -1.1, 4.9), camTarget: new THREE.Vector3(-1.5, -0.5, 0.4)
+          },
+          'a-centrosome': {
+            partId: 'a-centrosome', name: 'Centrosome (Centrioles)', category: 'structural', layerMask: 16,
+            swatch: '#F4A261', role: 'Microtubule Organization',
+            description: 'Perpendicular pair of ribbed centriole barrels acting as the primary microtubule-organizing center (MTOC) near the nucleus.',
+            facts: ['9×3 microtubule triplet barrels', 'Organizes the mitotic spindle', 'Nucleates cytoplasmic microtubules'],
+            anchor: new THREE.Vector3(-1.35, 1.15, 0.45), labelOffset: new THREE.Vector2(-52, -24),
+            camPos: new THREE.Vector3(-3.3, 2.3, 4.5), camTarget: new THREE.Vector3(-1.2, 1.0, 0.3)
+          },
+          'a-cytoskeleton': {
+            partId: 'a-cytoskeleton', name: 'Cytoskeleton', category: 'structural', layerMask: 16,
+            swatch: '#C9A84C', role: 'Structural Scaffold',
+            description: 'Dynamic network of microtubules and filaments radiating through the cytoplasm to maintain shape and guide motor proteins.',
+            facts: ['Tracks for kinesin & dynein motors', 'Anchors internal organelles', 'Enables dynamic cell motility'],
+            anchor: new THREE.Vector3(-0.5, 1.9, -0.4), labelOffset: new THREE.Vector2(-24, -36),
+            camPos: new THREE.Vector3(-1.4, 3.4, 5.8), camTarget: new THREE.Vector3(0, 0.3, 0)
+          }
+        }
+      },
+
+      plant: {
+        id: 'plant',
+        title: 'Representative Plant Cell',
+        eyebrow: 'HOLOGRAPHIC SPECIMEN · EUKARYOTE · 10–100 µM',
+        domainBadge: 'Eukaryote · 10–100 µm',
+        overviewDesc:
+          'Rigid polyhedral eukaryotic cell reinforced by a cellulose wall, powered by photosynthetic chloroplasts, and pressurized by a large central vacuole.',
+        defaultCamPos: new THREE.Vector3(0.55, 1.35, 8.9),
+        defaultCamTarget: new THREE.Vector3(0, 0, 0),
+        categories: [
+          { id: 'all', label: 'All' },
+          { id: 'boundary', label: 'Boundary' },
+          { id: 'energy', label: 'Energy' },
+          { id: 'genetic', label: 'Genetic' },
+          { id: 'transport', label: 'Transport' },
+          { id: 'structural', label: 'Structural' }
+        ],
+        layers: [
+          { bit: 1, label: 'Wall & Membrane' },
+          { bit: 2, label: 'Nucleus & ER' },
+          { bit: 4, label: 'Chloroplasts & Mito' },
+          { bit: 8, label: 'Vacuole & Golgi' },
+          { bit: 16, label: 'Cytoskeleton' }
+        ],
+        parts: {
+          'p-wall': {
+            partId: 'p-wall', name: 'Cell Wall', category: 'boundary', layerMask: 1,
+            swatch: '#34D399', role: 'Rigid Cellulose Scaffold',
+            description: 'Beveled hexagonal-prism wall woven from cellulose microfibrils, pectin, and hemicellulose that resists osmotic turgor pressure.',
+            facts: ['Woven cellulose microfibril matrix', 'Prevents osmotic lysis', 'Maintains upright plant structure'],
+            anchor: new THREE.Vector3(-2.85, 1.85, 0.85), labelOffset: new THREE.Vector2(-52, -26),
+            camPos: new THREE.Vector3(-5.6, 2.7, 6.4), camTarget: new THREE.Vector3(-0.9, 0.5, 0.2)
+          },
+          'p-plasmodesmata': {
+            partId: 'p-plasmodesmata', name: 'Plasmodesmata', category: 'boundary', layerMask: 1,
+            swatch: '#5EEAD4', role: 'Symplastic Channels',
+            description: 'Glowing microscopic cytoplasmic bridges piercing the cell wall to connect neighboring plant cells for direct solute and signal exchange.',
+            facts: ['Links adjacent plant cytoplasms', 'Transports water, ions, and RNA', 'Enables coordinated tissue signaling'],
+            anchor: new THREE.Vector3(2.85, 1.35, 0.85), labelOffset: new THREE.Vector2(54, -22),
+            camPos: new THREE.Vector3(5.4, 2.1, 4.9), camTarget: new THREE.Vector3(2.1, 0.9, 0.5)
+          },
+          'p-membrane': {
+            partId: 'p-membrane', name: 'Plasma Membrane', category: 'boundary', layerMask: 1,
+            swatch: '#38BDF8', role: 'Selective Lipid Bilayer',
+            description: 'Semi-permeable membrane pressed tightly against the inner cell wall by hydrostatic turgor pressure.',
+            facts: ['Controls nutrient & ion uptake', 'Pressed flush against cell wall', 'Houses proton pumps for transport'],
+            anchor: new THREE.Vector3(-2.5, -1.6, 0.85), labelOffset: new THREE.Vector2(-54, 26),
+            camPos: new THREE.Vector3(-5.0, -1.9, 5.5), camTarget: new THREE.Vector3(-1.3, -0.8, 0.4)
+          },
+          'p-vacuole': {
+            partId: 'p-vacuole', name: 'Central Vacuole', category: 'transport', layerMask: 8,
+            swatch: '#22D3EE', role: 'Turgor & Water Storage',
+            description: 'Large glistening aqueous compartment bounded by the tonoplast membrane, generating turgor pressure and storing ions and pigments.',
+            facts: ['Can occupy up to 80% of cell volume', 'Drives cell expansion via turgor', 'Stores water, salts, and metabolites'],
+            anchor: new THREE.Vector3(0.68, -0.25, 0.65), labelOffset: new THREE.Vector2(48, 22),
+            camPos: new THREE.Vector3(2.7, 0.5, 5.5), camTarget: new THREE.Vector3(0.55, -0.2, 0)
+          },
+          'p-chloroplasts': {
+            partId: 'p-chloroplasts', name: 'Chloroplasts', category: 'energy', layerMask: 4,
+            swatch: '#10B981', role: 'Photosynthesis',
+            description: 'Emerald plastids containing stacked chlorophyll-rich thylakoid grana linked by stroma lamellae that convert sunlight into chemical energy.',
+            facts: ['Stacked thylakoid grana capture light', 'Calvin cycle fixes CO₂ in stroma', 'Contains its own circular cpDNA'],
+            anchor: new THREE.Vector3(1.55, 1.68, 0.45), labelOffset: new THREE.Vector2(52, -30),
+            camPos: new THREE.Vector3(3.6, 2.7, 4.6), camTarget: new THREE.Vector3(1.35, 1.35, 0.25)
+          },
+          'p-mitochondria': {
+            partId: 'p-mitochondria', name: 'Mitochondria', category: 'energy', layerMask: 4,
+            swatch: '#F59E0B', role: 'Cellular Respiration',
+            description: 'Amber cutaway mitochondria with folded inner cristae that oxidize photosynthetic sugars into ATP day and night.',
+            facts: ['Generates ATP via respiration', 'Works alongside chloroplasts', 'Folded cristae increase reaction area'],
+            anchor: new THREE.Vector3(-0.72, -1.78, 0.5), labelOffset: new THREE.Vector2(-44, 32),
+            camPos: new THREE.Vector3(-2.1, -2.5, 4.7), camTarget: new THREE.Vector3(-0.7, -1.55, 0.25)
+          },
+          'p-nucleus': {
+            partId: 'p-nucleus', name: 'Nucleus & Nucleolus', category: 'genetic', layerMask: 2,
+            swatch: '#A78BFA', role: 'Genetic Control Center',
+            description: 'Positioned off-center by the central vacuole, enclosing chromatin DNA and a dense nucleolus within a pored nuclear envelope.',
+            facts: ['Displaced to periphery by vacuole', 'Double envelope with nuclear pores', 'Directs gene expression & growth'],
+            anchor: new THREE.Vector3(-1.32, 0.85, 0.55), labelOffset: new THREE.Vector2(-56, -24),
+            camPos: new THREE.Vector3(-3.1, 1.8, 4.7), camTarget: new THREE.Vector3(-1.25, 0.75, 0)
+          },
+          'p-er': {
+            partId: 'p-er', name: 'Rough & Smooth ER', category: 'genetic', layerMask: 2,
+            swatch: '#D6A985', role: 'Protein & Lipid Synthesis',
+            description: 'Ribosome-studded Rough ER cisternae and tubular Smooth ER wrapping around the off-center nucleus.',
+            facts: ['Folds secretory & membrane proteins', 'Synthesizes membrane phospholipids', 'Connects to plasmodesmata desmotubules'],
+            anchor: new THREE.Vector3(-2.05, 0.15, 0.65), labelOffset: new THREE.Vector2(-60, 10),
+            camPos: new THREE.Vector3(-4.2, 0.4, 4.9), camTarget: new THREE.Vector3(-1.45, 0.2, 0.1)
+          },
+          'p-golgi': {
+            partId: 'p-golgi', name: 'Golgi Apparatus', category: 'transport', layerMask: 8,
+            swatch: '#A3C9A8', role: 'Wall Polysaccharide & Sorting',
+            description: 'Curved stack of sage-green cisternae that sorts proteins and synthesizes pectin and hemicellulose for the cell wall.',
+            facts: ['Synthesizes cell wall polysaccharides', 'Dispatches secretory vesicles', 'Multiple mobile Golgi stacks in plants'],
+            anchor: new THREE.Vector3(2.12, -1.08, 0.45), labelOffset: new THREE.Vector2(54, 24),
+            camPos: new THREE.Vector3(4.7, -1.5, 4.5), camTarget: new THREE.Vector3(1.85, -1.0, 0.2)
+          },
+          'p-peroxisomes': {
+            partId: 'p-peroxisomes', name: 'Peroxisomes & Vesicles', category: 'transport', layerMask: 8,
+            swatch: '#7DD3FC', role: 'Photorespiration & Detox',
+            description: 'Single-membrane spheres that metabolize hydrogen peroxide and participate in photorespiration alongside chloroplasts.',
+            facts: ['Catalase neutralizes H₂O₂', 'Key role in photorespiration', 'Shuttles vesicular cargo'],
+            anchor: new THREE.Vector3(0.45, 1.8, 0.5), labelOffset: new THREE.Vector2(30, -34),
+            camPos: new THREE.Vector3(1.3, 3.0, 4.9), camTarget: new THREE.Vector3(0.35, 1.5, 0.2)
+          },
+          'p-cytoskeleton': {
+            partId: 'p-cytoskeleton', name: 'Cytoskeleton', category: 'structural', layerMask: 16,
+            swatch: '#C9A84C', role: 'Cytoplasmic Streaming',
+            description: 'Microtubules and actin filaments that guide cytoplasmic streaming and orient cellulose synthase tracks along the cell wall.',
+            facts: ['Guides cellulose microfibril deposition', 'Drives cytoplasmic streaming', 'Maintains organelle positioning'],
+            anchor: new THREE.Vector3(-0.3, 1.35, -0.45), labelOffset: new THREE.Vector2(-30, -32),
+            camPos: new THREE.Vector3(-1.0, 2.8, 5.9), camTarget: new THREE.Vector3(0, 0.3, 0)
+          }
+        }
+      },
+
+      bacteria: {
+        id: 'bacteria',
+        title: 'Representative Bacterial Cell (Bacillus)',
+        eyebrow: 'HOLOGRAPHIC SPECIMEN · PROKARYOTE · 1–5 µM',
+        domainBadge: 'Prokaryote · 1–5 µm',
+        overviewDesc:
+          'Streamlined rod-shaped prokaryote lacking a membrane-bound nucleus, featuring a multi-layered protective envelope, free circular nucleoid DNA, plasmids, and a rotary flagellum.',
+        defaultCamPos: new THREE.Vector3(0.8, 1.3, 8.6),
+        defaultCamTarget: new THREE.Vector3(0.35, 0, 0),
+        categories: [
+          { id: 'all', label: 'All' },
+          { id: 'envelope', label: 'Envelope' },
+          { id: 'genetic', label: 'Genetic' },
+          { id: 'metabolism', label: 'Metabolism' },
+          { id: 'motility', label: 'Motility & Adhesion' }
+        ],
+        layers: [
+          { bit: 1, label: 'Capsule & Wall' },
+          { bit: 2, label: 'Nucleoid & Plasmids' },
+          { bit: 4, label: 'Ribosomes & Inclusions' },
+          { bit: 8, label: 'Pili & Flagellum' }
+        ],
+        parts: {
+          'b-capsule': {
+            partId: 'b-capsule', name: 'Glycocalyx Capsule', category: 'envelope', layerMask: 1,
+            swatch: '#38BDF8', role: 'Protective Outer Layer',
+            description: 'Translucent polysaccharide glycocalyx coating that shields the bacterium from desiccation, immune phagocytosis, and helps anchor biofilms.',
+            facts: ['Gelatinous polysaccharide matrix', 'Resists host immune phagocytosis', 'Aids adhesion to surfaces'],
+            anchor: new THREE.Vector3(-1.75, 1.35, 0.8), labelOffset: new THREE.Vector2(-52, -26),
+            camPos: new THREE.Vector3(-3.8, 2.3, 5.8), camTarget: new THREE.Vector3(-0.5, 0.3, 0)
+          },
+          'b-wall': {
+            partId: 'b-wall', name: 'Peptidoglycan Cell Wall', category: 'envelope', layerMask: 1,
+            swatch: '#10B981', role: 'Rigid Structural Shell',
+            description: 'Cross-linked peptidoglycan meshwork beneath the capsule that defines the rod (bacillus) geometry and prevents osmotic bursting.',
+            facts: ['Built from NAG & NAM glycan chains', 'Target of penicillin antibiotics', 'Maintains bacillus rod shape'],
+            anchor: new THREE.Vector3(-0.6, -1.25, 0.85), labelOffset: new THREE.Vector2(-48, 28),
+            camPos: new THREE.Vector3(-1.8, -2.0, 5.2), camTarget: new THREE.Vector3(-0.3, -0.5, 0.2)
+          },
+          'b-membrane': {
+            partId: 'b-membrane', name: 'Plasma Membrane', category: 'envelope', layerMask: 1,
+            swatch: '#F59E0B', role: 'Transport & Respiration',
+            description: 'Inner phospholipid bilayer that regulates solute transport and hosts the electron transport chain for ATP synthesis (no mitochondria).',
+            facts: ['Site of prokaryotic ATP synthesis', 'Selective nutrient & waste barrier', 'Anchors chromosomal segregation'],
+            anchor: new THREE.Vector3(0.85, -1.05, 0.75), labelOffset: new THREE.Vector2(44, 28),
+            camPos: new THREE.Vector3(2.2, -1.6, 5.0), camTarget: new THREE.Vector3(0.6, -0.4, 0.2)
+          },
+          'b-nucleoid': {
+            partId: 'b-nucleoid', name: 'Nucleoid (Circular DNA)', category: 'genetic', layerMask: 2,
+            swatch: '#A78BFA', role: 'Primary Chromosome',
+            description: 'Supercoiled, tangled circular double-stranded DNA chromosome suspended directly in the cytoplasm without a nuclear membrane.',
+            facts: ['No nuclear envelope (prokaryote)', 'Single supercoiled circular chromosome', 'Coupled transcription & translation'],
+            anchor: new THREE.Vector3(-0.35, 0.25, 0.5), labelOffset: new THREE.Vector2(-24, -34),
+            camPos: new THREE.Vector3(-0.5, 1.3, 4.5), camTarget: new THREE.Vector3(-0.3, 0.1, 0)
+          },
+          'b-plasmids': {
+            partId: 'b-plasmids', name: 'Plasmid Rings', category: 'genetic', layerMask: 2,
+            swatch: '#22D3EE', role: 'Accessory Genetic Rings',
+            description: 'Small, glowing circular extrachromosomal DNA rings that replicate independently and often carry antibiotic resistance or metabolic genes.',
+            facts: ['Replicate independently of nucleoid', 'Transferable via conjugation', 'Widely used in genetic engineering'],
+            anchor: new THREE.Vector3(1.1, 0.45, 0.45), labelOffset: new THREE.Vector2(48, -28),
+            camPos: new THREE.Vector3(2.3, 1.3, 4.2), camTarget: new THREE.Vector3(1.0, 0.3, 0.1)
+          },
+          'b-ribosomes': {
+            partId: 'b-ribosomes', name: '70S Ribosomes', category: 'metabolism', layerMask: 4,
+            swatch: '#F3D19C', role: 'Protein Synthesis',
+            description: 'Hundreds of compact 70S ribonucleoprotein complexes scattered throughout the cytosol translating mRNA directly into polypeptides.',
+            facts: ['Smaller than eukaryotic 80S ribosomes', 'Composed of 50S + 30S subunits', 'Target of macrolide & tetracycline drugs'],
+            anchor: new THREE.Vector3(-1.35, -0.35, 0.55), labelOffset: new THREE.Vector2(-56, 12),
+            camPos: new THREE.Vector3(-2.7, -0.3, 4.4), camTarget: new THREE.Vector3(-1.1, -0.2, 0.2)
+          },
+          'b-inclusions': {
+            partId: 'b-inclusions', name: 'Inclusion Granules', category: 'metabolism', layerMask: 4,
+            swatch: '#FB923C', role: 'Nutrient Reserves',
+            description: 'Dense cytoplasmic storage bodies holding glycogen, polyphosphate, or poly-β-hydroxybutyrate (PHB) for lean environmental conditions.',
+            facts: ['Stores carbon & phosphate reserves', 'Reduces osmotic stress in cytosol', 'Non-membrane-bound dense granules'],
+            anchor: new THREE.Vector3(0.45, -0.52, 0.45), labelOffset: new THREE.Vector2(36, 30),
+            camPos: new THREE.Vector3(1.4, -0.9, 4.3), camTarget: new THREE.Vector3(0.4, -0.4, 0.1)
+          },
+          'b-pili': {
+            partId: 'b-pili', name: 'Pili / Fimbriae', category: 'motility', layerMask: 8,
+            swatch: '#5EEAD4', role: 'Adhesion & Conjugation',
+            description: 'Hair-like proteinaceous filaments radiating from the bacterial envelope that anchor the cell to host surfaces and mediate DNA transfer.',
+            facts: ['Fimbriae enable biofilm attachment', 'Sex pili mediate DNA conjugation', 'Built from pilin protein subunits'],
+            anchor: new THREE.Vector3(-1.2, 1.55, -0.2), labelOffset: new THREE.Vector2(-32, -34),
+            camPos: new THREE.Vector3(-2.6, 2.8, 5.2), camTarget: new THREE.Vector3(-0.9, 0.9, 0)
+          },
+          'b-flagellum': {
+            partId: 'b-flagellum', name: 'Helical Flagellum & Motor', category: 'motility', layerMask: 8,
+            swatch: '#E5B96F', role: 'Rotary Propulsion',
+            description: 'Curved helical flagellin filament anchored into a proton-driven basal body rotary motor, propelling the bacterium via chemotaxis.',
+            facts: ['Powered by transmembrane H⁺ gradient', 'Spins like a nanoscale propeller', 'Steers toward nutrients (chemotaxis)'],
+            anchor: new THREE.Vector3(3.15, 0.2, 0.1), labelOffset: new THREE.Vector2(44, -28),
+            camPos: new THREE.Vector3(4.6, 1.4, 5.2), camTarget: new THREE.Vector3(2.6, 0.1, 0)
+          }
+        }
+      }
+    };
+
+    // =========================================================================
+    // 1b. ENVIRONMENT FLAGS, WEBGL PROBE, STILL IMAGES & TEXT-ONLY FALLBACK
+    // =========================================================================
+    const EMBED = !!window.__ATLAS_EMBED__;
+    const $ = (id) => document.getElementById(id);
+    const stillEl = $('atlas-still');
+    const errEl = $('webgl-error');
+    const loadingEl = $('loading-overlay');
+    const NARROW = window.matchMedia && window.matchMedia('(max-width: 639px)');
+    let stillKey = 'animal';
+
+    function setStillSrc(key) {
+      stillKey = key;
+      const next = 'cellular-atlas-still-' + key + '-' + (NARROW && NARROW.matches ? 'tall' : 'wide') + '.webp';
+      if (stillEl.getAttribute('src') !== next) stillEl.setAttribute('src', next);
+      stillEl.alt = 'Still image of the 3D holographic ' + SPECIMEN_CONFIG[key].title.toLowerCase() + '.';
+    }
+    function showStill() { setStillSrc(stillKey); stillEl.classList.remove('gone'); }
+    function hideStill() { stillEl.classList.add('gone'); }
+
+    function probeWebGL() {
+      try {
+        const c = document.createElement('canvas');
+        return !!(c.getContext('webgl2') || c.getContext('webgl'));
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function disable3DControls() {
+      document.querySelectorAll('.ctrl-btn, .vp-toggle').forEach((b) => {
+        b.disabled = true;
+        b.setAttribute('aria-disabled', 'true');
+        b.classList.add('opacity-40', 'cursor-not-allowed');
+      });
+    }
+    function enable3DControls() {
+      document.querySelectorAll('.ctrl-btn, .vp-toggle').forEach((b) => {
+        b.disabled = false;
+        b.removeAttribute('aria-disabled');
+        b.classList.remove('opacity-40', 'cursor-not-allowed');
+      });
+    }
+
+    // Text-only atlas: the specimen switcher, category filters, structure pills and inspector all work without WebGL.
+    function fallbackMode() {
+      const specimenEyebrow = $('specimen-eyebrow');
+      const specimenTitle = $('specimen-title');
+      const filters = $('category-filters');
+      const pills = $('part-pills');
+      const layers = $('layer-checkboxes');
+      const inspSwatch = $('insp-swatch'), inspName = $('insp-name'), inspDomainBadge = $('insp-domain-badge');
+      const inspRole = $('insp-role'), inspDesc = $('insp-desc'), inspFacts = $('insp-facts'), clearBtn = $('btn-clear-selection');
+      let key = 'animal', category = 'all', selected = null;
+
+      showStill();
+      loadingEl && loadingEl.remove();
+      errEl.classList.remove('hidden');
+      disable3DControls();
+      layers.classList.add('hidden');
+      const vr = $('vr-btn'); if (vr) vr.classList.add('hidden');
+
+      function inspect() {
+        const cfg = SPECIMEN_CONFIG[key];
+        if (selected) {
+          const p = cfg.parts[selected];
+          inspSwatch.style.backgroundColor = p.swatch; inspName.textContent = p.name;
+          inspDomainBadge.textContent = p.category; inspRole.textContent = p.role; inspDesc.textContent = p.description;
+          inspFacts.replaceChildren(...p.facts.map((f) => { const li = document.createElement('li'); li.textContent = f; return li; }));
+          inspFacts.classList.remove('hidden'); clearBtn.classList.remove('hidden');
+        } else {
+          inspSwatch.style.backgroundColor = '#38BDF8'; inspName.textContent = cfg.title;
+          inspDomainBadge.textContent = cfg.domainBadge; inspRole.textContent = Object.keys(cfg.parts).length + ' Interactive Structures';
+          inspDesc.textContent = cfg.overviewDesc; inspFacts.classList.add('hidden'); clearBtn.classList.add('hidden');
+        }
+        pills.querySelectorAll('.part-pill').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.partId === selected)));
+        filters.querySelectorAll('.filter-pill').forEach((b) => b.setAttribute('aria-pressed', String(!selected && b.dataset.category === category)));
+      }
+      function render() {
+        const cfg = SPECIMEN_CONFIG[key];
+        specimenEyebrow.textContent = cfg.eyebrow; specimenTitle.textContent = cfg.title;
+        filters.replaceChildren(); pills.replaceChildren();
+        cfg.categories.forEach((cat) => {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'filter-pill px-3 py-1.5 rounded-lg text-xs font-medium'; b.dataset.category = cat.id; b.textContent = cat.label;
+          b.addEventListener('click', () => { selected = null; category = cat.id; inspect(); });
+          filters.appendChild(b);
+        });
+        Object.values(cfg.parts).forEach((part) => {
+          const b = document.createElement('button');
+          b.type = 'button'; b.className = 'part-pill shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium'; b.dataset.partId = part.partId;
+          const dot = document.createElement('span'); dot.className = 'w-2 h-2 rounded-full'; dot.style.background = part.swatch;
+          b.append(dot, document.createTextNode(part.name));
+          b.addEventListener('click', () => { selected = selected === part.partId ? null : part.partId; inspect(); });
+          pills.appendChild(b);
+        });
+        document.querySelectorAll('.specimen-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.specimen === key)));
+        inspect();
+      }
+      document.querySelectorAll('.specimen-btn').forEach((b) => b.addEventListener('click', () => {
+        if (b.dataset.specimen === key) return;
+        key = b.dataset.specimen; category = 'all'; selected = null; setStillSrc(key); render();
+      }));
+      clearBtn.addEventListener('click', () => { selected = null; category = 'all'; inspect(); });
+      render();
+      document.documentElement.dataset.atlasReady = 'fallback';
+    }
+
+    // Embed mode: report the rendered content height so the host iframe can auto-size (no internal scrollbar).
+    if (EMBED && window.parent !== window) {
+      let lastH = 0;
+      const postHeight = () => {
+        const h = Math.ceil(document.body.getBoundingClientRect().height);
+        if (h > 0 && h !== lastH) {
+          lastH = h;
+          window.parent.postMessage({ type: 'hive-cellular-atlas-height', height: h }, location.origin);
+        }
+      };
+      if (typeof ResizeObserver !== 'undefined') new ResizeObserver(postHeight).observe(document.body);
+      window.addEventListener('resize', postHeight);
+      window.addEventListener('load', postHeight);
+      window.addEventListener('message', (e) => {
+        if (e.origin === location.origin && e.data && e.data.type === 'hive-cellular-atlas-measure') { lastH = 0; postHeight(); }
+      });
+      postHeight();
+    }
+
+    const webglOk = probeWebGL();
+    if (!webglOk) fallbackMode();
+
+    if (webglOk) try {
+
+    // =========================================================================
+    // 2. THREE.JS SCENE, TRANSPARENT RENDERER & 3-POINT HOLOGRAM LIGHTING
+    // =========================================================================
+    const container = document.getElementById('canvas-container');
+    const leaderSvg = document.getElementById('leader-svg');
+    const labelsLayer = document.getElementById('labels-layer');
+
+    const scene = new THREE.Scene();
+
+    const camera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.1, 100);
+    camera.position.copy(SPECIMEN_CONFIG.animal.defaultCamPos);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true,
+      alpha: true,
+      powerPreference: 'high-performance'
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.16;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    container.appendChild(renderer.domElement);
+    let contextLost = false;
+    renderer.domElement.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      contextLost = true;
+      showStill();
+      errEl.classList.remove('hidden');
+      disable3DControls();
+    });
+    renderer.domElement.addEventListener('webglcontextrestored', () => {
+      contextLost = false;
+      errEl.classList.add('hidden');
+      enable3DControls();
+      hideStill();
+    });
+
+    // Procedural PMREM environment for crisp specular highlights
+    function createHologramEnvMap() {
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const envScene = new THREE.Scene();
+      const geo = new THREE.SphereGeometry(20, 24, 14);
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+      const grad = ctx.createLinearGradient(0, 0, 0, 256);
+      grad.addColorStop(0.0, '#67E8F9');
+      grad.addColorStop(0.35, '#0F3A4D');
+      grad.addColorStop(0.7, '#081524');
+      grad.addColorStop(1.0, '#0D1326');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 512, 256);
+
+      ctx.fillStyle = 'rgba(255, 248, 225, 0.92)';
+      ctx.beginPath();
+      ctx.ellipse(130, 62, 65, 22, -0.18, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.8)';
+      ctx.beginPath();
+      ctx.ellipse(385, 92, 58, 20, 0.16, 0, Math.PI * 2);
+      ctx.fill();
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const mat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide });
+      envScene.add(new THREE.Mesh(geo, mat));
+      const rt = pmrem.fromScene(envScene, 0.04);
+      pmrem.dispose();
+      geo.dispose();
+      mat.dispose();
+      tex.dispose();
+      return rt.texture;
+    }
+    scene.environment = createHologramEnvMap();
+
+    // 3-Point Lighting Rig (Key, Fill, Back/Rim) + Soft Ambient
+    scene.add(new THREE.AmbientLight('#7BA8C7', 0.46));
+
+    const keyLight = new THREE.DirectionalLight('#FFF3DC', 2.25);
+    keyLight.position.set(-5.2, 6.5, 6.2);
+    scene.add(keyLight);
+
+    const fillLight = new THREE.DirectionalLight('#60A5FA', 1.15);
+    fillLight.position.set(5.8, -2.5, 4.5);
+    scene.add(fillLight);
+
+    const backRimLight = new THREE.DirectionalLight('#22D3EE', 1.95);
+    backRimLight.position.set(2.5, 4.2, -6.5);
+    scene.add(backRimLight);
+
+    // OrbitControls
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.065;
+    controls.enablePan = false;
+    controls.minDistance = 3.2;
+    controls.maxDistance = 15.0;
+    controls.autoRotate = !prefersReducedMotion;
+    controls.autoRotateSpeed = 0.48;
+    controls.target.copy(SPECIMEN_CONFIG.animal.defaultCamTarget);
+    if (EMBED) {
+      // Embedded: keep page scrolling free (no wheel/pinch capture, vertical swipes scroll the page); buttons and the full page keep every control.
+      controls.enableZoom = false;
+      renderer.domElement.style.touchAction = 'pan-y';
+    }
+
+    // =========================================================================
+    // 3. EXACT HOLOGRAM & "DIM THE REST" SHADER PATCH (onBeforeCompile)
+    // =========================================================================
+    const partUniforms = {};
+    Object.values(SPECIMEN_CONFIG).forEach((spec) => {
+      Object.keys(spec.parts).forEach((partId) => {
+        partUniforms[partId] = {
+          uRimColor: { value: new THREE.Vector3(0.05, 0.24, 0.36) },
+          uFocusMode: { value: 0.0 },
+          uDimFactor: { value: 1.0 },
+          uHighlightMix: { value: 0.22 }
+        };
+      });
+    });
+
+    function applyHologramShader(material, partId) {
+      const u = partUniforms[partId];
+      material.customProgramCacheKey = () => 'codex_hive_dna_hologram_v2';
+      material.onBeforeCompile = (shader) => {
+        shader.uniforms.uRimColor = u.uRimColor;
+        shader.uniforms.uFocusMode = u.uFocusMode;
+        shader.uniforms.uDimFactor = u.uDimFactor;
+        shader.uniforms.uHighlightMix = u.uHighlightMix;
+
+        shader.fragmentShader =
+          `uniform vec3 uRimColor;\nuniform float uFocusMode;\nuniform float uDimFactor;\nuniform float uHighlightMix;\n` +
+          shader.fragmentShader;
+
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <dithering_fragment>',
+          `
+          #include <dithering_fragment>
+          // Codex Hive DNA-Style Cyan-Blue Fresnel Rim Glow on silhouette edges
+          float rim = pow(1.0 - abs(normalize(vNormal).z), 2.8) * 0.26;
+          gl_FragColor.rgb += uRimColor * rim;
+
+          // Selection & "Dim the Rest" Uniform States
+          if (uFocusMode > 0.5 && uFocusMode < 1.5) {
+            // Single-part focus: warm Honey gold tint
+            gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(1.0, 0.83, 0.48), uHighlightMix) + vec3(0.07, 0.06, 0.01);
+          } else if (uFocusMode > 1.5 && uFocusMode < 2.5) {
+            // Single-part dimmed context (60%)
+            gl_FragColor.rgb *= uDimFactor;
+          } else if (uFocusMode > 2.5 && uFocusMode < 3.5) {
+            // Group/category filter boosted
+            gl_FragColor.rgb = gl_FragColor.rgb * 1.12 + vec3(0.08, 0.09, 0.07);
+          } else if (uFocusMode > 3.5) {
+            // Group/category filter dimmed (40%)
+            gl_FragColor.rgb *= uDimFactor;
+          }
+          `
+        );
+      };
+      return material;
+    }
+
+    // =========================================================================
+    // 4. SHARED PROCEDURAL TEXTURES & GEOMETRY HELPERS
+    // =========================================================================
+    function createChromatinTexture() {
+      const size = 512;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const rad = ctx.createRadialGradient(size * 0.5, size * 0.5, 20, size * 0.5, size * 0.5, size * 0.5);
+      rad.addColorStop(0, '#5B21B6');
+      rad.addColorStop(0.45, '#7C53B5');
+      rad.addColorStop(0.85, '#9D7CD8');
+      rad.addColorStop(1, '#4C1D95');
+      ctx.fillStyle = rad;
+      ctx.fillRect(0, 0, size, size);
+
+      for (let i = 0; i < 56; i++) {
+        ctx.beginPath();
+        let x = Math.random() * size;
+        let y = Math.random() * size;
+        ctx.moveTo(x, y);
+        for (let s = 0; s < 5; s++) {
+          x += (Math.random() - 0.5) * 84;
+          y += (Math.random() - 0.5) * 84;
+          ctx.quadraticCurveTo(x + (Math.random() - 0.5) * 34, y + (Math.random() - 0.5) * 34, x, y);
+        }
+        ctx.strokeStyle = i % 2 === 0 ? 'rgba(46,16,101,0.45)' : 'rgba(233,213,255,0.28)';
+        ctx.lineWidth = 1.5 + Math.random() * 2.2;
+        ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createCelluloseBumpTexture() {
+      const size = 256;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#808080';
+      ctx.fillRect(0, 0, size, size);
+      for (let i = 0; i < 140; i++) {
+        const y = Math.random() * size;
+        ctx.strokeStyle = i % 2 === 0 ? 'rgba(218,218,218,0.36)' : 'rgba(52,52,52,0.36)';
+        ctx.lineWidth = 1 + Math.random() * 1.5;
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.bezierCurveTo(size * 0.33, y + (Math.random() - 0.5) * 14, size * 0.66, y + (Math.random() - 0.5) * 14, size, y);
+        ctx.stroke();
+      }
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(3, 3);
+      return tex;
+    }
+
+    function createRoundedHexShape(radius, cornerRadius, isPath = false) {
+      const shape = isPath ? new THREE.Path() : new THREE.Shape();
+      const verts = [];
+      for (let i = 0; i < 6; i++) {
+        const angle = (i / 6) * Math.PI * 2 + Math.PI / 6;
+        verts.push(new THREE.Vector2(Math.cos(angle) * radius, Math.sin(angle) * radius));
+      }
+      for (let i = 0; i < 6; i++) {
+        const prev = verts[(i + 5) % 6];
+        const curr = verts[i];
+        const next = verts[(i + 1) % 6];
+        const pStart = curr.clone().addScaledVector(prev.clone().sub(curr).normalize(), cornerRadius);
+        const pEnd = curr.clone().addScaledVector(next.clone().sub(curr).normalize(), cornerRadius);
+        if (i === 0) shape.moveTo(pStart.x, pStart.y);
+        else shape.lineTo(pStart.x, pStart.y);
+        shape.quadraticCurveTo(curr.x, curr.y, pEnd.x, pEnd.y);
+      }
+      shape.closePath();
+      return shape;
+    }
+
+    function deformOrganicSphere(geometry, baseRadius, amp = 0.16) {
+      const pos = geometry.attributes.position;
+      const v = new THREE.Vector3();
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i);
+        const dir = v.clone().normalize();
+        const wave =
+          Math.sin(dir.x * 4.2 + 0.5) * Math.cos(dir.y * 3.8) * amp +
+          Math.sin(dir.z * 5.1 - dir.y * 2.5) * (amp * 0.55) +
+          Math.cos(dir.x * 7.0 + dir.z * 6.0) * (amp * 0.25);
+        const r = baseRadius + wave;
+        pos.setXYZ(i, dir.x * r, dir.y * r, dir.z * r);
+      }
+      geometry.computeVertexNormals();
+      return geometry;
+    }
+
+    const sharedChromatinTex = createChromatinTexture();
+    const sharedCelluloseBump = createCelluloseBumpTexture();
+
+    // Registry of all 3 built specimen scenes
+    const specimens = {
+      animal: { root: new THREE.Group(), partGroups: {}, clickable: [], floating: [], shellRefs: {} },
+      plant: { root: new THREE.Group(), partGroups: {}, clickable: [], floating: [], shellRefs: {}, vacuoleGroup: null },
+      bacteria: { root: new THREE.Group(), partGroups: {}, clickable: [], floating: [], shellRefs: {}, flagellumGroup: null }
+    };
+
+    // All three specimens live in one rig so the whole atlas can be placed in front of the viewer in WebXR
+    const xrRig = new THREE.Group();
+    scene.add(xrRig);
+    Object.values(specimens).forEach((s) => xrRig.add(s.root));
+
+    function registerPart(specKey, partId, group) {
+      const meta = SPECIMEN_CONFIG[specKey].parts[partId];
+      const tag = { partId: meta.partId, category: meta.category, layerMask: meta.layerMask };
+      group.userData = { ...tag };
+      specimens[specKey].partGroups[partId] = group;
+      group.traverse((child) => {
+        if (child.isMesh) {
+          child.userData = { ...tag };
+          specimens[specKey].clickable.push(child);
+        }
+      });
+    }
+
+    // Reusable organelle factories
+    function buildCutawayNucleus(partId, radius) {
+      const g = new THREE.Group();
+      const outerMat = applyHologramShader(
+        new THREE.MeshPhysicalMaterial({ color: '#8B6BBF', emissive: '#3B0764', emissiveIntensity: 0.22, roughness: 0.32, clearcoat: 0.68, side: THREE.DoubleSide }),
+        partId
+      );
+      g.add(new THREE.Mesh(new THREE.SphereGeometry(radius, 42, 30, Math.PI * 0.5, Math.PI * 1.5, 0, Math.PI), outerMat));
+
+      const crossMat = applyHologramShader(
+        new THREE.MeshStandardMaterial({ map: sharedChromatinTex, roughness: 0.4, emissive: '#4C1D95', emissiveIntensity: 0.26, side: THREE.DoubleSide }),
+        partId
+      );
+      const discGeo = new THREE.CircleGeometry(radius, 30, -Math.PI / 2, Math.PI);
+      const fA = new THREE.Mesh(discGeo, crossMat);
+      fA.rotation.y = Math.PI * 0.5;
+      g.add(fA);
+      g.add(new THREE.Mesh(discGeo, crossMat));
+
+      const nucleolusMat = applyHologramShader(
+        new THREE.MeshPhysicalMaterial({ color: '#6D28D9', emissive: '#4C1D95', emissiveIntensity: 0.55, roughness: 0.16, clearcoat: 0.92 }),
+        partId
+      );
+      g.add(new THREE.Mesh(new THREE.SphereGeometry(radius * 0.36, 26, 20), nucleolusMat));
+
+      const poreMat = applyHologramShader(new THREE.MeshStandardMaterial({ color: '#4C1D95', roughness: 0.45 }), partId);
+      const dirs = [];
+      const ga = Math.PI * (3 - Math.sqrt(5));
+      for (let i = 0; i < 84; i++) {
+        const y = 1 - (i / 83) * 2;
+        const rY = Math.sqrt(1 - y * y);
+        const th = ga * i;
+        const x = Math.cos(th) * rY;
+        const z = Math.sin(th) * rY;
+        if (x > 0.05 && z > 0.05) continue;
+        dirs.push(new THREE.Vector3(x, y, z));
+      }
+      const inst = new THREE.InstancedMesh(new THREE.TorusGeometry(radius * 0.042, radius * 0.015, 8, 12), poreMat, dirs.length);
+      const d = new THREE.Object3D();
+      dirs.forEach((v, i) => {
+        d.position.copy(v).multiplyScalar(radius + 0.005);
+        d.lookAt(v.clone().multiplyScalar(radius + 1));
+        d.updateMatrix();
+        inst.setMatrixAt(i, d.matrix);
+      });
+      g.add(inst);
+      return g;
+    }
+
+    function buildMitochondrion(partId) {
+      const g = new THREE.Group();
+      const outerMat = applyHologramShader(
+        new THREE.MeshPhysicalMaterial({ color: '#E59A38', emissive: '#78350F', emissiveIntensity: 0.25, roughness: 0.16, clearcoat: 0.95, transparent: true, opacity: 0.84 }),
+        partId
+      );
+      const innerMat = applyHologramShader(new THREE.MeshStandardMaterial({ color: '#FBBF24', emissive: '#D97706', emissiveIntensity: 0.45, roughness: 0.35 }), partId);
+      const matMat = applyHologramShader(new THREE.MeshStandardMaterial({ color: '#7C2D12', roughness: 0.5 }), partId);
+
+      const outerGeo = new THREE.CapsuleGeometry(0.22, 0.5, 10, 20);
+      outerGeo.rotateZ(Math.PI / 2);
+      outerGeo.scale(1.0, 0.72, 0.82);
+      g.add(new THREE.Mesh(outerGeo, outerMat));
+
+      const bedGeo = new THREE.CapsuleGeometry(0.16, 0.42, 8, 14);
+      bedGeo.rotateZ(Math.PI / 2);
+      bedGeo.scale(1.0, 0.32, 0.74);
+      const bed = new THREE.Mesh(bedGeo, matMat);
+      bed.position.y = 0.075;
+      g.add(bed);
+
+      const pts = [];
+      for (let i = 0; i <= 9; i++) {
+        pts.push(new THREE.Vector3(-0.31 + (i / 9) * 0.62, 0.115, (i % 2 === 0 ? 1 : -1) * 0.098));
+      }
+      g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 38, 0.022, 8, false), innerMat));
+      return g;
+    }
+
+    function buildGolgi(partId, scale = 1.0, floatingArr = null) {
+      const g = new THREE.Group();
+      const mat = applyHologramShader(
+        new THREE.MeshPhysicalMaterial({ color: '#A8CCB0', emissive: '#1E3A29', emissiveIntensity: 0.22, roughness: 0.28, clearcoat: 0.72 }),
+        partId
+      );
+      for (let i = 0; i < 5; i++) {
+        const off = (i - 2) * 0.12 * scale;
+        const span = (0.62 - Math.abs(i - 2) * 0.085) * scale;
+        const curve = new THREE.CatmullRomCurve3([
+          new THREE.Vector3(off - 0.11 * scale, -span, 0.09 * scale),
+          new THREE.Vector3(off + 0.07 * scale, -span * 0.45, 0),
+          new THREE.Vector3(off + 0.13 * scale, 0, -0.04 * scale),
+          new THREE.Vector3(off + 0.07 * scale, span * 0.45, 0),
+          new THREE.Vector3(off - 0.11 * scale, span, 0.09 * scale)
+        ]);
+        const cist = new THREE.Mesh(new THREE.TubeGeometry(curve, 26, 0.038 * scale, 8, false), mat);
+        cist.scale.set(0.75, 1.0, 2.1);
+        g.add(cist);
+
+        const bGeo = new THREE.SphereGeometry(0.068 * scale, 10, 10);
+        const b1 = new THREE.Mesh(bGeo, mat);
+        b1.position.set(off - 0.11 * scale, span, 0.19 * scale);
+        g.add(b1);
+        const b2 = new THREE.Mesh(bGeo, mat);
+        b2.position.set(off - 0.11 * scale, -span, 0.19 * scale);
+        g.add(b2);
+      }
+      [[0.4, 0.48, 0.22, 0.07], [0.48, 0.08, 0.16, 0.08], [0.42, -0.42, 0.22, 0.068]].forEach(([x, y, z, r], i) => {
+        const v = new THREE.Mesh(new THREE.SphereGeometry(r * scale, 12, 12), mat);
+        v.position.set(x * scale, y * scale, z * scale);
+        g.add(v);
+        if (floatingArr) floatingArr.push({ obj: v, baseY: y * scale, phase: i * 1.2, amp: 0.025 });
+      });
+      return g;
+    }
+
+    // =========================================================================
+    // 5. BUILD SPECIMEN 1: ANIMAL CELL
+    // =========================================================================
+    (function buildAnimalCell() {
+      const root = specimens.animal.root;
+      const fl = specimens.animal.floating;
+      const dummy = new THREE.Object3D();
+
+      // 5.1 Plasma Membrane (Cutaway + Full + Surface Receptors)
+      const memG = new THREE.Group();
+      root.add(memG);
+      const R = 3.12;
+      const memMat = applyHologramShader(
+        new THREE.MeshPhysicalMaterial({
+          color: '#4CC9DF', emissive: '#0C4A6E', emissiveIntensity: 0.22,
+          roughness: 0.12, transmission: 0.66, thickness: 0.45, ior: 1.36,
+          transparent: true, opacity: 0.52, clearcoat: 1.0, side: THREE.DoubleSide, depthWrite: false
+        }),
+        'a-membrane'
+      );
+
+      const cutGeo = new THREE.SphereGeometry(R, 64, 42, 0, Math.PI * 2, 0, Math.PI * 0.64);
+      cutGeo.rotateX(-Math.PI * 0.5);
+      deformOrganicSphere(cutGeo, R, 0.16);
+      const cutMesh = new THREE.Mesh(cutGeo, memMat);
+      memG.add(cutMesh);
+
+      const fullGeo = deformOrganicSphere(new THREE.SphereGeometry(R, 64, 42), R, 0.16);
+      const fullMesh = new THREE.Mesh(fullGeo, memMat);
+      fullMesh.visible = false;
+      memG.add(fullMesh);
+
+      // Rim highlight & receptors
+      const rimPts = [];
+      const rimTheta = Math.PI * 0.64;
+      for (let i = 0; i <= 60; i++) {
+        const phi = (i / 60) * Math.PI * 2;
+        const dir = new THREE.Vector3(Math.sin(rimTheta) * Math.cos(phi), Math.sin(rimTheta) * Math.sin(phi), -Math.cos(rimTheta)).normalize();
+        const wave = Math.sin(dir.x * 4.2 + 0.5) * Math.cos(dir.y * 3.8) * 0.16 + Math.sin(dir.z * 5.1 - dir.y * 2.5) * 0.088;
+        rimPts.push(dir.multiplyScalar(R + wave));
+      }
+      const rimCurve = new THREE.CatmullRomCurve3(rimPts, true);
+      const rimMesh = new THREE.Mesh(
+        new THREE.TubeGeometry(rimCurve, 84, 0.052, 8, true),
+        applyHologramShader(new THREE.MeshPhysicalMaterial({ color: '#7DD3FC', emissive: '#0EA5E9', emissiveIntensity: 0.3, roughness: 0.18, transparent: true, opacity: 0.72 }), 'a-membrane')
+      );
+      memG.add(rimMesh);
+
+      const recG = new THREE.Group();
+      memG.add(recG);
+      const recMat = applyHologramShader(new THREE.MeshStandardMaterial({ color: '#38BDF8', emissive: '#0284C7', emissiveIntensity: 0.25, roughness: 0.3 }), 'a-membrane');
+      const chMat = applyHologramShader(new THREE.MeshStandardMaterial({ color: '#A78BFA', emissive: '#6D28D9', emissiveIntensity: 0.2, roughness: 0.35 }), 'a-membrane');
+
+      for (let i = 0; i < 14; i++) {
+        const pt = rimCurve.getPointAt(i / 14);
+        const item = new THREE.Group();
+        if (i % 2 === 0) {
+          item.add(new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.038, 0.2, 8), recMat));
+          const aL = new THREE.Mesh(new THREE.CapsuleGeometry(0.022, 0.1, 4, 6), recMat);
+          aL.position.set(-0.055, 0.15, 0); aL.rotation.z = 0.55; item.add(aL);
+          const aR = aL.clone(); aR.position.x = 0.055; aR.rotation.z = -0.55; item.add(aR);
+        } else {
+          item.add(new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 0.2, 10), chMat));
+        }
+        item.position.copy(pt);
+        item.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), pt.clone().normalize());
+        recG.add(item);
+      }
+
+      specimens.animal.shellRefs = { cutaway: [cutMesh, rimMesh], full: [fullMesh], extras: [recG] };
+      registerPart('animal', 'a-membrane', memG);
+
+      // 5.2 Nucleus
+      const nucG = buildCutawayNucleus('a-nucleus', 0.98);
+      nucG.position.set(-0.05, 0.05, -0.05);
+      root.add(nucG);
+      registerPart('animal', 'a-nucleus', nucG);
+
+      // 5.3 Rough & Smooth ER + Ribosomes
+      const erG = new THREE.Group();
+      root.add(erG);
+      const roughMat = applyHologramShader(new THREE.MeshPhysicalMaterial({ color: '#D4A684', emissive: '#5C3317', emissiveIntensity: 0.16, roughness: 0.42, clearcoat: 0.32, side: THREE.DoubleSide }), 'a-er');
+      const riboMat = applyHologramShader(new THREE.MeshStandardMaterial({ color: '#F3D19C', emissive: '#92400E', emissiveIntensity: 0.25, roughness: 0.35 }), 'a-er');
+      const riboCoords = [];
+
+      function addERSheet(radius, height, startA, arc, yOff, freq) {
+        const pts = [];
+        for (let i = 0; i <= 36; i++) {
+          const t = i / 36;
+          const a = startA + t * arc;
+          const r = radius + Math.sin(t * Math.PI * freq) * 0.13;
+          pts.push(new THREE.Vector3(Math.cos(a) * r, yOff + Math.cos(t * Math.PI * 3) * 0.07, Math.sin(a) * r));
+        }
+        const curve = new THREE.CatmullRomCurve3(pts);
+        const geo = new THREE.TubeGeometry(curve, 52, 0.06, 8, false);
+        geo.scale(1, height / 0.12, 1);
+        erG.add(new THREE.Mesh(geo, roughMat));
+        for (let i = 0; i < 55; i++) {
+          const pt = curve.getPointAt(Math.random());
+          const out = new THREE.Vector3(pt.x, 0, pt.z).normalize();
+          const s = Math.random() > 0.5 ? 1 : -1;
+          riboCoords.push(new THREE.Vector3(pt.x + out.x * 0.068 * s, pt.y + (Math.random() - 0.5) * height * 0.78, pt.z + out.z * 0.068 * s));
+        }
+      }
+      addERSheet(1.24, 0.58, Math.PI * 0.55, Math.PI * 1.15, -0.34, 6);
+      addERSheet(1.46, 0.5, Math.PI * 0.65, Math.PI * 1.0, -0.44, 7);
+      addERSheet(1.26, 0.44, Math.PI * 0.78, Math.PI * 0.84, 0.5, 5);
+
+      const riboInst = new THREE.InstancedMesh(new THREE.SphereGeometry(0.022, 6, 6), riboMat, riboCoords.length);
+      riboCoords.forEach((p, i) => {
+        dummy.position.copy(p); dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(0.85 + Math.random() * 0.35);
+        dummy.updateMatrix(); riboInst.setMatrixAt(i, dummy.matrix);
+      });
+      dummy.scale.set(1, 1, 1);
+      erG.add(riboInst);
+
+      const smMat = applyHologramShader(new THREE.MeshPhysicalMaterial({ color: '#C9B09A', roughness: 0.35, clearcoat: 0.38 }), 'a-er');
+      [[new THREE.Vector3(0.7, 0.5, -0.6), new THREE.Vector3(1.15, 0.85, -0.7), new THREE.Vector3(1.45, 1.25, -0.5)],
+       [new THREE.Vector3(1.15, 0.85, -0.7), new THREE.Vector3(1.55, 0.75, -0.85), new THREE.Vector3(1.8, 0.95, -0.6)]].forEach((pts) => {
+        erG.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 20, 0.055, 8, false), smMat));
+      });
+      registerPart('animal', 'a-er', erG);
+
+      // 5.4 Mitochondria
+      const mitoG = new THREE.Group();
+      root.add(mitoG);
+      [{ pos: [1.45, 1.62, 0.35], rot: [0.35, -0.25, -0.55], s: 1.04 },
+       { pos: [-1.15, -1.75, 0.52], rot: [-0.25, 0.35, -0.35], s: 1.1 },
+       { pos: [1.35, -1.65, 0.42], rot: [-0.3, -0.4, 0.42], s: 0.98 },
+       { pos: [-2.15, 0.22, -0.45], rot: [0.2, 0.75, 1.15], s: 0.92 }].forEach((c, i) => {
+        const m = buildMitochondrion('a-mitochondria');
+        m.position.set(...c.pos); m.rotation.set(...c.rot); m.scale.setScalar(c.s);
+        mitoG.add(m);
+        fl.push({ obj: m, baseY: c.pos[1], phase: i * 1.5, amp: 0.04 });
+      });
+      registerPart('animal', 'a-mitochondria', mitoG);
+
+      // 5.5 Golgi Apparatus
+      const golgiG = buildGolgi('a-golgi', 1.0, fl);
+      golgiG.position.set(2.05, -0.1, 0.2);
+      golgiG.rotation.set(0.15, -0.45, -0.18);
+      root.add(golgiG);
+      registerPart('animal', 'a-golgi', golgiG);
+
+      // 5.6 Lysosomes & Vesicles
+      const vesG = new THREE.Group();
+      root.add(vesG);
+      const glassMat = applyHologramShader(new THREE.MeshPhysicalMaterial({ color: '#BAE6FD', emissive: '#0284C7', emissiveIntensity: 0.16, roughness: 0.08, transmission: 0.76, ior: 1.38, clearcoat: 1.0, transparent: true, opacity: 0.72 }), 'a-vesicles');
+      const lysoMat = applyHologramShader(new THREE.MeshPhysicalMaterial({ color: '#E5A97C', emissive: '#9A3412', emissiveIntensity: 0.24, roughness: 0.25, clearcoat: 0.8 }), 'a-vesicles');
+      [{ pos: [0.35, 2.1, 0.45], r: 0.18, m: glassMat }, { pos: [-2.02, -0.72, 0.68], r: 0.17, m: glassMat },
+       { pos: [-0.35, -2.2, -0.25], r: 0.15, m: lysoMat }, { pos: [2.1, 1.05, -0.45], r: 0.14, m: lysoMat }].forEach((v, i) => {
+        const s = new THREE.Mesh(new THREE.SphereGeometry(v.r, 18, 14), v.m);
+        s.position.set(...v.pos); vesG.add(s);
+        fl.push({ obj: s, baseY: v.pos[1], phase: i * 1.3, amp: 0.045 });
+      });
+      registerPart('animal', 'a-vesicles', vesG);
+
+      // 5.7 Centrosome (Centrioles)
+      const centG = new THREE.Group();
+      centG.position.set(-1.35, 1.15, 0.35);
+      root.add(centG);
+      const centMat = applyHologramShader(new THREE.MeshStandardMaterial({ color: '#F4A261', emissive: '#9A3412', emissiveIntensity: 0.25, roughness: 0.32 }), 'a-centrosome');
+      function makeBarrel() {
+        const bg = new THREE.Group();
+        for (let i = 0; i < 9; i++) {
+          const a = (i / 9) * Math.PI * 2;
+          const rib = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.32, 6), centMat);
+          rib.position.set(Math.cos(a) * 0.07, 0, Math.sin(a) * 0.07);
+          bg.add(rib);
+        }
+        return bg;
+      }
+      const b1 = makeBarrel(); b1.rotation.set(0.3, 0.2, 0.8); centG.add(b1);
+      const b2 = makeBarrel(); b2.position.set(0.16, -0.12, 0.08); b2.rotation.set(1.4, 0.5, -0.3); centG.add(b2);
+      registerPart('animal', 'a-centrosome', centG);
+
+      // 5.8 Cytoskeleton
+      const cytoG = new THREE.Group();
+      root.add(cytoG);
+      const cytoMat = applyHologramShader(new THREE.MeshStandardMaterial({ color: '#D9B978', emissive: '#785A28', emissiveIntensity: 0.25, roughness: 0.4, transparent: true, opacity: 0.74 }), 'a-cytoskeleton');
+      [[[-1.3, 1.1, 0.2], [-2.5, 1.4, -0.4]], [[-1.3, 1.1, 0.2], [0.4, 2.7, -0.5]],
+       [[-1.3, 1.1, 0.2], [-2.4, -0.8, 0.5]], [[0.2, -0.9, -0.6], [-1.9, -2.0, -0.2]],
+       [[0.2, -0.9, -0.6], [1.8, -2.0, -0.3]], [[0.9, 0.5, -0.5], [2.5, 1.4, -0.4]]].forEach(([a, b]) => {
+        const p1 = new THREE.Vector3(...a), p2 = new THREE.Vector3(...b);
+        const mid = p1.clone().add(p2).multiplyScalar(0.5); mid.z -= 0.2;
+        cytoG.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(p1, mid, p2), 18, 0.014, 6, false), cytoMat));
+      });
+      registerPart('animal', 'a-cytoskeleton', cytoG);
+    })();
+
+    // =========================================================================
+    // 6. BUILD SPECIMEN 2: PLANT CELL
+    // =========================================================================
+    (function buildPlantCell() {
+      const root = specimens.plant.root;
+      const fl = specimens.plant.floating;
+      const dummy = new THREE.Object3D();
+      const WALL_OUTER_R = 3.45, WALL_INNER_R = 3.08, WALL_DEPTH = 2.6;
+
+      // 6.1 Cell Wall (Cutaway + Full Front Lid)
+      const wallG = new THREE.Group();
+      root.add(wallG);
+      const wallMat = applyHologramShader(
+        new THREE.MeshPhysicalMaterial({
+          color: '#1C7D60', emissive: '#063B2C', emissiveIntensity: 0.25,
+          roughness: 0.34, bumpMap: sharedCelluloseBump, bumpScale: 0.036,
+          transmission: 0.32, thickness: 0.55, ior: 1.42, transparent: true, opacity: 0.84, clearcoat: 0.55, side: THREE.DoubleSide
+        }),
+        'p-wall'
+      );
+      const ringShape = createRoundedHexShape(WALL_OUTER_R, 0.52, false);
+      ringShape.holes.push(createRoundedHexShape(WALL_INNER_R, 0.42, true));
+      const ringGeo = new THREE.ExtrudeGeometry(ringShape, { depth: WALL_DEPTH, bevelEnabled: true, bevelThickness: 0.12, bevelSize: 0.1, bevelSegments: 4, curveSegments: 16 });
+      ringGeo.translate(0, 0, -WALL_DEPTH * 0.5);
+      const ringMesh = new THREE.Mesh(ringGeo, wallMat);
+      wallG.add(ringMesh);
+
+      const backGeo = new THREE.ExtrudeGeometry(createRoundedHexShape(WALL_OUTER_R, 0.52, false), { depth: 0.25, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.08, bevelSegments: 3, curveSegments: 16 });
+      backGeo.translate(0, 0, -WALL_DEPTH * 0.5 - 0.25);
+      const backMesh = new THREE.Mesh(backGeo, wallMat);
+      wallG.add(backMesh);
+
+      const frontLid = new THREE.Mesh(backGeo, wallMat);
+      frontLid.position.z = WALL_DEPTH + 0.25;
+      frontLid.visible = false;
+      wallG.add(frontLid);
+
+      specimens.plant.shellRefs = { cutaway: [ringMesh, backMesh], full: [ringMesh, backMesh, frontLid], extras: [] };
+      registerPart('plant', 'p-wall', wallG);
+
+      // 6.2 Plasmodesmata
+      const plasmoG = new THREE.Group();
+      root.add(plasmoG);
+      const pMat = applyHologramShader(new THREE.MeshStandardMaterial({ color: '#5EEAD4', emissive: '#14B8A6', emissiveIntensity: 0.8, roughness: 0.22 }), 'p-plasmodesmata');
+      const midR = (WALL_OUTER_R + WALL_INNER_R) * 0.5;
+      for (let side = 0; side < 6; side++) {
+        const a = (side / 6) * Math.PI * 2;
+        const n = new THREE.Vector3(Math.cos(a), Math.sin(a), 0);
+        const t = new THREE.Vector3(-Math.sin(a), Math.cos(a), 0);
+        const ap = midR * Math.cos(Math.PI / 6);
+        for (let k = -1; k <= 1; k++) {
+          const ch = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.45, 8), pMat);
+          const pos = n.clone().multiplyScalar(ap).addScaledVector(t, k * 0.72);
+          pos.z = (k === 0 ? 0.82 : -0.25) + (side % 2 === 0 ? 0.18 : -0.15);
+          ch.position.copy(pos);
+          ch.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n);
+          plasmoG.add(ch);
+        }
+      }
+      registerPart('plant', 'p-plasmodesmata', plasmoG);
+
+      // 6.3 Plasma Membrane
+      const pMemG = new THREE.Group();
+      root.add(pMemG);
+      const pMemMat = applyHologramShader(
+        new THREE.MeshPhysicalMaterial({ color: '#38BDF8', emissive: '#0369A1', emissiveIntensity: 0.24, roughness: 0.12, transmission: 0.6, ior: 1.36, transparent: true, opacity: 0.54, clearcoat: 1.0, side: THREE.DoubleSide, depthWrite: false }),
+        'p-membrane'
+      );
+      const mShape = createRoundedHexShape(WALL_INNER_R - 0.03, 0.4, false);
+      mShape.holes.push(createRoundedHexShape(WALL_INNER_R - 0.11, 0.36, true));
+      const mGeo = new THREE.ExtrudeGeometry(mShape, { depth: WALL_DEPTH - 0.08, bevelEnabled: false, curveSegments: 16 });
+      mGeo.translate(0, 0, -(WALL_DEPTH - 0.08) * 0.5);
+      pMemG.add(new THREE.Mesh(mGeo, pMemMat));
+      registerPart('plant', 'p-membrane', pMemG);
+
+      // 6.4 Central Vacuole
+      const vacG = new THREE.Group();
+      vacG.position.set(0.62, -0.22, -0.15);
+      root.add(vacG);
+      const vacGeo = new THREE.SphereGeometry(1.4, 48, 34);
+      const vp = vacGeo.attributes.position, tv = new THREE.Vector3();
+      for (let i = 0; i < vp.count; i++) {
+        tv.fromBufferAttribute(vp, i);
+        const d = tv.clone().normalize();
+        const indent = d.x < 0 && d.y > 0 ? Math.max(0, -d.x * d.y * 0.45) : 0;
+        const r = 1.4 - indent + Math.sin(d.x * 3.5) * Math.cos(d.y * 3.2) * 0.07;
+        vp.setXYZ(i, d.x * r * 1.12, d.y * r * 0.96, d.z * r * 0.72);
+      }
+      vacGeo.computeVertexNormals();
+      vacG.add(new THREE.Mesh(vacGeo, applyHologramShader(new THREE.MeshPhysicalMaterial({ color: '#22D3EE', emissive: '#0E7490', emissiveIntensity: 0.24, roughness: 0.08, transmission: 0.74, thickness: 1.0, ior: 1.33, transparent: true, opacity: 0.68, clearcoat: 1.0 }), 'p-vacuole')));
+      specimens.plant.vacuoleGroup = vacG;
+      registerPart('plant', 'p-vacuole', vacG);
+
+      // 6.5 Off-center Nucleus
+      const pNucG = buildCutawayNucleus('p-nucleus', 0.82);
+      pNucG.position.set(-1.32, 0.78, -0.05);
+      root.add(pNucG);
+      registerPart('plant', 'p-nucleus', pNucG);
+
+      // 6.6 ER
+      const pErG = new THREE.Group();
+      pErG.position.set(-1.32, 0.78, -0.05);
+      root.add(pErG);
+      const pErMat = applyHologramShader(new THREE.MeshPhysicalMaterial({ color: '#D4A684', emissive: '#5C3317', emissiveIntensity: 0.16, roughness: 0.42, side: THREE.DoubleSide }), 'p-er');
+      const pRiboMat = applyHologramShader(new THREE.MeshStandardMaterial({ color: '#F3D19C', emissive: '#92400E', emissiveIntensity: 0.25 }), 'p-er');
+      const pRibos = [];
+      [[1.02, 0.46, Math.PI * 0.65, Math.PI * 1.05, -0.25, 5], [1.2, 0.4, Math.PI * 0.75, Math.PI * 0.9, -0.35, 6]].forEach(([rad, h, sa, arc, yo, f]) => {
+        const pts = [];
+        for (let i = 0; i <= 30; i++) {
+          const t = i / 30, a = sa + t * arc, r = rad + Math.sin(t * Math.PI * f) * 0.1;
+          pts.push(new THREE.Vector3(Math.cos(a) * r, yo, Math.sin(a) * r));
+        }
+        const curve = new THREE.CatmullRomCurve3(pts);
+        const geo = new THREE.TubeGeometry(curve, 44, 0.05, 8, false);
+        geo.scale(1, h / 0.1, 1);
+        pErG.add(new THREE.Mesh(geo, pErMat));
+        for (let i = 0; i < 42; i++) {
+          const pt = curve.getPointAt(Math.random());
+          const out = new THREE.Vector3(pt.x, 0, pt.z).normalize();
+          pRibos.push(new THREE.Vector3(pt.x + out.x * 0.056, pt.y + (Math.random() - 0.5) * h * 0.75, pt.z + out.z * 0.056));
+        }
+      });
+      const pRiboInst = new THREE.InstancedMesh(new THREE.SphereGeometry(0.02, 6, 6), pRiboMat, pRibos.length);
+      pRibos.forEach((p, i) => { dummy.position.copy(p); dummy.updateMatrix(); pRiboInst.setMatrixAt(i, dummy.matrix); });
+      pErG.add(pRiboInst);
+      registerPart('plant', 'p-er', pErG);
+
+      // 6.7 Chloroplasts (6 peripheral)
+      const chG = new THREE.Group();
+      root.add(chG);
+      const chOutMat = applyHologramShader(new THREE.MeshPhysicalMaterial({ color: '#10B981', emissive: '#064E3B', emissiveIntensity: 0.28, roughness: 0.18, clearcoat: 0.92, transparent: true, opacity: 0.84 }), 'p-chloroplasts');
+      const chBedMat = applyHologramShader(new THREE.MeshStandardMaterial({ color: '#065F46', roughness: 0.45 }), 'p-chloroplasts');
+      const chThyMat = applyHologramShader(new THREE.MeshStandardMaterial({ color: '#34D399', emissive: '#059669', emissiveIntensity: 0.48, roughness: 0.3 }), 'p-chloroplasts');
+
+      function makeChloroplast() {
+        const g = new THREE.Group();
+        const og = new THREE.SphereGeometry(0.35, 24, 16); og.scale(1.45, 0.72, 0.85); g.add(new THREE.Mesh(og, chOutMat));
+        const bg = new THREE.SphereGeometry(0.3, 16, 12); bg.scale(1.3, 0.34, 0.72); const b = new THREE.Mesh(bg, chBedMat); b.position.y = 0.09; g.add(b);
+        const dg = new THREE.CylinderGeometry(0.085, 0.085, 0.024, 12);
+        [-0.22, 0, 0.22].forEach((sx, si) => {
+          for (let k = 0; k < (si === 1 ? 5 : 4); k++) {
+            const d = new THREE.Mesh(dg, chThyMat); d.position.set(sx, 0.12 + k * 0.028, 0.01); g.add(d);
+          }
+        });
+        return g;
+      }
+      [{ pos: [1.55, 1.65, 0.35], rot: [0.32, -0.25, -0.45], s: 1.0 },
+       { pos: [2.25, 0.55, 0.25], rot: [0.22, -0.55, -1.15], s: 0.95 },
+       { pos: [0.25, 2.15, -0.25], rot: [0.45, 0.15, -0.15], s: 0.94 },
+       { pos: [-2.15, -0.85, 0.35], rot: [-0.25, 0.45, 0.85], s: 0.98 },
+       { pos: [0.65, -2.05, 0.35], rot: [-0.35, -0.25, 0.28], s: 0.94 },
+       { pos: [-0.55, 2.05, 0.45], rot: [0.38, 0.32, 0.35], s: 0.9 }].forEach((c, i) => {
+        const ch = makeChloroplast(); ch.position.set(...c.pos); ch.rotation.set(...c.rot); ch.scale.setScalar(c.s);
+        chG.add(ch); fl.push({ obj: ch, baseY: c.pos[1], phase: i * 1.15, amp: 0.036 });
+      });
+      registerPart('plant', 'p-chloroplasts', chG);
+
+      // 6.8 Mitochondria
+      const pMitoG = new THREE.Group();
+      root.add(pMitoG);
+      [{ pos: [-0.72, -1.75, 0.42], rot: [-0.25, 0.32, -0.28], s: 1.0 },
+       { pos: [-2.18, 0.12, -0.45], rot: [0.2, 0.65, 1.15], s: 0.92 },
+       { pos: [1.55, -1.75, -0.35], rot: [-0.3, -0.4, 0.48], s: 0.94 }].forEach((c, i) => {
+        const m = buildMitochondrion('p-mitochondria'); m.position.set(...c.pos); m.rotation.set(...c.rot); m.scale.setScalar(c.s);
+        pMitoG.add(m); fl.push({ obj: m, baseY: c.pos[1], phase: i * 1.7, amp: 0.038 });
+      });
+      registerPart('plant', 'p-mitochondria', pMitoG);
+
+      // 6.9 Golgi
+      const pGolgiG = buildGolgi('p-golgi', 0.88, fl);
+      pGolgiG.position.set(2.05, -1.05, 0.28);
+      pGolgiG.rotation.set(0.18, -0.48, -0.25);
+      root.add(pGolgiG);
+      registerPart('plant', 'p-golgi', pGolgiG);
+
+      // 6.10 Peroxisomes
+      const perG = new THREE.Group();
+      root.add(perG);
+      const perMat = applyHologramShader(new THREE.MeshPhysicalMaterial({ color: '#BAE6FD', emissive: '#0284C7', emissiveIntensity: 0.2, roughness: 0.08, transmission: 0.76, ior: 1.38, clearcoat: 1.0, transparent: true, opacity: 0.74 }), 'p-peroxisomes');
+      [[0.45, 1.75, 0.42, 0.16], [-1.75, -1.65, 0.35, 0.15], [2.35, -0.15, -0.35, 0.14], [-0.25, -2.15, -0.25, 0.15]].forEach(([x, y, z, r], i) => {
+        const s = new THREE.Mesh(new THREE.SphereGeometry(r, 16, 12), perMat);
+        s.position.set(x, y, z); perG.add(s); fl.push({ obj: s, baseY: y, phase: i * 1.4, amp: 0.04 });
+      });
+      registerPart('plant', 'p-peroxisomes', perG);
+
+      // 6.11 Cytoskeleton
+      const pCytoG = new THREE.Group();
+      root.add(pCytoG);
+      const pCytoMat = applyHologramShader(new THREE.MeshStandardMaterial({ color: '#D9B978', emissive: '#0F766E', emissiveIntensity: 0.32, roughness: 0.38, transparent: true, opacity: 0.78 }), 'p-cytoskeleton');
+      [[[-2.4, 1.3, -0.5], [1.9, 1.8, -0.6]], [[-2.5, -0.6, -0.4], [1.6, -2.1, -0.5]], [[-1.4, 2.2, -0.3], [2.4, 0.4, -0.5]]].forEach(([a, b]) => {
+        const p1 = new THREE.Vector3(...a), p2 = new THREE.Vector3(...b);
+        pCytoG.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(p1, p1.clone().add(p2).multiplyScalar(0.5), p2), 18, 0.015, 6, false), pCytoMat));
+      });
+      registerPart('plant', 'p-cytoskeleton', pCytoG);
+    })();
+
+    // =========================================================================
+    // 7. BUILD SPECIMEN 3: BACTERIAL CELL (PROKARYOTE — ROD-SHAPED BACILLUS)
+    // =========================================================================
+    (function buildBacterialCell() {
+      const root = specimens.bacteria.root;
+      const fl = specimens.bacteria.floating;
+      const dummy = new THREE.Object3D();
+
+      // Helper: Horizontal open-front cutaway capsule (cylinder + 2 hemispherical caps)
+      function buildCapsuleShell(radius, length, mat, openFront = true) {
+        const g = new THREE.Group();
+        const halfL = length * 0.5;
+        // Cylinder body along X axis
+        const cylThetaStart = openFront ? Math.PI * 0.25 : 0;
+        const cylThetaLen = openFront ? Math.PI * 1.5 : Math.PI * 2;
+        const cylGeo = new THREE.CylinderGeometry(radius, radius, length, 40, 1, true, cylThetaStart, cylThetaLen);
+        cylGeo.rotateZ(Math.PI / 2);
+        cylGeo.rotateX(Math.PI / 2); // Align opening toward +Z
+        g.add(new THREE.Mesh(cylGeo, mat));
+
+        // Left & Right hemispherical caps
+        const capGeoL = new THREE.SphereGeometry(radius, 32, 20, openFront ? Math.PI * 0.5 : 0, openFront ? Math.PI : Math.PI * 2, 0, Math.PI);
+        const capL = new THREE.Mesh(capGeoL, mat);
+        capL.position.x = -halfL;
+        capL.rotation.y = Math.PI * 0.5;
+        g.add(capL);
+
+        const capGeoR = new THREE.SphereGeometry(radius, 32, 20, openFront ? Math.PI * 0.5 : 0, openFront ? Math.PI : Math.PI * 2, 0, Math.PI);
+        const capR = new THREE.Mesh(capGeoR, mat);
+        capR.position.x = halfL;
+        capR.rotation.y = -Math.PI * 0.5;
+        g.add(capR);
+
+        return g;
+      }
+
+      // 7.1 Translucent Outer Glycocalyx Capsule (Cutaway + Full)
+      const capG = new THREE.Group();
+      root.add(capG);
+      const capMat = applyHologramShader(
+        new THREE.MeshPhysicalMaterial({
+          color: '#38BDF8', emissive: '#0C4A6E', emissiveIntensity: 0.22,
+          roughness: 0.14, transmission: 0.68, thickness: 0.4, ior: 1.35,
+          transparent: true, opacity: 0.48, clearcoat: 1.0, side: THREE.DoubleSide, depthWrite: false
+        }),
+        'b-capsule'
+      );
+      const capCut = buildCapsuleShell(1.38, 2.8, capMat, true);
+      capG.add(capCut);
+      const capFull = buildCapsuleShell(1.38, 2.8, capMat, false);
+      capFull.visible = false;
+      capG.add(capFull);
+      specimens.bacteria.shellRefs = { cutaway: [capCut], full: [capFull], extras: [] };
+      registerPart('bacteria', 'b-capsule', capG);
+
+      // 7.2 Rigid Peptidoglycan Cell Wall
+      const bWallG = new THREE.Group();
+      root.add(bWallG);
+      const bWallMat = applyHologramShader(
+        new THREE.MeshPhysicalMaterial({
+          color: '#10B981', emissive: '#064E3B', emissiveIntensity: 0.25,
+          roughness: 0.32, bumpMap: sharedCelluloseBump, bumpScale: 0.025,
+          transparent: true, opacity: 0.82, clearcoat: 0.5, side: THREE.DoubleSide
+        }),
+        'b-wall'
+      );
+      bWallG.add(buildCapsuleShell(1.2, 2.65, bWallMat, true));
+      registerPart('bacteria', 'b-wall', bWallG);
+
+      // 7.3 Inner Plasma Membrane
+      const bMemG = new THREE.Group();
+      root.add(bMemG);
+      const bMemMat = applyHologramShader(
+        new THREE.MeshPhysicalMaterial({
+          color: '#E59A38', emissive: '#78350F', emissiveIntensity: 0.22,
+          roughness: 0.24, transparent: true, opacity: 0.72, clearcoat: 0.7, side: THREE.DoubleSide
+        }),
+        'b-membrane'
+      );
+      bMemG.add(buildCapsuleShell(1.06, 2.52, bMemMat, true));
+      registerPart('bacteria', 'b-membrane', bMemG);
+
+      // 7.4 Tangled Central Nucleoid (Circular Chromosomal DNA, no nuclear membrane)
+      const nucG = new THREE.Group();
+      nucG.position.set(-0.25, 0.05, 0);
+      root.add(nucG);
+      const dnaMat = applyHologramShader(
+        new THREE.MeshPhysicalMaterial({
+          color: '#A78BFA', emissive: '#5B21B6', emissiveIntensity: 0.42,
+          roughness: 0.25, clearcoat: 0.75
+        }),
+        'b-nucleoid'
+      );
+      // Supercoiled closed trefoil-like chromosomal DNA loop
+      const dnaPts = [];
+      const loops = 110;
+      for (let i = 0; i < loops; i++) {
+        const t = (i / loops) * Math.PI * 2;
+        const x = Math.cos(t) * 0.88 + Math.sin(t * 5) * 0.34;
+        const y = Math.sin(t * 2) * 0.42 + Math.cos(t * 7) * 0.16;
+        const z = Math.sin(t * 3) * 0.36 + Math.cos(t * 6) * 0.14;
+        dnaPts.push(new THREE.Vector3(x, y, z));
+      }
+      const dnaCurve = new THREE.CatmullRomCurve3(dnaPts, true);
+      nucG.add(new THREE.Mesh(new THREE.TubeGeometry(dnaCurve, 220, 0.042, 8, true), dnaMat));
+      registerPart('bacteria', 'b-nucleoid', nucG);
+
+      // 7.5 Glowing Extrachromosomal Plasmid Rings
+      const plasG = new THREE.Group();
+      root.add(plasG);
+      const plasMat = applyHologramShader(
+        new THREE.MeshStandardMaterial({ color: '#22D3EE', emissive: '#0891B2', emissiveIntensity: 0.72, roughness: 0.2 }),
+        'b-plasmids'
+      );
+      [{ pos: [1.1, 0.38, 0.25], rot: [0.5, 0.4, 0.2], r: 0.22 },
+       { pos: [1.28, -0.35, -0.15], rot: [-0.6, 0.8, 0.4], r: 0.18 },
+       { pos: [-1.42, 0.32, 0.2], rot: [0.3, -0.7, 0.5], r: 0.17 }].forEach((p, i) => {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(p.r, 0.026, 10, 28), plasMat);
+        ring.position.set(...p.pos); ring.rotation.set(...p.rot);
+        plasG.add(ring);
+        fl.push({ obj: ring, baseY: p.pos[1], phase: i * 1.6, amp: 0.04 });
+      });
+      registerPart('bacteria', 'b-plasmids', plasG);
+
+      // 7.6 Scattered 70S Ribosomes (Instanced)
+      const riboG = new THREE.Group();
+      root.add(riboG);
+      const bRiboMat = applyHologramShader(
+        new THREE.MeshStandardMaterial({ color: '#F3D19C', emissive: '#92400E', emissiveIntensity: 0.32, roughness: 0.35 }),
+        'b-ribosomes'
+      );
+      const riboCount = 130;
+      const riboInst = new THREE.InstancedMesh(new THREE.SphereGeometry(0.032, 7, 7), bRiboMat, riboCount);
+      for (let i = 0; i < riboCount; i++) {
+        const x = (Math.random() - 0.5) * 3.1;
+        const a = Math.random() * Math.PI * 2;
+        const rad = 0.25 + Math.random() * 0.65;
+        dummy.position.set(x, Math.cos(a) * rad, Math.sin(a) * rad);
+        dummy.scale.setScalar(0.8 + Math.random() * 0.4);
+        dummy.updateMatrix();
+        riboInst.setMatrixAt(i, dummy.matrix);
+      }
+      dummy.scale.set(1, 1, 1);
+      riboG.add(riboInst);
+      registerPart('bacteria', 'b-ribosomes', riboG);
+
+      // 7.7 Storage Inclusion Granules
+      const incG = new THREE.Group();
+      root.add(incG);
+      const incMat = applyHologramShader(
+        new THREE.MeshPhysicalMaterial({ color: '#FB923C', emissive: '#9A3412', emissiveIntensity: 0.3, roughness: 0.28, clearcoat: 0.7 }),
+        'b-inclusions'
+      );
+      [[0.45, -0.52, 0.25, 0.14], [-1.15, -0.45, 0.22, 0.13], [0.95, 0.05, -0.38, 0.12], [-0.85, 0.52, -0.25, 0.11]].forEach(([x, y, z, r], i) => {
+        const s = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 1), incMat);
+        s.position.set(x, y, z); incG.add(s);
+        fl.push({ obj: s, baseY: y, phase: i * 1.3, amp: 0.03 });
+      });
+      registerPart('bacteria', 'b-inclusions', incG);
+
+      // 7.8 Radial Surface Pili / Fimbriae
+      const piliG = new THREE.Group();
+      root.add(piliG);
+      const piliMat = applyHologramShader(
+        new THREE.MeshStandardMaterial({ color: '#5EEAD4', emissive: '#0F766E', emissiveIntensity: 0.45, roughness: 0.3 }),
+        'b-pili'
+      );
+      for (let i = 0; i < 42; i++) {
+        const x = (Math.random() - 0.5) * 3.0;
+        const a = Math.random() * Math.PI * 2;
+        // Skip open front cutaway window so interior stays unobstructed
+        if (Math.sin(a) > 0.35 && Math.abs(x) < 1.3) continue;
+        const normal = new THREE.Vector3(0, Math.cos(a), Math.sin(a)).normalize();
+        const base = new THREE.Vector3(x, normal.y * 1.36, normal.z * 1.36);
+        const len = 0.42 + Math.random() * 0.38;
+        const tip = base.clone().addScaledVector(normal, len);
+        tip.x += (Math.random() - 0.5) * 0.18;
+        const mid = base.clone().lerp(tip, 0.5);
+        mid.y += (Math.random() - 0.5) * 0.1;
+        piliG.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(base, mid, tip), 8, 0.013, 5, false), piliMat));
+      }
+      registerPart('bacteria', 'b-pili', piliG);
+
+      // 7.9 Curved Animated Helical Flagellum + Basal Motor Complex
+      const flagRoot = new THREE.Group();
+      flagRoot.position.set(2.45, 0, 0);
+      root.add(flagRoot);
+
+      const motorMat = applyHologramShader(new THREE.MeshStandardMaterial({ color: '#C9A84C', emissive: '#854D0E', emissiveIntensity: 0.45, roughness: 0.25, metalness: 0.35 }), 'b-flagellum');
+      const flagMat = applyHologramShader(new THREE.MeshPhysicalMaterial({ color: '#E5B96F', emissive: '#B45309', emissiveIntensity: 0.35, roughness: 0.22, clearcoat: 0.8 }), 'b-flagellum');
+
+      // Basal body rings anchored in envelope
+      [-0.08, 0.06, 0.2].forEach((rx) => {
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.04, 10, 20), motorMat);
+        ring.rotation.y = Math.PI / 2;
+        ring.position.x = rx;
+        flagRoot.add(ring);
+      });
+
+      // Rotating helical filament
+      const helixGroup = new THREE.Group();
+      helixGroup.position.x = 0.22;
+      flagRoot.add(helixGroup);
+
+      const helixPts = [];
+      for (let i = 0; i <= 56; i++) {
+        const t = i / 56;
+        const x = t * 2.85;
+        const amp = 0.12 + t * 0.28;
+        const y = Math.sin(t * Math.PI * 5.2) * amp;
+        const z = Math.cos(t * Math.PI * 5.2) * amp;
+        helixPts.push(new THREE.Vector3(x, y, z));
+      }
+      helixGroup.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(helixPts), 96, 0.042, 8, false), flagMat));
+      specimens.bacteria.flagellumGroup = helixGroup;
+      registerPart('bacteria', 'b-flagellum', flagRoot);
+    })();
+
+    // =========================================================================
+    // 8. UNIFIED STATE ENGINE (SPECIMEN, SELECTION, GROUP, ISOLATE, LAYERS, SHELL)
+    // =========================================================================
+    let activeSpecimenKey = 'animal';
+    let selectedPartId = null;
+    let activeCategory = 'all';
+    let isolateMode = false;
+    let labelsVisible = false;
+    let shellModeIdx = 0; // 0: Cutaway, 1: Full, 2: Hidden
+    const SHELL_MODES = ['Cutaway', 'Full', 'Hidden'];
+    let activeLayerMask = 31;
+    let camAnim = null;
+
+    // UI Elements
+    const specimenEyebrow = document.getElementById('specimen-eyebrow');
+    const specimenTitle = document.getElementById('specimen-title');
+    const categoryFiltersEl = document.getElementById('category-filters');
+    const layerCheckboxesEl = document.getElementById('layer-checkboxes');
+    const partPillsEl = document.getElementById('part-pills');
+    const inspSwatch = document.getElementById('insp-swatch');
+    const inspName = document.getElementById('insp-name');
+    const inspDomainBadge = document.getElementById('insp-domain-badge');
+    const inspRole = document.getElementById('insp-role');
+    const inspDesc = document.getElementById('insp-desc');
+    const inspFacts = document.getElementById('insp-facts');
+    const btnClearSel = document.getElementById('btn-clear-selection');
+    const stateBadge = document.getElementById('state-badge');
+    const btnShell = document.getElementById('btn-shell');
+    const shellModeText = document.getElementById('shell-mode-text');
+    const btnIsolate = document.getElementById('btn-isolate');
+    const btnLabels = document.getElementById('btn-labels');
+    const btnAutoRotate = document.getElementById('btn-autorotate');
+
+    if (prefersReducedMotion) btnAutoRotate.setAttribute('aria-pressed', 'false');
+
+    let partPillEls = {};
+    let calloutEls = {};
+    let leaderLines = {};
+
+    function rebuildHUDForSpecimen(specKey) {
+      const cfg = SPECIMEN_CONFIG[specKey];
+      specimenEyebrow.textContent = cfg.eyebrow;
+      specimenTitle.textContent = cfg.title;
+
+      // 1. Category Filter Pills
+      categoryFiltersEl.innerHTML = '';
+      cfg.categories.forEach((cat) => {
+        const btn = document.createElement('button');
+        btn.className = 'filter-pill px-3 py-1.5 rounded-lg text-xs font-medium';
+        btn.dataset.category = cat.id;
+        btn.setAttribute('aria-pressed', String(cat.id === 'all'));
+        btn.textContent = cat.label;
+        btn.addEventListener('click', () => {
+          selectedPartId = null;
+          activeCategory = cat.id;
+          applyVisualStates();
+        });
+        categoryFiltersEl.appendChild(btn);
+      });
+
+      // 2. Dynamic Bitmask Layer Checkboxes
+      layerCheckboxesEl.innerHTML = `<span class="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400 mr-1">Layers</span>`;
+      activeLayerMask = 0;
+      cfg.layers.forEach((lay) => {
+        activeLayerMask |= lay.bit;
+        const label = document.createElement('label');
+        label.className = 'inline-flex items-center gap-1.5 text-xs text-slate-200 cursor-pointer select-none';
+        label.innerHTML = `<input type="checkbox" class="layer-check" data-bit="${lay.bit}" checked /><span>${lay.label}</span>`;
+        const cb = label.querySelector('input');
+        cb.addEventListener('change', () => {
+          if (cb.checked) activeLayerMask |= lay.bit;
+          else activeLayerMask &= ~lay.bit;
+          applyVisualStates();
+        });
+        layerCheckboxesEl.appendChild(label);
+      });
+
+      // 3. Part Pills & 3D Callouts + SVG Leader Lines
+      partPillsEl.innerHTML = '';
+      labelsLayer.innerHTML = '';
+      leaderSvg.innerHTML = '';
+      partPillEls = {};
+      calloutEls = {};
+      leaderLines = {};
+
+      Object.values(cfg.parts).forEach((part) => {
+        const pill = document.createElement('button');
+        pill.className = 'part-pill shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium';
+        pill.dataset.partId = part.partId;
+        pill.setAttribute('aria-pressed', 'false');
+        pill.innerHTML = `<span class="w-2 h-2 rounded-full" style="background:${part.swatch}"></span>${part.name}`;
+        pill.addEventListener('click', () => selectPart(part.partId, true));
+        partPillsEl.appendChild(pill);
+        partPillEls[part.partId] = pill;
+
+        const pin = document.createElement('button');
+        pin.className = 'callout-pin px-2.5 py-1 rounded-lg bg-[#0A0F1A]/82 backdrop-blur-md border border-cyan-400/35 text-[11px] font-medium text-slate-100 shadow-lg flex items-center gap-1.5 whitespace-nowrap';
+        pin.setAttribute('aria-pressed', 'false');
+        pin.innerHTML = `<span class="w-1.5 h-1.5 rounded-full" style="background:${part.swatch}"></span>${part.name}`;
+        pin.addEventListener('click', (e) => {
+          e.stopPropagation();
+          selectPart(part.partId, true);
+        });
+        labelsLayer.appendChild(pin);
+        calloutEls[part.partId] = pin;
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('stroke', 'rgba(56, 189, 248, 0.55)');
+        line.setAttribute('stroke-width', '1.25');
+        line.setAttribute('stroke-dasharray', '3 2');
+        const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        dot.setAttribute('r', '3');
+        dot.setAttribute('fill', part.swatch);
+        dot.setAttribute('stroke', '#0A0F1A');
+        dot.setAttribute('stroke-width', '1.2');
+        g.appendChild(line);
+        g.appendChild(dot);
+        leaderSvg.appendChild(g);
+        leaderLines[part.partId] = { g, line, dot };
+      });
+    }
+
+    function applyShellMode() {
+      const mode = SHELL_MODES[shellModeIdx];
+      shellModeText.textContent = mode;
+      btnShell.setAttribute('aria-pressed', String(mode !== 'Hidden'));
+
+      const refs = specimens[activeSpecimenKey].shellRefs;
+      if (!refs) return;
+      (refs.cutaway || []).forEach((m) => (m.visible = mode === 'Cutaway'));
+      (refs.full || []).forEach((m) => (m.visible = mode === 'Full'));
+      (refs.extras || []).forEach((m) => (m.visible = mode !== 'Hidden'));
+    }
+
+    function applyVisualStates() {
+      const cfg = SPECIMEN_CONFIG[activeSpecimenKey];
+      const spec = specimens[activeSpecimenKey];
+
+      Object.values(cfg.parts).forEach((part) => {
+        const id = part.partId;
+        const group = spec.partGroups[id];
+        const inLayer = (part.layerMask & activeLayerMask) !== 0;
+
+        let focusMode = 0.0;
+        let dimFactor = 1.0;
+        let isMatch = true;
+
+        if (selectedPartId) {
+          if (id === selectedPartId) {
+            focusMode = 1.0;
+            isMatch = true;
+          } else {
+            focusMode = 2.0;
+            dimFactor = 0.60;
+            isMatch = false;
+          }
+        } else if (activeCategory !== 'all') {
+          if (part.category === activeCategory) {
+            focusMode = 3.0;
+            isMatch = true;
+          } else {
+            focusMode = 4.0;
+            dimFactor = 0.40;
+            isMatch = false;
+          }
+        }
+
+        partUniforms[id].uFocusMode.value = focusMode;
+        partUniforms[id].uDimFactor.value = dimFactor;
+        group.visible = inLayer && (!isolateMode || isMatch);
+
+        const isSel = id === selectedPartId;
+        if (partPillEls[id]) partPillEls[id].setAttribute('aria-pressed', String(isSel));
+        if (calloutEls[id]) calloutEls[id].setAttribute('aria-pressed', String(isSel));
+      });
+
+      document.querySelectorAll('.filter-pill').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(!selectedPartId && btn.dataset.category === activeCategory));
+      });
+
+      // Update Floating Inspector Card
+      if (selectedPartId && cfg.parts[selectedPartId]) {
+        const p = cfg.parts[selectedPartId];
+        inspSwatch.style.backgroundColor = p.swatch;
+        inspName.textContent = p.name;
+        inspDomainBadge.textContent = p.category;
+        inspRole.textContent = p.role;
+        inspDesc.textContent = p.description;
+        inspFacts.innerHTML = p.facts.map((f) => `<li>${f}</li>`).join('');
+        inspFacts.classList.remove('hidden');
+        btnClearSel.classList.remove('hidden');
+        stateBadge.textContent = `Focus · ${p.name}`;
+      } else if (activeCategory !== 'all') {
+        const matches = Object.values(cfg.parts).filter((p) => p.category === activeCategory);
+        inspSwatch.style.backgroundColor = '#38BDF8';
+        inspName.textContent = `${activeCategory.charAt(0).toUpperCase() + activeCategory.slice(1)} Group`;
+        inspDomainBadge.textContent = 'Group Highlight';
+        inspRole.textContent = `${matches.length} Matching Structure${matches.length > 1 ? 's' : ''}`;
+        inspDesc.textContent = `Boosting matching ${activeCategory} structures while dimming non-matching holographic context to 40%.`;
+        inspFacts.classList.add('hidden');
+        btnClearSel.classList.remove('hidden');
+        stateBadge.textContent = `Group · ${activeCategory}`;
+      } else {
+        inspSwatch.style.backgroundColor = '#38BDF8';
+        inspName.textContent = cfg.title;
+        inspDomainBadge.textContent = cfg.domainBadge;
+        inspRole.textContent = `${Object.keys(cfg.parts).length} Interactive Structures`;
+        inspDesc.textContent = cfg.overviewDesc;
+        inspFacts.classList.add('hidden');
+        btnClearSel.classList.add('hidden');
+        stateBadge.textContent = 'Overview';
+      }
+      if (typeof updateVrPanel === 'function') updateVrPanel();
+    }
+
+    function selectPart(partId, focusCamera = true) {
+      if (selectedPartId === partId) {
+        selectedPartId = null;
+        applyVisualStates();
+        return;
+      }
+      selectedPartId = partId;
+      activeCategory = 'all';
+
+      const p = SPECIMEN_CONFIG[activeSpecimenKey].parts[partId];
+      if ((activeLayerMask & p.layerMask) === 0) {
+        activeLayerMask |= p.layerMask;
+        const cb = layerCheckboxesEl.querySelector(`input[data-bit="${p.layerMask}"]`);
+        if (cb) cb.checked = true;
+      }
+
+      controls.autoRotate = false;
+      btnAutoRotate.setAttribute('aria-pressed', 'false');
+
+      applyVisualStates();
+      if (focusCamera) animateCameraTo(p.camPos, p.camTarget, 650);
+    }
+
+    function switchSpecimen(newKey) {
+      activeSpecimenKey = newKey;
+      selectedPartId = null;
+      activeCategory = 'all';
+      isolateMode = false;
+      shellModeIdx = 0;
+      btnIsolate.setAttribute('aria-pressed', 'false');
+
+      document.querySelectorAll('.specimen-btn').forEach((btn) => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.specimen === newKey));
+      });
+
+      Object.entries(specimens).forEach(([k, s]) => {
+        s.root.visible = k === newKey;
+      });
+
+      setStillSrc(newKey);
+      rebuildHUDForSpecimen(newKey);
+      applyShellMode();
+      applyVisualStates();
+
+      const cfg = SPECIMEN_CONFIG[newKey];
+      animateCameraTo(defaultCamFor(newKey), cfg.defaultCamTarget, 680);
+    }
+
+    // =========================================================================
+    // 9. CAMERA TWEENING, RAYCASTER PICKING & UI EVENTS
+    // =========================================================================
+    // Default view, pulled back on narrow (portrait) viewports so the whole specimen stays in frame
+    const FIT_WIDTH = { animal: 6.9, plant: 6.9, bacteria: 10.8 };
+    function defaultCamFor(key) {
+      const cfg = SPECIMEN_CONFIG[key];
+      const off = cfg.defaultCamPos.clone().sub(cfg.defaultCamTarget);
+      const need = FIT_WIDTH[key] / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect);
+      if (off.length() < need) off.setLength(need);
+      return off.add(cfg.defaultCamTarget);
+    }
+
+    function animateCameraTo(targetPos, targetLookAt, duration = 650) {
+      if (prefersReducedMotion) {
+        camera.position.copy(targetPos);
+        controls.target.copy(targetLookAt);
+        camAnim = null;
+        return;
+      }
+      camAnim = {
+        startPos: camera.position.clone(),
+        endPos: targetPos.clone(),
+        startTarget: controls.target.clone(),
+        endTarget: targetLookAt.clone(),
+        startTime: performance.now(),
+        duration
+      };
+    }
+
+    function nudgeOrbit(dAz, dPol, zoom = 1) {
+      const offset = camera.position.clone().sub(controls.target);
+      const sph = new THREE.Spherical().setFromVector3(offset);
+      sph.theta += dAz;
+      sph.phi = THREE.MathUtils.clamp(sph.phi + dPol, 0.25, Math.PI - 0.25);
+      sph.radius = THREE.MathUtils.clamp(sph.radius * zoom, controls.minDistance, controls.maxDistance);
+      animateCameraTo(new THREE.Vector3().setFromSpherical(sph).add(controls.target), controls.target, 300);
+    }
+
+    controls.addEventListener('start', () => { camAnim = null; });
+
+    // 3D Raycaster Picking
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let downPos = { x: 0, y: 0 };
+
+    renderer.domElement.addEventListener('pointerdown', (e) => { downPos = { x: e.clientX, y: e.clientY }; });
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 6) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(specimens[activeSpecimenKey].clickable, false);
+      const visibleHits = hits.filter((h) => {
+        let o = h.object;
+        while (o) {
+          if (!o.visible) return false;
+          o = o.parent;
+        }
+        return true;
+      });
+
+      if (visibleHits.length > 0) {
+        const outerIds = ['a-membrane', 'p-wall', 'p-membrane', 'b-capsule', 'b-wall', 'b-membrane'];
+        const interior = visibleHits.find((h) => !outerIds.includes(h.object.userData.partId));
+        const chosen = interior || visibleHits[0];
+        if (chosen.object.userData.partId) selectPart(chosen.object.userData.partId, true);
+      }
+    });
+
+    // Specimen Switcher Clicks
+    document.querySelectorAll('.specimen-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (btn.dataset.specimen !== activeSpecimenKey) switchSpecimen(btn.dataset.specimen);
+      });
+    });
+
+    // HUD Toggles
+    btnShell.addEventListener('click', () => {
+      shellModeIdx = (shellModeIdx + 1) % SHELL_MODES.length;
+      applyShellMode();
+    });
+
+    btnIsolate.addEventListener('click', () => {
+      isolateMode = !isolateMode;
+      btnIsolate.setAttribute('aria-pressed', String(isolateMode));
+      applyVisualStates();
+    });
+
+    btnLabels.addEventListener('click', () => {
+      labelsVisible = !labelsVisible;
+      btnLabels.setAttribute('aria-pressed', String(labelsVisible));
+      labelsLayer.classList.toggle('hidden', !labelsVisible);
+      leaderSvg.classList.toggle('hidden', !labelsVisible);
+    });
+
+    btnAutoRotate.addEventListener('click', () => {
+      controls.autoRotate = !controls.autoRotate;
+      btnAutoRotate.setAttribute('aria-pressed', String(controls.autoRotate));
+    });
+
+    btnClearSel.addEventListener('click', () => {
+      selectedPartId = null;
+      activeCategory = 'all';
+      isolateMode = false;
+      btnIsolate.setAttribute('aria-pressed', 'false');
+      applyVisualStates();
+    });
+
+    // Camera Buttons
+    document.getElementById('ctrl-rot-left').addEventListener('click', () => nudgeOrbit(-0.48, 0, 1));
+    document.getElementById('ctrl-rot-right').addEventListener('click', () => nudgeOrbit(0.48, 0, 1));
+    document.getElementById('ctrl-tilt-up').addEventListener('click', () => nudgeOrbit(0, -0.32, 1));
+    document.getElementById('ctrl-tilt-down').addEventListener('click', () => nudgeOrbit(0, 0.32, 1));
+    document.getElementById('ctrl-zoom-in').addEventListener('click', () => nudgeOrbit(0, 0, 0.8));
+    document.getElementById('ctrl-zoom-out').addEventListener('click', () => nudgeOrbit(0, 0, 1.25));
+    document.getElementById('ctrl-reset').addEventListener('click', () => {
+      selectedPartId = null;
+      activeCategory = 'all';
+      isolateMode = false;
+      btnIsolate.setAttribute('aria-pressed', 'false');
+      applyVisualStates();
+      const cfg = SPECIMEN_CONFIG[activeSpecimenKey];
+      animateCameraTo(defaultCamFor(activeSpecimenKey), cfg.defaultCamTarget, 650);
+    });
+
+    // =========================================================================
+    // 10. RESIZE HANDLER & MAIN RENDER LOOP
+    // =========================================================================
+    function handleResize() {
+      const w = container.clientWidth, h = container.clientHeight;
+      if (!w || !h) return;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      controls.maxDistance = camera.aspect < 1.2 ? 22 : 15.0;
+      renderer.setSize(w, h);
+    }
+    window.addEventListener('resize', handleResize);
+
+    const projVec = new THREE.Vector3();
+    const clock = new THREE.Clock();
+
+    let inView = true;
+    if (typeof IntersectionObserver !== 'undefined') {
+      new IntersectionObserver((entries) => { inView = entries[entries.length - 1].isIntersecting; }).observe(document.getElementById('viewport-wrapper'));
+    }
+    let firstFrame = true;
+
+    function animate() {
+      if (contextLost) return;
+      const inXR = renderer.xr.isPresenting;
+      if (!inXR && (document.hidden || !inView)) return; // pause when hidden or off-screen
+      const t = clock.getElapsedTime();
+
+      if (!inXR && camAnim) {
+        const p = Math.min((performance.now() - camAnim.startTime) / camAnim.duration, 1);
+        const ease = 1 - Math.pow(1 - p, 3);
+        camera.position.lerpVectors(camAnim.startPos, camAnim.endPos, ease);
+        controls.target.lerpVectors(camAnim.startTarget, camAnim.endTarget, ease);
+        if (p >= 1) camAnim = null;
+      }
+
+      if (!inXR) controls.update();
+
+      const activeSpec = specimens[activeSpecimenKey];
+      if (!prefersReducedMotion) {
+        activeSpec.root.position.y = Math.sin(t * 0.72) * 0.036;
+        activeSpec.floating.forEach((item) => {
+          item.obj.position.y = item.baseY + Math.sin(t * 1.15 + item.phase) * item.amp;
+        });
+        if (activeSpecimenKey === 'plant' && activeSpec.vacuoleGroup) {
+          const turgor = 1 + Math.sin(t * 1.35) * 0.015;
+          activeSpec.vacuoleGroup.scale.set(turgor, turgor, turgor);
+        }
+        if (activeSpecimenKey === 'bacteria' && activeSpec.flagellumGroup) {
+          activeSpec.flagellumGroup.rotation.x = t * 4.2; // Rotary proton-motor propulsion
+        }
+      }
+
+      // Project 3D Callout Pins & SVG Leader Lines
+      if (labelsVisible && !inXR) {
+        const w = container.clientWidth, h = container.clientHeight;
+        const cfg = SPECIMEN_CONFIG[activeSpecimenKey];
+        Object.values(cfg.parts).forEach((part) => {
+          const pin = calloutEls[part.partId];
+          const leader = leaderLines[part.partId];
+          const visible = activeSpec.partGroups[part.partId].visible;
+
+          if (!visible) {
+            pin.style.opacity = '0'; pin.style.pointerEvents = 'none'; leader.g.style.display = 'none';
+            return;
+          }
+
+          projVec.copy(part.anchor).applyMatrix4(activeSpec.root.matrixWorld).project(camera);
+          if (projVec.z > 1) {
+            pin.style.opacity = '0'; pin.style.pointerEvents = 'none'; leader.g.style.display = 'none';
+          } else {
+            const ax = (projVec.x * 0.5 + 0.5) * w;
+            const ay = (-projVec.y * 0.5 + 0.5) * h;
+            const lx = THREE.MathUtils.clamp(ax + part.labelOffset.x, 58, w - 58);
+            const ly = THREE.MathUtils.clamp(ay + part.labelOffset.y, 44, h - 44);
+
+            pin.style.left = `${lx}px`;
+            pin.style.top = `${ly}px`;
+            pin.style.opacity = '1';
+            pin.style.pointerEvents = 'auto';
+
+            leader.g.style.display = '';
+            leader.dot.setAttribute('cx', ax.toFixed(1));
+            leader.dot.setAttribute('cy', ay.toFixed(1));
+            leader.line.setAttribute('x1', ax.toFixed(1));
+            leader.line.setAttribute('y1', ay.toFixed(1));
+            leader.line.setAttribute('x2', lx.toFixed(1));
+            leader.line.setAttribute('y2', ly.toFixed(1));
+          }
+        });
+      }
+
+      renderer.render(scene, camera);
+      if (firstFrame) {
+        firstFrame = false;
+        hideStill(); // the live 3D scene has drawn; fade the still image out
+        if (loadingEl) { loadingEl.style.opacity = '0'; setTimeout(() => loadingEl.remove(), 500); }
+        document.documentElement.dataset.atlasReady = '1';
+      }
+    }
+
+    // =========================================================================
+    // 11. WEBXR (META QUEST 3S) - mirrors the pattern in Optics prism.html / lens.html
+    // =========================================================================
+    const vrBtn = document.getElementById('vr-btn');
+    const vrBtnText = document.getElementById('vr-btn-text');
+    // Measured specimen sizes: animal ~6.3, plant ~6.2 x 6.8, bacillus ~8.3 units, so ~1.0-1.1 m across at these scales
+    const XR_SCALE = { animal: 0.16, plant: 0.16, bacteria: 0.13 };
+    const XR_RIG_POS = new THREE.Vector3(0, 1.3, -1.25); // chest/eye height, comfortably in front of the viewer
+    const xrCenters = {};
+    function placeXRRig() {
+      const key = activeSpecimenKey;
+      if (!xrCenters[key]) {
+        // Measured once, while the rig is still at identity, so the specimen centre can sit exactly at the placement point
+        const root = specimens[key].root;
+        const wasVisible = root.visible;
+        root.visible = true;
+        xrCenters[key] = new THREE.Box3().setFromObject(root).getCenter(new THREE.Vector3());
+        root.visible = wasVisible;
+      }
+      const sc = XR_SCALE[key];
+      xrRig.scale.setScalar(sc);
+      xrRig.position.copy(XR_RIG_POS).addScaledVector(xrCenters[key], -sc);
+    }
+    let xrSession = null;
+    let xrSaved = null;
+
+    // In-VR info panel (trigger = inspect a structure, grip = next specimen)
+    const vrCanvas = document.createElement('canvas');
+    vrCanvas.width = 1024; vrCanvas.height = 256;
+    const vrCtx = vrCanvas.getContext('2d');
+    const vrTex = new THREE.CanvasTexture(vrCanvas);
+    vrTex.colorSpace = THREE.SRGBColorSpace;
+    const vrPanel = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.225), new THREE.MeshBasicMaterial({ map: vrTex, transparent: true, depthWrite: false }));
+    vrPanel.position.set(0, 0.62, -0.95);
+    vrPanel.rotation.x = -0.35;
+    vrPanel.visible = false;
+    scene.add(vrPanel);
+
+    function updateVrPanel() {
+      const cfg = SPECIMEN_CONFIG[activeSpecimenKey];
+      const p = selectedPartId ? cfg.parts[selectedPartId] : null;
+      const c = vrCtx;
+      c.clearRect(0, 0, 1024, 256);
+      c.fillStyle = 'rgba(10, 15, 26, 0.88)';
+      c.strokeStyle = 'rgba(229, 185, 111, 0.7)';
+      c.lineWidth = 4;
+      c.beginPath(); c.roundRect(4, 4, 1016, 248, 28); c.fill(); c.stroke();
+      c.fillStyle = '#E5B96F'; c.font = '600 44px system-ui, sans-serif';
+      c.fillText(p ? p.name : cfg.title, 36, 78, 950);
+      c.fillStyle = '#CBD5E1'; c.font = '400 32px system-ui, sans-serif';
+      c.fillText(p ? p.role : cfg.domainBadge, 36, 130, 950);
+      c.fillStyle = '#94A3B8'; c.font = '400 28px system-ui, sans-serif';
+      c.fillText('Trigger: inspect a structure  \u00b7  Grip: next specimen', 36, 214, 950);
+      vrTex.needsUpdate = true;
+    }
+
+    function setupAtlasXR() {
+      if (!vrBtn || !vrBtnText) return;
+      renderer.xr.enabled = true;
+      renderer.xr.setReferenceSpaceType('local-floor');
+      updateVrPanel();
+
+      const rayGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, -3.5)]);
+      const rayMat = new THREE.LineBasicMaterial({ color: 0xe8c78b, transparent: true, opacity: 0.7 });
+      const tmpMat = new THREE.Matrix4();
+      const specimenKeys = Object.keys(specimens);
+
+      function xrPick(controller) {
+        tmpMat.identity().extractRotation(controller.matrixWorld);
+        raycaster.ray.origin.setFromMatrixPosition(controller.matrixWorld);
+        raycaster.ray.direction.set(0, 0, -1).applyMatrix4(tmpMat);
+        const hits = raycaster.intersectObjects(specimens[activeSpecimenKey].clickable, false).filter((h) => {
+          let o = h.object;
+          while (o) { if (!o.visible) return false; o = o.parent; }
+          return true;
+        });
+        if (!hits.length) return;
+        const outerIds = ['a-membrane', 'p-wall', 'p-membrane', 'b-capsule', 'b-wall', 'b-membrane'];
+        const chosen = hits.find((h) => !outerIds.includes(h.object.userData.partId)) || hits[0];
+        if (chosen.object.userData.partId) selectPart(chosen.object.userData.partId, false);
+      }
+
+      for (let i = 0; i < 2; i++) {
+        const controller = renderer.xr.getController(i);
+        controller.add(new THREE.Line(rayGeo, rayMat)); // visual gold pointer ray
+        controller.addEventListener('selectstart', () => xrPick(controller));
+        controller.addEventListener('squeezestart', () => {
+          const next = specimenKeys[(specimenKeys.indexOf(activeSpecimenKey) + 1) % specimenKeys.length];
+          switchSpecimen(next);
+          camAnim = null;
+          xrRig.scale.setScalar(1.0);
+          xrRig.position.set(0, 0, 0);
+          xrRig.updateMatrixWorld(true);
+          placeXRRig();
+        });
+        scene.add(controller);
+      }
+
+      renderer.xr.addEventListener('sessionstart', () => {
+        xrSaved = {
+          pos: camera.position.clone(), quat: camera.quaternion.clone(),
+          target: controls.target.clone(), enabled: controls.enabled, autoRotate: controls.autoRotate,
+          specimen: activeSpecimenKey
+        };
+        camAnim = null;
+        xrRig.scale.setScalar(1.0);
+        xrRig.position.set(0, 0, 0);
+        xrRig.updateMatrixWorld(true);
+        placeXRRig();
+        controls.enabled = false;
+        scene.background = new THREE.Color('#070d16');
+        vrPanel.visible = true;
+        updateVrPanel();
+        document.documentElement.classList.add('xr-active'); // hides the 2D callout pins and leader lines
+        vrBtnText.textContent = 'Exit VR';
+      });
+
+      renderer.xr.addEventListener('sessionend', () => {
+        xrRig.scale.setScalar(1.0);
+        xrRig.position.set(0, 0, 0);
+        scene.background = null;
+        vrPanel.visible = false;
+        xrSession = null;
+        camAnim = null;
+        if (xrSaved) {
+          const cfg = SPECIMEN_CONFIG[activeSpecimenKey];
+          if (xrSaved.specimen === activeSpecimenKey) {
+            camera.position.copy(xrSaved.pos);
+            camera.quaternion.copy(xrSaved.quat);
+            controls.target.copy(xrSaved.target);
+          } else {
+            camera.position.copy(defaultCamFor(activeSpecimenKey));
+            controls.target.copy(cfg.defaultCamTarget);
+          }
+          controls.enabled = xrSaved.enabled;
+          controls.autoRotate = xrSaved.autoRotate;
+          controls.update();
+          xrSaved = null;
+        }
+        document.documentElement.classList.remove('xr-active'); // restores the 2D labels
+        vrBtnText.textContent = 'Enter VR (Quest 3S)';
+        handleResize();
+      });
+
+      if ('xr' in navigator && navigator.xr) {
+        navigator.xr.isSessionSupported('immersive-vr').then((supported) => {
+          if (!supported) return;
+          vrBtnText.textContent = 'Enter VR (Quest 3S)';
+          vrBtn.classList.add('vr-supported');
+          vrBtn.addEventListener('click', async () => {
+            if (!xrSession) {
+              try {
+                const session = await navigator.xr.requestSession('immersive-vr', {
+                  optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking']
+                });
+                xrSession = session;
+                await renderer.xr.setSession(session);
+              } catch (err) {
+                xrSession = null;
+                vrBtnText.textContent = 'VR Session Unavailable';
+              }
+            } else {
+              try { await xrSession.end(); } catch (err) { /* session already ended */ }
+            }
+          });
+        }).catch(() => {});
+      }
+    }
+
+    window.addEventListener('load', () => {
+      handleResize();
+      camera.position.copy(defaultCamFor('animal'));
+      switchSpecimen('animal');
+      setupAtlasXR();
+      renderer.setAnimationLoop(animate);
+    });
+    } catch (err) {
+      console.warn('Life Atlas 3D cellular atlas: 3D unavailable, using still image.', err);
+      fallbackMode('error');
+    }
+  </script>
+</body>
+</html>
