@@ -2,16 +2,16 @@
    Network first, so a new version shows up right away; if the network is slow (3 seconds) or gone, the copy kept on this
    device is used instead. Only same-origin GET requests are stored. Nothing from another host is ever cached or fetched.
    Change CACHE when the file list changes. */
-var CACHE = "hive-math-v7";
+var CACHE = "hive-math-v8";
 var CORE = ["/nav-hub.css?v=20261205nav", "/hub-cards.css", "/assets/cards/math-times.webp", "/assets/cards/math-ratios.webp", "/assets/cards/math-balance.webp", "/assets/cards/math-graphs.webp", "/assets/badges/practice-256.webp", "/assets/badges/practice-512.webp", "/assets/badges/ratios-256.webp", "/assets/badges/ratios-512.webp", "/assets/badges/equations-256.webp", "/assets/badges/equations-512.webp", "/assets/badges/graphs-256.webp", "/assets/badges/graphs-512.webp",
   "/learning/depth.css", "/learning/depth.js", "/learning/path.js", "/learning/matter.json", "/learning/academy.json", "/learning/stories.json",
   "/math/", "/math/math.css", "/math/landing.js", "/math/offline.js",
-  "/math/labs/lab.css", "/math/labs/lab.js",
-  "/math/ratios/", "/math/ratios/app.css", "/math/ratios/engine.js", "/math/ratios/app.js",
+  "/math/labs/lab.css", "/math/labs/lab.js", "/math/labs/frame3d.js", "/math/labs/lab3d.css", "/math/labs/lab3d.js",
+  "/math/ratios/", "/math/ratios/app.css", "/math/ratios/engine.js", "/math/ratios/app.js", "/math/ratios/recipe3d.html", "/math/ratios/recipe3d.js", "/math/ratios/ratio3d-model.js",
   "/math/balance/", "/math/balance/app.css", "/math/balance/engine.js", "/math/balance/app.js",
   "/math/balance/scale3d.html", "/math/balance/scale3d.css", "/math/balance/scale3d.js", "/math/balance/scale-physics.js",
   "/science/matter/optics/vendor/three-0.160.0/three.module.min.js", "/science/matter/optics/vendor/three-0.160.0/addons/controls/OrbitControls.js", "/science/matter/optics/photonics-darkroom.js",
-  "/math/graphs/", "/math/graphs/app.css", "/math/graphs/engine.js", "/math/graphs/app.js",
+  "/math/graphs/", "/math/graphs/app.css", "/math/graphs/engine.js", "/math/graphs/app.js", "/math/graphs/story3d.html", "/math/graphs/story3d.js", "/math/graphs/graph3d-model.js",
   "/math/times-tables/", "/math/times-tables/app.css", "/math/times-tables/engine.js", "/math/times-tables/app.js",
   "/styles.css", "/feedback.js", "/assets/fonts/montserrat-var.woff2",
   "/chl-assets/codex-hive-mark-1x.webp", "/chl-assets/codex-hive-mark-2x.webp", "/chl-assets/codex-hive-mark-1x.png",

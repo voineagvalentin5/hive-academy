@@ -81,6 +81,18 @@
     return el('div', { class: 'tablewrap', role: 'region', 'aria-label': 'Ratio table' }, [tbl]);
   }
 
+  /* ---- the 3D kitchen (recipe3d.html in an auto-sizing frame); the flat batch tiles stay as the fallback ---- */
+  function kitchen(r, flatTiles) {
+    return window.HiveLab3D.frame({
+      page: 'recipe3d.html',
+      title: r.kind === 'recipe' ? 'A 3D kitchen counter. Each batch is a tray, and two measuring columns show both amounts growing together.' : 'Two 3D paint buckets: the target green and your mix.',
+      fallback: flatTiles ? function () {
+        var box = el('div', { class: 'tiles', 'aria-hidden': 'true' });
+        return { node: box, show: function (p) { clear(box); for (var i = 0; i < p.count; i++) box.appendChild(tile(p.unit, p.split)); } };
+      } : null
+    });
+  }
+
   /* ---- step 1: Guess ---- */
   function renderGuess(r, api) {
     head(api, 'Guess first', function () {
@@ -106,14 +118,19 @@
     api.coach.appendChild(el('p', { class: 'small', text: 'A guess is not a test, and nothing is scored.' }));
 
     clear(api.stage);
+    api.stage.classList.remove('has3d');
     if (r.kind === 'recipe') {
       api.stage.appendChild(el('p', { class: 'goal' }, ['The recipe']));
       api.stage.appendChild(legend(r));
-      api.stage.appendChild(el('div', { class: 'tiles', 'aria-hidden': 'true' }, [tile(r.batch, false)]));
+      var k0 = kitchen(r, true);
+      api.stage.appendChild(k0.node);
+      k0.show({ round: r.id, mode: 'recipe', unit: { a: r.batch.a, b: r.batch.b }, count: 1, split: false });
       api.stage.appendChild(el('p', { class: 'totals' }, ['One batch: ', strong(r.batch.a + ' ' + r.names.a), ' and ', strong(r.batch.b + ' ' + r.names.b), '.']));
     } else {
       api.stage.appendChild(el('p', { class: 'goal' }, ['The target green']));
       var c = E.mixColor(r.base.blue, r.base.yellow);
+      var k1 = kitchen(r, false);
+      if (k1.is3D) { api.stage.appendChild(k1.node); api.stage.classList.add('has3d'); k1.show({ round: r.id, mode: 'paint', blue: r.base.blue, yellow: r.base.yellow, targetOnly: true }); }
       api.stage.appendChild(el('figure', { class: 'swatch' }, [
         el('div', { class: 'swatch__chip', style: 'background:' + c.hex, 'aria-hidden': 'true' }),
         el('figcaption', null, [strong('Target'), r.base.blue + ' blue : ' + r.base.yellow + ' yellow (' + E.leaning(r.base.blue, r.base.yellow) + ')'])
@@ -144,7 +161,11 @@
     api.coach.appendChild(tools);
 
     clear(api.stage);
+    api.stage.classList.remove('has3d');
     var visual = el('div', { class: 'visual' });
+    var visualTop = el('div'), visualBottom = el('div');
+    var k3 = kitchen(r, true);
+    visual.appendChild(visualTop); visual.appendChild(k3.node); visual.appendChild(visualBottom);
     var add = action('Add a batch', 'btn-lab--gold', function () { st.count += 1; paint(true); });
     var less = action('Take one away', '', function () { if (st.count > 1) { st.count -= 1; paint(true); } });
     var cut = r.needsSplit ? action('Cut the batch in half', '', function () {
@@ -161,17 +182,15 @@
     api.stage.appendChild(whyRow);
 
     function paint(say) {
-      clear(visual);
+      clear(visualTop); clear(visualBottom);
       var t = E.totals(r, st.unit, st.count);
-      visual.appendChild(el('p', { class: 'goal' }, ['Goal: ', strong(r.given + ' ' + r.names[gk]), '. You want to know the ' + r.names[ak] + '.']));
-      visual.appendChild(legend(r));
-      var tiles = el('div', { class: 'tiles', 'aria-hidden': 'true' });
-      for (var i = 0; i < st.count; i++) tiles.appendChild(tile(st.unit, st.split));
-      visual.appendChild(tiles);
-      visual.appendChild(el('p', { class: 'totals' }, [totalsText(r, st) + '.']));
-      visual.appendChild(numberLine(r, st));
+      visualTop.appendChild(el('p', { class: 'goal' }, ['Goal: ', strong(r.given + ' ' + r.names[gk]), '. You want to know the ' + r.names[ak] + '.']));
+      visualTop.appendChild(legend(r));
+      k3.show({ round: r.id, mode: 'recipe', unit: { a: st.unit.a, b: st.unit.b }, count: st.count, split: st.split });
+      visualBottom.appendChild(el('p', { class: 'totals' }, [totalsText(r, st) + '.']));
+      visualBottom.appendChild(numberLine(r, st));
       var tw = ratioTable(r, st);
-      visual.appendChild(tw);
+      visualBottom.appendChild(tw);
       if (tw.scrollWidth > tw.clientWidth) tw.setAttribute('tabindex', '0');
       off(less, st.count <= 1);
       if (cut) off(cut, !(E.canSplit(st.unit)));
@@ -216,6 +235,7 @@
     api.coach.appendChild(tools);
 
     clear(api.stage);
+    api.stage.classList.remove('has3d');
     var swatches = el('div', { class: 'swatches' });
     var verdict = el('p', { class: 'verdict', role: 'status' });
     blue = L.stepper({ name: 'Blue scoops', value: st.blue, min: 0, max: r.max, lessLabel: 'Fewer blue scoops', moreLabel: 'More blue scoops', onChange: function (v) { st.blue = v; paint(); } });
@@ -225,6 +245,8 @@
       el('div', { class: 'field' }, [el('span', { class: 'field__name', text: 'Yellow scoops' }), yellow.node])
     ]);
     api.stage.appendChild(el('p', { class: 'goal' }, [r.goal === 'total' ? 'Make exactly ' : 'Make a bigger bucket of the same green. ', r.goal === 'total' ? strong(r.total + ' scoops') : '', r.goal === 'total' ? ' in all, in the same shade.' : '']));
+    var k4 = kitchen(r, false);
+    if (k4.is3D) { api.stage.appendChild(k4.node); api.stage.classList.add('has3d'); }
     api.stage.appendChild(swatches);
     api.stage.appendChild(verdict);
     api.stage.appendChild(mixers);
@@ -247,6 +269,7 @@
         el('div', { class: 'swatch__chip', style: n === 0 ? '' : 'background:' + c.hex, 'aria-hidden': 'true' }),
         el('figcaption', null, [strong('Your mix'), st.blue + ' blue : ' + st.yellow + ' yellow (' + E.leaning(st.blue, st.yellow) + ', ' + n + ' scoops in all)'])
       ]));
+      k4.show({ round: r.id, mode: 'paint', blue: st.blue, yellow: st.yellow });
       var v = E.verdict(r.base, mix);
       var small = E.simplest(st.blue, st.yellow);
       var tag, msg;

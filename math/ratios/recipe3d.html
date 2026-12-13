@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="googlebot" content="noindex, nofollow">
+<title>Stretch the recipe · 3D kitchen · Hive Academy</title>
+<meta name="description" content="The Hive Academy ratios lab in 3D: batches of a recipe land on the counter and two measuring columns climb together. Works full-screen and on Quest 3S WebXR.">
+<meta name="theme-color" content="#111216">
+<script>if(/[?&]embed=1(&|$)/.test(location.search))document.documentElement.classList.add('embed');</script>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png">
+<link rel="preload" href="/assets/fonts/montserrat-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/math/labs/lab3d.css">
+<script type="importmap">{"imports":{"three":"/science/matter/optics/vendor/three-0.160.0/three.module.min.js","three/addons/":"/science/matter/optics/vendor/three-0.160.0/addons/"}}</script>
+<script src="/math/ratios/engine.js"></script>
+<script src="/math/ratios/ratio3d-model.js"></script>
+<script type="module" src="/math/ratios/recipe3d.js"></script>
+</head>
+<body class="s3">
+<!-- chl-bc -->
+<nav class="bc" aria-label="Breadcrumb">
+  <div class="bc__in">
+    <ol class="bc__list" id="bc">
+      <li class="bc__item bc__item--home"><a href="https://codex-hive.com" aria-label="Codex Hive Labs, codex-hive.com"><picture><source type="image/webp" srcset="/chl-assets/codex-hive-mark-1x.webp 1x, /chl-assets/codex-hive-mark-2x.webp 2x, /chl-assets/codex-hive-mark-3x.webp 3x"><img src="/chl-assets/codex-hive-mark-1x.png" srcset="/chl-assets/codex-hive-mark-1x.png 1x, /chl-assets/codex-hive-mark-2x.png 2x, /chl-assets/codex-hive-mark-3x.png 3x" width="26" height="32" alt="" decoding="async"></picture><span class="bc__t">Codex Hive <span class="bc__labs">Labs</span></span></a></li>
+      <li class="bc__item bc__item--academy"><a href="/" aria-label="Hive Academy"><span class="bc__t">Hive Academy</span><span class="bc__dots" aria-hidden="true">…</span></a></li>
+      <li class="bc__item bc__item--module"><a href="/math/">Math</a></li>
+      <li class="bc__item bc__item--extra"><a href="./">Ratios</a></li>
+      <li class="bc__item bc__item--extra"><span class="cur" aria-current="page">3D</span></li>
+    </ol>
+    <span class="bc__badge">Preview</span>
+  </div>
+</nav>
+
+<main class="s3-shell" id="content">
+  <header class="s3-head">
+    <p class="s3-eyebrow">Math lab · 3D kitchen</p>
+    <h1>Stretch the <span class="gold">recipe.</span></h1>
+    <p class="s3-lede">Two amounts that go together, like cups of flour and servings, make a ratio.</p>
+  </header>
+  <div class="s3-grid">
+    <div class="s3-view" id="view" role="img" aria-label="A 3D kitchen counter. Each batch of the recipe is a tray, and two measuring columns show both amounts growing together.">
+      <p class="s3-nogl" id="nogl" hidden>This 3D view needs WebGL. The lesson's flat pictures work everywhere.</p>
+      <p class="s3-pill" aria-hidden="true">Drag to look around</p>
+    </div>
+    <aside class="s3-side" aria-label="Controls">
+      <p class="s3-k">Round <span id="rnum">1</span> of <span id="rtot">6</span> · <span id="rtitle"></span></p>
+      <p class="s3-big" id="big" aria-live="polite"></p>
+      <dl class="s3-totals">
+        <div><dt id="k1"></dt><dd id="v1"></dd></div>
+        <div><dt id="k2"></dt><dd id="v2"></dd></div>
+      </dl>
+      <p class="s3-state" id="state" aria-live="polite"></p>
+      <div class="s3-btns" id="recipeBtns">
+        <button type="button" class="s3-gold" id="add">Add a batch</button>
+        <button type="button" id="less">Take one away</button>
+        <button type="button" id="cut" hidden>Cut the batch in half</button>
+      </div>
+      <div class="s3-btns" id="paintBtns" hidden>
+        <button type="button" data-paint="blue" data-d="1">More blue scoops</button>
+        <button type="button" data-paint="yellow" data-d="1">More yellow scoops</button>
+        <button type="button" data-paint="blue" data-d="-1">Fewer blue scoops</button>
+        <button type="button" data-paint="yellow" data-d="-1">Fewer yellow scoops</button>
+      </div>
+      <div class="s3-btns">
+        <button type="button" id="reset">Start over</button>
+        <button type="button" class="s3-gold" id="next">Next round →</button>
+      </div>
+      <p class="s3-help" id="help"></p>
+      <button type="button" class="s3-vr" id="vr" hidden>Enter VR · Quest 3S</button>
+      <p class="s3-back"><a href="./">← Back to the lesson</a></p>
+    </aside>
+  </div>
+</main>
+</body>
+</html>
