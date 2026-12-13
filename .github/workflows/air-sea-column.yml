@@ -1,0 +1,19 @@
+name: Air-sea column validation
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['science/atmosphere/air-sea-column*','science/atmosphere/cloud-adjustment*','science/atmosphere/AIR_SEA_COLUMN.md','.github/workflows/air-sea-column.yml']
+  push:
+    branches: [academy-air-sea-column]
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node science/atmosphere/cloud-adjustment.test.mjs
+      - run: node science/atmosphere/air-sea-column.test.mjs
