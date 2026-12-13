@@ -1,0 +1,33 @@
+name: Bundle validated NOAA humidity
+on:
+  workflow_dispatch:
+  push:
+    branches: [academy-atmospheric-humidity]
+    paths: ['.github/workflows/bundle-noaa-humidity.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  bundle:
+    if: github.ref == 'refs/heads/academy-atmospheric-humidity'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: academy-atmospheric-humidity
+      - uses: actions/download-artifact@v4
+        with:
+          name: noaa-historical-humidity-2015
+          run-id: 49052193805
+          github-token: ${{ github.token }}
+          path: science/atmosphere
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --input-type=module -e "import fs from 'node:fs';import {historicalWind} from './science/atmosphere/historical-wind.mjs';import {historicalHumidity} from './science/atmosphere/moist-thermodynamics.mjs';const a=historicalWind(JSON.parse(fs.readFileSync('science/atmosphere/historical-wind-2015.json')));const b=historicalHumidity(JSON.parse(fs.readFileSync('science/atmosphere/historical-humidity-2015.json')),a);if(b.levels.join(',')!=='850,500'||b.times.length!==9)throw Error('Unexpected humidity archive')"
+          sha256sum science/atmosphere/historical-humidity-2015.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add science/atmosphere/historical-humidity-2015.json
+          if ! git diff --cached --quiet; then git commit -m 'Bundle validated NOAA specific humidity archive'; git push origin HEAD:academy-atmospheric-humidity; fi
