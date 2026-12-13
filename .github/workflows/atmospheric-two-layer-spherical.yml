@@ -1,0 +1,18 @@
+name: Atmospheric spherical two-layer reference
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['science/atmosphere/two-layer-spherical*','science/atmosphere/spherical-mesh.mjs','science/atmosphere/TWO_LAYER_SPHERICAL.md','.github/workflows/atmospheric-two-layer-spherical.yml']
+  push:
+    branches: [academy-two-layer-spherical]
+permissions:
+  contents: read
+jobs:
+  reference:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node science/atmosphere/two-layer-spherical.test.mjs
