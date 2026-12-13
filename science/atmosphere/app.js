@@ -1061,7 +1061,7 @@ function init3D() {
   let inView=true;
   function loop(now) {
     if (!running) return;
-    if(document.hidden||!inView){running=false;last=0;return;}
+    if(document.hidden||(!inView&&firstRenderMs!==null)){running=false;last=0;return;}
     if(last && now-last<1000/30){requestAnimationFrame(loop);return;}
     const dt = Math.min(0.05, last ? (now - last) / 1000 : 0);
     last = now;
@@ -1088,7 +1088,7 @@ function init3D() {
     requestAnimationFrame(loop);
   }
   function poke() {
-    if (!running && inView && !document.hidden) { running = true; last = 0; requestAnimationFrame(loop); }
+    if (!running && (inView||firstRenderMs===null) && !document.hidden) { running = true; last = 0; requestAnimationFrame(loop); }
   }
 
   sceneApi = {
@@ -1111,7 +1111,7 @@ function init3D() {
       target.radius = f.radius;
       target.theta = f.theta;
       target.phi = f.phi;
-      if (reduce) { view.radius = f.radius; view.theta = f.theta; view.phi = f.phi; }
+      if (reduce || !animate) { view.radius = f.radius; view.theta = f.theta; view.phi = f.phi; }
       poke();
     },
     zoom(factor) {
