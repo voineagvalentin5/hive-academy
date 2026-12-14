@@ -19,6 +19,26 @@ let n=O.fresnel(1,1.5,0);near(n.Rs,.04);near(n.Rp,.04);let b=O.fresnel(1,1.5,Mat
 let t=O.fresnel(1.517,1,50);assert.ok(t.tir&&t.r===null&&t.Rs===1&&t.Rp===1&&t.T===0);near(t.critical,Math.asin(1/1.517)*O.deg);assert.ok(O.fresnel(1,1.517,60).critical===null);
 let w=O.fresnel(1.333,1,48.5);assert.ok(!w.tir&&w.r>80);assert.ok(O.fresnel(1.333,1,48.7).tir)});
 check('evanescent penetration depth',()=>{near(O.evanescentDepth(1.5,1,60,532),532/(2*Math.PI*Math.sqrt(1.5*1.5*.75-1)));assert.ok(O.evanescentDepth(1.5,1,30,532)===null);assert.ok(O.evanescentDepth(1.5,1,80,532)<O.evanescentDepth(1.5,1,45,532))});
+check('pack 01: snellAndFresnel matches Snell, Fresnel and TIR',()=>{for(let i=0;i<=85;i++){let a=O.snellAndFresnel(i*O.rad,1,1.52);near(Math.sin(i*O.rad),1.52*Math.sin(a.refractedAngleRad));near(a.reflectance+a.transmittance,1);assert.ok(!a.isTIR&&a.criticalAngleRad===null)}
+let n=O.snellAndFresnel(0,1,1.5);near(n.reflectance,.04);let c=O.snellAndFresnel(0.5,1.52,1);near(c.criticalAngleRad,Math.asin(1/1.52));let t=O.snellAndFresnel(c.criticalAngleRad+1e-3,1.52,1);assert.ok(t.isTIR&&t.refractedAngleRad===null&&t.reflectance===1&&t.transmittance===0);assert.ok(!O.snellAndFresnel(c.criticalAngleRad-1e-3,1.52,1).isTIR);near(O.snellAndFresnel(.3,1,1.5).brewsterAngleRad,Math.atan(1.5))});
+check('pack 02: Sellmeier catalogue nd, normal dispersion and spectrum helpers',()=>{near(O.sellmeierIndex(587.5618,'SF11'),1.78472,2e-6);near(O.sellmeierIndex(587.5618,'BK7'),1.5168,2e-6);near(O.sellmeierIndex(587.5618,'FUSED_SILICA'),1.4585,1e-4);
+for(const g of ['SF11','BK7','FUSED_SILICA']){let prev=Infinity;for(const nm of O.sampleSpectrum(400,700,31)){const v=O.sellmeierIndex(nm,g);assert.ok(v<prev,g+' n falls with wavelength');prev=v}}
+assert.ok(O.sellmeierIndex(450,'SF11')-O.sellmeierIndex(650,'SF11')>O.sellmeierIndex(450,'BK7')-O.sellmeierIndex(650,'BK7'),'flint disperses more than crown');
+near(O.sellmeierIndex(550,'nsf11'),O.sellmeierIndex(550,'SF11'));near(O.sellmeierIndex(550,'silica'),O.sellmeierIndex(550,'FUSED_SILICA'));
+const s=O.sampleSpectrum(400,700,21);assert.ok(s.length===21);near(s[0],400);near(s[20],700);near(s[1]-s[0],15);
+const red=O.wavelengthToRGB(650),grn=O.wavelengthToRGB(530),blu=O.wavelengthToRGB(450);assert.ok(red[0]>red[1]&&red[0]>red[2]);assert.ok(grn[1]>grn[0]&&grn[1]>grn[2]);assert.ok(blu[2]>blu[0]&&blu[2]>blu[1]);for(const c of [red,grn,blu])for(const v of c)assert.ok(v>=0&&v<=1)});
+check('pack 03: thin lens equation, magnification and image type',()=>{for(const [f,d] of [[1,1.8],[1,0.5],[0.4,2.8],[1.8,0.3],[-1,1.5]]){const r=O.solveThinLens(f,d);near(1/d+1/r.imageDistance,1/f);near(r.magnification,-r.imageDistance/d);const o=O.lens(f,d,1);near(r.imageDistance,o.image)}
+let a=O.solveThinLens(1,1.8);near(a.imageDistance,2.25);near(a.magnification,-1.25);assert.ok(a.isReal&&!a.isVirtual);let v=O.solveThinLens(1,.5);near(v.imageDistance,-1);near(v.magnification,2);assert.ok(v.isVirtual);let z=O.solveThinLens(1,1);assert.ok(z.isAtFocus&&!Number.isFinite(z.imageDistance));let t=O.solveThinLens(1,2);near(t.magnification,-1)});
+check('pack 04: Fraunhofer single and double slit',()=>{const l=532e-9,a=50e-6,d=250e-6;near(O.fraunhoferIntensity(0,l,a,d),1);near(O.fraunhoferIntensity(0,l,a,0),1);
+near(O.fraunhoferIntensity(Math.asin(l/a),l,a,0),0);near(O.fraunhoferIntensity(Math.asin(2*l/a),l,a,0),0);near(O.fraunhoferIntensity(Math.asin(l/(2*d)),l,a,d),0);
+const th=Math.asin(l/d);near(O.fraunhoferIntensity(th,l,a,d),O.fraunhoferIntensity(th,l,a,0));near(O.fraunhoferIntensity(.002,l,a,d),O.fraunhoferIntensity(-.002,l,a,d));
+for(let y=-.01;y<=.01;y+=.0005){const L=1.5,t=Math.atan2(y,L);near(O.fraunhoferIntensity(t,l,a,d),O.diffraction(532,50,250,L,y,true));near(O.fraunhoferIntensity(t,l,a,null),O.diffraction(532,50,250,L,y,false));assert.ok(O.fraunhoferIntensity(t,l,a,d)<=O.fraunhoferIntensity(t,l,a,null)+1e-12)}});
+check('pack 05: Malus law through Jones calculus',()=>{for(let P=0;P<=180;P+=15)for(let A=0;A<=180;A+=5){const r=O.solvePolarization({mode:'linear',polarizerDeg:P,analyzerDeg:A});near(r.transmittance,O.malus(A-P),1e-12);near(r.eFieldAmplitude,Math.abs(Math.cos((A-P)*O.rad)),1e-9)}
+near(O.malus(0),1);near(O.malus(90),0,1e-12);near(O.malus(60),.25);near(O.solvePolarization({mode:'linear',polarizerDeg:0,analyzerDeg:45,intensity:.5}).transmittedPowerPct,25);near(O.solvePolarization({}).brewsterAngleDeg,Math.atan(1.5)*O.deg)});
+check('pack 05: quarter-wave plate makes circular light',()=>{for(let P=0;P<180;P+=20)for(let A=0;A<=180;A+=10){const r=O.solvePolarization({mode:'circular',polarizerDeg:P,analyzerDeg:A});near(r.transmittance,.5,1e-12);assert.ok(r.polarizationState==='Circular')}
+for(let P=0;P<=90;P+=30)for(let A=0;A<=180;A+=15){near(O.solvePolarization({mode:'circular',polarizerDeg:P,qwpDeg:P,analyzerDeg:A}).transmittance,O.malus(A-P),1e-12);near(O.solvePolarization({mode:'circular',polarizerDeg:P,qwpDeg:P+90,analyzerDeg:A}).transmittance,O.malus(A-P),1e-12)}
+for(const [P,Q,A] of [[0,20,70],[10,40,100],[30,5,135]]){const u=Math.cos((P-Q)*O.rad),v=Math.sin((P-Q)*O.rad),c=Math.cos((A-Q)*O.rad),s=Math.sin((A-Q)*O.rad),r=O.solvePolarization({mode:'circular',polarizerDeg:P,qwpDeg:Q,analyzerDeg:A});near(r.transmittance,u*u*c*c+v*v*s*s,1e-12);assert.ok(r.polarizationState==='Elliptical')}
+const M=O.jonesRetarder(0,Math.PI/2);near(M[1][1].im,1);near(M[0][0].re,1);near(M[0][1].re,0)});
 const fs=require('node:fs'),path=require('node:path'),rd=n=>fs.readFileSync(path.join(__dirname,n),'utf8');
 check('Tab 05 polarization bench is self-hosted, noindex and wired',()=>{const h=rd('polarization.html'),i=rd('index.html'),j=rd('optics.js');
 assert.ok(!/<(script|link)[^>]+(src|href)=["']https?:/i.test(h),'no remote script/link');assert.ok(!/cdn\.tailwindcss|cdnjs|googleapis|gstatic/i.test(h));
@@ -48,4 +68,22 @@ assert.ok(/!reduceMotion && !document\.hidden[\s\S]{0,400}waterSurfaces\.forEach
 let a=O.fresnel(1,1.333,45);near(a.r,Math.asin(Math.sin(45*O.rad)/1.333)*O.deg);assert.ok(!a.tir&&a.R>0&&a.T<1);
 let b=O.fresnel(1.333,1,30);near(b.r,Math.asin(1.333*Math.sin(30*O.rad))*O.deg);assert.ok(!b.tir);near(b.critical,Math.asin(1/1.333)*O.deg);
 assert.ok(O.fresnel(1.333,1,60).tir);});
+check('Tabs 02-05: pack physics wired, shared XR helper, grabbable registry, self-hosted and noindex',()=>{const x=rd('optics-xr.js');assert.ok(!/https?:\/\//.test(x)&&!/fetch\(|XMLHttpRequest|import\(/.test(x),'optics-xr.js makes no network calls');
+assert.ok(x.includes("group.name = 'opticsGrabbables'")&&x.includes('obj.userData.grabbable = true')&&x.includes('window.HiveOpticsLab = api')&&x.includes("'selectstart'")&&x.includes("'squeezestart'")&&x.includes('0xe8c78b'));
+for(const f of ['prism.html','lens.html','diffraction.html','polarization.html']){const h=rd(f);
+ assert.ok(!/<(script|link|img|iframe)[^>]+(src|href)=["']https?:/i.test(h),f+' no remote script/link');assert.ok(!/cdn\.tailwindcss|cdnjs|unpkg|jsdelivr|googleapis|gstatic|googletagmanager|gtag\(/i.test(h),f+' no CDN or GA');
+ assert.ok(/name="robots" content="noindex, ?nofollow"/.test(h)&&/name="googlebot" content="noindex, ?nofollow"/.test(h),f+' noindex');
+ assert.ok(h.includes('./vendor/three-0.160.0/three.module.min.js'),f+' vendored three r160');
+ assert.ok(h.includes("from './optics-xr.js'")&&h.includes('registerOpticsGrabbables(')&&h.includes('getState: getLabState, setState: setLabState'),f+' grabbable registry');
+ assert.ok(h.includes("requestSession('immersive-vr'")&&h.includes("'local-floor', 'bounded-floor', 'hand-tracking'")&&h.includes("'VR Unavailable'")&&!h.includes('VR Session Unavailable'),f+' XR session');
+ assert.ok(h.includes('Enter VR (Quest 3S)')&&h.includes('controls.enableZoom = false'),f+' VR button and embed zoom off');
+ assert.ok(!h.includes('<\\/script>'),f+' no escaped script tags')}
+const P=rd('prism.html'),L=rd('lens.html'),D=rd('diffraction.html'),Z=rd('polarization.html');
+const arr=(src,key)=>{const m=src.match(new RegExp(key+":\\s*\\{[\\s\\S]*?B:\\s*\\[([^\\]]+)\\],\\s*C:\\s*\\[([^\\]]+)\\]"));return [m[1].split(',').map(Number),m[2].split(',').map(Number)]};
+for(const [k,g] of [['nsf11','SF11'],['nbk7','BK7'],['silica','FUSED_SILICA']]){const [B,C]=arr(P,k);assert.deepEqual(B,O.SELLMEIER[g].B,k+' B');assert.deepEqual(C,O.SELLMEIER[g].C,k+' C')}
+assert.ok(P.includes('id="n450-readout"')&&P.includes('id="dn-readout"')&&P.includes('id="prism-flat"')&&P.includes('function drawFlat(trace)')&&P.includes('createXRPanel(THREE'),'prism readouts, flat fallback, XR panel');
+assert.ok(L.includes('<script src="optics-core.js"><\/script>')&&L.includes('O.solveThinLens(state.f, state.d_o)')&&L.includes('createXRPanel(THREE')&&L.includes("objects: { lens: lensAssembly, object: objectGroup, screen: screenGroup }"),'lens wiring');
+assert.ok(D.includes('O.fraunhoferIntensity(')&&D.includes('id="btn-slits"')&&D.includes('createXRPanel(THREE')&&D.includes("objects: { laser: laserGroup, slits: slitGroup, screen: screenGroup }"),'diffraction wiring');
+assert.ok(Z.includes('<script src="optics-core.js"><\/script>')&&Z.includes("O.solvePolarization({ mode: 'circular'")&&Z.includes('id="sliderAnalyzer2"')&&Z.includes('id="sliderDust"')&&Z.includes("objects: { polarizer: polarizerGroup, analyzer: analyzerGroup, analyzer2: analyzer2Group }"),'polarization wiring');
+assert.ok(Z.includes("controller.addEventListener('selectstart', () => labActions.trigger());")&&Z.includes("controller.addEventListener('squeezestart', () => labActions.grip());"));});
 console.log(n+' tests passed');

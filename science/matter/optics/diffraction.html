@@ -345,6 +345,9 @@
                             <button id="btn-labels" type="button" aria-pressed="true" class="toolbar-btn active rounded-lg px-2.5 py-1.5 text-[11px] font-mono-tech font-medium cursor-pointer">
                                 Labels
                             </button>
+                            <button id="btn-slits" type="button" aria-pressed="true" title="Switch between a double slit and a single slit" class="toolbar-btn active rounded-lg px-2.5 py-1.5 text-[11px] font-mono-tech font-medium cursor-pointer">
+                                Double slit
+                            </button>
                         </div>
 
                         <div class="inline-flex flex-wrap items-center gap-1.5 pointer-events-auto">
@@ -393,7 +396,7 @@
                             <h3 class="text-base sm:text-lg font-bold text-[#F1F5F9] tracking-[-0.01em]">
                                 Normalized screen intensity
                             </h3>
-                            <p class="text-xs text-[#94A3B8] mt-0.5">
+                            <p id="plot-formula" class="text-xs text-[#94A3B8] mt-0.5">
                                 Fraunhofer double slit: <span class="font-mono-tech text-[#22D3EE]">I(y)/I&#8320; = sinc&sup2;&beta; &middot; cos&sup2;&alpha;</span>
                             </p>
                         </div>
@@ -540,9 +543,9 @@
     <script src="optics-core.js"></script>
     <script type="module">
         import * as THREE from 'three';
-        import { attachXRHands } from '/learning/xr-hands.js';
         import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
         import * as DR from './photonics-darkroom.js';
+        import { createXRPanel, bindXRControllers, registerOpticsGrabbables } from './optics-xr.js';
 
         const O = window.Optics;
 
@@ -550,7 +553,7 @@
         // 1. STATE
         // =========================================================================
         const DEFAULTS = { lambda: 550, a: 50, d: 200, L: 1.0, accent: 60, dust: 50 };
-        const state = Object.assign({ ripples: true, labels: true }, DEFAULTS);
+        const state = Object.assign({ ripples: true, labels: true, double: true }, DEFAULTS);
 
         const $ = (id) => document.getElementById(id);
         const EMBED = !!window.__DIFF_EMBED__;
@@ -583,14 +586,15 @@
         // =========================================================================
         // 2. PHYSICS / TELEMETRY (Fraunhofer double slit, exact screen-angle relation)
         // =========================================================================
-        const I = (mm, double = true) => O.diffraction(state.lambda, state.a, state.d, state.L, mm / 1000, double);
+        // Fraunhofer I/I₀ = sinc²β · cos²α at the exact screen angle (shared optics-core.js fraunhoferIntensity, unit-tested)
+        const I = (mm, double = state.double) => O.fraunhoferIntensity(Math.atan2(mm / 1000, state.L), state.lambda * 1e-9, state.a * 1e-6, double ? state.d * 1e-6 : 0);
 
         function telemetry() {
             const z = state.lambda * 1e-9 / (state.a * 1e-6);
             const nullMm = z < 1 ? state.L * z / Math.sqrt(1 - z * z) * 1000 : NaN;
             const fringeMm = O.fringe(state.lambda, state.d, state.L) * 1000;
             const ratio = state.d / state.a;
-            const lobe = 2 * Math.ceil(ratio) - 1;
+            const lobe = state.double ? 2 * Math.ceil(ratio) - 1 : 1;
             let peak = 0;
             for (let j = 0; j <= 500; j++) peak = Math.max(peak, I(-25 + j * 0.1));
             return { nullMm, fringeMm, ratio, lobe, peak };
@@ -599,12 +603,12 @@
         function updateTelemetryUI() {
             const t = telemetry();
             $('metric-null').textContent = '±' + fmt(t.nullMm, 1) + ' mm';
-            $('metric-fringe').textContent = fmt(t.fringeMm, 2) + ' mm';
+            $('metric-fringe').textContent = state.double ? fmt(t.fringeMm, 2) + ' mm' : '—';
             $('metric-peak').textContent = fmt(t.peak, 2) + ' I₀';
             $('metric-lobe').textContent = String(t.lobe);
             $('metric-lambda').textContent = state.lambda + ' nm';
             $('metric-lambda').style.color = lamCss(state.lambda);
-            $('metric-ratio').textContent = fmt(t.ratio, 1);
+            $('metric-ratio').textContent = state.double ? fmt(t.ratio, 1) : '—';
             $('val-lambda').textContent = String(state.lambda);
             $('val-a').textContent = String(state.a);
             $('val-d').textContent = String(state.d);
@@ -612,8 +616,18 @@
             $('val-accent').textContent = Math.round(state.accent) + '%';
             $('val-dust').textContent = Math.round(state.dust) + '%';
             ['slider-lambda', 'slider-a', 'slider-d', 'slider-L', 'slider-accent', 'slider-dust'].forEach((id) => updateSliderFill($(id)));
+            const formula = $('plot-formula');
+            if (formula) formula.innerHTML = state.double
+                ? 'Fraunhofer double slit: <span class="font-mono-tech text-[#22D3EE]">I(y)/I&#8320; = sinc&sup2;&beta; &middot; cos&sup2;&alpha;</span>'
+                : 'Fraunhofer single slit: <span class="font-mono-tech text-[#22D3EE]">I(y)/I&#8320; = sinc&sup2;&beta;</span>';
+            if (!state.double) {
+                $('physics-note').textContent = 'With one slit open, a single bright band ' + fmt(2 * t.nullMm, 1) + ' mm wide fills the centre and the gentler side bands follow the sinc²β envelope, first vanishing at ±' + fmt(t.nullMm, 1) + ' mm.';
+                if (xrPanel && xrPanel.mesh.visible) xrPanel.draw(xrPanelData(t));
+                return;
+            }
             $('physics-note').textContent = 'The central lobe holds ' + t.lobe + ' bright fringes (d/a = ' + fmt(t.ratio, 1) + '). Fringes are ' + fmt(t.fringeMm, 2) +
                 ' mm apart and the single-slit envelope first vanishes at ±' + fmt(t.nullMm, 1) + ' mm.';
+            if (xrPanel && xrPanel.mesh.visible) xrPanel.draw(xrPanelData(t));
         }
 
         // =========================================================================
@@ -678,8 +692,10 @@
         const FAN_X0 = SLIT_X + 0.05;
         const FAN_LEN = SCREEN_X - 0.1 - FAN_X0;
         const PLATE_W = 2.3, PLATE_H = 2.0;
+        let laserGroup = null, slitGroup = null, screenGroup = null; // named grabbable bench parts
 
         let renderer = null, scene = null, camera = null, controls = null, webglReady = false;
+        let xrPanel = null;
         let xrRig = null, studioLights = null, cyclorama = null, dust = null;
         let entryBeam = null, laserGlow = null, laserAperture = null, entryGlow = null;
         let slitPieces = [], slitGlows = [];
@@ -903,7 +919,8 @@
             g.add(laserGlow);
 
             g.position.x = LASER_X;
-            g.userData.xrGrab = true; xrRig.add(g);
+            xrRig.add(g);
+            laserGroup = g;
 
             entryBeam = DR.createRayTube(0xffffff, 0.95, 0.4);
             xrRig.add(entryBeam);
@@ -952,7 +969,8 @@
             g.add(entryGlow);
 
             g.position.x = SLIT_X;
-            g.userData.xrGrab = true; xrRig.add(g);
+            xrRig.add(g);
+            slitGroup = g;
         }
 
         // Opaque detection-screen carriage with etched -25.0 .. +25.0 mm bezel and floor glow
@@ -1039,7 +1057,8 @@
             g.add(floorGlow);
 
             g.position.x = SCREEN_X;
-            g.userData.xrGrab = true; xrRig.add(g);
+            xrRig.add(g);
+            screenGroup = g;
         }
 
         // Volumetric Fraunhofer fan (horizontal + vertical sheets) and Huygens ripple plane
@@ -1141,18 +1160,22 @@
             const aV = 0.05 + ((state.a - 20) / 80) * 0.13;
             const dV = 0.32 + ((state.d - 120) / 280) * 0.78;
             const half = PLATE_W * 0.5;
-            const edges = [[-half, -(dV + aV) * 0.5], [-(dV - aV) * 0.5, (dV - aV) * 0.5], [(dV + aV) * 0.5, half]];
+            const edges = state.double
+                ? [[-half, -(dV + aV) * 0.5], [-(dV - aV) * 0.5, (dV - aV) * 0.5], [(dV + aV) * 0.5, half]]
+                : [[-half, -aV * 0.5], [0, 0], [aV * 0.5, half]];
             edges.forEach(([z0, z1], i) => {
                 const w = Math.max(0.001, z1 - z0);
                 slitPieces[i].scale.z = w;
                 slitPieces[i].position.z = (z0 + z1) * 0.5;
+                slitPieces[i].visible = z1 - z0 > 0.0005;
             });
             slitGlows.forEach((s, i) => {
-                const z = (i === 0 ? -1 : 1) * dV * 0.5;
+                const z = state.double ? (i === 0 ? -1 : 1) * dV * 0.5 : 0;
                 s.position.set(0.1, BEAM_Y, z);
+                s.visible = state.double || i === 0;
                 s.scale.set(0.2 + aV * 2.2, 1.7, 1);
             });
-            if (waveRipplesPlane) waveRipplesPlane.material.uniforms.uHalfSep.value = dV * 0.5;
+            if (waveRipplesPlane) waveRipplesPlane.material.uniforms.uHalfSep.value = state.double ? dV * 0.5 : 0;
             return { aV, dV };
         }
 
@@ -1208,7 +1231,7 @@
             [waveFanH, waveFanV, waveRipplesPlane].forEach((m) => m.material.uniforms.uColor.value.copy(col));
             const uH = waveFanH.material.uniforms;
             uH.uAL.value = state.a / (state.lambda * 1e-3);
-            uH.uDL.value = state.d / (state.lambda * 1e-3);
+            uH.uDL.value = state.double ? state.d / (state.lambda * 1e-3) : 0; // cos²α → 1 with one slit
             uH.uL.value = state.L;
             const lamV = 0.16 + ((state.lambda - 380) / 370) * 0.12;
             waveRipplesPlane.material.uniforms.uK.value = (2 * Math.PI) / lamV;
@@ -1242,14 +1265,25 @@
         bind('slider-lambda', 'lambda'); bind('slider-a', 'a'); bind('slider-d', 'd'); bind('slider-L', 'L');
         bind('slider-accent', 'accent'); bind('slider-dust', 'dust');
 
-        const btnRipples = $('btn-ripples'), btnLabels = $('btn-labels');
+        const btnRipples = $('btn-ripples'), btnLabels = $('btn-labels'), btnSlits = $('btn-slits');
         function setToggle(btn, on) { btn.classList.toggle('active', on); btn.setAttribute('aria-pressed', String(on)); }
         btnRipples.addEventListener('click', () => { state.ripples = !state.ripples; setToggle(btnRipples, state.ripples); if (waveRipplesPlane) waveRipplesPlane.visible = state.ripples; });
         btnLabels.addEventListener('click', () => { state.labels = !state.labels; setToggle(btnLabels, state.labels); if (!state.labels) document.querySelectorAll('.bench-badge').forEach((b) => { b.style.opacity = '0'; }); });
 
+        btnSlits.addEventListener('click', () => {
+            state.double = !state.double;
+            setToggle(btnSlits, state.double);
+            btnSlits.textContent = state.double ? 'Double slit' : 'Single slit';
+            $('badge-slits').textContent = state.double ? 'DOUBLE SLIT' : 'SINGLE SLIT';
+            $('badge-fan').textContent = state.double ? 'INTERFERENCE FAN' : 'DIFFRACTION FAN';
+            syncAll();
+        });
+
         $('btn-reset-cam').addEventListener('click', () => { userMoved = false; fitCameraToViewport(true); });
         $('btn-reset-exp').addEventListener('click', () => {
-            Object.assign(state, DEFAULTS, { ripples: true, labels: true });
+            Object.assign(state, DEFAULTS, { ripples: true, labels: true, double: true });
+            btnSlits.textContent = 'Double slit'; setToggle(btnSlits, true);
+            $('badge-slits').textContent = 'DOUBLE SLIT'; $('badge-fan').textContent = 'INTERFERENCE FAN';
             [['slider-lambda', 'lambda'], ['slider-a', 'a'], ['slider-d', 'd'], ['slider-L', 'L'], ['slider-accent', 'accent'], ['slider-dust', 'dust']].forEach(([id, k]) => { $(id).value = String(state[k]); });
             setToggle(btnRipples, true); setToggle(btnLabels, true);
             userMoved = false; fitCameraToViewport(true);
@@ -1289,24 +1323,52 @@
         const XR_RIG_POS = new THREE.Vector3(-0.2, 0.85, -1.1);
         let xrSession = null, xrSaved = null;
 
+        // ---- Single source of truth: sliders, Quest shortcuts and a future grab helper all go through setLabState ----
+        function xrPanelData(t) {
+            return {
+                title: state.double ? 'DOUBLE-SLIT INTERFERENCE · FRAUNHOFER' : 'SINGLE-SLIT DIFFRACTION · FRAUNHOFER',
+                lines: [
+                    { text: 'λ ' + state.lambda + ' nm   a ' + state.a + ' μm' + (state.double ? '   d ' + state.d + ' μm' : '') },
+                    { text: state.double ? 'Fringe spacing Δy ' + fmt(t.fringeMm, 2) + ' mm' : 'Central band ' + fmt(2 * t.nullMm, 1) + ' mm wide', color: '#F2A900' },
+                    { text: 'First envelope null ±' + fmt(t.nullMm, 1) + ' mm   L ' + fmt(state.L, 1) + ' m', color: '#7dd3fc' }
+                ],
+                hint: 'Trigger: wavelength +25 nm   ·   Grip: single / double slit'
+            };
+        }
+        function getLabState() {
+            const t = telemetry();
+            return { lambda: state.lambda, a: state.a, d: state.d, L: state.L, double: state.double, ripples: state.ripples, labels: state.labels, accent: state.accent, dust: state.dust,
+                fringeMm: state.double ? t.fringeMm : null, nullMm: t.nullMm, lobe: t.lobe, peak: t.peak };
+        }
+        function setLabState(patch = {}) {
+            const sliders = { lambda: 'slider-lambda', a: 'slider-a', d: 'slider-d', L: 'slider-L', accent: 'slider-accent', dust: 'slider-dust' };
+            for (const [k, v] of Object.entries(patch)) {
+                if (sliders[k]) { const el = $(sliders[k]); el.value = String(v); el.dispatchEvent(new Event('input', { bubbles: true })); }
+                else if (k === 'double' && !!v !== state.double) btnSlits.click();
+                else if (k === 'ripples' && !!v !== state.ripples) btnRipples.click();
+                else if (k === 'labels' && !!v !== state.labels) btnLabels.click();
+            }
+            return getLabState();
+        }
+        const xrActions = {
+            trigger() {
+                const el = $('slider-lambda');
+                let next = state.lambda + 25;
+                if (next > parseFloat(el.max)) next = parseFloat(el.min);
+                return setLabState({ lambda: next });
+            },
+            grip() { return setLabState({ double: !state.double }); }
+        };
+
         function setupXR() {
             if (!vrBtn || !vrBtnText) return;
             if (!webglReady || !renderer || !scene || !xrRig) { vrBtn.hidden = true; return; }
             renderer.xr.enabled = true;
             renderer.xr.setReferenceSpaceType('local-floor');
 
-            const rayGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, -3.5)]);
-            const rayMat = new THREE.LineBasicMaterial({ color: 0xe8c78b, transparent: true, opacity: 0.7 });
-            for (let i = 0; i < 2; i++) {
-                const controller = renderer.xr.getController(i);
-                controller.add(new THREE.Line(rayGeo, rayMat));
-                scene.add(controller);
-            }
-            // Quest controllers: grip picks up a part or grabs the whole bench (both grips resize and turn it),
-            // the stick turns and moves it nearer or farther, B / stick press resets the view.
-            attachXRHands(THREE, renderer, scene, camera, {
-                grabbables: () => xrRig ? xrRig.children.filter((c) => c.userData.xrGrab) : [],
-            });
+            // Gold pointer rays; trigger = wavelength +25 nm, grip = single / double slit
+            bindXRControllers(THREE, renderer, scene, { onTrigger: () => xrActions.trigger(), onGrip: () => xrActions.grip() });
+            xrPanel = createXRPanel(THREE, xrRig, { width: 6.5, position: new THREE.Vector3(0, 4.6, -3.2) });
 
             renderer.xr.addEventListener('sessionstart', () => {
                 xrSaved = { pos: camera.position.clone(), quat: camera.quaternion.clone(), target: controls.target.clone(), enabled: controls.enabled };
@@ -1314,6 +1376,8 @@
                 xrRig.position.copy(XR_RIG_POS);
                 controls.enabled = false;
                 document.querySelectorAll('.bench-badge').forEach((b) => { b.style.display = 'none'; });
+                document.documentElement.classList.add('xr-active');
+                xrPanel.show(true); xrPanel.draw(xrPanelData(telemetry()));
                 vrBtnText.textContent = 'Exit VR';
             });
 
@@ -1330,6 +1394,8 @@
                     xrSaved = null;
                 }
                 document.querySelectorAll('.bench-badge').forEach((b) => { b.style.display = ''; });
+                document.documentElement.classList.remove('xr-active');
+                xrPanel.show(false);
                 vrBtnText.textContent = 'Enter VR (Quest 3S)';
                 handleResize();
             });
@@ -1347,7 +1413,7 @@
                                 await renderer.xr.setSession(session);
                             } catch (err) {
                                 xrSession = null;
-                                vrBtnText.textContent = 'VR Session Unavailable';
+                                vrBtnText.textContent = 'VR Unavailable';
                             }
                         } else {
                             try { await xrSession.end(); } catch (err) { /* session already ended */ }
@@ -1386,6 +1452,7 @@
             initThreeScene();
             setupXR();
             syncAll();
+            if (webglReady) registerOpticsGrabbables({ THREE, lab: 'diffraction', root: xrRig, objects: { laser: laserGroup, slits: slitGroup, screen: screenGroup }, getState: getLabState, setState: setLabState, actions: xrActions });
             handleResize();
             if (webglReady) renderer.setAnimationLoop(animate);
         });

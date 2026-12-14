@@ -578,11 +578,13 @@
         </footer>
     </div>
 
+    <script src="optics-core.js"></script>
     <script type="module">
         import * as THREE from 'three';
-        import { attachXRHands } from '/learning/xr-hands.js';
         import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
         import * as DR from './photonics-darkroom.js';
+        import { createXRPanel, bindXRControllers, registerOpticsGrabbables } from './optics-xr.js';
+        const O = window.Optics;
 
         // =========================================================================
         // 1. STATE & EXACT PARAXIAL THIN-LENS PHYSICS
@@ -624,8 +626,10 @@
             }
 
             state.isSingular = false;
-            state.d_i = (state.f * state.d_o) / (state.d_o - state.f);
-            state.m = -state.d_i / state.d_o;
+            // 1/f = 1/dₒ + 1/dᵢ and M = −dᵢ/dₒ (shared optics-core.js solveThinLens, unit-tested)
+            const lensSol = O.solveThinLens(state.f, state.d_o);
+            state.d_i = lensSol.imageDistance;
+            state.m = lensSol.magnification;
             state.h_i = state.m * state.h_o;
             state.isVirtual = state.d_i < 0;
 
@@ -947,7 +951,7 @@
         let lensShell = null;
         let lensEdges = null;
         let objectGroup = null;
-        let xrLens = null, xrCmToX = 1; // for picking the lens up and sliding the object in VR
+        let lensAssembly = null; // named grabbable: lens + ring mount + carriage
         let objArrowGroup = null;
         let objGlow = null;
         let screenGroup = null;
@@ -1242,7 +1246,6 @@
         // 3-layer BK7 crown-glass lens in a machined ring mount (no transmission pass: iframe-safe)
         function buildLensAssembly() {
             const lensGroup = new THREE.Group();
-            xrLens = lensGroup;
             const anodizedMat = new THREE.MeshStandardMaterial({ color: 0x161f30, metalness: 0.85, roughness: 0.28 });
             const ringTrimMat = new THREE.MeshStandardMaterial({ color: 0x31415a, metalness: 0.88, roughness: 0.3 });
             const brassMat = new THREE.MeshStandardMaterial({ color: DR.BRASS, metalness: 0.88, roughness: 0.28 });
@@ -1307,6 +1310,7 @@
             lensGroup.add(DR.createMachinedCarriage(RAIL_Y, { width: 0.62, depth: 0.94 }));
 
             xrRig.add(lensGroup);
+            lensAssembly = lensGroup;
         }
 
         // Rebuild all three glass layers when the focal length or lens type changes
@@ -1505,7 +1509,6 @@
                 40
             );
             const cmToX = 5.45 / maxHorizCm;
-            xrCmToX = cmToX;
             const cmToY = 0.24;
 
             const objX = -THREE.MathUtils.clamp(state.d_o * cmToX, 0.55, 5.85);
@@ -1683,6 +1686,7 @@
             computeOptics();
             updateUI();
             update3DScene();
+            if (xrPanel && xrPanel.mesh.visible) xrPanel.draw(xrPanelData());
         }
 
         sliderF.addEventListener('input', (e) => {
@@ -1777,6 +1781,42 @@
         const XR_RIG_POS = new THREE.Vector3(-0.2, 0.85 - TABLE_TOP_Y * XR_RIG_SCALE, -1.1);
         let xrSession = null;
         let xrSavedCam = null;
+        let xrPanel = null;
+
+        // ---- Single source of truth: sliders, Quest shortcuts and a future grab helper all go through setLabState ----
+        function xrPanelData() {
+            const fmt = (v, n) => (Number.isFinite(v) ? v.toFixed(n) : '∞');
+            return {
+                title: (state.lensType === 'converging' ? 'CONVERGING' : 'DIVERGING') + ' THIN LENS · f = ' + fmt(state.f, 1) + ' cm',
+                lines: [
+                    { text: 'dₒ ' + fmt(state.d_o, 1) + ' cm   dᵢ ' + (state.isSingular ? '∞' : fmt(state.d_i, 2) + ' cm') },
+                    { text: 'M ' + (state.isSingular ? '∞' : fmt(state.m, 2) + '×') + '   ' + state.imageTypeText, color: '#F2A900' },
+                    { text: '1/f = 1/dₒ + 1/dᵢ   ·   ' + state.regimeLabel, color: '#7dd3fc' }
+                ],
+                hint: 'Trigger: object 5 cm closer   ·   Grip: converging / diverging'
+            };
+        }
+        function getLabState() {
+            const { lensType, focalMag, d_o, h_o, showFocalRay, accent, dust, f, d_i, m, h_i, isSingular, isVirtual, imageTypeText, regimeLabel } = state;
+            return { lensType, focalMag, d_o, h_o, showFocalRay, accent, dust, f, d_i, m, h_i, isSingular, isVirtual, imageTypeText, regimeLabel };
+        }
+        function setLabState(patch = {}) {
+            const sliders = { focalMag: sliderF, d_o: sliderDo, h_o: sliderHo, accent: sliderAccent, dust: sliderDust };
+            for (const [k, v] of Object.entries(patch)) {
+                if (sliders[k]) { sliders[k].value = String(v); sliders[k].dispatchEvent(new Event('input', { bubbles: true })); }
+                else if (k === 'lensType') { (v === 'diverging' ? btnDiverging : btnConverging).click(); }
+                else if (k === 'showFocalRay' && !!v !== state.showFocalRay) { btnFocalRay.click(); }
+            }
+            return getLabState();
+        }
+        const xrActions = {
+            trigger() {
+                let next = state.d_o - 5;
+                if (next < parseFloat(sliderDo.min)) next = parseFloat(sliderDo.max);
+                return setLabState({ d_o: next });
+            },
+            grip() { return setLabState({ lensType: state.lensType === 'converging' ? 'diverging' : 'converging' }); }
+        };
 
         function setupLensXR() {
             if (!vrBtn || !vrBtnText) return;
@@ -1784,31 +1824,10 @@
             renderer.xr.enabled = true;
             renderer.xr.setReferenceSpaceType('local-floor');
 
-            const rayGeo = new THREE.BufferGeometry().setFromPoints([
-                new THREE.Vector3(0, 0, 0),
-                new THREE.Vector3(0, 0, -3.5)
-            ]);
-            const rayMat = new THREE.LineBasicMaterial({ color: 0xe8c78b, transparent: true, opacity: 0.7 });
-            for (let i = 0; i < 2; i++) {
-                const controller = renderer.xr.getController(i);
-                controller.add(new THREE.Line(rayGeo, rayMat));
-                scene.add(controller);
-            }
-            // Quest controllers: grip picks up a part or grabs the whole bench (both grips resize and turn it),
-            // the stick turns and moves it nearer or farther, B / stick press resets the view.
-            attachXRHands(THREE, renderer, scene, camera, {
-                grabbables: () => [objectGroup, xrLens, screenGroup].filter(Boolean),
-                onGrab: (obj) => { obj.userData.xrHome = { p: obj.position.clone(), q: obj.quaternion.clone(), s: obj.scale.clone() }; },
-                onRelease: (obj, wp, hand, cancelled) => {
-                    if (obj !== objectGroup || cancelled) return false;   // the lens and screen glide home
-                    const h = obj.userData.xrHome;                         // the object slides along the rail: its spot sets the object distance
-                    const lo = parseFloat(sliderDo.min), hi = parseFloat(sliderDo.max), st = parseFloat(sliderDo.step) || 1;
-                    const cm = THREE.MathUtils.clamp(Math.round((-obj.position.x / xrCmToX) / st) * st, lo, hi);
-                    obj.position.set(h.p.x, h.p.y, h.p.z); obj.quaternion.copy(h.q); obj.scale.copy(h.s);
-                    sliderDo.value = String(cm); sliderDo.dispatchEvent(new Event('input', { bubbles: true }));
-                    return true;
-                },
-            });
+            // Gold pointer rays; trigger = object 5 cm closer, grip = converging / diverging
+            bindXRControllers(THREE, renderer, scene, { onTrigger: () => xrActions.trigger(), onGrip: () => xrActions.grip() });
+            // In-VR telemetry panel above and behind the rail
+            xrPanel = createXRPanel(THREE, xrRig, { width: 6, position: new THREE.Vector3(0.3, 2.6, -3.0) });
 
             renderer.xr.addEventListener('sessionstart', () => {
                 xrSavedCam = {
@@ -1821,6 +1840,8 @@
                 xrRig.position.copy(XR_RIG_POS);
                 if (controls) controls.enabled = false;
                 document.querySelectorAll('.bench-badge').forEach((b) => { b.style.display = 'none'; });
+                document.documentElement.classList.add('xr-active');
+                if (xrPanel) { xrPanel.show(true); xrPanel.draw(xrPanelData()); }
                 vrBtnText.textContent = 'Exit VR';
             });
 
@@ -1839,6 +1860,8 @@
                     xrSavedCam = null;
                 }
                 document.querySelectorAll('.bench-badge').forEach((b) => { b.style.display = ''; });
+                document.documentElement.classList.remove('xr-active');
+                if (xrPanel) xrPanel.show(false);
                 vrBtnText.textContent = 'Enter VR (Quest 3S)';
                 handleResize();
             });
@@ -1858,7 +1881,7 @@
                                     await renderer.xr.setSession(session);
                                 } catch (err) {
                                     xrSession = null;
-                                    vrBtnText.textContent = 'VR Session Unavailable';
+                                    vrBtnText.textContent = 'VR Unavailable';
                                 }
                             } else {
                                 try { await xrSession.end(); } catch (err) { /* session already ended */ }
@@ -1895,6 +1918,7 @@
         window.addEventListener('load', () => {
             initThreeScene();
             setupLensXR();
+            if (webglReady) registerOpticsGrabbables({ THREE, lab: 'lens', root: xrRig, objects: { lens: lensAssembly, object: objectGroup, screen: screenGroup }, getState: getLabState, setState: setLabState, actions: xrActions });
             syncAll();
             syncDarkroom();
             handleResize();

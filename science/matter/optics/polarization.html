@@ -359,6 +359,14 @@
                             <input id="sliderAnalyzer" type="range" min="0" max="180" step="1" value="45" class="lab-slider" />
                         </div>
 
+                        <div id="rowAnalyzer2" class="space-y-2" hidden>
+                            <div class="flex items-center justify-between text-xs sm:text-sm">
+                                <label for="sliderAnalyzer2" class="text-slate-200 font-medium">Analyzer after λ/4 (°)</label>
+                                <span id="valAnalyzer2" class="font-mono text-slate-100 font-semibold">0</span>
+                            </div>
+                            <input id="sliderAnalyzer2" type="range" min="0" max="180" step="1" value="0" class="lab-slider" />
+                        </div>
+
                         <div class="space-y-2">
                             <div class="flex items-center justify-between text-xs sm:text-sm">
                                 <label for="sliderIntensity" class="text-slate-200 font-medium">Incident intensity I₀</label>
@@ -373,6 +381,14 @@
                                 <span id="valWavelength" class="font-mono text-slate-100 font-semibold">550</span>
                             </div>
                             <input id="sliderWavelength" type="range" min="400" max="700" step="5" value="550" class="lab-slider" />
+                        </div>
+
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between text-xs sm:text-sm">
+                                <label for="sliderDust" class="text-slate-200 font-medium">Atmospheric dust (%)</label>
+                                <span id="valDust" class="font-mono text-slate-100 font-semibold">45</span>
+                            </div>
+                            <input id="sliderDust" type="range" min="0" max="100" step="1" value="45" class="lab-slider" />
                         </div>
                     </div>
 
@@ -404,10 +420,13 @@
         <p id="statusLive" class="sr-only" role="status" aria-live="polite"></p>
     </div>
 
+    <script src="optics-core.js"></script>
     <script type="module">
     import * as THREE from 'three';
-    import { attachXRHands } from '/learning/xr-hands.js';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { registerOpticsGrabbables } from './optics-xr.js';
+    import { createDustMotes } from './photonics-darkroom.js';
+    const O = window.Optics;
 
     // =========================================================================
     // EMBED / MOTION FLAGS
@@ -430,7 +449,9 @@
       viewMode: '3d',         // '3d' | '2d'
       showBField: true,
       polarizerAngle: 0,      // degrees (0..180)
-      analyzerAngle: 45,      // degrees (0..180)
+      analyzerAngle: 45,      // degrees (0..180) - analyzer (linear) or λ/4 fast axis (circular)
+      analyzer2Angle: 0,      // degrees (0..180) - analyzer behind the λ/4 plate (circular mode)
+      dust: 45,               // % atmospheric dust that makes the beam path visible
       intensity: 1.00,        // I0 (0.10..1.00)
       wavelength: 550,        // nm (400..700)
       time: 0,
@@ -440,6 +461,8 @@
       mode: 'linear',
       polarizerAngle: 0,
       analyzerAngle: 45,
+      analyzer2Angle: 0,
+      dust: 45,
       intensity: 1.00,
       wavelength: 550,
     };
@@ -459,17 +482,18 @@
       let polarizationState = 'Linear';
 
       if (state.mode === 'linear') {
-        transmittedFrac = cosDelta * cosDelta; // Malus's Law: cos²(Δθ)
-        eAmpRatio = Math.abs(cosDelta);
+        // Malus's Law: cos²(Δθ) (Jones calculus in optics-core.js solvePolarization, unit-tested)
+        transmittedFrac = O.solvePolarization({ mode: 'linear', polarizerDeg: state.polarizerAngle, analyzerDeg: state.analyzerAngle }).transmittance;
+        eAmpRatio = Math.sqrt(transmittedFrac);
         if (Math.abs(deltaDeg - 90) < 1.5) {
           polarizationState = 'Blocked (Extinction)';
         } else {
           polarizationState = 'Linear';
         }
       } else {
-        // Ideal lossless quarter-wave plate (λ/4)
-        transmittedFrac = 1.0;
-        eAmpRatio = 1.0;
+        // Ideal lossless quarter-wave plate (λ/4) at the fast-axis angle, then the analyzer behind it (Jones calculus)
+        transmittedFrac = O.solvePolarization({ mode: 'circular', polarizerDeg: state.polarizerAngle, qwpDeg: state.analyzerAngle, analyzerDeg: state.analyzer2Angle }).transmittance;
+        eAmpRatio = Math.sqrt(transmittedFrac);
         const mod90 = deltaDeg % 90;
         if (mod90 < 2.5 || mod90 > 87.5) {
           polarizationState = 'Linear';
@@ -546,12 +570,14 @@
         const rad = (deg * Math.PI) / 180;
         const x = x0 + (deg / 180) * w;
 
+        const circT = state.mode === 'linear' ? 0
+          : O.solvePolarization({ mode: 'circular', polarizerDeg: state.polarizerAngle, qwpDeg: state.polarizerAngle + deg, analyzerDeg: state.analyzer2Angle }).transmittance;
         const intensityVal = state.mode === 'linear'
           ? state.intensity * Math.cos(rad) * Math.cos(rad)
-          : state.intensity;
+          : state.intensity * circT;
         const ampVal = state.mode === 'linear'
           ? Math.sqrt(state.intensity) * Math.abs(Math.cos(rad)) * 0.5 // scaled to 50% max for clear contrast
-          : Math.sqrt(state.intensity) * 0.5;
+          : Math.sqrt(state.intensity * circT) * 0.5;
 
         const yCyan = y1 - intensityVal * h;
         const yGold = y1 - ampVal * h;
@@ -616,9 +642,9 @@
     // =========================================================================
     let scene, camera, renderer, controls, xrRig, gridHelper;
     let webglReady = false;
-    let polarizerGroup, analyzerGroup, incidentArrowsGroup;
+    let polarizerGroup, analyzerGroup, analyzer2Group, analyzer2Post, incidentArrowsGroup, sourceGroup, sensorGroup;
     let eWaveMid, bWaveMid, eWaveRight, bWaveRight;
-    let sensorGlowMat, sensorSpotMat;
+    let sensorGlowMat, sensorSpotMat, dustMotes = null;
     const rigLights = [];
     const CAM_MAX_DIST = 21;
     let camUserMoved = false;
@@ -632,6 +658,7 @@
       polarizer: -1.8,
       mid: 0.25,
       analyzer: 2.3,
+      analyzer2: 3.55,       // analyzer behind the λ/4 plate (circular mode)
       transmitted: 3.6,
       sensor: 4.8,
     };
@@ -784,7 +811,11 @@
 
         // XR rig: holds the whole optical bench so it can be placed in front of the viewer in WebXR (as in prism.html / lens.html)
         xrRig = new THREE.Group();
+        // Shared darkroom dust motes: drift only when motion is allowed, density follows the dust slider
+        dustMotes = createDustMotes({ count: 420, x: [-5.4, 5.4], y: [-2.1, 2.4], z: [-3, 3], beamY: 0, density: state.dust / 100, tint: [0.4, 0.85, 0.95] });
+        dustMotes.points.name = 'optics:polarization:dust';
         scene.add(xrRig);
+        xrRig.add(dustMotes.points);
 
         // Studio lighting (r160 uses physically based light units, so intensities are scaled by PI vs. the r128 original)
         scene.add(new THREE.AmbientLight(0x94a3b8, 0.65 * Math.PI));
@@ -870,6 +901,16 @@
         xrRig.add(analyzerGroup);
         xrRig.add(createPostMount(POS.analyzer));
 
+        // 3b. Analyzer behind the λ/4 plate (circular mode only, honey accent)
+        analyzer2Group = createPolarizerRing(0xf2a900);
+        analyzer2Group.position.set(POS.analyzer2, 0, 0);
+        analyzer2Group.scale.setScalar(0.82);
+        analyzer2Group.visible = false;
+        xrRig.add(analyzer2Group);
+        analyzer2Post = createPostMount(POS.analyzer2);
+        analyzer2Post.visible = false;
+        xrRig.add(analyzer2Post);
+
         // 4. Sensor Screen
         const frameMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.75, roughness: 0.3 });
         const sensorFrame = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.9, 1.9), frameMat);
@@ -954,6 +995,11 @@
       const anaRad = (state.analyzerAngle * Math.PI) / 180;
       polarizerGroup.rotation.x = polRad;
       analyzerGroup.rotation.x = anaRad;
+      const circ = state.mode !== 'linear';
+      const ana2Rad = (state.analyzer2Angle * Math.PI) / 180;
+      analyzer2Group.visible = circ;
+      analyzer2Post.visible = circ;
+      analyzer2Group.rotation.x = ana2Rad;
 
       // Subtle animated rotation of unpolarized radial arrows
       incidentArrowsGroup.rotation.x = state.time * 0.55;
@@ -1017,19 +1063,26 @@
           const ey = fastComp * Math.cos(anaRad) - slowComp * Math.sin(anaRad);
           const ez = fastComp * Math.sin(anaRad) + slowComp * Math.cos(anaRad);
 
+          // Behind the second analyzer only the component along its axis survives
+          let oy = ey, oz = ez;
+          if (x >= POS.analyzer2) {
+            const along = ey * Math.cos(ana2Rad) + ez * Math.sin(ana2Rad);
+            oy = along * Math.cos(ana2Rad);
+            oz = along * Math.sin(ana2Rad);
+          }
           rightPosE[i * 3] = x;
-          rightPosE[i * 3 + 1] = ey;
-          rightPosE[i * 3 + 2] = ez;
+          rightPosE[i * 3 + 1] = oy;
+          rightPosE[i * 3 + 2] = oz;
 
           // Perpendicular B-field
           rightPosB[i * 3] = x;
-          rightPosB[i * 3 + 1] = -ez * 0.85;
-          rightPosB[i * 3 + 2] = ey * 0.85;
+          rightPosB[i * 3 + 1] = -oz * 0.85;
+          rightPosB[i * 3 + 2] = oy * 0.85;
         }
       }
       eWaveRight.geometry.attributes.position.needsUpdate = true;
       bWaveRight.geometry.attributes.position.needsUpdate = true;
-      eWaveRight.material.opacity = Math.max(0.12, Math.sqrt(phys.transmittedFrac));
+      eWaveRight.material.opacity = circ ? 0.9 : Math.max(0.12, Math.sqrt(phys.transmittedFrac));
       bWaveRight.visible = state.showBField;
 
       // Update sensor screen illumination
@@ -1064,7 +1117,7 @@
       project('hudBField', POS.mid + 0.35, -0.78, 0.55);
       document.getElementById('hudBField').style.opacity = state.showBField ? '1' : '0';
       project('hudAnalyzer', POS.analyzer, 1.48, 0);
-      project('hudTransmitted', POS.transmitted + 0.15, 0.66, 0);
+      project('hudTransmitted', state.mode === 'linear' ? POS.transmitted + 0.15 : POS.sensor - 0.55, 0.66, 0);
       project('hudSensor', POS.sensor + 0.1, 1.42, 0);
     }
 
@@ -1139,17 +1192,31 @@
       }
 
       // Transmitted wave (Analyzer -> Sensor)
+      const circ2D = state.mode !== 'linear';
+      const xA2 = w * 0.74;
       const rightAmp = state.mode === 'linear' ? amp * Math.abs(phys.cosDelta) : amp;
       ctx.strokeStyle = '#22D3EE';
       ctx.lineWidth = 2.5;
       ctx.globalAlpha = Math.max(0.18, Math.sqrt(phys.transmittedFrac));
       ctx.beginPath();
       for (let x = xAna; x <= xSen; x += 2) {
-        const y = midY - Math.sin(k * (x - xPol) - omega * state.time) * rightAmp;
+        const a = circ2D && x >= xA2 ? amp * Math.sqrt(phys.transmittedFrac) : rightAmp;
+        const y = midY - Math.sin(k * (x - xPol) - omega * state.time) * a;
         if (x === xAna) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
       ctx.stroke();
       ctx.globalAlpha = 1;
+      if (circ2D) {
+        ctx.fillStyle = 'rgba(242, 169, 0, 0.2)';
+        ctx.strokeStyle = '#F2A900';
+        ctx.lineWidth = 2;
+        ctx.fillRect(xA2 - 4, midY - 66, 8, 132);
+        ctx.strokeRect(xA2 - 4, midY - 66, 8, 132);
+        ctx.font = '600 11px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#F2A900';
+        ctx.fillText('ANALYZER (' + state.analyzer2Angle + '°)', xA2, midY + 84);
+      }
 
       // Optical Elements (Source, Polarizer, Analyzer, Sensor)
       ctx.fillStyle = '#1E293B';
@@ -1212,7 +1279,7 @@
       ctx.fillText(`POLARIZER (${state.polarizerAngle}°)`, xPol, midY - 94);
       ctx.fillText(`${state.mode === 'linear' ? 'ANALYZER' : 'λ/4 PLATE'} (${state.analyzerAngle}°)`, xAna, midY - 94);
       ctx.fillStyle = '#22D3EE';
-      ctx.fillText(`TRANSMITTED (${phys.transmittedPowerPct.toFixed(1)}%)`, (xAna + xSen) / 2, midY - 58);
+      ctx.fillText(`TRANSMITTED (${phys.transmittedPowerPct.toFixed(1)}%)`, (circ2D ? (xA2 + xSen) / 2 : (xAna + xSen) / 2), midY - 58);
       ctx.fillStyle = '#94A3B8';
       ctx.fillText('END-ON AXIS', cx, cy + r + 20);
 
@@ -1230,6 +1297,12 @@
 
       document.getElementById('valPolarizer').textContent = state.polarizerAngle;
       document.getElementById('valAnalyzer').textContent = state.analyzerAngle;
+      document.getElementById('valAnalyzer2').textContent = state.analyzer2Angle;
+      document.getElementById('valDust').textContent = state.dust;
+      updateSliderFill(document.getElementById('sliderDust'));
+      if (dustMotes) dustMotes.material.uniforms.uDensity.value = state.dust / 100;
+      document.getElementById('rowAnalyzer2').hidden = state.mode === 'linear';
+      updateSliderFill(document.getElementById('sliderAnalyzer2'));
       document.getElementById('valIntensity').textContent = state.intensity.toFixed(2);
       document.getElementById('valWavelength').textContent = state.wavelength;
 
@@ -1261,7 +1334,7 @@
         document.getElementById('labelAnalyzerSlider').textContent = 'λ/4 plate fast axis (°)';
         document.getElementById('modeNote').textContent = 'A quarter-wave plate introduces a 90° (π/2) phase shift between orthogonal field components, converting linear light into circular or elliptical polarization.';
         document.getElementById('physicsFormula').textContent = 'Δφ = π / 2  (λ/4 retardation)';
-        document.getElementById('physicsExplanation').textContent = 'At Δθ = 45° or 135°, equal fast and slow amplitudes combine 90° out of phase to produce circularly polarized light with constant total intensity.';
+        document.getElementById('physicsExplanation').textContent = 'At Δθ = 45° or 135°, equal fast and slow amplitudes combine 90° out of phase to produce circularly polarized light with constant total intensity. An analyzer behind the plate then passes 50% at every angle.';
         document.getElementById('chartModeBadge').textContent = 'Lossless λ/4';
       }
 
@@ -1320,12 +1393,12 @@
       ctx.fillStyle = '#F1F5F9';
       ctx.font = '600 44px ui-monospace, Menlo, Consolas, monospace';
       const anaName = state.mode === 'linear' ? 'Analyzer' : 'λ/4 axis';
-      ctx.fillText('Polarizer ' + state.polarizerAngle + '°   ' + anaName + ' ' + state.analyzerAngle + '°', 40, 128);
+      ctx.fillText('Polarizer ' + state.polarizerAngle + '°   ' + anaName + ' ' + state.analyzerAngle + '°' + (state.mode === 'linear' ? '' : '   A ' + state.analyzer2Angle + '°'), 40, 128);
       ctx.fillStyle = '#22D3EE';
       ctx.fillText('Transmitted ' + phys.transmittedPowerPct.toFixed(1) + '%   ' + phys.polarizationState, 40, 192);
       ctx.fillStyle = '#94A3B8';
       ctx.font = '500 28px ui-monospace, Menlo, Consolas, monospace';
-      ctx.fillText('Trigger: analyzer +15°  ·  A: Linear / λ/4 plate  ·  Grip: grab  ·  B: reset view', 40, 262);
+      ctx.fillText('Trigger: analyzer +15°   ·   Grip: Linear / λ/4 plate', 40, 262);
       xrPanelTex.needsUpdate = true;
     }
 
@@ -1341,22 +1414,10 @@
       for (let i = 0; i < 2; i++) {
         const controller = renderer.xr.getController(i);
         controller.add(new THREE.Line(rayGeo, rayMat));
-        controller.addEventListener('selectstart', () => {
-          let next = state.analyzerAngle + 15;
-          if (next > 180) next = 0;
-          state.analyzerAngle = next;
-          document.getElementById('sliderAnalyzer').value = next;
-          updateAllUI();
-        });
+        controller.addEventListener('selectstart', () => labActions.trigger());
+        controller.addEventListener('squeezestart', () => labActions.grip());
         scene.add(controller);
       }
-      // Quest controllers: grip picks up a part or grabs the whole bench (both grips resize and turn it),
-      // the stick turns and moves it nearer or farther, B / stick press resets the view.
-      attachXRHands(THREE, renderer, scene, camera, {
-          grabbables: () => [polarizerGroup, analyzerGroup].filter(Boolean),
-          onPrimary: () => { setMode(state.mode === 'linear' ? 'circular' : 'linear'); },
-          wake: () => { needsRender = true; },
-      });
 
       renderer.xr.addEventListener('sessionstart', () => {
         xrSavedCam = {
@@ -1441,6 +1502,29 @@
       off.setAttribute('aria-pressed', 'false');
     }
 
+    // ---- Single source of truth: sliders, Quest shortcuts and a future grab helper all go through setLabState ----
+    function getLabState() {
+      const phys = computePhysics();
+      const sol = O.solvePolarization({ mode: state.mode, polarizerDeg: state.polarizerAngle, qwpDeg: state.analyzerAngle, analyzerDeg: state.mode === 'linear' ? state.analyzerAngle : state.analyzer2Angle, intensity: state.intensity });
+      return { mode: state.mode, polarizerAngle: state.polarizerAngle, analyzerAngle: state.analyzerAngle, analyzer2Angle: state.analyzer2Angle, intensity: state.intensity, wavelength: state.wavelength, dust: state.dust,
+        transmittedPowerPct: phys.transmittedPowerPct, eAmplitude: phys.eAmplitude, polarizationState: phys.polarizationState, brewsterAngleDeg: sol.brewsterAngleDeg };
+    }
+    function setLabState(patch = {}) {
+      const sliders = { polarizerAngle: 'sliderPolarizer', analyzerAngle: 'sliderAnalyzer', analyzer2Angle: 'sliderAnalyzer2', intensity: 'sliderIntensity', wavelength: 'sliderWavelength', dust: 'sliderDust' };
+      if (patch.mode) setMode(patch.mode === 'circular' ? 'circular' : 'linear');
+      for (const [k, v] of Object.entries(patch)) {
+        if (!sliders[k]) continue;
+        const el = document.getElementById(sliders[k]);
+        el.value = String(v);
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      return getLabState();
+    }
+    const labActions = {
+      trigger() { let next = state.analyzerAngle + 15; if (next > 180) next = 0; return setLabState({ analyzerAngle: next }); },
+      grip() { return setLabState({ mode: state.mode === 'linear' ? 'circular' : 'linear' }); }
+    };
+
     function setMode(mode) {
       state.mode = mode;
       const btnLinear = document.getElementById('btnModeLinear');
@@ -1499,8 +1583,10 @@
       // Sliders
       $('sliderPolarizer').addEventListener('input', (e) => { state.polarizerAngle = parseInt(e.target.value, 10); updateAllUI(); });
       $('sliderAnalyzer').addEventListener('input', (e) => { state.analyzerAngle = parseInt(e.target.value, 10); updateAllUI(); });
+      $('sliderAnalyzer2').addEventListener('input', (e) => { state.analyzer2Angle = parseInt(e.target.value, 10); updateAllUI(); });
       $('sliderIntensity').addEventListener('input', (e) => { state.intensity = parseFloat(e.target.value); updateAllUI(); });
       $('sliderWavelength').addEventListener('input', (e) => { state.wavelength = parseInt(e.target.value, 10); updateAllUI(); });
+      $('sliderDust').addEventListener('input', (e) => { state.dust = parseInt(e.target.value, 10); updateAllUI(); });
 
       // Linear (Malus) <-> Circular (lambda/4 plate)
       $('btnModeLinear').addEventListener('click', () => setMode('linear'));
@@ -1520,10 +1606,14 @@
       $('btnResetExperiment').addEventListener('click', () => {
         state.polarizerAngle = DEFAULTS.polarizerAngle;
         state.analyzerAngle = DEFAULTS.analyzerAngle;
+        state.analyzer2Angle = DEFAULTS.analyzer2Angle;
+        state.dust = DEFAULTS.dust;
+        $('sliderDust').value = state.dust;
         state.intensity = DEFAULTS.intensity;
         state.wavelength = DEFAULTS.wavelength;
         $('sliderPolarizer').value = state.polarizerAngle;
         $('sliderAnalyzer').value = state.analyzerAngle;
+        $('sliderAnalyzer2').value = state.analyzer2Angle;
         $('sliderIntensity').value = state.intensity;
         $('sliderWavelength').value = state.wavelength;
         setBField(true);
@@ -1558,6 +1648,7 @@
       const dt = Math.min(clock.getDelta(), 0.1);
       if (!reduceMotion) {
         state.time += dt;
+        if (dustMotes) dustMotes.material.uniforms.uTime.value += dt;
         needsRender = true;
       }
       if (controls && !inXR) controls.update();
@@ -1610,6 +1701,13 @@
       setupChartInteraction();
       initThreeBench();
       setupBenchXR();
+      if (webglReady && xrRig) {
+        registerOpticsGrabbables({
+          THREE, lab: 'polarization', root: xrRig,
+          objects: { polarizer: polarizerGroup, analyzer: analyzerGroup, analyzer2: analyzer2Group },
+          getState: getLabState, setState: setLabState, actions: labActions
+        });
+      }
       bindEvents();
       updateAllUI();
       handleResize();
