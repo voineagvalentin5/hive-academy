@@ -9,7 +9,7 @@
 //   W.place(config.spots.main)                 // stands the walker (pos, a Vector3 the host owns) on a spot; returns the yaw to face
 //   W.move(dx, dz)                             // one step along the floor, sliding along walls; pos follows the ground
 //   W.paint(sel, hover)                        // lights up a selection and what the pointer is over
-//   W.partAt(origin, direction)                // the part a ray hits, then W.selFor(part, here) the selection it belongs to
+//   W.hitAt(origin, direction)                 // the part a ray hits and how far (W.partAt: the part alone), then W.selFor(part, here) the selection it belongs to
 //   W.update(seconds, reduceMotion)            // every frame: the scan lines and the sweeping beam
 //
 // All positions are in the model's own metres and axes (the lesson's model/*.json, its walk-config.js). Three.js is the copy the
@@ -240,12 +240,17 @@ export async function createWalkWorld({ world, config, glbUrl, candidates = [], 
 
   // --- what a ray points at, and how the parts are lit ----------------------------------------------------------------
   const pickable = parts.filter((p) => p.role !== 'ground').map((p) => p.fill);
-  /** The part a ray hits within config.reach metres, or null. */
-  function partAt(origin3, dir3) {
+  /** The part a ray hits within config.reach metres, with how far away it is: { part, distance }, or null. */
+  function hitAt(origin3, dir3) {
     ray.set(origin3, dir3);
     ray.far = config.reach || 120;
     const h = ray.intersectObjects(pickable, false)[0];
-    return h ? h.object.userData.part : null;
+    return h ? { part: h.object.userData.part, distance: h.distance } : null;
+  }
+  /** The part a ray hits within config.reach metres, or null. */
+  function partAt(origin3, dir3) {
+    const h = hitAt(origin3, dir3);
+    return h ? h.part : null;
   }
   /** Light up the parts of the selection `sel` and of what is under the pointer (`hover`), both selections or null. */
   function paint(sel = null, hover = null) {
@@ -296,6 +301,7 @@ export async function createWalkWorld({ world, config, glbUrl, candidates = [], 
     place,
     nearestObject,
     partAt,
+    hitAt,
     paint,
     setLook,
     get look() { return look; },
