@@ -2998,7 +2998,7 @@
  {
   "id": "genetics-atlas",
   "title": "DNA and Genetics Laboratory",
-  "url": "/science/biology/genetics/",
+  "url": "/science/biology/genetics/dna/#genetic-information",
   "subject": "Science",
   "vocabulary": [
    "DNA",
@@ -3092,7 +3092,7 @@
      "alt": "The Hive Academy DNA and Genetics Laboratory view",
      "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
      "license": "© Codex Hive Labs",
-     "link": "/science/biology/genetics/"
+     "link": "/science/biology/genetics/dna/#genetic-information"
     }
    },
    {

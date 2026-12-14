@@ -1,0 +1,51 @@
+/* Genetics laboratory folded into the DNA & Genetics lesson. Styles carried over from ../genetics.css and ../../life.css,
+   scoped to .genetics-lab so the DNA lesson's own look is unchanged. */
+.dna-jump{display:flex;flex-wrap:wrap;align-items:center;gap:8px;width:min(1180px,94%);margin:18px auto 0;font-size:14px}
+.dna-jump span{color:#a9c3d2;margin-right:4px}
+.dna-jump a,.genetics-lab__jump a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid #38566a;border-radius:999px;background:#102435;color:#e1eef6;text-decoration:none}
+.dna-jump a:hover,.genetics-lab__jump a:hover{border-color:#85d8ef;background:#183f52}
+.genetics-lab{display:block}
+.genetics-lab__head{margin:8px 0 14px}
+.genetics-lab__head h2{font-size:clamp(22px,3vw,32px);margin:6px 0 8px}
+.genetics-lab__head p{color:#a9c3d2;margin:0 0 10px}
+.genetics-lab__jump{display:flex;flex-wrap:wrap;gap:8px}
+.genetics-lab__part{scroll-margin-top:12px}
+.genetics-lab .life-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:16px;margin:12px 0}
+.genetics-lab .life-panel{min-width:0;padding:18px;background:linear-gradient(145deg,#13212d,#0c151f);border:1px solid #2d4250;border-radius:14px;color:#e6edf3}
+.genetics-lab .life-panel h2{font-size:22px;margin:8px 0 14px}
+.genetics-lab .life-panel h3{font-size:16px;margin:15px 0 8px}
+.genetics-lab .life-panel p,.genetics-lab .life-note{color:#aebfc9;line-height:1.6}
+.genetics-lab .life-note{font-size:13px}
+.genetics-lab .life-panel a{color:#80d8ed}
+.genetics-lab .eyebrow{font-size:11px;letter-spacing:.14em;color:#e9c16e;margin:0}
+.genetics-lab .life-bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.genetics-lab .life-bar button,.genetics-lab .life-panel button{min-height:44px;border:1px solid #3a5060;border-radius:8px;background:#152534;color:#e7eff4;padding:8px 12px;font:inherit;cursor:pointer}
+.genetics-lab .life-panel button:focus-visible,.genetics-lab input:focus-visible,.genetics-lab select:focus-visible,.genetics-lab a:focus-visible{outline:2px solid #8adff1;outline-offset:3px}
+.genetics-lab .life-inspect{padding:13px;margin-top:16px;background:#0a1720;border-left:2px solid #79ceba;border-radius:6px}
+.genetics-lab .life-panel input[type=range]{width:100%;accent-color:#e5bc71;min-height:32px}
+.genetics-lab .life-panel label{display:block;font-size:14px}
+.genetics-lab .life-panel label output{float:right;color:#e9c16e;font-variant-numeric:tabular-nums}
+.genetics-lab .life-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px;margin:12px 0}
+.genetics-lab .life-metrics div{padding:12px;border:1px solid #304958;border-radius:8px;background:#0a1620}
+.genetics-lab .life-metrics small,.genetics-lab .life-metrics b{display:block}
+.genetics-lab .life-metrics small{color:#a6b8c5;font-size:12px}
+.genetics-lab .life-metrics b{font-size:19px;color:#efcd89}
+.genetics-lab .life-related{margin-top:18px}
+.genetics-lab .life-panel select{width:100%;padding:11px;border-radius:8px;color:#edf2f6;background:#17283a;border:1px solid #41576b;margin:6px 0 15px;font:inherit}
+.genetics-lab .gene-seq{background:#091720;border:1px solid #304958;border-radius:10px;padding:14px;overflow-wrap:anywhere}
+.genetics-lab .gene-seq p{font-family:ui-monospace,monospace;white-space:normal;font-size:clamp(12px,2vw,17px);margin:10px 0}
+.genetics-lab .gene-seq small{display:block;font-family:inherit;color:#83d6e7}
+.genetics-lab .gene-codons{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.genetics-lab .gene-codons div{padding:10px;border:1px solid #405569;border-radius:7px;background:#132333;min-width:62px;text-align:center}
+.genetics-lab .gene-codons b,.genetics-lab .gene-codons small{display:block}
+.genetics-lab .gene-codons b{color:#eac57b;font-family:monospace}
+.genetics-lab .gene-punnett{max-width:520px;margin:18px auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.genetics-lab .gene-punnett div{min-height:80px;display:grid;place-items:center;border:1px solid #425967;border-radius:8px;font-weight:650;font-size:24px}
+.genetics-lab .gene-punnett .head{min-height:45px;color:#b4c5d1;font-size:15px;background:#0c1821}
+.genetics-lab .gene-punnett .dom{background:#183d40;color:#abf0d9}
+.genetics-lab .gene-punnett .rec{background:#3a304d;color:#e0c5ff}
+.genetics-lab .gene-distribution div{margin:10px 0}
+.genetics-lab .gene-distribution span{display:block;height:10px;background:#6dbba7;border-radius:7px;margin-top:4px}
+.genetics-lab .gene-distribution div:nth-child(3) span{background:#ae8bd8}
+#genetic-information,#inheritance,#genetics{scroll-margin-top:12px}
+@media(max-width:800px){.genetics-lab .life-grid{grid-template-columns:1fr}.genetics-lab .life-panel{padding:13px}.genetics-lab .gene-punnett div{min-height:64px}}

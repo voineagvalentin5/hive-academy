@@ -30,29 +30,26 @@ test('preview mode autorotates slowly, stays still under reduced motion, and pau
   assert.match(view, /mode === 'preview'/);
 });
 
-test('Genetics page mounts the preview, keeps noindex, and drops the old three.js helix', () => {
-  assert.match(genetics, /data-dna-preview/);
-  assert.match(genetics, /id="model"/);
-  assert.match(genetics, /id="bokeh"/);
-  assert.match(genetics, /src="dna\/backdrop\.js"/);
-  assert.match(genetics, /src="genetics\.mjs"/);
+test('old Genetics Laboratory URL is a static redirect to the merged lesson, keeps noindex, and the lesson holds the lab', () => {
+  assert.match(genetics, /location\.replace/);
+  assert.match(genetics, /<link rel="canonical" href="https:\/\/academy\.codex-hive\.com\/science\/biology\/genetics\/dna\/">/);
+  assert.match(genetics, /<noscript><meta http-equiv="refresh" content="0; url=dna\/#genetic-information"><\/noscript>/);
   assert.match(genetics, /<meta name="robots" content="noindex,nofollow">/);
   assert.match(genetics, /<meta name="googlebot" content="noindex,nofollow">/);
   assert.ok(!/googletagmanager|gtag\(|google-analytics|G-DW4D6JPPB4|plausible|umami|clarity|hotjar|segment\.io/i.test(genetics));
   assert.ok(!/<script[^>]+src="(https?:)?\/\//i.test(genetics));
   assert.ok(!/helix-view\.mjs|three\.module\.js|importmap/.test(genetics));
-  assert.match(app, /import\('\.\/dna\/dna-preview\.js'\)/);
-  assert.ok(!app.includes('helix-view.mjs'));
-  assert.match(genetics, /href="\/science\/biology\/genetics\/dna\/"/);
-  assert.match(preview, /href = '\/science\/biology\/genetics\/dna\/'/);
+  const lesson = text('index.html');
+  for (const id of ['id="genetics"', 'id="genetic-information"', 'id="inheritance"', 'id="punnett"', 'id="mutate"']) assert.ok(lesson.includes(id), id);
+  assert.match(lesson, /src="genetics-lab\.mjs"/);
 });
 
-test('the lesson still has its own page and the same hashed model; the preview does not load lesson UI', () => {
+test('the lesson keeps its own page and the same hashed model; the folded lab does not load lesson UI', () => {
   const lesson = text('index.html');
   assert.match(lesson, /id="tour-next"/);
   assert.match(lesson, /id="pairing"/);
-  assert.ok(!genetics.includes('id="tour-next"') && !genetics.includes('id="pairing"') && !genetics.includes('id="question"'));
-  assert.ok(!app.includes('extras.js'));
+  const lab = text('genetics-lab.mjs');
+  assert.ok(!lab.includes('extras.js') && !lab.includes('dna-preview'));
 });
 
 console.log(`${n} checks passed`);
