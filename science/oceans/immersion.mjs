@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {attachXRHands} from '/learning/xr-hands.js';
 import {stations,stationPhysics,seabedHeight} from './immersion-model.mjs';
 import {waveSpectrum} from './wave-spectrum.mjs';
 const $=id=>document.getElementById(id),host=$('dive-stage'),canvas=$('dive-view');
@@ -55,6 +56,8 @@ function setup(){
  hudCanvas=document.createElement('canvas');hudCanvas.width=768;hudCanvas.height=384;hudTexture=new THREE.CanvasTexture(hudCanvas);hudTexture.colorSpace=THREE.SRGBColorSpace;
  hud=new THREE.Mesh(new THREE.PlaneGeometry(1.85,.925),new THREE.MeshBasicMaterial({map:hudTexture,transparent:true,depthTest:false,toneMapped:false}));hud.position.set(0,-.5,-2.7);hud.renderOrder=10;hud.visible=false;scene.add(hud);
  for(let i=0;i<2;i++){const controller=renderer.xr.getController(i);controller.addEventListener('select',()=>{if(session)buildStation((station+1)%stations.length)});scene.add(controller)}
+ // Quest controllers: grip grabs the station (both grips resize and turn it), the stick turns it and moves it nearer or farther, B resets the view
+ attachXRHands(THREE,renderer,scene,camera,{});
  new ResizeObserver(resize).observe(host);resize();buildStation(0);renderer.setAnimationLoop(loop);
 }
 async function enter(){

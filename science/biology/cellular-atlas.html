@@ -2463,11 +2463,11 @@
         xrRig.updateMatrixWorld(true);
         placeXRRig();
       }
-      // Quest controllers: grip picks up the specimen to turn it in your hand (it settles back when let go)
-      // or grabs the whole room (both grips resize and turn it); the stick turns and moves it nearer or farther;
+      // Quest controllers: grip takes hold of the specimen's room (one hand moves and turns it, both grips resize and turn it);
+      // the stick turns and moves it nearer or farther;
       // A / X goes to the next specimen; B / stick press resets the view.
       attachXRHands(THREE, renderer, scene, camera, {
-        grabbables: () => (specimens[activeSpecimenKey] ? [specimens[activeSpecimenKey].root] : []),
+        grabbables: () => [],   // the specimen is the whole scene: grip takes hold of the room, so one hand moves and turns it and two hands resize it
         onPrimary: xrNextSpecimen,
       });
 

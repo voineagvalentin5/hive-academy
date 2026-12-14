@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { attachXRHands } from '/learning/xr-hands.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
@@ -38,6 +39,9 @@ const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.05, 9
 const rig = new THREE.Group();
 rig.add(camera);
 scene.add(rig);
+// Quest controllers: grip grabs the whole world (both grips resize and turn it), B / stick press puts the view back.
+// The thumbsticks stay the tour's own (left walks, right snap-turns), so the helper leaves them alone.
+attachXRHands(THREE, renderer, scene, camera, { stick: false });
 
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;

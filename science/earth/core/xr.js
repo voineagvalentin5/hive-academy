@@ -1,6 +1,6 @@
 // WebXR immersive-vr for the shared core (Quest 3/3S). The Earth group becomes a 0.7 m tabletop globe in front of
 // the learner; thumbsticks turn and resize it, the trigger points and inspects (result on a floating panel),
-// grip picks the globe up or grabs the room (shared /learning/xr-hands.js).
+// grip takes hold of the room (shared /learning/xr-hands.js).
 // The VR ocean lab console (layers/ocean/xr-ocean-lab.js) is loaded on the first session and sits beside the globe.
 import * as THREE from 'three';
 import { attachXRHands } from '/learning/xr-hands.js';
@@ -14,11 +14,11 @@ export class XRSupport extends EventTarget {
       c.addEventListener('connected', (e) => { c.userData.source = e.data; c.visible = true; }); c.addEventListener('disconnected', () => { c.visible = false; c.userData.source = null; });
       c.addEventListener('selectstart', () => this.select(c)); core.scene.add(c); return c; });
     this.panel = this.makePanel(); this.panel.visible = false; core.scene.add(this.panel);
-    // Quest controllers: grip picks up the globe to turn it in your hand (it settles back when let go) or grabs the
-    // whole room (both grips resize and turn it); B / stick press resets the view. The thumbsticks keep turning and
+    // Quest controllers: grip takes hold of the room around the globe (one hand moves and turns it, both grips resize and
+    // turn it); B / stick press resets the view. The thumbsticks keep turning and
     // resizing the globe as before.
     this.hands = attachXRHands(THREE, core.renderer, core.scene, core.camera, {
-      grabbables: () => (this.lab?.mode === 'station' ? [] : [core.earth]),
+      grabbables: () => [],   // the globe is the scene: grip takes hold of the room (one hand moves and turns it, both resize it)
       wake: () => core.requestRender(),
       stick: false,
     });

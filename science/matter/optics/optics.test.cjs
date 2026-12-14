@@ -85,5 +85,5 @@ assert.ok(P.includes('id="n450-readout"')&&P.includes('id="dn-readout"')&&P.incl
 assert.ok(L.includes('<script src="optics-core.js"><\/script>')&&L.includes('O.solveThinLens(state.f, state.d_o)')&&L.includes('createXRPanel(THREE')&&L.includes("objects: { lens: lensAssembly, object: objectGroup, screen: screenGroup }"),'lens wiring');
 assert.ok(D.includes('O.fraunhoferIntensity(')&&D.includes('id="btn-slits"')&&D.includes('createXRPanel(THREE')&&D.includes("objects: { laser: laserGroup, slits: slitGroup, screen: screenGroup }"),'diffraction wiring');
 assert.ok(Z.includes('<script src="optics-core.js"><\/script>')&&Z.includes("O.solvePolarization({ mode: 'circular'")&&Z.includes('id="sliderAnalyzer2"')&&Z.includes('id="sliderDust"')&&Z.includes("objects: { polarizer: polarizerGroup, analyzer: analyzerGroup, analyzer2: analyzer2Group }"),'polarization wiring');
-assert.ok(Z.includes("controller.addEventListener('selectstart', () => labActions.trigger());")&&Z.includes("controller.addEventListener('squeezestart', () => labActions.grip());"));});
+assert.ok(Z.includes("controller.addEventListener('selectstart', () => labActions.trigger());")&&Z.includes("attachXRHands(THREE, renderer, scene, camera")&&Z.includes("window.HiveOpticsLab.actions.grip()")&&!Z.includes("squeezestart"));});
 console.log(n+' tests passed');
