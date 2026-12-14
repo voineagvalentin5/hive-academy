@@ -546,6 +546,7 @@
         import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
         import * as DR from './photonics-darkroom.js';
         import { createXRPanel, bindXRControllers, registerOpticsGrabbables } from './optics-xr.js';
+        import { attachXRHands } from '/learning/xr-hands.js';
 
         const O = window.Optics;
 
@@ -1332,7 +1333,7 @@
                     { text: state.double ? 'Fringe spacing Δy ' + fmt(t.fringeMm, 2) + ' mm' : 'Central band ' + fmt(2 * t.nullMm, 1) + ' mm wide', color: '#F2A900' },
                     { text: 'First envelope null ±' + fmt(t.nullMm, 1) + ' mm   L ' + fmt(state.L, 1) + ' m', color: '#7dd3fc' }
                 ],
-                hint: 'Trigger: wavelength +25 nm   ·   Grip: single / double slit'
+                hint: 'Trigger: λ +25 nm · A: single / double · Grip: grab · B: reset'
             };
         }
         function getLabState() {
@@ -1366,8 +1367,8 @@
             renderer.xr.enabled = true;
             renderer.xr.setReferenceSpaceType('local-floor');
 
-            // Gold pointer rays; trigger = wavelength +25 nm, grip = single / double slit
-            bindXRControllers(THREE, renderer, scene, { onTrigger: () => xrActions.trigger(), onGrip: () => xrActions.grip() });
+            // Gold pointer rays; trigger = wavelength +25 nm (grip is for picking things up; A = single / double slit)
+            bindXRControllers(THREE, renderer, scene, { onTrigger: () => xrActions.trigger(), });
             xrPanel = createXRPanel(THREE, xrRig, { width: 6.5, position: new THREE.Vector3(0, 4.6, -3.2) });
 
             renderer.xr.addEventListener('sessionstart', () => {
@@ -1453,6 +1454,13 @@
             setupXR();
             syncAll();
             if (webglReady) registerOpticsGrabbables({ THREE, lab: 'diffraction', root: xrRig, objects: { laser: laserGroup, slits: slitGroup, screen: screenGroup }, getState: getLabState, setState: setLabState, actions: xrActions });
+            // Quest controllers: grip picks up a part (it glides back when let go) or grabs the whole bench; both grips resize and turn it;
+            // the stick turns and moves it nearer or farther; A / X is the lab's second action; B / stick press resets the view.
+            attachXRHands(THREE, renderer, scene, camera, {
+                grabbables: () => (window.HiveOpticsLab ? Object.values(window.HiveOpticsLab.objects) : []),
+                onPrimary: () => { if (window.HiveOpticsLab) window.HiveOpticsLab.actions.grip(); },
+                onGrab: (obj) => { obj.userData.xrHome = { p: obj.position.clone(), q: obj.quaternion.clone(), s: obj.scale.clone() }; },
+            });
             handleResize();
             if (webglReady) renderer.setAnimationLoop(animate);
         });

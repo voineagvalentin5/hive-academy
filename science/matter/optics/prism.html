@@ -495,6 +495,7 @@
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { createXRPanel, bindXRControllers, registerOpticsGrabbables } from './optics-xr.js';
+    import { attachXRHands } from '/learning/xr-hands.js';
 
     // =========================================================================
     // MODULE 1: PhotonicsCore (ZERO THREE.JS DEPENDENCY — PURE PHYSICS & MATH)
@@ -2003,7 +2004,7 @@
         renderer.xr.enabled = true;
         renderer.xr.setReferenceSpaceType('local-floor');
 
-        // Gold pointer rays; trigger = incidence +5°, grip = next glass (shared optics-xr.js helper)
+        // Gold pointer rays; trigger = incidence +5° (grip is for picking things up; A = next glass) (shared optics-xr.js helper)
         bindXRControllers(THREE, renderer, scene, { onTrigger: hooks.onTrigger, onGrip: hooks.onGrip });
 
         // In-VR telemetry panel floating above and behind the prism
@@ -2164,8 +2165,7 @@
         PhotonicsXR.setup(renderer, scene, xrRig, vrBtn, vrBtnText, {
           camera,
           panelData: xrPanelData,
-          onTrigger: () => xrActions.trigger(),
-          onGrip: () => xrActions.grip()
+          onTrigger: () => xrActions.trigger()
         });
 
         // ResizeObserver ensures canvas never stays 0x0 even inside dynamic iframes
@@ -2180,6 +2180,22 @@
         PhotonicsRender.handleResize();
         runSimulation();
         registerOpticsGrabbables({ THREE, lab: 'prism', root: xrRig, objects: PhotonicsRender.getBenchObjects(), getState: getLabState, setState: setLabState, actions: xrActions });
+        // Quest controllers: grip picks up a part (it glides back when let go) or grabs the whole bench; both grips resize and turn it;
+        // the stick turns and moves it nearer or farther; A / X is the lab's second action; B / stick press resets the view.
+        attachXRHands(THREE, renderer, scene, camera, {
+            grabbables: () => (window.HiveOpticsLab ? Object.values(window.HiveOpticsLab.objects) : []),
+            onPrimary: () => { if (window.HiveOpticsLab) window.HiveOpticsLab.actions.grip(); },
+            onGrab: (obj) => { obj.userData.xrHome = { p: obj.position.clone(), q: obj.quaternion.clone(), s: obj.scale.clone() }; },
+        onRelease: (obj, wp, hand, cancelled) => {   // slide the screen along its rail and let go: its spot sets the screen distance
+            if (cancelled || obj.userData.opticsKey !== 'screen') return false;
+            const h0 = obj.userData.xrHome.p, n = Math.hypot(h0.x, h0.z) || 1, dx = h0.x / n, dz = h0.z / n;
+            const lo = parseFloat(screenDistSlider.min), hi = parseFloat(screenDistSlider.max), st = parseFloat(screenDistSlider.step) || 0.1;
+            const d = THREE.MathUtils.clamp(Math.round((obj.position.x * dx + obj.position.z * dz) / st) * st, lo, hi);
+            const h = obj.userData.xrHome; obj.position.copy(h.p); obj.quaternion.copy(h.q); obj.scale.copy(h.s); obj.updateMatrixWorld(true);
+            window.HiveOpticsLab.setState({ screenDist: d });
+            return true;
+        },
+        });
 
         const clock = new THREE.Clock();
         renderer.setAnimationLoop(() => {
@@ -2280,7 +2296,7 @@
           { text: 'n450 ' + d.nB.toFixed(4) + '  n650 ' + d.nR.toFixed(4), color: '#F2A900' },
           { text: t && t.directBands.length >= 2 ? 'Spread ' + t.spreadDeg.toFixed(2) + '°   Δn ' + d.dn.toFixed(4) : 'TIR · no exit spectrum', color: '#7dd3fc' }
         ],
-        hint: 'Trigger: incidence +5°   ·   Grip: next glass'
+        hint: 'Trigger: incidence +5° · A: next glass · Grip: grab · B: reset'
       };
     }
     const xrActions = {

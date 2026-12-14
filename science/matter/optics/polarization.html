@@ -425,6 +425,7 @@
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { registerOpticsGrabbables } from './optics-xr.js';
+    import { attachXRHands } from '/learning/xr-hands.js';
     import { createDustMotes } from './photonics-darkroom.js';
     const O = window.Optics;
 
@@ -1398,7 +1399,7 @@
       ctx.fillText('Transmitted ' + phys.transmittedPowerPct.toFixed(1) + '%   ' + phys.polarizationState, 40, 192);
       ctx.fillStyle = '#94A3B8';
       ctx.font = '500 28px ui-monospace, Menlo, Consolas, monospace';
-      ctx.fillText('Trigger: analyzer +15°   ·   Grip: Linear / λ/4 plate', 40, 262);
+      ctx.fillText('Trigger: analyzer +15° · A: Linear / λ/4 · Grip: grab · B: reset', 40, 262);
       xrPanelTex.needsUpdate = true;
     }
 
@@ -1408,14 +1409,13 @@
       renderer.xr.enabled = true;
       renderer.xr.setReferenceSpaceType('local-floor');
 
-      // Gold controller pointer rays (+ trigger / grip shortcuts)
+      // Gold controller pointer rays (+ trigger shortcut; grip is for picking things up, A = Linear / λ/4 plate)
       const rayGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, -3.5)]);
       const rayMat = new THREE.LineBasicMaterial({ color: 0xe8c78b, transparent: true, opacity: 0.8 });
       for (let i = 0; i < 2; i++) {
         const controller = renderer.xr.getController(i);
         controller.add(new THREE.Line(rayGeo, rayMat));
         controller.addEventListener('selectstart', () => labActions.trigger());
-        controller.addEventListener('squeezestart', () => labActions.grip());
         scene.add(controller);
       }
 
@@ -1706,6 +1706,24 @@
           THREE, lab: 'polarization', root: xrRig,
           objects: { polarizer: polarizerGroup, analyzer: analyzerGroup, analyzer2: analyzer2Group },
           getState: getLabState, setState: setLabState, actions: labActions
+        });
+      }
+      if (webglReady && xrRig) {
+        // Quest controllers: grip picks up a part (it glides back when let go) or grabs the whole bench; both grips resize and turn it;
+        // the stick turns and moves it nearer or farther; A / X is the lab's second action; B / stick press resets the view.
+        attachXRHands(THREE, renderer, scene, camera, {
+            grabbables: () => (window.HiveOpticsLab ? Object.values(window.HiveOpticsLab.objects) : []),
+            onPrimary: () => { if (window.HiveOpticsLab) window.HiveOpticsLab.actions.grip(); },
+        wake: () => { needsRender = true; },
+            onGrab: (obj) => { obj.userData.xrHome = { p: obj.position.clone(), q: obj.quaternion.clone(), s: obj.scale.clone() }; },
+          onRelease: (obj, wp, hand, cancelled) => {   // turn a polarizer in your hand and let go: its angle follows the twist about the beam
+              const prop = { polarizer: 'polarizerAngle', analyzer: 'analyzerAngle', analyzer2: 'analyzer2Angle' }[obj.userData.opticsKey];
+              if (cancelled || !prop) return false;
+              const q = obj.quaternion, deg = Math.round(((2 * Math.atan2(q.x, q.w) * 180 / Math.PI) % 180 + 180) % 180);
+              const h = obj.userData.xrHome; obj.position.copy(h.p); obj.quaternion.copy(h.q); obj.scale.copy(h.s); obj.updateMatrixWorld(true);
+              window.HiveOpticsLab.setState({ [prop]: deg });
+              return true;
+          },
         });
       }
       bindEvents();

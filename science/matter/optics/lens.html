@@ -584,6 +584,7 @@
         import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
         import * as DR from './photonics-darkroom.js';
         import { createXRPanel, bindXRControllers, registerOpticsGrabbables } from './optics-xr.js';
+        import { attachXRHands } from '/learning/xr-hands.js';
         const O = window.Optics;
 
         // =========================================================================
@@ -962,6 +963,7 @@
         let rayGroup = null;
         let dust = null;
         let xrRig = null;
+        let xrCmToX = 1; // bench scale, so the object's spot on the rail gives its distance
         let studioLights = null;
         let cyclorama = null;
         let tableGlowObj = null;
@@ -1509,6 +1511,7 @@
                 40
             );
             const cmToX = 5.45 / maxHorizCm;
+            xrCmToX = cmToX;
             const cmToY = 0.24;
 
             const objX = -THREE.MathUtils.clamp(state.d_o * cmToX, 0.55, 5.85);
@@ -1793,7 +1796,7 @@
                     { text: 'M ' + (state.isSingular ? '∞' : fmt(state.m, 2) + '×') + '   ' + state.imageTypeText, color: '#F2A900' },
                     { text: '1/f = 1/dₒ + 1/dᵢ   ·   ' + state.regimeLabel, color: '#7dd3fc' }
                 ],
-                hint: 'Trigger: object 5 cm closer   ·   Grip: converging / diverging'
+                hint: 'Trigger: object closer · A: lens type · Grip: grab · B: reset'
             };
         }
         function getLabState() {
@@ -1824,8 +1827,8 @@
             renderer.xr.enabled = true;
             renderer.xr.setReferenceSpaceType('local-floor');
 
-            // Gold pointer rays; trigger = object 5 cm closer, grip = converging / diverging
-            bindXRControllers(THREE, renderer, scene, { onTrigger: () => xrActions.trigger(), onGrip: () => xrActions.grip() });
+            // Gold pointer rays; trigger = object 5 cm closer (grip is for picking things up; A = converging / diverging)
+            bindXRControllers(THREE, renderer, scene, { onTrigger: () => xrActions.trigger(), });
             // In-VR telemetry panel above and behind the rail
             xrPanel = createXRPanel(THREE, xrRig, { width: 6, position: new THREE.Vector3(0.3, 2.6, -3.0) });
 
@@ -1919,6 +1922,21 @@
             initThreeScene();
             setupLensXR();
             if (webglReady) registerOpticsGrabbables({ THREE, lab: 'lens', root: xrRig, objects: { lens: lensAssembly, object: objectGroup, screen: screenGroup }, getState: getLabState, setState: setLabState, actions: xrActions });
+            // Quest controllers: grip picks up a part (it glides back when let go) or grabs the whole bench; both grips resize and turn it;
+            // the stick turns and moves it nearer or farther; A / X is the lab's second action; B / stick press resets the view.
+            attachXRHands(THREE, renderer, scene, camera, {
+                grabbables: () => (window.HiveOpticsLab ? Object.values(window.HiveOpticsLab.objects) : []),
+                onPrimary: () => { if (window.HiveOpticsLab) window.HiveOpticsLab.actions.grip(); },
+                onGrab: (obj) => { obj.userData.xrHome = { p: obj.position.clone(), q: obj.quaternion.clone(), s: obj.scale.clone() }; },
+            onRelease: (obj, wp, hand, cancelled) => {
+                if (cancelled || obj.userData.opticsKey !== 'object') return false;   // the lens and screen glide home
+                const lo = parseFloat(sliderDo.min), hi = parseFloat(sliderDo.max), st = parseFloat(sliderDo.step) || 1;
+                const cm = THREE.MathUtils.clamp(Math.round((-obj.position.x / xrCmToX) / st) * st, lo, hi);   // where you let the object go on the rail
+                const h = obj.userData.xrHome; obj.position.copy(h.p); obj.quaternion.copy(h.q); obj.scale.copy(h.s); obj.updateMatrixWorld(true);
+                window.HiveOpticsLab.setState({ d_o: cm });
+                return true;
+            },
+            });
             syncAll();
             syncDarkroom();
             handleResize();
