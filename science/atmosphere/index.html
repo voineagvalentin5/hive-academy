@@ -57,25 +57,7 @@
       <p class="scale-badge" id="scale-badge" hidden>Heights stretched · not to scale</p>
       <p class="boot" id="boot"><span class="boot-orb" aria-hidden="true"></span><span>Preparing Earth imagery…</span></p>
     </div>
-      <aside id="card" class="glass" aria-live="polite">
-        <p class="eyebrow" data-slot="kicker">Five layers</p>
-        <h2 id="card-title">Turn the Earth.</h2>
-        <p data-slot="range">Tap a layer, or press Next layer. Gold rings mark the pauses between layers, and the Kármán line at 100 km.</p>
-        <p data-slot="trend"></p>
-        <ul data-slot="facts"></ul>
-        <div data-slot="flies"></div>
-      </aside>
-    </div>
-      <figure class="graphpanel">
-        <figcaption>
-          <h2 id="graph-title">Altitude and temperature</h2>
-          <p class="graphpanel__desc" id="graph-desc">Same stretched scale as the globe. A classroom sketch, not a forecast: about 15°C at the surface and about −56°C at the tropopause (U.S. Standard Atmosphere), about −15°C near the stratopause (NOAA), about −85°C at the mesopause (NASA). The arrow is the thermosphere leaving this scale. The exosphere is too thin to plot.</p>
-        </figcaption>
-        <svg id="graph" role="img" aria-labelledby="graph-title graph-desc"></svg>
-      </figure>
-  </div>
-
-  <div class="tools wrap">
+    <div class="tools globe-tools">
     <p class="hint" id="hint">Drag to turn · scroll or pinch to zoom · tap a layer · arrow keys move between layers</p>
     <div class="tools__nav" role="group" aria-label="Guided layers">
       <button type="button" id="prev" class="btn btn--ghost">Previous layer</button>
@@ -89,6 +71,23 @@
       <button type="button" id="reset" class="btn btn--ghost">Reset view</button>
       <button type="button" id="motion" class="btn btn--ghost" aria-pressed="false">Reduce motion</button>
     </div>
+  </div>
+      <aside id="card" class="glass" aria-live="polite">
+        <p class="eyebrow" data-slot="kicker">Five layers</p>
+        <h2 id="card-title">Turn the Earth.</h2>
+        <p data-slot="range">Explore the planet, then select Atmospheric cutaway or a layer to see the vertical structure. Gold rings mark the boundaries and Kármán line at 100 km.</p>
+        <p data-slot="trend"></p>
+        <ul data-slot="facts"></ul>
+        <div data-slot="flies"></div>
+      </aside>
+    </div>
+      <figure class="graphpanel">
+        <figcaption>
+          <h2 id="graph-title">Altitude and temperature</h2>
+          <p class="graphpanel__desc" id="graph-desc">Same stretched scale as the globe. A classroom sketch, not a forecast: about 15°C at the surface and about −56°C at the tropopause (U.S. Standard Atmosphere), about −15°C near the stratopause (NOAA), about −85°C at the mesopause (NASA). The arrow is the thermosphere leaving this scale. The exosphere is too thin to plot.</p>
+        </figcaption>
+        <svg id="graph" role="img" aria-labelledby="graph-title graph-desc"></svg>
+      </figure>
   </div>
 
 <section class="wrap atmo-instrument" aria-labelledby="atmo-quant-title">
