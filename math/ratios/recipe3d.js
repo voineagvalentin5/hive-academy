@@ -17,6 +17,9 @@ const lab = createLab3D({
   pickables: () => [trayGroup, cans, bucketMine],
   onPick: (hit) => pickAction(hit),
   onNext: () => { if (!lab.EMBED) startRound(roundIdx + 1); },
+  // Quest hands: carry a tray off the table to take that batch away; pour a paint can into your bucket for a scoop
+  grabbables: () => (lab.EMBED || !st ? [] : st.mode === 'recipe' ? trays.map((t) => t.g) : (st.targetOnly ? [] : [canBlue, canYellow])),
+  onDrop: (obj, wp, hand, cancelled) => (cancelled ? false : dropAction(obj, wp)),
   onReducedChange: () => { snapAll(); }
 });
 const { scene, rig, mats } = lab;
@@ -317,14 +320,14 @@ function readout() {
       rows: [['Goal', r.given + ' ' + r.names[gk]], ['You want', 'the ' + r.names[r.ask]]],
       k: [r.names.a, r.names.b], v: [L_fmt(t.a), L_fmt(t.b)],
       status: reached ? 'You reached it' : (over ? 'A bit too far' : 'Goal: ' + r.given + ' ' + r.names[gk]), ok: reached,
-      help: 'Trigger: add a batch, or point at a tray to take one away · Grip: next round' };
+      help: 'Trigger: add a batch, or take a tray away · Grip: lift a tray off the table · A: next round · B: reset view' };
   }
   const v = E.verdict(r.base, { blue: shown.blue, yellow: shown.yellow });
   return { title, big: 'Your mix: ' + st.blue + ' blue : ' + st.yellow + ' yellow',
     rows: [['Target', r.base.blue + ' blue : ' + r.base.yellow + ' yellow'], ['In all', (st.blue + st.yellow) + ' scoops' + (r.goal === 'total' ? ' (make ' + r.total + ')' : '')]],
     k: ['Blue scoops', 'Yellow scoops'], v: [String(st.blue), String(st.yellow)],
     status: VERDICT[v], ok: v === 'same',
-    help: 'Trigger: point at a can to add a scoop, or at your bucket to start over · Grip: next round' };
+    help: 'Trigger: a can adds a scoop, your bucket starts over · Grip: pour a can into your bucket · A: next round' };
 }
 function updateReadout() {
   if (!st) return;
@@ -339,8 +342,8 @@ function updateReadout() {
   const recipe = st.mode === 'recipe', r = E.ROUNDS[roundIdx];
   $('recipeBtns').hidden = !recipe; $('paintBtns').hidden = recipe;
   if (recipe) { $('less').disabled = st.count <= 1; $('cut').hidden = !r.needsSplit; $('cut').disabled = !E.canSplit(st.unit); }
-  $('help').textContent = recipe ? 'Click the counter to add a batch. Click a tray to take one away. In VR: trigger does the same · grip goes to the next round.'
-    : 'Click a paint can to add a scoop. Click your bucket to start over. In VR: trigger does the same · grip goes to the next round.';
+  $('help').textContent = recipe ? 'Click the counter to add a batch. Click a tray to take one away. In VR: trigger does the same · grip picks things up · A goes to the next round.'
+    : 'Click a paint can to add a scoop. Click your bucket to start over. In VR: trigger does the same · grip picks things up · A goes to the next round.';
 }
 
 /* ---------------- standalone play ---------------- */
@@ -353,6 +356,21 @@ function startRound(i, instant) {
 function addBatch(d) { if (st.mode !== 'recipe') return; const c = st.count + d; if (c < 1 || c > 60) return; showRecipe({ ...st, count: c }); }
 function cutHalf() { if (st.mode !== 'recipe' || !E.canSplit(st.unit)) return; showRecipe({ ...st, unit: { a: st.unit.a / 2, b: st.unit.b / 2 }, count: st.count * 2, split: true }); }
 function scoop(k, d) { if (st.mode !== 'paint') return; const r = E.ROUNDS[roundIdx]; const v = st[k] + d; if (v < 0 || v > r.max) return; showPaint({ ...st, [k]: v }); }
+function dropAction(obj, wp) {
+  if (lab.EMBED || !st) return false;
+  const p = rig.worldToLocal(wp.clone());
+  if (st.mode === 'recipe' && obj.userData.tray) {
+    const offTable = Math.hypot(p.x, p.z) > 3.35 || p.y < -0.35;
+    if (offTable && st.count > 1) { addBatch(-1); return true; }     // carried away: one batch fewer
+    return false;                                                    // set down on the table: it slides back into its row
+  }
+  if (st.mode === 'paint' && obj.userData.can) {
+    const b = bMine.g.position;
+    if (Math.hypot(p.x - b.x, p.z - b.z) < 0.8 && p.y > 0.2) scoop(obj.userData.can, 1);   // poured into your bucket
+    return false;                                                    // the can goes back to its spot
+  }
+  return false;
+}
 function pickAction(hit) {
   if (lab.EMBED || !st) return;
   const o = hit && hit.object;

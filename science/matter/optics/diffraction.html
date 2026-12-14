@@ -540,6 +540,7 @@
     <script src="optics-core.js"></script>
     <script type="module">
         import * as THREE from 'three';
+        import { attachXRHands } from '/learning/xr-hands.js';
         import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
         import * as DR from './photonics-darkroom.js';
 
@@ -902,7 +903,7 @@
             g.add(laserGlow);
 
             g.position.x = LASER_X;
-            xrRig.add(g);
+            g.userData.xrGrab = true; xrRig.add(g);
 
             entryBeam = DR.createRayTube(0xffffff, 0.95, 0.4);
             xrRig.add(entryBeam);
@@ -951,7 +952,7 @@
             g.add(entryGlow);
 
             g.position.x = SLIT_X;
-            xrRig.add(g);
+            g.userData.xrGrab = true; xrRig.add(g);
         }
 
         // Opaque detection-screen carriage with etched -25.0 .. +25.0 mm bezel and floor glow
@@ -1038,7 +1039,7 @@
             g.add(floorGlow);
 
             g.position.x = SCREEN_X;
-            xrRig.add(g);
+            g.userData.xrGrab = true; xrRig.add(g);
         }
 
         // Volumetric Fraunhofer fan (horizontal + vertical sheets) and Huygens ripple plane
@@ -1301,6 +1302,11 @@
                 controller.add(new THREE.Line(rayGeo, rayMat));
                 scene.add(controller);
             }
+            // Quest controllers: grip picks up a part or grabs the whole bench (both grips resize and turn it),
+            // the stick turns and moves it nearer or farther, B / stick press resets the view.
+            attachXRHands(THREE, renderer, scene, camera, {
+                grabbables: () => xrRig ? xrRig.children.filter((c) => c.userData.xrGrab) : [],
+            });
 
             renderer.xr.addEventListener('sessionstart', () => {
                 xrSaved = { pos: camera.position.clone(), quat: camera.quaternion.clone(), target: controls.target.clone(), enabled: controls.enabled };

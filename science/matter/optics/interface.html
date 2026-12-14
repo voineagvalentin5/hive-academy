@@ -402,6 +402,7 @@
     <script src="optics-core.js"></script>
     <script type="module">
         import * as THREE from 'three';
+        import { attachXRHands } from '/learning/xr-hands.js';
         import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
         import * as DR from './photonics-darkroom.js';
 
@@ -1237,7 +1238,7 @@
             ctx.fillStyle = '#94A3B8';
             ctx.font = '500 28px ui-monospace, Menlo, Consolas, monospace';
             ctx.fillText('θc ' + (p.critical == null ? 'none' : p.critical.toFixed(1) + '°') + '   θB ' + p.brewster.toFixed(1) + '°', 40, 246);
-            ctx.fillText('Trigger: θ1 +10°   ·   Grip: next media preset', 40, 298);
+            ctx.fillText('Trigger: θ1 +10°  ·  A: next media preset  ·  Grip: grab  ·  B: reset view', 40, 298);
             xrPanelTex.needsUpdate = true;
         }
 
@@ -1267,9 +1268,14 @@
                 const controller = renderer.xr.getController(i);
                 controller.add(new THREE.Line(rayGeo, rayMat));
                 controller.addEventListener('selectstart', stepTheta);
-                controller.addEventListener('squeezestart', cyclePreset);
                 scene.add(controller);
             }
+            // Quest controllers: grip picks up a part or grabs the whole bench (both grips resize and turn it),
+            // the stick turns and moves it nearer or farther, B / stick press resets the view.
+            attachXRHands(THREE, renderer, scene, camera, {
+                grabbables: () => [arm].filter(Boolean),
+                onPrimary: cyclePreset,
+            });
 
             renderer.xr.addEventListener('sessionstart', () => {
                 xrSaved = { pos: camera.position.clone(), quat: camera.quaternion.clone(), target: controls.target.clone(), enabled: controls.enabled };

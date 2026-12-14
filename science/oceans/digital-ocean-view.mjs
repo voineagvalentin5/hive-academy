@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {attachXRHands} from '/learning/xr-hands.js';
 import {oceanGeometry,fieldValue,cellReading} from './digital-ocean-model.mjs';
 import {localOcean} from './local-ocean-view.mjs';
 export function digitalView(canvas,onSelect,onXR){
@@ -45,6 +46,8 @@ export function digitalView(canvas,onSelect,onXR){
  canvas.addEventListener('wheel',e=>{e.preventDefault();distance=Math.max(5,Math.min(24,distance+e.deltaY*.009));render()},{passive:false});
  canvas.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const delta=(e.key==='ArrowLeft'?1:-1)*.12;if(localMode==='tabletop')yaw+=delta;else localYaw+=delta;e.preventDefault();render()}else if(e.key==='ArrowUp'||e.key==='ArrowDown'){const delta=e.key==='ArrowUp'?.1:-.1;if(localMode==='tabletop')pitch=Math.max(.1,Math.min(1.45,pitch+delta));else localPitch=Math.max(-1.4,Math.min(1.4,localPitch+delta));e.preventDefault();render()}});
  new ResizeObserver(render).observe(canvas);for(let i=0;i<2;i++){const c=renderer.xr.getController(i);c.addEventListener('select',()=>{if(session)nextCell()});scene.add(c)}
+ // Quest controllers: grip grabs the tabletop (both grips resize and turn it), the stick turns it and moves it nearer or farther, B resets the view
+ attachXRHands(THREE,renderer,scene,camera,{});
  async function toggleXR(){if(session){await session.end();return}const next=await navigator.xr.requestSession('immersive-vr');session=next;root.scale.setScalar(.19);root.position.set(0,-.35,-2.4);camera.position.set(0,0,0);camera.rotation.set(0,0,0);hud.visible=true;next.addEventListener('end',()=>{session=null;root.scale.setScalar(1);root.position.set(0,0,0);hud.visible=false;renderer.setAnimationLoop(null);w0=h0=0;render();syncLocal();onXR(false)},{once:true});try{await renderer.xr.setSession(next);syncLocal();renderer.setAnimationLoop(now=>{local.update(now);renderer.render(scene,camera)});onXR(true)}catch(e){await next.end().catch(()=>{});throw e}}
  return {setGrid,update,toggleXR,nextCell,reset(){yaw=.7;pitch=.62;distance=13;localYaw=localPitch=0;render()},stats:()=>({terrain:mesh[0]?.count||0,upper:mesh[1]?.count||0,lower:mesh[2]?.count||0,clamped:rows.filter(r=>r.visible&&r.clamped).length,immersive:!!session,local:local.stats()})};
 }

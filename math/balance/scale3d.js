@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createDarkroomStudioEnv } from '/science/matter/optics/photonics-darkroom.js';
+import { attachXRHands } from '/learning/xr-hands.js';
 
 const P = window.HiveScalePhysics, E = window.HiveBalance;
 const EMBED = document.documentElement.classList.contains('embed');
@@ -203,7 +204,7 @@ const beamState = { theta: 0, omega: 0 };
 const live = { L: [], R: [] };     // { mesh, kind, slot:[x,y,z], drop:{y,vy,rest} }
 const effX = () => (model.xTry == null ? model.xv : model.xTry);
 function landedMass(side) {
-  let m = 0; for (const it of live[side]) if (it.drop.rest) m += it.kind === 'bag' ? effX() : 1; return m;
+  let m = 0; for (const it of live[side]) if (it.drop.rest && !it.mesh.userData.held) m += it.kind === 'bag' ? effX() : 1; return m;   // a weight lifted in VR no longer presses on its pan
 }
 function syncItems(instant) {
   for (const side of ['L', 'R']) {
@@ -313,7 +314,9 @@ function drawPanel() {
   g.fillStyle = lvl ? '#7ee2a8' : '#ffb3a5'; g.font = '800 42px Montserrat, system-ui, sans-serif';
   g.fillText(stateText(), 40, 296);
   g.fillStyle = '#bdb8ad'; g.font = '600 23px Montserrat, system-ui, sans-serif';
-  g.fillText('Trigger: add or take off a weight on the pan you point at · Grip: next round', 40, 346);
+  g.font = '600 21px Montserrat, system-ui, sans-serif';
+  g.fillText('Trigger: add or take off a weight · Grip: pick up a weight, or grab the scene', 40, 330);
+  g.fillText('Both grips: resize and turn · Stick: turn · A: next round · B: reset view', 40, 360);
   panelTex.needsUpdate = true;
 }
 function sideName(p) { const t = E.sideText(p); return model.letter ? t.replace(/x/g, model.letter) : t; }
@@ -407,9 +410,45 @@ for (let i = 0; i < 2; i++) {
     const o = new THREE.Vector3().setFromMatrixPosition(ctrl.matrixWorld), d = new THREE.Vector3(0, 0, -1).applyMatrix4(tmpM).normalize();
     const p = pickFrom(o, d); if (p) change(p.side, p.act);
   });
-  ctrl.addEventListener('squeezestart', () => { if (!EMBED) startRound(roundIdx + 1); });
   scene.add(ctrl);
 }
+/* Quest hands: lift a weight off a pan (the beam feels it), drop it on the other pan to move it, or away from the
+   scale to take it off; grab the scene to move, turn or resize it; A: next round, B / stick click: reset view */
+function sideOf(mesh) { return mesh.parent === pans.L.userData.items ? 'L' : (mesh.parent === pans.R.userData.items ? 'R' : null); }
+function panUnder(wp) {
+  let best = null, bestD = Infinity;
+  for (const s of ['L', 'R']) {
+    const c = new THREE.Vector3().setFromMatrixPosition(pans[s].matrixWorld);
+    const k = new THREE.Vector3().setFromMatrixScale(pans[s].matrixWorld).x;
+    const d = Math.hypot(wp.x - c.x, wp.z - c.z);
+    if (d < (PAN_R + 0.18) * k && Math.abs(wp.y - c.y) < 0.9 * k && d < bestD) { best = s; bestD = d; }
+  }
+  return best;
+}
+function moveWeight(from, to) {
+  if (EMBED) return;
+  const p = { L: { ...model.L }, R: { ...model.R } };
+  if (p[from].c < 1) return;
+  p[from].c -= 1;
+  if (to) { if (p[to].c >= 20) return; p[to].c += 1; }
+  show({ ...model, L: p.L, R: p.R });
+}
+attachXRHands(THREE, renderer, scene, camera, {
+  grabbables: () => EMBED ? [] : [...live.L, ...live.R].filter((it) => it.kind === 'unit' && it.drop.rest).map((it) => it.mesh),
+  onGrab: (mesh) => { mesh.userData.held = true; wake(); },
+  onRelease: (mesh, wp, hand, cancelled) => {
+    mesh.userData.held = false; wake();
+    if (cancelled) return false;
+    const from = sideOf(mesh); if (!from) return false;
+    const to = panUnder(wp);
+    if (to === from) return false;                 // back on its own pan: it settles into its spot
+    moveWeight(from, to);                          // onto the other pan, or off the scale
+    updateReadout();
+    return true;
+  },
+  onPrimary: () => { if (!EMBED) startRound(roundIdx + 1); },
+  wake
+});
 renderer.xr.addEventListener('sessionstart', () => {
   rig.scale.setScalar(XR_RIG_SCALE); rig.position.set(0, 0.72, -1.05);
   scene.background = new THREE.Color(0x0b0c10); panel.visible = true; wake();

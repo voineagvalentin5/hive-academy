@@ -3,11 +3,14 @@
    - the renderer, a warm studio light set, a round table with a honey rim, orbit controls (no zoom inside a lesson)
    - ?embed=1: posts its height to the lesson ('hive-lab3d-height'), says when it is ready, and takes the lesson's
      state from 'hive-lab3d-show' messages (same origin, from the parent window only). Without WebGL it posts 'hive-lab3d-nogl'.
-   - Quest 3S WebXR: gold controller rays, trigger (select) and grip (squeeze), and a readout panel that floats in VR.
+   - Quest 3S WebXR: gold controller rays, trigger (select), and a readout panel that floats in VR. Grip picks up the
+     lab's objects (o.grabbables / o.onGrab / o.onMove / o.onDrop) or grabs the whole scene, both grips resize and turn it,
+     the thumbstick turns it, A / X runs o.onNext and B / Y or a stick click resets the view (shared /learning/xr-hands.js).
    - reduced motion, and a render loop that rests when nothing moves. */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createDarkroomStudioEnv } from '/science/matter/optics/photonics-darkroom.js';
+import { attachXRHands } from '/learning/xr-hands.js';
 
 export { THREE };
 export const HONEY = 0xF2A900, AMBER = 0xC87600, LEVEL = 0x7ee2a8, OFF = 0xff8f78, QA = 0xffd36b, QB = 0x5ec8e5;
@@ -185,6 +188,7 @@ export function createLab3D(o) {
   function pick(origin, dir, isXR) {
     if (!o.pickables || !o.onPick) return;
     ray.set(origin, dir);
+    ray.camera = isXR && renderer.xr.isPresenting ? renderer.xr.getCamera() : camera; // labels are sprites, which need a camera
     const hits = ray.intersectObjects(o.pickables(), true);
     o.onPick(hits[0] || null, isXR);
   }
@@ -212,9 +216,16 @@ export function createLab3D(o) {
       if (o.onTrigger) o.onTrigger(); else pick(org, d, true);
       wake();
     });
-    ctrl.addEventListener('squeezestart', () => { if (o.onNext) o.onNext(); wake(); });
     scene.add(ctrl);
   }
+  const hands = attachXRHands(THREE, renderer, scene, camera, {
+    grabbables: () => (o.grabbables ? o.grabbables() : []),
+    onGrab: (obj, h) => { if (o.onGrab) o.onGrab(obj, h); wake(); },
+    onMove: (obj, wp, h) => { if (o.onMove) o.onMove(obj, wp, h); },
+    onRelease: (obj, wp, h, cancelled) => { const used = o.onDrop ? o.onDrop(obj, wp, h, cancelled) : false; wake(); return used; },
+    onPrimary: () => { if (o.onNext) o.onNext(); wake(); },
+    wake: () => wake()
+  });
   renderer.xr.addEventListener('sessionstart', () => {
     rig.scale.setScalar(XR_SCALE); rig.position.set(0, o.xrHeight || 0.72, -1.1);
     panel.visible = true; wake();
@@ -275,6 +286,6 @@ export function createLab3D(o) {
   return {
     THREE, scene, rig, camera, renderer, controls, mats, EMBED, XR_PREVIEW, QS,
     reduced, wake, label, canvasPlane, drawPanel, panel, onFrame: (fn) => updaters.push(fn),
-    busy: () => awake, start, setupVRButton
+    busy: () => awake, start, setupVRButton, hands
   };
 }

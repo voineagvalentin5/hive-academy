@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {attachXRHands} from '/learning/xr-hands.js';
 // A single shared state drives terrain, tracer colors, elevation and velocity glyphs.
 export function unifiedView(canvas,onSelect){
  const renderer=new THREE.WebGLRenderer({canvas,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -48,6 +49,8 @@ export function unifiedView(canvas,onSelect){
  canvas.addEventListener('wheel',e=>{e.preventDefault();distance=Math.max(6,Math.min(23,distance+e.deltaY*.01));render()},{passive:false});
  const observer=new ResizeObserver(render);observer.observe(canvas);
  for(let i=0;i<2;i++){const controller=renderer.xr.getController(i);controller.addEventListener('select',()=>{if(session&&wet.length)onSelect(wet[(wet.indexOf(selected)+1)%wet.length])});scene.add(controller)}
+ // Quest controllers: grip grabs the tabletop (both grips resize and turn it), the stick turns it and moves it nearer or farther, B resets the view
+ attachXRHands(THREE,renderer,scene,camera,{});
  async function enterXR(){
   if(session){await session.end();return false}
   const next=await navigator.xr.requestSession('immersive-vr');session=next;

@@ -580,6 +580,7 @@
 
     <script type="module">
         import * as THREE from 'three';
+        import { attachXRHands } from '/learning/xr-hands.js';
         import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
         import * as DR from './photonics-darkroom.js';
 
@@ -946,6 +947,7 @@
         let lensShell = null;
         let lensEdges = null;
         let objectGroup = null;
+        let xrLens = null, xrCmToX = 1; // for picking the lens up and sliding the object in VR
         let objArrowGroup = null;
         let objGlow = null;
         let screenGroup = null;
@@ -1240,6 +1242,7 @@
         // 3-layer BK7 crown-glass lens in a machined ring mount (no transmission pass: iframe-safe)
         function buildLensAssembly() {
             const lensGroup = new THREE.Group();
+            xrLens = lensGroup;
             const anodizedMat = new THREE.MeshStandardMaterial({ color: 0x161f30, metalness: 0.85, roughness: 0.28 });
             const ringTrimMat = new THREE.MeshStandardMaterial({ color: 0x31415a, metalness: 0.88, roughness: 0.3 });
             const brassMat = new THREE.MeshStandardMaterial({ color: DR.BRASS, metalness: 0.88, roughness: 0.28 });
@@ -1502,6 +1505,7 @@
                 40
             );
             const cmToX = 5.45 / maxHorizCm;
+            xrCmToX = cmToX;
             const cmToY = 0.24;
 
             const objX = -THREE.MathUtils.clamp(state.d_o * cmToX, 0.55, 5.85);
@@ -1790,6 +1794,21 @@
                 controller.add(new THREE.Line(rayGeo, rayMat));
                 scene.add(controller);
             }
+            // Quest controllers: grip picks up a part or grabs the whole bench (both grips resize and turn it),
+            // the stick turns and moves it nearer or farther, B / stick press resets the view.
+            attachXRHands(THREE, renderer, scene, camera, {
+                grabbables: () => [objectGroup, xrLens, screenGroup].filter(Boolean),
+                onGrab: (obj) => { obj.userData.xrHome = { p: obj.position.clone(), q: obj.quaternion.clone(), s: obj.scale.clone() }; },
+                onRelease: (obj, wp, hand, cancelled) => {
+                    if (obj !== objectGroup || cancelled) return false;   // the lens and screen glide home
+                    const h = obj.userData.xrHome;                         // the object slides along the rail: its spot sets the object distance
+                    const lo = parseFloat(sliderDo.min), hi = parseFloat(sliderDo.max), st = parseFloat(sliderDo.step) || 1;
+                    const cm = THREE.MathUtils.clamp(Math.round((-obj.position.x / xrCmToX) / st) * st, lo, hi);
+                    obj.position.set(h.p.x, h.p.y, h.p.z); obj.quaternion.copy(h.q); obj.scale.copy(h.s);
+                    sliderDo.value = String(cm); sliderDo.dispatchEvent(new Event('input', { bubbles: true }));
+                    return true;
+                },
+            });
 
             renderer.xr.addEventListener('sessionstart', () => {
                 xrSavedCam = {

@@ -406,6 +406,7 @@
 
     <script type="module">
     import * as THREE from 'three';
+    import { attachXRHands } from '/learning/xr-hands.js';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
     // =========================================================================
@@ -1324,7 +1325,7 @@
       ctx.fillText('Transmitted ' + phys.transmittedPowerPct.toFixed(1) + '%   ' + phys.polarizationState, 40, 192);
       ctx.fillStyle = '#94A3B8';
       ctx.font = '500 28px ui-monospace, Menlo, Consolas, monospace';
-      ctx.fillText('Trigger: analyzer +15°   ·   Grip: Linear / λ/4 plate', 40, 262);
+      ctx.fillText('Trigger: analyzer +15°  ·  A: Linear / λ/4 plate  ·  Grip: grab  ·  B: reset view', 40, 262);
       xrPanelTex.needsUpdate = true;
     }
 
@@ -1347,9 +1348,15 @@
           document.getElementById('sliderAnalyzer').value = next;
           updateAllUI();
         });
-        controller.addEventListener('squeezestart', () => { setMode(state.mode === 'linear' ? 'circular' : 'linear'); });
         scene.add(controller);
       }
+      // Quest controllers: grip picks up a part or grabs the whole bench (both grips resize and turn it),
+      // the stick turns and moves it nearer or farther, B / stick press resets the view.
+      attachXRHands(THREE, renderer, scene, camera, {
+          grabbables: () => [polarizerGroup, analyzerGroup].filter(Boolean),
+          onPrimary: () => { setMode(state.mode === 'linear' ? 'circular' : 'linear'); },
+          wake: () => { needsRender = true; },
+      });
 
       renderer.xr.addEventListener('sessionstart', () => {
         xrSavedCam = {

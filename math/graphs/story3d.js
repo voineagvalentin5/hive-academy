@@ -17,6 +17,11 @@ const lab = createLab3D({
   previewRays: [[[-1.4, 0.5, 3.4], [-0.6, 0.35, 0]], [[1.6, 0.5, 3.4], [1.2, 1.4, -1.38]]],
   onTrigger: () => { if (!lab.EMBED) triggerAction(); },
   onNext: () => { if (!lab.EMBED) startRound(roundIdx + 1); },
+  // Quest hands: drag a taxi along the road to set the kilometres; pick up a walker to look at it (it walks back)
+  grabbables: () => grabbablesNow(),
+  onGrab: (obj) => { obj.userData.homeQ = obj.quaternion.clone(); },
+  onMove: (obj, wp) => dragTaxi(obj, wp),
+  onDrop: (obj, wp, hand, cancelled) => dropTaxi(obj, cancelled),
   onReducedChange: () => snap()
 });
 const { rig, mats } = lab;
@@ -291,6 +296,28 @@ function place(dt, reduced) {
   }
   return moving;
 }
+function grabbablesNow() {
+  if (lab.EMBED || !model) return [];
+  const sc = SCENE_OF[model.round];
+  if (sc === 'taxi') return R().kind === 'compare' ? [cars.A, cars.B] : [cars.A];
+  if (sc === 'hill') return [wHill];
+  if (sc === 'track') return [wTrack];
+  if (sc === 'race') return [wAna, wBen];
+  return [];
+}
+function isCar(obj) { return obj === cars.A || obj === cars.B; }
+function dragTaxi(obj, wp) {
+  if (!isCar(obj) || lab.EMBED) return;
+  const x = rig.worldToLocal(wp.clone()).x;
+  const km = clamp(Math.round(((x - M.TRACK.x0) / (M.TRACK.x1 - M.TRACK.x0)) * 8), 0, 8);
+  if (km !== model.km) setT(km);
+}
+function dropTaxi(obj, cancelled) {
+  if (!isCar(obj)) return false;
+  if (obj.userData.homeQ) obj.quaternion.copy(obj.userData.homeQ);
+  obj.scale.set(1, 1, 1);
+  return !cancelled;                                   // the taxi rolls to the kilometre post it was dropped at
+}
 function fmt(n) { return Number.isInteger(n) ? String(n) : (Math.round(n * 10) / 10).toString(); }
 lab.onFrame((dt, reduced) => {
   if (!model) return false;
@@ -316,7 +343,7 @@ function readout() {
     const big = 'Time ' + fmt(model.t) + ' s. ' + (r.scene === 'hill' ? 'Walked ' : 'Distance from home ') + metres(w.d) + '.';
     let status = end ? 'You watched the whole walk' : (w.speed > 0 ? 'The line goes up' : (w.speed < 0 ? 'The line comes down' : (model.t > 0 ? 'The line stays flat' : 'Press Play, or slide the time')));
     return { title, big, rows: [['Time', fmt(model.t) + ' s'], [r.scene === 'hill' ? 'Walked' : 'From home', metres(w.d)]], k: ['Time', r.scene === 'hill' ? 'Walked' : 'From home'], v: [fmt(model.t) + ' s', metres(w.d)], status, ok: end,
-      help: 'Trigger: play or pause the walk · Grip: next round' };
+      help: 'Trigger: play or pause the walk · Grip: pick up the walker, or grab the scene · A: next round' };
   }
   if (sc === 'race') {
     const wk = r.walkers, sel = model.who || 'ana', t1 = model.who ? model.t1 : 0, t2 = model.who ? model.t2 : model.t;
@@ -324,15 +351,15 @@ function readout() {
     const big = m.run > 0 ? 'Rise ÷ run = ' + fmt(m.rise) + ' ÷ ' + fmt(m.run) + ' = ' + fmt(m.rate) + ' metres each second.' : 'Time ' + fmt(model.t) + ' s.';
     const tA = model.who ? model.t2 : model.t;
     return { title, big, rows: [['Ana', metres(E.valueAt(wk.ana.pts, tA))], ['Ben', metres(E.valueAt(wk.ben.pts, tA))]], k: ['Ana', 'Ben'], v: [metres(E.valueAt(wk.ana.pts, tA)), metres(E.valueAt(wk.ben.pts, tA))],
-      status: 'Measuring ' + wk[sel].name, ok: false, help: 'Trigger: play or pause · Grip: next round' };
+      status: 'Measuring ' + wk[sel].name, ok: false, help: 'Trigger: play or pause · Grip: pick up a walker, or grab the scene · A: next round' };
   }
   const a = E.cost('A', model.km), b = E.cost('B', model.km);
   if (r.kind === 'rule') return { title, big: 'At ' + model.km + ' km: $3 to start, plus ' + model.km + ' × $2 = $' + a + '.', rows: [['Plan A', '$' + a]], k: ['Kilometres', 'Plan A cost'], v: [model.km + ' km', '$' + a],
-    status: model.km === r.goalKm ? 'You reached 5 km' : 'Goal: 5 km', ok: model.km === r.goalKm, help: 'Trigger: drive one more kilometre · Grip: next round' };
+    status: model.km === r.goalKm ? 'You reached 5 km' : 'Goal: 5 km', ok: model.km === r.goalKm, help: 'Trigger: drive one more kilometre · Grip: drag a taxi along the road · A: next round' };
   const c = E.cheaper(model.km);
   return { title, big: 'At ' + model.km + ' km, Plan A costs $' + a + ' and Plan B costs $' + b + '. ' + (c === 'same' ? 'They cost the same.' : 'Plan ' + c + ' is cheaper.'),
     rows: [['Plan A', '$' + a], ['Plan B', '$' + b]], k: ['Plan A cost', 'Plan B cost'], v: ['$' + a, '$' + b], status: c === 'same' ? 'They cost the same.' : 'Plan ' + c + ' is cheaper.', ok: c === 'same',
-    help: 'Trigger: drive one more kilometre · Grip: next round' };
+    help: 'Trigger: drive one more kilometre · Grip: drag a taxi along the road · A: next round' };
 }
 function updateReadout() {
   if (!model) return;
@@ -344,8 +371,8 @@ function updateReadout() {
   $('big').textContent = p.big; $('k1').textContent = p.k[0]; $('k2').textContent = p.k[1]; $('v1').textContent = p.v[0]; $('v2').textContent = p.v[1];
   const s = $('state'); s.textContent = p.status; s.className = 's3-state ' + (p.ok ? 'is-level' : '');
   $('play').hidden = sc === 'taxi' || lab.reduced(); $('who').hidden = sc !== 'race';
-  $('help').textContent = sc === 'taxi' ? 'Slide the distance and watch the coins stack up. In VR: trigger drives one more kilometre · grip goes to the next round.'
-    : 'Press Play, or slide the time. In VR: trigger plays or pauses · grip goes to the next round.';
+  $('help').textContent = sc === 'taxi' ? 'Slide the distance and watch the coins stack up. In VR: trigger drives one more kilometre · grip drags a taxi · A goes to the next round.'
+    : 'Press Play, or slide the time. In VR: trigger plays or pauses · grip picks things up · A goes to the next round.';
 }
 
 /* ---------------- standalone ---------------- */

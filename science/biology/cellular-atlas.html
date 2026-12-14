@@ -415,6 +415,7 @@
   <!-- Main Three.js Application -->
   <script type="module">
     import * as THREE from 'three';
+    import { attachXRHands } from '/learning/xr-hands.js';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
     // =========================================================================
@@ -2391,7 +2392,7 @@
     let xrSession = null;
     let xrSaved = null;
 
-    // In-VR info panel (trigger = inspect a structure, grip = next specimen)
+    // In-VR info panel (trigger = inspect a structure, A = next specimen, grip = pick up or grab)
     const vrCanvas = document.createElement('canvas');
     vrCanvas.width = 1024; vrCanvas.height = 256;
     const vrCtx = vrCanvas.getContext('2d');
@@ -2417,7 +2418,7 @@
       c.fillStyle = '#CBD5E1'; c.font = '400 32px system-ui, sans-serif';
       c.fillText(p ? p.role : cfg.domainBadge, 36, 130, 950);
       c.fillStyle = '#94A3B8'; c.font = '400 28px system-ui, sans-serif';
-      c.fillText('Trigger: inspect a structure  \u00b7  Grip: next specimen', 36, 214, 950);
+      c.fillText('Trigger: inspect a structure  \u00b7  A: next specimen  \u00b7  Grip: pick up or grab  \u00b7  B: reset view', 36, 214, 950);
       vrTex.needsUpdate = true;
     }
 
@@ -2451,17 +2452,24 @@
         const controller = renderer.xr.getController(i);
         controller.add(new THREE.Line(rayGeo, rayMat)); // visual gold pointer ray
         controller.addEventListener('selectstart', () => xrPick(controller));
-        controller.addEventListener('squeezestart', () => {
-          const next = specimenKeys[(specimenKeys.indexOf(activeSpecimenKey) + 1) % specimenKeys.length];
-          switchSpecimen(next);
-          camAnim = null;
-          xrRig.scale.setScalar(1.0);
-          xrRig.position.set(0, 0, 0);
-          xrRig.updateMatrixWorld(true);
-          placeXRRig();
-        });
         scene.add(controller);
       }
+      function xrNextSpecimen() {
+        const next = specimenKeys[(specimenKeys.indexOf(activeSpecimenKey) + 1) % specimenKeys.length];
+        switchSpecimen(next);
+        camAnim = null;
+        xrRig.scale.setScalar(1.0);
+        xrRig.position.set(0, 0, 0);
+        xrRig.updateMatrixWorld(true);
+        placeXRRig();
+      }
+      // Quest controllers: grip picks up the specimen to turn it in your hand (it settles back when let go)
+      // or grabs the whole room (both grips resize and turn it); the stick turns and moves it nearer or farther;
+      // A / X goes to the next specimen; B / stick press resets the view.
+      attachXRHands(THREE, renderer, scene, camera, {
+        grabbables: () => (specimens[activeSpecimenKey] ? [specimens[activeSpecimenKey].root] : []),
+        onPrimary: xrNextSpecimen,
+      });
 
       renderer.xr.addEventListener('sessionstart', () => {
         xrSaved = {

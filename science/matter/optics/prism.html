@@ -481,6 +481,7 @@
   ========================================================================= -->
   <script type="module">
     import * as THREE from 'three';
+    import { attachXRHands } from '/learning/xr-hands.js';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
     // =========================================================================
@@ -1549,6 +1550,7 @@
           new THREE.LineBasicMaterial({ color: 0xe2f0ff, transparent: true, opacity: 0.55 })
         );
         prismEdges.position.copy(prismMesh.position);
+        prismMesh.userData.xrFollow = [prismShell, prismEdges]; // they move with the prism in VR
         prismEdges.renderOrder = 6;
         xrRig.add(prismEdges);
 
@@ -1969,7 +1971,8 @@
         calloutAnchors,
         DEFAULT_CAM_POS,
         DEFAULT_TARGET,
-        getDustMat: () => dustMat
+        getDustMat: () => dustMat,
+        xrGrabbables: () => [prismMesh, emitterGroup, screenGroup].filter(Boolean)
       };
     })();
 
@@ -1995,6 +1998,11 @@
           controller.add(new THREE.Line(rayGeo, rayMat));
           scene.add(controller);
         }
+        // Quest controllers: grip picks up a part or grabs the whole bench (both grips resize and turn it),
+        // the stick turns and moves it nearer or farther, B / stick press resets the view.
+        attachXRHands(THREE, renderer, scene, camera, {
+            grabbables: () => PhotonicsRender.xrGrabbables(),
+        });
 
         renderer.xr.addEventListener('sessionstart', () => {
           xrRig.scale.setScalar(0.18);
