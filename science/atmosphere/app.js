@@ -8,20 +8,20 @@ import * as THREE from 'three';
 import {pixelRatio} from '../lab-core/runtime.mjs';
 
 const EARTH_R = 1.42;
-const SPAN_LOW = 1.08;  // 0–100 km
-const SPAN_MID = 0.64;  // 100–700 km
-const SPAN_HIGH = 0.46; // 700–10,000 km
+const SPAN_LOW = 0.78;  // 0–100 km
+const SPAN_MID = 0.33;  // 100–700 km
+const SPAN_HIGH = 0.19; // 700–10,000 km
 const THERMO_TOP = 650; // drawing split inside the approximate 500–700 km top
 const GAP = 1.22;
 const AZ0 = GAP / 2;
 const AZ1 = Math.PI * 2 - GAP / 2;
 
 const LAYERS = [
-  { id: 'troposphere', km0: 0, km1: 12, color: 0x8fb4d4, opacity: 0.22 },
-  { id: 'stratosphere', km0: 12, km1: 50, color: 0x6aa4d8, opacity: 0.16 },
-  { id: 'mesosphere', km0: 50, km1: 85, color: 0x4a62b0, opacity: 0.14 },
-  { id: 'thermosphere', km0: 85, km1: THERMO_TOP, color: 0x3a4a86, opacity: 0.10 },
-  { id: 'exosphere', km0: THERMO_TOP, km1: 10000, color: 0x6a625c, opacity: 0.07 },
+  { id: 'troposphere', km0: 0, km1: 12, color: 0x8fb4d4, opacity: 0.31 },
+  { id: 'stratosphere', km0: 12, km1: 50, color: 0x6aa4d8, opacity: 0.24 },
+  { id: 'mesosphere', km0: 50, km1: 85, color: 0x4a62b0, opacity: 0.22 },
+  { id: 'thermosphere', km0: 85, km1: THERMO_TOP, color: 0x3a4a86, opacity: 0.18 },
+  { id: 'exosphere', km0: THERMO_TOP, km1: 10000, color: 0x6a625c, opacity: 0.13 },
 ];
 const SUN = new THREE.Vector3(0.62, 0.38, 0.69).normalize();
 
@@ -141,14 +141,14 @@ function setPressed(id) {
 
 function frameFor(id) {
   // 34° vertical FOV. Distance is chosen so the selected shell, the Earth, and the cut all sit in frame.
-  if (!id) return { radius: earthOnly ? 5.8 : 12.7, theta: 0.78, phi: 1.18 };
+  if (!id) return { radius: earthOnly ? 5.55 : 9.75, theta: earthOnly ? 0.78 : 0.23, phi: 1.18 };
   const layer = LAYERS.find((l) => l.id === id);
   const inner = layer.km0 === 0 ? EARTH_R : radiusAt(layer.km0);
   const outer = radiusAt(layer.km1);
-  const dist = (Math.max(outer, EARTH_R) * 1.42) / Math.tan(THREE.MathUtils.degToRad(17));
+  const dist = (Math.max(outer, EARTH_R) * 1.18) / Math.tan(THREE.MathUtils.degToRad(17));
   return {
     radius: THREE.MathUtils.clamp(dist, inner + 1.35, 15.5),
-    theta: 0.82,
+    theta: 0.23,
     phi: 1.2,
   };
 }
@@ -629,7 +629,7 @@ function init3D() {
   const small = matchMedia('(pointer: coarse)').matches || Math.min(window.innerWidth, window.innerHeight) < 760;
   const renderer = new THREE.WebGLRenderer({
     canvas,
-    antialias: !small,
+    antialias: true,
     alpha: true,
     powerPreference: 'default',
     failIfMajorPerformanceCaveat: false,
@@ -650,7 +650,7 @@ function init3D() {
   const q = small ? '1k' : '2k';
   const aniso = small ? 2 : 4;
   const seg = small
-    ? { earth: [64, 40], sheet: [40, 26], shell: [28, 18], stars: 90 }
+    ? { earth: [80, 48], sheet: [48, 32], shell: [36, 24], stars: 90 }
     : { earth: [64, 40], sheet: [40, 28], shell: [32, 22], stars: 180 };
 
   scene.add(new THREE.AmbientLight(0x1a2438, 0.22));
@@ -728,7 +728,7 @@ function init3D() {
           float ndl = dot(N, normalize(uSun));
           float warm = 1.0-smoothstep(-0.35, 0.4, ndl);
           vec3 col = mix(vec3(0.40, 0.66, 1.0), vec3(1.0, 0.52, 0.26), warm);
-          float alpha = fres * mix(0.92, 0.55, warm);
+          float alpha = fres * mix(0.63, 0.38, warm);
           if (alpha < 0.02) discard;
           gl_FragColor = vec4(col, alpha);
         }
@@ -754,11 +754,11 @@ function init3D() {
 
   const ozone = new THREE.Mesh(
     buildShell(radiusAt(26), radiusAt(38), 0.02, seg.shell[0], Math.max(10, seg.shell[1] - 4)),
-    layerMaterial(0x7dffc4, 0.2, true),
+    layerMaterial(0x7dffc4, 0.09, true),
   );
   ozone.userData.layer = 'stratosphere';
   ozone.userData.dimmable = true;
-  ozone.userData.baseOpacity = 0.2;
+  ozone.userData.baseOpacity = 0.09;
   ozone.renderOrder = 9;
   scene.add(ozone);
   pickables.push(ozone);
@@ -1013,7 +1013,7 @@ function init3D() {
       shown.push({ el, x, y });
     }
     shown.sort((a, b) => a.y - b.y);
-    const gap = 30;
+    const gap = 24;
     const top = 36;
     const bottom = h - 18;
     for (let i = 1; i < shown.length; i++) {
@@ -1049,7 +1049,7 @@ function init3D() {
   function resize() {
     const w = globeEl.clientWidth || 800;
     const h = globeEl.clientHeight || 480;
-    const ratio = pixelRatio(window.devicePixelRatio || 1,{cap:small || w < 760 ? 1.25 : 1.5});
+    const ratio = Math.min(pixelRatio(window.devicePixelRatio || 1,{cap:1.5}),Math.sqrt((small?420000:1500000)/(w*h)));
     if(renderer.getPixelRatio()!==ratio)renderer.setPixelRatio(ratio);
     if(canvas.width!==Math.floor(w*ratio)||canvas.height!==Math.floor(h*ratio))renderer.setSize(w, h, false);
     camera.aspect = w / Math.max(1, h);
