@@ -4,7 +4,9 @@
 const T = { x0: -17.78, x1: -4.445, veil: -13.335, half: 2.2225 }; // the tent
 const C = { hx: 22.225, hz: 11.1125 }; // the court
 
+import * as THREE from 'three';
 export default {
+  environment,
   eye: 1.6,          // metres from the floor to the eyes
   radius: 0.28,      // how close a walker can come to a wall
   stepUp: 0.45,      // the highest step a walker climbs without teleporting
@@ -24,12 +26,13 @@ export default {
     camp: { x: 34, z: 0, look: [-10, 0] },
     court: { x: 13, z: 5, look: [-6, 0] },
     holy: { x: -5.3, z: 0, look: [-20, 0] },
-    most: { x: -14.0, z: 0, look: [-20, 0] },
+    most: { x: -15.1, z: 1.84, look: [-15.55, 0] },
   },
   start: 'camp',
   // the Solid look: colours are the picture's choices (bronze outside, gold inside, linen hangings, the dark outer covering)
   solid: {
-    sky: '#6f9ad0', horizon: '#ece2cf', groundTint: '#a68d63', sun: [0.6, 0.75, 0.3], bounce: '#9a8460',
+    ambient: 1.24, sunPower: 3.15,
+    sky: '#6f9ad0', horizon: '#ece2cf', groundTint: '#a68d63', sun: [0.57, 0.65, -0.65], bounce: '#9a8460',
     parts: [
       [/^Ground$/, 'sand', '#c9a873'],
       [/^Court_hangings$/, 'cloth', '#efe9da'],
@@ -40,8 +43,10 @@ export default {
       [/^Gate_screen$/, 'cloth', '#4a5f9c'],
       [/^Tent_door_screen$/, 'cloth', '#3e5596'],
       [/^In_veil$/, 'cloth', '#33498a'],
-      [/^Cover_(linen|goat|ram)$/, 'hide'],
-      [/^Cover_tachash$/, 'cloth', '#4a3f36'],
+      [/^Cover_linen$/, 'cloth', '#dbcead'],
+      [/^Cover_goat$/, 'cloth', '#594338'],
+      [/^Cover_ram$/, 'plain', '#953a26'],
+      [/^Cover_tachash$/, 'plain', '#4a3f36'],
       [/^Tent_(boards|bars)$/, 'metal', '#d2a43e'],
       [/^Tent_door_pillars$/, 'metal', '#d2a43e'],
       [/^In_veil_pillars$/, 'metal', '#d2a43e'],
@@ -63,3 +68,142 @@ export default {
     return 'camp';
   },
 };
+
+function environment({parts, renderer}) {
+  const group = parts.find(p => p.solid).solid.parent;
+  const sun = group.children.find(m => m.isDirectionalLight);
+  sun.target.position.set(0,0,0);
+  sun.position.add(sun.target.position);
+  Object.assign(sun.shadow.camera,{left:-28,right:28,bottom:-22,top:22,near:1,far:205});
+  sun.shadow.camera.updateProjectionMatrix();
+  const size = Math.min(innerWidth < 650 ? 1024 : 2048, renderer.capabilities.maxTextureSize);
+  sun.shadow.mapSize.set(size,size);
+  sun.shadow.normalBias = .014;
+  sun.shadow.bias = -.00028;
+  sun.castShadow = true;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  sun.shadow.autoUpdate = false;
+  sun.shadow.needsUpdate = true;
+  const dome=group.children.find(m=>m.material?.isShaderMaterial);
+  dome.material.uniforms.lightDir={value:sun.position.clone().sub(sun.target.position).normalize()};
+  dome.material.fragmentShader=`
+    uniform vec3 lightDir;
+    varying vec3 vD;
+    float hash(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.54);}
+    float noise2d(vec2 p){
+      vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
+      return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
+    }
+    void main(){
+      vec3 d=normalize(vD);
+      float a=max(0.,dot(d,lightDir));
+      vec3 c=mix(vec3(.96,.89,.76),vec3(.16,.41,.68),pow(max(d.y,0.),.42));
+      vec2 p=d.xz/max(.08,d.y)*vec2(1.3,2.6);
+      float n=noise2d(p)*.55+noise2d(p*2.3)*.27+noise2d(p*5.)*.12+noise2d(p*11.)*.06;
+      c=mix(c,vec3(1.,.98,.91),smoothstep(.56,.82,n)*smoothstep(.08,.38,d.y)*.84);
+      c+=vec3(1.,.84,.58)*(.24*pow(a,16.)+.6*pow(a,480.));
+      gl_FragColor=vec4(c,1.);
+    }`;
+  // Light from the lampstand is approximated by one warm source. The room
+  // retains ambient fill so a learner can inspect objects even beyond the veil.
+  const light=new THREE.PointLight(0xffbb67,3.2,6,2);
+  light.position.set(-8.96,1.48,1.24);
+  group.add(light);
+  // Display fill only, not an additional modeled lamp.
+  const fill=new THREE.PointLight(0xffedc9,3.3,3.9,2);
+  fill.position.set(-14.8,2.15,1.3);
+  group.add(fill);
+  for(const m of group.children){
+    if(!m.isMesh||m===dome) continue;
+    const name=m.userData.part?.name||'';
+    m.receiveShadow=true;
+    m.castShadow=!!name&&!/Ground|Camp_|flames/.test(name);
+    if(/^(Gate_screen|Tent_door_screen|Cover_linen|In_veil)$/.test(name)){
+      const inner=name==='In_veil'||name==='Cover_linen';
+      const mat=new THREE.MeshLambertMaterial({side:THREE.DoubleSide,map:weave(inner)});
+      const g=m.geometry, a=g.attributes.position, uv=[];
+      for(let i=0;i<a.count;i++){
+        const u=a.getZ(i),v=name==='Cover_linen'?a.getX(i):a.getY(i);
+        uv.push(u/1.11125+.5,v/1.11125);
+      }
+      g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+      m.material=mat;
+    }else if(/^(In_|Altar_|Laver|Tent_|.*_pillar_(bases|caps))/.test(name)&&
+      !/bread|frankincense|flames/.test(name)){
+      const gold=!/sockets|Altar_|Laver|_pillar_(bases|caps)/.test(name);
+      const mat=new THREE.MeshPhongMaterial({color:m.material.color,side:THREE.DoubleSide,
+        specular:gold?0xffdc8b:0xbfb29b,shininess:gold?42:24});
+      mat.onBeforeCompile=m.material.onBeforeCompile;
+      mat.customProgramCacheKey=()=> 'tent-metal';
+      m.material=mat;
+    }
+  }
+  // Scenic desert horizon. No proposed campsite coordinates or terrain survey.
+  const ridge=new THREE.CylinderGeometry(315,305,1,220,1,true);
+  const p=ridge.attributes.position;
+  for(let i=0;i<p.count;i++){
+    const a=Math.atan2(p.getZ(i),p.getX(i));
+    p.setY(i,p.getY(i)>0?22+10*Math.sin(a*6)+4*Math.cos(a*21)+3*Math.sin(a*59):-12);
+  }
+  ridge.computeVertexNormals();
+  const hills=new THREE.Mesh(ridge,new THREE.MeshLambertMaterial({color:0xb28160,flatShading:true,side:THREE.DoubleSide}));
+  hills.raycast=()=>{};
+  group.add(hills);
+  const select=document.querySelector('#cover-study');
+  if(select){
+    const layers=['tachash','ram','goat','linen'].map(k=>parts.find(p=>p.name==='Cover_'+k).solid);
+    const update=()=>{
+      layers.forEach((mesh,i)=>mesh.visible=i>=Number(select.value));
+      sun.shadow.needsUpdate=true;
+      document.querySelector('#cover-note').textContent=select.selectedOptions[0].dataset.note;
+    };
+    select.addEventListener("change",update);
+    update();
+  }
+}
+
+// Original illustrative embroidery. Exodus specifies the yarns and where
+// cherubim occur, but gives no surviving stitch diagram or color swatches.
+function weave(inner){
+  const c=document.createElement('canvas');c.width=c.height=512;
+  const g=c.getContext('2d');
+  const palette=['#233c7e','#582957','#a42c35','#f4dfb4'];
+  g.fillStyle=palette[0];g.fillRect(0,0,512,512);
+  for(const side of [0,512]){
+    g.save();g.translate(side,0);if(side)g.scale(-1,1);
+    for(const [x,w,k] of [[0,14,2],[14,5,3],[19,53,1],[72,5,3],[77,11,2],[92,3,3]]){
+      g.fillStyle=palette[k];g.fillRect(x,0,w,512);
+    }
+    for(let y=0;y<512;y+=64){
+      g.save();g.translate(45,y+32);g.rotate(Math.PI/4);
+      g.strokeStyle=palette[3];g.lineWidth=3;g.strokeRect(-12,-12,24,24);g.restore();
+    }
+    g.restore();
+  }
+  if(inner){
+    g.fillStyle=palette[3];
+    for(const sign of [-1,1]){
+      g.save();g.translate(256,250);g.scale(sign,1);
+      for(let k=0;k<7;k++){
+        g.beginPath();g.moveTo(13,15+k*10);g.quadraticCurveTo(95,2+k*15,144-k*6,-142+k*35);
+        g.quadraticCurveTo(65,-15+k*14,13,7+k*10);g.fill();
+      }
+      g.restore();
+    }
+    g.beginPath();g.arc(256,227,19,0,Math.PI*2);g.fill();
+    g.beginPath();g.moveTo(256,250);g.lineTo(228,377);g.lineTo(284,377);g.fill();
+  }
+  for(let i=0;i<512;i+=3){
+    g.fillStyle='#00000032';g.fillRect(i,0,1,512);
+    g.fillStyle='#ffffff24';g.fillRect(0,i,512,1);
+  }
+  for(let x=0;x<512;x++){
+    const v=Math.sin(x*Math.PI/32);
+    g.fillStyle=v<0?'rgba(0,0,0,'+(-v*.23)+')':'rgba(255,255,255,'+(v*.065)+')';
+    g.fillRect(x,0,1,512);
+  }
+  const tex=new THREE.CanvasTexture(c);
+  tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
+  return tex;
+}

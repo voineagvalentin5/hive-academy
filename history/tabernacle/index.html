@@ -144,6 +144,21 @@
           <button type="button" class="btn btn--ghost" id="arch-up" hidden>The whole group</button>
         </div>
       </div>
+      <details style="background:#091e30;color:#f1ebdc;border:1px solid #b5995d88;border-radius:12px;padding:15px;margin:1rem 0;line-height:1.55">
+        <summary style="color:#f2cd87;cursor:pointer;font-weight:bold">Explore the four coverings · Exodus 26</summary>
+        <p>Choose <strong>Walk → Solid</strong> and stand in the court. Peel back one layer at a time. Then enter the Holy Place and look up.</p>
+        <label for="cover-study">Show the tent down to</label>
+        <select id="cover-study" onchange="document.getElementById('cover-note').textContent=this.selectedOptions[0].dataset.note" style="display:block;width:100%;padding:10px;background:#122c40;color:#fff;border:1px solid #be9b56;border-radius:6px">
+          <option value="0" data-note="Exodus 26:14 · The KJV reads “badgers’ skins.” The Hebrew term tachash is uncertain. The dark shade is an artistic choice.">Outer covering · tachash</option>
+          <option value="1" data-note="Exodus 26:14 · The ram skins are dyed red. They lie beneath the outer covering. The precise shade and tanning process are unknown.">Red-dyed ram skins</option>
+          <option value="2" data-note="Exodus 26:7–13 · Eleven goat-hair curtains, each 30 by 4 cubits, form the tent over the inner linen. Fifty bronze clasps join the two groups.">Goat hair</option>
+          <option value="3" data-note="Exodus 26:1–6 · Ten curtains, each 28 by 4 cubits, use fine twisted linen and blue, purple and scarlet yarn. Fifty gold clasps join the groups. The winged pattern illustrates the cherubim.">Woven linen with cherubim</option>
+          <option value="4" data-note="Exodus 26:15–30 · Forty-eight gold-covered acacia frames stand on 96 silver bases. The cutaway leaves the entrance screen and interior veil in place.">Uncovered frame</option>
+        </select>
+        <p id="cover-note" aria-live="polite">Exodus 26:14 · The red dye belongs to the ram skins. The KJV calls the separate outer layer “badgers’ skins.” The exact animal is uncertain.</p>
+        <p>The cloth patterns, dye shades and flat roof are interpretations. Each fabric layer is shown as a continuous surface. The curtain seams and individual clasps are not modeled.</p>
+        <a href="https://scribe.codex-hive.com/#exod.26.14" target="_blank" rel="noopener" style="color:#ffd79c">Read Exodus 26 in Hive Scribe →</a>
+      </details>
       <p class="hint" id="hint">Drag to look around · scroll or pinch to zoom · arrow keys turn, + and − zoom<span class="hint__tap"> · tap a part to select it, or the tent’s door to step inside<span class="hint__kb"> (Enter picks the middle of the view, Esc clears)</span></span></p>
     </div>
     <aside class="glass" aria-labelledby="glance-title">
@@ -153,7 +168,7 @@
         <li><strong>What:</strong> a portable sanctuary: a tent inside a court of linen hangings, where the priests served.</li>
         <li><strong>Where and when:</strong> built at Mount Sinai, set up in the second year after the Exodus (Exodus 40:17), then carried through the wilderness.</li>
         <li><strong>Built by:</strong> the craftsmen Bezalel and Oholiab, from gifts the people brought (Exodus 31:1 to 6, 35:4 to 29).</li>
-        <li><strong>Size:</strong> a court 100 cubits by 50, a tent 30 cubits long and 10 wide and high, in two rooms: the Holy Place (20 cubits) and the Most Holy Place (10).</li>
+        <li><strong>Size:</strong> a court 100 cubits by 50, a tent reconstructed as 30 cubits long and 10 wide and high, in two rooms: the Holy Place (20 cubits) and the Most Holy Place (10).</li>
         <li><strong>Inside:</strong> a table with twelve loaves, a golden lampstand with seven lamps, an altar of incense, and behind the veil the ark of the covenant.</li>
         <li><strong>A cubit:</strong> not given in the text. About 45 to 52 cm, depending on which cubit is meant.</li>
         <li><strong>Today:</strong> nothing of it has been found.</li>
@@ -276,10 +291,10 @@
       <table>
         <thead><tr><th>Figure</th><th>Used here</th><th>Source</th><th>Where readers differ</th></tr></thead>
         <tbody>
-          <tr><td>The court</td><td>100 cubits long (south and north) by 50 (east and west); hangings of fine twisted linen 5 cubits high; 20, 20, 10 and 10 pillars on bronze bases with silver hooks and bands</td><td>Exodus 27:9 to 18, 38:9 to 20</td><td>The corner pillars may be counted twice; the model spaces its pillars 5 cubits apart.</td></tr>
+          <tr><td>The court</td><td>100 cubits long (south and north) by 50 (east and west); hangings of fine twisted linen 5 cubits high; 20, 20, 10 and 10 pillars on bronze bases with silver hooks and bands</td><td>Exodus 27:9 to 18, 38:9 to 20</td><td>The four side counts total 60. This reconstruction shows 59 distinct posts, including four at the gate. Most intervals are five cubits. The way corners and gate ends are shared is a modeling choice.</td></tr>
           <tr><td>The gate of the court</td><td>A screen 20 cubits long of blue, purple, scarlet and fine linen, on four pillars; hangings 15 cubits long on each side, each on three pillars</td><td>Exodus 27:14 to 16</td><td>The pattern is not described.</td></tr>
           <tr><td>The frame of the tent</td><td>48 boards of acacia wood covered with gold, each 10 cubits high and 1.5 wide: 20 on each side and 6 at the back, with 2 at the corners; two silver sockets under each (96); five bars on each side and the back</td><td>Exodus 26:15 to 30, 36:20 to 34</td><td>The thickness of a board is not given (the model uses 1 cubit, a common reading). The width of the tent, 10 cubits, is worked out from the boards at the back.</td></tr>
-          <tr><td>The coverings</td><td>Ten linen curtains 28 by 4 cubits; eleven goat-hair curtains 30 by 4 cubits; ram skins dyed red; a covering of fine leather (<em>tachash</em>)</td><td>Exodus 26:1 to 14, 36:8 to 19</td><td>Translations render <em>tachash</em> as badger skins, goatskins, sea-cow, dugong or porpoise hides. The text does not say whether the roof was flat or pitched.</td></tr>
+          <tr><td>The coverings</td><td>Ten linen curtains 28 by 4 cubits; eleven goat-hair curtains 30 by 4 cubits; ram skins dyed red; an outer covering (<em>tachash</em>, KJV “badgers’ skins”)</td><td>Exodus 26:1 to 14, 36:8 to 19</td><td>Translations render <em>tachash</em> as badger skins, goatskins, sea-cow, dugong or porpoise hides. The text does not say whether the roof was flat or pitched.</td></tr>
           <tr><td>The veil and the door screen</td><td>A veil of blue, purple, scarlet and linen with cherubim on four gold-covered pillars on silver bases; a door screen on five gold-covered pillars on bronze bases</td><td>Exodus 26:31 to 37</td><td>Where the veil hangs along the tent is not given: the model hangs it 10 cubits from the back.</td></tr>
           <tr><td>The altar of burnt offering</td><td>5 by 5 by 3 cubits, of acacia wood covered with bronze, with four horns, a ledge and a bronze grating</td><td>Exodus 27:1 to 8, 38:1 to 7</td><td>Readers differ on where the grating went; the model puts it inside the box, halfway down.</td></tr>
           <tr><td>The basin</td><td>Bronze, between the tent and the altar; made from the women’s mirrors; no size</td><td>Exodus 30:17 to 21, 38:8</td><td>The model draws it 2 cubits across and 1.5 high.</td></tr>
@@ -320,7 +335,7 @@
 </footer>
 <script type="module" src="/lesson3d/viewer.js"></script>
 <script type="module" src="/lesson3d/sections.js"></script>
-<script type="module" src="/lesson3d/walk.js?v=20261205pub"></script>
+<script type="module" src="/lesson3d/walk.js?v=temple2"></script>
 <script src="/lesson.js" defer></script>
 <script src="/feedback.js" defer></script>
 </body>
