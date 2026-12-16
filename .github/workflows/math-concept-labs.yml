@@ -1,0 +1,29 @@
+name: Math concept labs
+on:
+  pull_request:
+    paths: ['math/**', 'learning/path.js', 'learning/academy.json', '.github/workflows/math-concept-labs.yml']
+permissions:
+  contents: read
+jobs:
+  math:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check math engines
+        run: |
+          for test in math/*/engine.test.js; do node "$test"; done
+      - name: Install test browsers
+        run: |
+          npm install --prefix "$RUNNER_TEMP/math-test" --no-package-lock playwright@1.56.1
+          "$RUNNER_TEMP/math-test/node_modules/.bin/playwright" install --with-deps chromium webkit
+      - name: Exercise rounds, learning depths, touch, keyboard and offline access
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 >/tmp/math-http.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8000/math/ >/dev/null && break; sleep 1; done
+          MATH_PLAYWRIGHT="$RUNNER_TEMP/math-test/node_modules/playwright" node math/new-labs/browser.cjs
