@@ -4719,5 +4719,193 @@
     "answer": "No. Resource limits and changing rates can invalidate constant-factor growth."
    }
   ]
+ },
+ {
+  "id": "expressions",
+  "title": "Algebra tiles",
+  "url": "/math/expressions/",
+  "subject": "Math",
+  "vocabulary": [
+   "algebra",
+   "variable",
+   "expression",
+   "coefficient",
+   "like terms",
+   "distribute"
+  ],
+  "levels": [
+   {
+    "title": "What is in the bag?",
+    "explanation": "Each bag holds the same number of tiles. Count loose tiles separately.",
+    "example": "One bag holds two tiles. One loose tile makes three in all.",
+    "words": [
+     [
+      "group",
+      "things counted together"
+     ]
+    ],
+    "quest": "Two bags hold two tiles each. How many tiles are there?",
+    "answer": "Four. Count two, then two more."
+   },
+   {
+    "title": "Give a number a name",
+    "explanation": "Use x for the number of tiles in one bag. Each x in the same picture stands for the same number.",
+    "example": "Two bags and one loose tile make x + x + 1.",
+    "words": [
+     [
+      "variable",
+      "a symbol that can stand for a number"
+     ]
+    ],
+    "quest": "How would you write one bag and three loose tiles?",
+    "answer": "x + 3. Only the bag has an unknown count."
+   },
+   {
+    "title": "Open the bags",
+    "explanation": "In 2x + 3, the 2 tells you how many copies of x to count. Replace x with a number before multiplying.",
+    "example": "When x is 4, the total is 2 × 4 + 3 = 11.",
+    "words": [
+     [
+      "coefficient",
+      "a factor multiplying a variable"
+     ]
+    ],
+    "quest": "At x = 5, what is 2x + 3?",
+    "answer": "13. Two bags of five make ten, then add three."
+   },
+   {
+    "title": "Sort like terms",
+    "explanation": "Combine bag counts with bag counts. Loose tiles stay separate because a bag might hold more than one tile.",
+    "example": "2x + x + 2 is three bags and two tiles, or 3x + 2.",
+    "words": [
+     [
+      "like terms",
+      "terms with the same variables raised to the same powers"
+     ]
+    ],
+    "quest": "Simplify 4x + 3 + 2x + 1.",
+    "answer": "6x + 4. Add the six bags and the four loose tiles separately."
+   },
+   {
+    "title": "Unpack every group",
+    "explanation": "A factor outside parentheses multiplies every term inside. Draw a row for each copy and count by column.",
+    "example": "Three rows of x + 2 give 3x + 6.",
+    "words": [
+     [
+      "distribute",
+      "multiply each term of a sum by the same factor"
+     ]
+    ],
+    "quest": "Expand 4(x + 3) and check at x = 2.",
+    "answer": "4x + 12. Both forms give 20 when x = 2."
+   },
+   {
+    "title": "Test a proposed rule",
+    "explanation": "One disagreement disproves an identity. Agreement at one input alone cannot prove it.",
+    "example": "2x and x + 3 both give 6 at x = 3, but give 2 and 4 at x = 1.",
+    "words": [
+     [
+      "identity",
+      "an equality true for every allowed input"
+     ]
+    ],
+    "quest": "Does 3(x + 2) always equal 3x + 2? Find a counterexample.",
+    "answer": "No. At x = 0 the left side is 6 and the right side is 2. Distributing gives 3x + 6."
+   }
+  ]
+ },
+ {
+  "id": "linear",
+  "title": "Linear functions",
+  "url": "/math/linear/",
+  "subject": "Math",
+  "vocabulary": [
+   "algebra",
+   "function",
+   "slope",
+   "intercept",
+   "graph",
+   "rate"
+  ],
+  "levels": [
+   {
+    "title": "Follow the dots",
+    "explanation": "Read a line from left to right. Notice whether the dots go up, down or stay level.",
+    "example": "A staircase goes up one step at a time.",
+    "words": [
+     [
+      "rise",
+      "how far up or down a point moves"
+     ]
+    ],
+    "quest": "The dots go from height 2 to 3 to 4. Which way do they go?",
+    "answer": "Up. Each dot is one step higher."
+   },
+   {
+    "title": "Find the start",
+    "explanation": "At zero minutes, read the height where the line crosses the upright axis.",
+    "example": "A tank starts with three liters. Its graph starts at (0, 3).",
+    "words": [
+     [
+      "vertical axis",
+      "the up-and-down number line"
+     ]
+    ],
+    "quest": "A graph crosses the vertical axis at 5. How much is in the tank at the start?",
+    "answer": "Five liters. No time has passed yet."
+   },
+   {
+    "title": "Count equal steps",
+    "explanation": "A straight line changes by the same amount for each equal step to the right.",
+    "example": "A tank gains two liters each minute, going from 3 to 5 to 7.",
+    "words": [
+     [
+      "rate",
+      "how much one quantity changes per unit of another"
+     ]
+    ],
+    "quest": "How much water is there one minute after 7 liters at this rate?",
+    "answer": "Nine liters. Add another two."
+   },
+   {
+    "title": "Measure the slope",
+    "explanation": "Divide the change in height by the change in horizontal position. Use the same point order for both changes.",
+    "example": "From (0, −1) to (3, 5), rise is 6 and run is 3. The slope is 2.",
+    "words": [
+     [
+      "slope",
+      "vertical change divided by nonzero horizontal change"
+     ]
+    ],
+    "quest": "What is the slope from (1, 7) to (4, 1)?",
+    "answer": "−2. Divide 1 − 7 by 4 − 1. The line falls as you move right."
+   },
+   {
+    "title": "Build a function",
+    "explanation": "In y = mx + b, m is the slope and b is the value at x = 0. Substitute a known point to recover b.",
+    "example": "A slope of 2 through (3, 5) gives 5 = 6 + b, so b = −1.",
+    "words": [
+     [
+      "intercept",
+      "the value of y where x equals zero"
+     ]
+    ],
+    "quest": "Find the line with slope −2 through (2, 6).",
+    "answer": "y = −2x + 10. Since 6 = −4 + b, the intercept is 10."
+   },
+   {
+    "title": "Where does the model stop?",
+    "explanation": "A formula can give values beyond the physical situation it describes. Restrict the inputs to times when the rule applies.",
+    "example": "A tank with 8 liters drains at 2 liters per minute. After four minutes the tank is empty.",
+    "words": [
+     [
+      "domain",
+      "the set of allowed inputs"
+     ]
+    ],
+    "quest": "For y = 8 − 2x, what does the prediction at minute 5 tell you about the model?",
+    "answer": "It predicts −2 liters, which is impossible here. Use the draining rule for 0 ≤ x ≤ 4, then use zero until the tank is refilled."
+   }
+  ]
  }
 ]

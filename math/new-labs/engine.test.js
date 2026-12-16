@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const {labs,evaluate,tips}=require('./engine');
 const read=file=>fs.readFileSync(path.resolve(__dirname,'../..',file),'utf8');
 const catalog=JSON.parse(read('learning/academy.json'));
-const answers=['3/6','3/4','4/5','2','−1','2','24 square units','The square','12 square units','3/10','About 30 gold draws, not necessarily exactly 30','1/4','5','5','1','48','8','133.1'];
+const answers=['3/6','3/4','4/5','2','−1','2','24 square units','The square','12 square units','3/10','About 30 gold draws, not necessarily exactly 30','1/4','5','5','1','48','8','133.1','11','3x + 2','3x + 6','(0, 3)','2','−2 liters'];
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-9, a+' != '+b);
 let states=0,rounds=0;
 function visit(r,v=[]){
@@ -15,6 +15,10 @@ function visit(r,v=[]){
  const [a,b,n]=v,m=evaluate(r.mode,v),stats=Object.fromEntries(m.stats);
  assert.ok(!/NaN|Infinity|undefined/.test(JSON.stringify(m)));
  switch(r.mode){
+ case 'tiles':assert.equal(m.total,2*a+3);break;
+ case 'collect':assert.equal(m.total,2*a+a+2);break;
+ case 'packs':assert.equal(m.total,3*(a+2));break;
+ case 'line':assert.equal(m.y,a*n+b);close(m.y-m.intercept,m.slope*m.x);break;
  case 'equal': assert.deepEqual(m.bars,[[1,2],[a,2*a]]);break;
  case 'compare':assert.ok(m.summary.includes(a/4>b/3?' > ':a/4<b/3?' < ':' = '));break;
  case 'add':assert.deepEqual(m.bars[2],[a+b,5]);break;
@@ -38,7 +42,7 @@ function visit(r,v=[]){
  }
  states++;
 }
-const order=['times-tables','fractions','geometry','ratios','integers','balance','probability','graphs','growth','trigonometry'];
+const order=['times-tables','fractions','geometry','ratios','integers','expressions','balance','probability','graphs','linear','growth','trigonometry'];
 for(const file of ['math/index.html','explore/index.html','learning/path.js']){
  const content=read(file),links=order.map(id=>content.indexOf('/math/'+id+'/'));
  assert.ok(links.every((n,i)=>n>=0&&(!i||n>links[i-1])),file);
@@ -60,5 +64,5 @@ for(const [id,lab] of Object.entries(labs)){
   assert.ok(r.controls.some(c=>c.start!==c.target));visit(r);
  }
 }
-assert.equal(rounds,18);assert.notEqual(evaluate('sample',[3,7,100],17).hits,evaluate('sample',[3,7,100],7936).hits);
-console.log('Passed '+states+' control settings, '+rounds+' round definitions, navigation and 36 guide entries.');
+assert.equal(rounds,24);assert.notEqual(evaluate('sample',[3,7,100],17).hits,evaluate('sample',[3,7,100],7936).hits);
+console.log('Passed '+states+' control settings, '+rounds+' round definitions, navigation and 48 guide entries.');

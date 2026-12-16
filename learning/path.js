@@ -34,9 +34,11 @@ var P={
   ['/math/geometry/','Geometry Workshop','Concept labs'],
   ['/math/ratios/','Stretch the recipe (ratios)','Concept labs'],
   ['/math/integers/','Number Line Navigator','Concept labs'],
+  ['/math/expressions/','Algebra tiles','Concept labs'],
   ['/math/balance/','Balance the scale (equations)','Concept labs'],
   ['/math/probability/','Probability Lab','Concept labs'],
   ['/math/graphs/','Graph stories','Concept labs'],
+  ['/math/linear/','Linear functions','Concept labs'],
   ['/math/growth/','Growth & Decay Observatory','Concept labs'],
   ['/math/trigonometry/','Triangle & Trig Lab','Concept labs']]},
  history:{label:'History',hub:'/history/',lessons:[

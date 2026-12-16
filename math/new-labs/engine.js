@@ -6,6 +6,12 @@ const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
 const fraction=(a,b)=>{let g=gcd(a,b);return a/g+'/'+b/g;};
 const control=(label,min,max,step,start,target)=>({label,min,max,step,start,target});
 const tips={
+ substitute:'Count two equal groups, then the three loose tiles.',
+ collect:'Count the x groups first. The loose tiles have no x.',
+ distribute:'Every pack contains two extra tiles. Count those in all three packs.',
+ intercept:'Where does the line meet the vertical axis? At that point x is zero.',
+ slope:'Divide the change in height by the change in x.',
+ falling:'Each step right lowers y by two. Start from four and count down.',
  equivalence:'Split each half into three equal pieces. Count the pieces on both sides.',
  compare:'Divide both strips into twelfths so you can count pieces of the same size.',
  add:'The pieces are fifths before you join them. Do they change size?',
@@ -59,10 +65,30 @@ const labs={
  round('double','Add or multiply?','growth',[control('Starting amount',1,10,1,2,3),control('Steps',0,8,1,1,4)],'Start with 3. Double it four times. What do you get?',['15','48','12'],1,'Repeated doubling multiplies the start by 2 for each step: 3 × 2⁴ = 48.',['Add three at every step.','Multiply by the number of steps only.'],1),
  round('half','Half-life','decay',[control('Starting amount',16,128,16,32,64),control('Half-lives',0,8,1,1,3)],'Start with 64 units. After three half-lives, how much remains?',['8','32','16'],0,'Each half-life halves the remaining amount: 64 × (1/2)³ = 8.',['Subtract a fixed amount on each step.','Halve only once, regardless of elapsed half-lives.'],2),
  round('compound','Percent growth','compound',[control('Growth per step (%)',5,25,5,5,10),control('Steps',0,8,1,1,3)],'Start with 100 units and increase by 10% each step. What is the amount after three steps?',['130','103','133.1'],2,'Percent growth acts on the current amount, so 100 × 1.1³ = 133.1.',['Add the same 10 units each time.','A 10% increase means add one unit.'])
+ ]},
+ expressions:{title:'Algebra tiles',branch:'Expressions',grade:'Grades 6–8',description:'Build an expression with tiles, combine like terms and open up parentheses.',rounds:[
+ round('substitute','Give x a value','tiles',[control('Value of x',1,6,1,1,4)],'Two bags each hold x tiles. You have three loose tiles too. If x = 4, what is 2x + 3?',['9','11','14'],1,'Two groups of four and three loose tiles give 8 + 3 = 11.',['2x means 2 + x.','Both x and the three loose tiles must be doubled.'],2),
+ round('collect','Combine like terms','collect',[control('Value of x',1,6,1,1,3)],'Which expression always matches 2x + x + 2?',['3x + 2','5x','3x² + 2'],0,'Two groups of x plus one group of x make three groups. The two loose tiles stay separate.',['Two loose tiles count as two more groups of x.','Adding two x terms squares the variable.']),
+ round('distribute','Unpack three groups','packs',[control('Value of x',1,6,1,1,4)],'Each pack holds x blue tiles and two gold tiles. Which expression matches 3(x + 2) for every x?',['3x + 2','x + 6','3x + 6'],2,'Three copies of the whole pack give three x groups and six extra tiles.',['Multiply only the x by three.','Multiply only the two by three.'],1)
+ ]},
+ linear:{title:'Linear functions',branch:'Linear functions',grade:'Grades 8–10',description:'Move a point along a line and see how slope and the starting value shape its graph.',rounds:[
+ round('intercept','Find the starting value','line',[control('Slope',-2,2,1,1,2),control('Intercept',-4,4,1,1,3),control('Input x',-3,3,1,1,0)],'Where does y = 2x + 3 cross the y-axis?',['(3, 0)','(0, 2)','(0, 3)'],2,'On the y-axis x is zero, leaving y = 3.',['The constant gives the x-intercept.','The slope is the height at zero.'],1),
+ round('slope','Read rise and run','line',[control('Slope',-2,2,1,1,2),control('Intercept',-4,4,1,0,-1),control('Input x',-3,3,1,1,3)],'A line passes through (0, −1) and (3, 5). What is its slope?',['2','6','5/3'],0,'The rise is 5 − (−1) = 6 over a run of 3. Dividing gives 2.',['The slope is the total rise.','Divide the final height by the final input, ignoring the starting height.'],2),
+ round('falling','Follow a falling line','line',[control('Slope',-2,2,1,0,-2),control('Intercept',-4,4,1,1,4),control('Input x',-3,3,1,1,3)],'A tank starts with 4 liters and loses 2 liters per minute as long as it has water. At minute 3, what does y = −2x + 4 predict?',['2 liters','−2 liters','10 liters'],1,'The line gives −6 + 4 = −2. The tank empties at minute 2, so this rule stops describing the tank then.',['The equation automatically stops at zero.','A negative slope means the tank gains water.'])
  ]}
 };
 function evaluate(mode,v,seed=17){
  let [a,b,n]=v;
+ if(['tiles','collect','packs'].includes(mode)){
+   const count=mode==='tiles'?2:3,extra=mode==='packs'?6:mode==='collect'?2:3;
+   const formula=mode==='tiles'?'2x + 3':mode==='collect'?'2x + x + 2':'3(x + 2)';
+   const total=count*a+extra;
+   return {x:a,count,extra,formula,total,summary:'For x = '+a+', '+formula+' gives '+count+' groups of '+a+' plus '+extra+' loose tiles, or '+total+'.',stats:[['Value of x',a],['Blue tiles',count*a],['Gold tiles',extra],['Total',total]]};
+ }
+ if(mode==='line'){
+   const y=a*n+b,formula='y = '+(a===0?String(b):(a===1?'':a===-1?'−':a)+'x'+(b===0?'':b<0?' − '+(-b):' + '+b));
+   return {slope:a,intercept:b,x:n,y,formula,summary:formula+'. From (0, '+b+') to ('+n+', '+y+'), the horizontal change is '+n+' and the vertical change is '+(y-b)+'.',stats:[['Slope',a],['Intercept',b],['Input x',n],['Output y',y]]};
+ }
  if(mode==='equal'){return {bars:[[1,2],[a,2*a]],summary:'1/2 and '+a+'/'+(2*a)+' are equal.',stats:[['First','1/2'],['Second',a+'/'+(2*a)],['Value','50%']]};}
  if(mode==='compare'){let delta=a*3-b*4,op=delta>0?' > ':delta<0?' < ':' = ';return {bars:[[a,4],[b,3]],summary:a+'/4'+op+b+'/3.',stats:[['First',a+'/4'],['Second',b+'/3'],['Twelfths',a*3+'/12 vs '+b*4+'/12']]};}
  if(mode==='add'){return {bars:[[a,5],[b,5],[a+b,5]],summary:a+'/5 + '+b+'/5 = '+(a+b)+'/5.',stats:[['First',a+'/5'],['Second',b+'/5'],['Sum',(a+b)+'/5']]};}
