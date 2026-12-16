@@ -39,3 +39,11 @@
   .gradetable tbody th{text-align:left;width:auto}
   .gradetable tbody th::before{content:"Grade "}
 }
+
+/* Compact branch links keep the visual lesson cards close to the top of the page. */
+.math-jump{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding-block:24px}
+.math-jump a{display:flex;min-height:48px;align-items:center;justify-content:center;text-align:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 6px;font:650 15px/1.3 var(--head);color:var(--text);text-decoration:none;overflow-wrap:anywhere}
+.math-jump a:hover,.math-jump a:focus-visible{color:var(--goldhi);border-color:var(--goldhi)}
+.math-jump a:focus-visible{outline:2px solid var(--goldhi);outline-offset:2px}
+@media(max-width:850px){.math-jump{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:380px){.math-jump{padding-inline:12px;gap:7px}.math-jump a{font-size:14px}}

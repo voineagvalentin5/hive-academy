@@ -13,7 +13,13 @@ async function exercise(type,width){
  page.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(base+'/'))foreign.push(r.url());});
  page.setDefaultTimeout(9000);
  const btn=name=>page.getByRole('button',{name,exact:true});
- const fit=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),page.url()+' overflow at '+width);
+ const fit=async()=>{
+   const overflow=await page.evaluate(()=>{
+     if(document.documentElement.scrollWidth<=innerWidth+1)return null;
+     return [...document.querySelectorAll('*')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).map(e=>[e.tagName,e.id,e.className,e.getBoundingClientRect().right]).slice(0,15);
+   });
+   assert.equal(overflow,null,page.url()+' overflow at '+width+' '+JSON.stringify(overflow));
+ };
  const activate=async el=>width<600?el.tap():el.press('Enter');
  await page.goto(base+'/math/');
  assert.equal(await page.locator('.lab-card').count(),10);
@@ -71,4 +77,4 @@ async function exercise(type,width){
  console.log('Passed',type.name(),width);
  }finally{await browser.close();}
 }
-(async()=>{await exercise(chromium,1366);await exercise(webkit,390);await exercise(chromium,320);})().catch(e=>{console.error(e);process.exitCode=1});
+(async()=>{await exercise(chromium,320);await exercise(chromium,1366);await exercise(webkit,390);})().catch(e=>{console.error(e);process.exitCode=1});
