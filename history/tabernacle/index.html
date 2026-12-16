@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="/lesson.css">
 <link rel="stylesheet" href="/lesson3d/lesson3d.css">
 <link rel="stylesheet" href="/lesson3d/walk.css?v=20261205pub">
-<script type="importmap">{"imports":{"three":"/tour/vendor/build/three.module.js","three/addons/":"/tour/vendor/jsm/"}}</script>
+<script type="importmap">{"imports":{"/history/tabernacle/walk-config.js?v=temple2":"/history/tabernacle/walk-config.js?v=night1","three":"/tour/vendor/build/three.module.js","three/addons/":"/tour/vendor/jsm/"}}</script>
 <noscript><style>.pano__boot{display:none}</style></noscript>
 <link rel="stylesheet" href="/learning/depth.css"><script src="/learning/depth.js" defer></script></head>
 <body>
@@ -91,7 +91,15 @@
           <button type="button" class="btn btn--ghost" data-view="turn">Turn around</button>
           <button type="button" class="btn btn--ghost" data-view="reset">Reset view</button>
         </div>
-        <div class="tools__row">
+        <div class="tools__row" id="hours">
+          <span class="tools__label" id="hour-title">Light</span>
+          <div class="chips" role="group" aria-labelledby="hour-title">
+            <button type="button" class="chip" data-hour="morning" aria-pressed="true">Morning</button>
+            <button type="button" class="chip" data-hour="evening" aria-pressed="false">Evening</button>
+            <button type="button" class="chip" data-hour="night" aria-pressed="false">Night</button>
+          </div>
+        </div>
+        <div class="tools__row" id="original-light">
           <span class="tools__label" id="light-label">Light</span>
           <div class="chips" role="group" aria-labelledby="light-label">
             <button type="button" class="chip" data-light="morning" aria-pressed="true">Morning</button>
@@ -333,6 +341,40 @@
     <p>© 2026 Codex Hive Labs LLC · <a href="https://codex-hive.com">codex-hive.com</a></p>
   </div>
 </footer>
+<style>
+#original-light{display:none!important}
+#hours .chips{display:flex;flex-wrap:wrap}
+#hours button{touch-action:manipulation}
+#scene,#poster{transition:filter .65s ease}
+html[data-hour=evening] :is(#scene,#poster){filter:sepia(.28) saturate(1.32) brightness(.85)}
+html[data-hour=night] :is(#scene,#poster){filter:grayscale(.7) brightness(.55) url(#bluehour)}
+html[data-hour=night][data-indoor=yes] :is(#scene,#poster){filter:brightness(.7) contrast(1.12) saturate(1.2)}
+@media(prefers-reduced-motion:reduce){#scene,#poster{transition:none}}
+</style>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><filter id="bluehour" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".52 0 0 0 .005  0 .78 0 0 .025  0 0 1.23 0 .065  0 0 0 1 0"/></filter></defs></svg>
+<script>
+(()=>{
+ const root=document.documentElement, buttons=[...document.querySelectorAll('[data-hour]')];
+ function sync(){
+   const station=document.querySelector('[data-station][aria-pressed=true]')?.dataset.station;
+   const indoor=station==='holy'||station==='most';
+   root.dataset.indoor=indoor?'yes':'no';
+   const native=document.querySelector('[data-light="'+(root.dataset.hour==='morning'?'morning':'evening')+'"]');
+   if(!indoor && native && !native.hidden && native.getAttribute('aria-pressed')!=='true') native.click();
+ }
+ function choose(hour,user){
+   root.dataset.hour=hour;
+   for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.hour===hour));
+   if(user && document.querySelector('#pano.is-walk')) document.querySelector('[data-look="solid"][aria-pressed="false"]')?.click();
+   document.dispatchEvent(new Event('tent-light'));
+   if(user)sync();
+ }
+ buttons.forEach(b=>b.onclick=()=>choose(b.dataset.hour,true));
+ document.addEventListener('pdg:stationed',sync);
+ window.addEventListener('load',sync);
+ choose(location.hash.split(/[#-]/).find(s=>['morning','evening','night'].includes(s))||'morning',false);
+})();
+</script>
 <script type="module" src="/lesson3d/viewer.js"></script>
 <script type="module" src="/lesson3d/sections.js"></script>
 <script type="module" src="/lesson3d/walk.js?v=temple2"></script>
