@@ -161,6 +161,8 @@ function environment({parts, renderer}) {
   for(const m of group.children){
     if(!m.isMesh||m===dome) continue;
     const name=m.userData.part?.name||'';
+    // Place the hook rings on the face of the supports, clear of the solid posts.
+    if(name==='In_veil_hooks')m.position.x=.10;
     m.receiveShadow=true;
     m.castShadow=!!name&&!/Ground|Camp_|flames/.test(name);
     if(/^(Gate_screen|Tent_door_screen|Cover_linen|In_veil)$/.test(name)){
@@ -180,7 +182,7 @@ function environment({parts, renderer}) {
         specular:gold?0xffdc8b:0xbfb29b,shininess:gold?42:24});
       mat.onBeforeCompile=m.material.onBeforeCompile;
       mat.customProgramCacheKey=()=> 'tent-metal';
-      m.material=mat;
+      m.material=gold?gild(m.material.color):mat;
     }
   }
   // Scenic desert horizon. No proposed campsite coordinates or terrain survey.
@@ -209,7 +211,7 @@ function environment({parts, renderer}) {
 
 // Original illustrative embroidery. Exodus specifies the yarns and where
 // cherubim occur, but gives no surviving stitch diagram or color swatches.
-function weave(inner){
+export function weave(inner){
   const c=document.createElement('canvas');c.width=c.height=512;
   const g=c.getContext('2d');
   const palette=['#233c7e','#582957','#a42c35','#f4dfb4'];
@@ -226,6 +228,12 @@ function weave(inner){
     g.restore();
   }
   if(inner){
+    // Woven lozenges framing the winged motif.
+    for(const [scale,color,width] of [[1,'#efe0c0',4],[.95,'#b03945',8],[.90,'#e3bd88',3]]){
+      g.save();g.translate(256,256);g.scale(scale,scale);
+      g.beginPath();g.moveTo(0,-251);g.lineTo(154,-40);g.lineTo(154,40);g.lineTo(0,251);
+      g.lineTo(-154,40);g.lineTo(-154,-40);g.closePath();g.strokeStyle=color;g.lineWidth=width;g.stroke();g.restore();
+    }
     g.fillStyle=palette[3];
     for(const sign of [-1,1]){
       g.save();g.translate(256,250);g.scale(sign,1);
@@ -250,4 +258,18 @@ function weave(inner){
   const tex=new THREE.CanvasTexture(c);
   tex.colorSpace=THREE.SRGBColorSpace;tex.wrapS=tex.wrapT=THREE.RepeatWrapping;
   return tex;
+}
+
+// Broad reflected highlights stand in for the light bouncing off gilded panels.
+export function gild(color){
+  const m=new THREE.MeshPhongMaterial({color,side:THREE.DoubleSide,specular:0xffdc99,shininess:52});
+  m.onBeforeCompile=s=>{
+    s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
+      vec3 ray=inverseTransformDirection(reflect(-normalize(vViewPosition),normal),viewMatrix);
+      float ribbon=pow(max(0.,1.-abs(ray.y+.21*ray.z-.24)),14.);
+      float edge=pow(1.-abs(dot(normalize(vViewPosition),normal)),3.);
+      outgoingLight+=vec3(1.,.59,.15)*(.045+.35*ribbon+.29*edge);
+      #include <opaque_fragment>`);
+  };
+  return m;
 }

@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="/lesson.css">
 <link rel="stylesheet" href="/lesson3d/lesson3d.css">
 <link rel="stylesheet" href="/lesson3d/walk.css?v=20261205pub">
-<script type="importmap">{"imports":{"/history/tabernacle/walk-config.js?v=temple2":"/history/tabernacle/walk-config.js?v=night1","three":"/tour/vendor/build/three.module.js","three/addons/":"/tour/vendor/jsm/"}}</script>
+<script type="importmap">{"imports":{"/history/tabernacle/walk-config.js?v=temple2":"/history/tabernacle/walk-config.js?v=study1","three":"/tour/vendor/build/three.module.js","three/addons/":"/tour/vendor/jsm/"}}</script>
 <noscript><style>.pano__boot{display:none}</style></noscript>
 <link rel="stylesheet" href="/learning/depth.css"><script src="/learning/depth.js" defer></script></head>
 <body>
@@ -152,6 +152,29 @@
           <button type="button" class="btn btn--ghost" id="arch-up" hidden>The whole group</button>
         </div>
       </div>
+<style>
+#objects{background:#0a1928;color:#f5e4bd;border:1px solid #af925966;border-radius:14px;width:min(94vw,830px);max-height:92dvh;padding:16px;overflow:auto}
+#objects::backdrop{background:#020912db}
+#objects button,#objects a{font:600 14px system-ui;border:1px solid #b2986566;border-radius:7px;background:#132638;color:#ffda90;padding:9px;cursor:pointer}
+#objects button[aria-pressed=true]{color:#0a1928;background:#ffda90}
+#objects .bar{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+#objects p{color:#e4e9ed;font:15px/1.5 system-ui;margin:9px 0}
+#objects h3{font:26px Georgia;color:#f9dc9e;margin:0 0 10px}
+#objects canvas{display:block;width:100%;height:clamp(205px,38dvh,430px);touch-action:none;background:radial-gradient(ellipse at center,#294054,#081522 72%);cursor:grab;border-radius:10px}
+#objects a{display:inline-block}
+</style>
+<button class="btn btn--gold" id="inspect" type="button" style="margin:10px 0">Inspect the Ark, lampstand &amp; veil</button>
+<dialog id="objects" aria-labelledby="object-title">
+<button style="float:right" id="leave-study" aria-label="Close inspection">Close</button>
+<h3 id="object-title">Sanctuary details</h3>
+<div class="bar" id="choose-object"></div>
+<canvas id="artifact" tabindex="0" aria-label="Rotate with arrow keys or drag. Use plus and minus to zoom."></canvas>
+<div class="bar"><button id="left-turn" aria-label="Rotate left">↶</button><button id="right-turn" aria-label="Rotate right">↷</button><button id="nearer" aria-label="Zoom in">+</button><button id="farther" aria-label="Zoom out">−</button><button id="whole">Reset</button></div>
+<div id="features" class="bar"></div>
+<div aria-live="polite" id="reading"></div>
+<p id="object-status">Drag to rotate. Choose a detail to move closer.</p>
+</dialog>
+<script type="module" src="./inspection.js"></script>
       <details style="background:#091e30;color:#f1ebdc;border:1px solid #b5995d88;border-radius:12px;padding:15px;margin:1rem 0;line-height:1.55">
         <summary style="color:#f2cd87;cursor:pointer;font-weight:bold">Explore the four coverings · Exodus 26</summary>
         <p>Choose <strong>Walk → Solid</strong> and stand in the court. Peel back one layer at a time. Then enter the Holy Place and look up.</p>
