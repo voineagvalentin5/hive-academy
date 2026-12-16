@@ -1,0 +1,38 @@
+/* Responsive, diagram-first math lab; shared Academy tokens and controls. */
+.math-canvas{display:block;width:100%;height:auto;aspect-ratio:640/380;background:#101d2a;border:1px solid #43566a;border-radius:12px}
+.math-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin:12px 0}
+.math-stat{display:flex;flex-direction:column;gap:4px;padding:10px;border:1px solid var(--line);background:var(--bg2);border-radius:9px;min-width:0}
+.math-stat span{font-size:12px;color:var(--muted);line-height:1.3}
+.math-stat strong{font-size:clamp(15px,2vw,21px);color:var(--goldhi);overflow-wrap:anywhere;line-height:1.3;font-variant-numeric:tabular-nums}
+.math-summary{font-size:15px;color:var(--text);line-height:1.5}
+.math-controls{display:grid;gap:8px;margin-top:16px}
+.math-control{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+.math-control>span{font-size:15px;font-weight:600}
+@media(max-width:420px){.math-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.math-stat{padding:8px}.math-controls .stepper{gap:5px}.math-controls .stepper output{font-size:19px}.lab-shell{padding-inline:12px}.lcard{padding:12px}}
+.math-task{font-size:16px;line-height:1.5;color:var(--goldhi)}
+.math-canvas[hidden]{display:none}
+@media(max-width:600px){.lab-head .gradepill{letter-spacing:.07em}.lab-head .eyebrow{flex-wrap:wrap;row-gap:10px}}
+/* Small screens must fit feedback, controls and longer formula text without lateral scrolling. */
+.lab-shell,.lab-grid,.lcard,.math-controls,.math-control,.btn-row,.choices,.choice,.math-stats{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.lab-grid>*{min-width:0}
+.math-control>span,.choice>span,.choices legend,.btn-row>*{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:380px){
+ .btn-row{display:grid;grid-template-columns:minmax(0,1fr)}
+ .btn-row>.btn-lab{width:100%;text-align:center}
+ .math-control{display:grid;grid-template-columns:minmax(0,1fr)}
+ .math-control .stepper{justify-content:space-between}
+ .choice{flex-wrap:wrap;gap:8px;padding:10px}
+ .choice>span{flex:1 1 70%}
+ .choice.is-right::after{flex-basis:100%;padding-left:30px}
+ .math-stat strong{font-size:16px}
+ .lcard h2{font-size:19px}
+ .lab-head h1{font-size:27px}
+ .rail li{padding:7px 9px;gap:6px}
+ .lcard .fb{padding:12px;font-size:16px}
+}
+/* A fourth basic button appears when an advanced depth is selected.
+   Four 72px minimums and three gaps need 306px inside the banner. */
+@media(max-width:380px){
+ body.lab #hive-depth.hd-is-collapsed .hd-levels-basic{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ body.lab #hive-depth.hd-is-collapsed .hd-levels-basic button:last-child:nth-child(odd){grid-column:1/-1}
+}

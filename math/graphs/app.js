@@ -86,6 +86,24 @@
     return { node: s, set: function (d, maxD) { var p = at(Math.max(0, Math.min(1, d / maxD))); dot.setAttribute('cx', p[0].toFixed(1)); dot.setAttribute('cy', (p[1] - 12).toFixed(1)); } };
   }
 
+  /* ---- the 3D scene (story3d.html in an auto-sizing frame): a walk, a race or a taxi ride, with a graph board that
+     draws the same story. The flat track and hill stay as the fallback. set(d, maxD, extra) matches the flat scenes. ---- */
+  function scene3d(r, flat) {
+    var f = window.HiveLab3D.frame({
+      page: 'story3d.html',
+      title: 'A 3D scene of this story, with a graph board behind it that draws the story as it happens.',
+      fallback: flat ? function () { var s = flat(); return { node: s.node, show: function (p) { s.set(p.d, p.maxD); } }; } : null
+    });
+    return {
+      node: f.node,
+      set: function (d, maxD, extra) {
+        var p = { round: r.id, d: d, maxD: maxD };
+        if (extra) for (var k in extra) p[k] = extra[k];
+        f.show(p);
+      }
+    };
+  }
+
   /* ---- time: a slider, and a Play button for those who are not asking for reduced motion ---- */
   function timeControls(T, onTime) {
     var id = 'time' + Math.random().toString(36).slice(2, 7);
@@ -169,13 +187,16 @@
 
     clear(api.stage);
     if (r.kind === 'match') {
-      var sc = r.scene === 'hill' ? makeHill() : makeTrack(r.axes.y.max);
+      var sc = scene3d(r, function () { return r.scene === 'hill' ? makeHill() : makeTrack(r.axes.y.max); });
       api.stage.appendChild(sc.node);
-      sc.set(0, r.axes.y.max);
+      sc.set(0, r.axes.y.max, { t: 0 });
       var g0 = makeGraph(r.axes);
       api.stage.appendChild(g0.node);
       api.stage.appendChild(el('p', { class: 'gwords', text: 'The graph will show time across the bottom and ' + (r.scene === 'hill' ? 'how far she has walked' : 'how far from home he is') + ' up the side.' }));
     } else if (r.kind === 'rate') {
+      var s1 = scene3d(r, null);
+      api.stage.appendChild(s1.node);
+      s1.set(0, r.axes.y.max, { t: 0 });
       var g1 = makeGraph(r.axes);
       var A = r.walkers.ana.pts, B = r.walkers.ben.pts;
       g1.line(A, 'g-line'); g1.line(B, 'g-line g-line--b');
@@ -183,15 +204,17 @@
       api.stage.appendChild(g1.node);
       api.stage.appendChild(el('p', { class: 'gwords', text: E.words(A).replace(/the line/g, "Ana's line") + ' ' + E.words(B).replace(/the line/g, "Ben's line") }));
     } else if (r.kind === 'draw') {
-      var tr = makeTrack(r.axes.y.max);
+      var tr = scene3d(r, function () { return makeTrack(r.axes.y.max); });
       api.stage.appendChild(tr.node);
-      tr.set(0);
+      tr.set(0, r.axes.y.max, { t: 0, pts: E.leoPoints([0, 0, 0, 0]) });
       api.stage.appendChild(makeGraph(r.axes).node);
     } else if (r.kind === 'rule') {
       api.stage.appendChild(el('div', { class: 'farecards' }, [fareCard('A')]));
+      var s2 = scene3d(r, null); api.stage.appendChild(s2.node); s2.set(0, 0, { km: 0 });
       api.stage.appendChild(makeGraph(r.axes).node);
     } else {
       api.stage.appendChild(el('div', { class: 'farecards' }, [fareCard('A'), fareCard('B', ' farecard--b')]));
+      var s3 = scene3d(r, null); api.stage.appendChild(s3.node); s3.set(0, 0, { km: 0 });
       api.stage.appendChild(makeGraph(r.axes).node);
     }
   }
@@ -226,7 +249,7 @@
     tryFrame(r, api, showMe);
 
     clear(api.stage);
-    scene = r.scene === 'hill' ? makeHill() : makeTrack(ax.y.max);
+    scene = scene3d(r, function () { return r.scene === 'hill' ? makeHill() : makeTrack(ax.y.max); });
     var g = makeGraph(ax);
     var readout = el('p', { class: 'readout' });
     tc = timeControls(T, paint);
@@ -236,7 +259,7 @@
 
     function paint(t) {
       var d = E.valueAt(truth, t);
-      scene.set(d, ax.y.max);
+      scene.set(d, ax.y.max, { t: t });
       g.reset();
       if (wrong) g.line(guessOpt[2], 'g-guess');
       g.line(truth.filter(function (p) { return p[0] < t; }).concat([[t, d]]), 'g-trace');
@@ -262,6 +285,8 @@
     tryFrame(r, api, action('Show me', '', function () { sideSeg.set('ben'); setT(0, 4); }));
 
     clear(api.stage);
+    var s3d = scene3d(r, null);
+    api.stage.appendChild(s3d.node);
     var g = makeGraph(ax);
     api.stage.appendChild(g.node);
     var tf = L.stepper({ name: 'From time (seconds)', value: t1, min: 0, max: 7, lessLabel: 'Earlier start time', moreLabel: 'Later start time', onChange: function (v) { t1 = v; if (t2 <= t1) t2 = t1 + 1; clampT(); sync(); paint(); } });
@@ -278,6 +303,7 @@
     function setT(a, b) { t1 = a; t2 = b; clampT(); sync(); paint(); }
     function paint() {
       var w = W2[who], m = E.rateBetween(w.pts, t1, t2);
+      s3d.set(0, ax.y.max, { who: who, t1: t1, t2: t2 });
       g.reset();
       g.line(W2.ana.pts, 'g-line' + (who === 'ana' ? '' : ' g-line--thin'));
       g.line(W2.ben.pts, 'g-line g-line--b' + (who === 'ben' ? '' : ' g-line--thin'));
@@ -340,7 +366,7 @@
     });
     var again = action('Start over', '', function () { vals.forEach(function (v, i) { setVal(i, 0, true); }); tail.fb.clear(); tail.row.hidden = true; });
     api.stage.appendChild(el('div', { class: 'btn-row' }, [checkBtn, again]));
-    scene = makeTrack(ax.y.max);
+    scene = scene3d(r, function () { return makeTrack(ax.y.max); });
     api.stage.appendChild(el('p', { class: 'ops__title', text: 'Play your graph' }));
     api.stage.appendChild(scene.node);
     tc = timeControls(ax.x.max, function () { paint(); });
@@ -359,7 +385,7 @@
       g.line(pts, 'g-line');
       var t = tc.get(), d = E.valueAt(pts, t);
       if (t > 0) g.dot(t, d, 'g-dot', 6);
-      scene.set(d);
+      scene.set(d, ax.y.max, { t: t, pts: pts });
       handles.forEach(function (h, i) { h.setAttribute('cy', g.Y(vals[i]).toFixed(1)); });
       words.textContent = 'Your graph in words: ' + E.words(pts);
       tc.input.setAttribute('aria-valuetext', fmt(t) + ' seconds, ' + metres(d) + ' from home');
@@ -375,6 +401,8 @@
 
     clear(api.stage);
     api.stage.appendChild(el('div', { class: 'farecards' }, compare ? [fareCard('A'), fareCard('B', ' farecard--b')] : [fareCard('A')]));
+    var s3f = scene3d(r, null);
+    api.stage.appendChild(s3f.node);
     var g = makeGraph(ax);
     api.stage.appendChild(g.node);
     var readout = el('p', { class: 'readout' });
@@ -390,6 +418,7 @@
 
     function paint() {
       var a = E.cost('A', km), b = E.cost('B', km);
+      s3f.set(0, 0, { km: km });
       g.reset();
       g.line(lineA, 'g-line');
       if (compare) g.line(lineB, 'g-line g-line--b');

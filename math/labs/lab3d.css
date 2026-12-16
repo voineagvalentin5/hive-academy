@@ -1,0 +1,50 @@
+/* Math concept labs · 3D pages (standalone, ?embed=1 iframe inside a lesson, and Quest 3S WebXR).
+   Dark carbon, white text, Honey #F2A900, Amber #C87600. Used by /math/ratios/recipe3d.html and /math/graphs/story3d.html. */
+:root{--honey:#F2A900;--amber:#C87600;--carbon:#0f1013;--panel3:#16171c;--line3:rgba(242,169,0,.32);--level:#7ee2a8;--off:#ffb3a5;--qa:#ffd36b;--qb:#5ec8e5}
+html,body{margin:0}
+body.s3{background:var(--carbon);color:#fff}
+.s3-shell{max-width:1240px;margin:0 auto;padding:18px 20px 56px}
+.s3-eyebrow{font:700 12px/1 var(--head,"Montserrat",system-ui,sans-serif);letter-spacing:.16em;text-transform:uppercase;color:var(--honey);margin:10px 0 10px}
+.s3-head h1{font-family:var(--head,"Montserrat",system-ui,sans-serif);font-size:clamp(28px,4.4vw,46px);margin:0 0 .2em}
+.s3-head .gold{color:var(--honey)}
+.s3-lede{margin:0 0 16px;max-width:42em;color:#d9d6cf;font-size:clamp(15px,1.4vw,18px)}
+.s3-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+@media (max-width:900px){.s3-grid{grid-template-columns:minmax(0,1fr)}}
+.s3-view{position:relative;width:100%;height:clamp(320px,64vh,640px);border-radius:16px;overflow:hidden;background:radial-gradient(120% 90% at 50% 20%,#1d1e24 0%,#0b0c0f 70%);border:1px solid var(--line3)}
+@media (max-width:600px){.s3-view{height:clamp(300px,92vw,460px)}}
+.s3-view canvas{display:block;width:100%!important;height:100%!important;touch-action:none;outline:none}
+.s3-pill{position:absolute;left:12px;top:10px;margin:0;font:600 12px/1 var(--head,"Montserrat",system-ui,sans-serif);letter-spacing:.04em;color:#e9e6df;background:rgba(15,16,19,.72);border:1px solid var(--line3);border-radius:999px;padding:7px 11px;pointer-events:none}
+.s3-nogl[hidden]{display:none}
+.s3-nogl{position:absolute;inset:0;display:grid;place-items:center;margin:0;padding:24px;text-align:center;color:#e9e6df}
+.s3-side{background:var(--panel3);border:1px solid var(--line3);border-radius:16px;padding:16px}
+.s3-k{margin:0 0 8px;font:650 12px/1.4 var(--head,"Montserrat",system-ui,sans-serif);letter-spacing:.1em;text-transform:uppercase;color:#bdb8ad}
+.s3-big{margin:0 0 12px;font:800 clamp(20px,2.4vw,26px)/1.2 var(--head,"Montserrat",system-ui,sans-serif);color:#fff}
+.s3-totals{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
+.s3-totals div{border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:8px 10px;min-width:0}
+.s3-totals dt{font:700 11px/1.2 var(--head,"Montserrat",system-ui,sans-serif);letter-spacing:.1em;text-transform:uppercase;color:var(--honey);margin-bottom:6px}
+.s3-totals dd{margin:0;font:700 18px/1.2 var(--head,"Montserrat",system-ui,sans-serif)}
+.s3-state{margin:0 0 12px;font-weight:700}
+.s3-state.is-level{color:var(--level)}
+.s3-state.is-off{color:var(--off)}
+.s3-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 8px}
+.s3-btns[hidden]{display:none}
+.s3 button{min-height:44px;border-radius:12px;border:1px solid var(--line3);background:transparent;color:#fff;font:700 15px/1.1 var(--head,"Montserrat",system-ui,sans-serif);cursor:pointer;padding:8px 10px}
+.s3 button:hover{border-color:var(--honey)}
+.s3 button:disabled{opacity:.45;cursor:default}
+.s3 button:focus-visible,.s3 input:focus-visible{outline:2px solid var(--honey);outline-offset:2px}
+.s3 .s3-gold,.s3-vr{background:linear-gradient(180deg,var(--honey),var(--amber));color:#16130d;border-color:transparent}
+.s3-vr{width:100%;margin:4px 0 8px}
+.s3-range{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin:0 0 10px}
+.s3-range input{width:100%;accent-color:#F2A900;min-height:44px}
+.s3-range output{font:700 15px/1 var(--head,"Montserrat",system-ui,sans-serif);min-width:3.5em;text-align:right}
+.s3-help{margin:8px 0 0;font-size:13px;line-height:1.5;color:#bdb8ad}
+.s3-back{margin:12px 0 0}
+.s3-back a{color:var(--honey)}
+/* inside a lesson (?embed=1): only the 3D view, sized by its width, no scroll bars, page scroll passes through */
+html.embed,html.embed body{background:transparent;overflow:hidden;height:auto;min-height:0}
+html.embed .bc,html.embed .s3-head,html.embed .s3-side,html.embed .skip{display:none!important}
+html.embed .s3-shell{padding:0;max-width:none}
+html.embed .s3-grid{display:block}
+html.embed .s3-view{height:clamp(260px,58vw,420px);border-radius:12px}
+html.embed .s3-view canvas{touch-action:pan-y}
+@media (max-width:480px){html.embed .s3-pill{font-size:11px;padding:5px 9px;left:8px;top:8px}}

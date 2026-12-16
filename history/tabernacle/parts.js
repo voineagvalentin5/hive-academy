@@ -191,7 +191,7 @@ const LEAD = {
   inside: 'The tent was divided into two rooms by a veil: the Holy Place, twenty cubits long, with the table, the lampstand and the altar of incense, and behind the veil the Most Holy Place, a cube ten cubits on each side, with the ark of the covenant. Only the priests went into the first, and only the high priest, once a year, into the second.',
   item1: 'The ark of the covenant was a gold-covered chest that held the stone tablets of the law. It stood alone in the Most Holy Place, behind the veil, with its two carrying poles left in their rings. Its lid, the mercy seat, had two golden cherubim.',
   item2: 'The mercy seat was the lid of the ark: a slab of pure gold as long and wide as the chest. The text says that God would meet Moses there, “from above the mercy seat, from between the two cherubim”.',
-  item3: 'Two cherubim of beaten gold knelt at the two ends of the mercy seat, facing each other, their wings spread upward and over it. The text says nothing more about how they looked, so the figures here are the model’s own.',
+  item3: 'Two cherubim of beaten gold were at the two ends of the mercy seat, facing each other, their wings spread upward and over it. The kneeling pose and feather shapes are artistic choices.',
   item4: 'The veil was a curtain of blue, purple and scarlet yarn and fine linen, with cherubim worked into it, hung on four pillars. It divided the Holy Place from the Most Holy Place.',
   item5: 'The altar of incense was a small gold-covered altar that stood in the Holy Place, in front of the veil, where the priest burned incense morning and evening.',
   item6: 'The table of the bread of the Presence stood on the north side of the Holy Place, on your right as you come in. It was a small table covered with gold, with a rim round it and rings at its corners for carrying.',
@@ -244,7 +244,7 @@ export function describe(s, info, lesson, seen = true, station = null) {
       P('Twenty pillars on each long side and ten on each short side, on bronze bases, with silver hooks and bands (Exodus 27:10 to 17)');
       P('The entrance is on the east side, toward the sunrise (Exodus 27:13)');
       M(`${metres(100, info)} m by ${metres(50, info)} m, with a cubit of ${cm(info)} cm`);
-      M('The pillars stand 5 cubits apart, the model’s spacing; the size of a pillar is not given');
+      M('Most posts stand 5 cubits apart. The model shows 59 distinct posts including the four at the gate; the size of a pillar is not given');
       break;
     case 'gate':
       P('A screen 20 cubits long, of blue, purple and scarlet yarn and fine twisted linen, the work of an embroiderer (Exodus 27:16)');
@@ -255,7 +255,7 @@ export function describe(s, info, lesson, seen = true, station = null) {
     case 'tent':
       P('20 frames on the south side, 20 on the north and 6 on the west, with two more at the corners: 48 frames of acacia wood covered with gold, each 10 cubits high and 1.5 cubits wide (Exodus 26:15 to 29)');
       P('Each frame stands on two silver bases: 96 in all (Exodus 26:19 to 25). Five crossbars run along each side and the back (Exodus 26:26 to 28)');
-      P('Four coverings: ten curtains of fine linen with cherubim, each 28 by 4 cubits; eleven curtains of goat hair, each 30 by 4 cubits; a covering of ram skins dyed red; and a covering of fine leather (Exodus 26:1 to 14)');
+      P('Four coverings: ten curtains of fine linen with cherubim, each 28 by 4 cubits; eleven curtains of goat hair, each 30 by 4 cubits; a covering of ram skins dyed red; and an outer covering called tachash, rendered “badgers’ skins” in the KJV (Exodus 26:1 to 14)');
       P('Five pillars of acacia wood, covered with gold and on bronze bases, hold the screen across the door (Exodus 26:36 to 37)');
       M('The tent is 30 cubits long and 10 high; its width, 10 cubits, is worked out from the frames at the back, as most readers do, and is not stated');
       M('The thickness of a frame, the place of the tent in the court and the roof, which the model makes flat, are the model’s choices; the Hebrew word for the outer leather is uncertain, and the model draws a dark hide');

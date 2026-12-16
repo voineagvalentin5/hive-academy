@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Light &amp; Polarization · Optics &amp; Light · Hive Academy</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="googlebot" content="noindex, nofollow" />
+    <meta name="theme-color" content="#0B111D" />
+    <link rel="icon" href="/favicon.ico" />
+    <script>
+        /* Embed mode: polarization.html?embed=1 is shown inside Optics & Light, Tab 05. */
+        (function () {
+            var embed = false;
+            try { embed = new URLSearchParams(location.search).get('embed') === '1'; } catch (e) {}
+            window.__POL_EMBED__ = embed;
+            if (embed) document.documentElement.classList.add('embed');
+        })();
+    </script>
+
+    <!-- Tailwind utilities pre-compiled to polarization.css (no remote runtime code) -->
+    <link rel="stylesheet" href="polarization.css" />
+    <!-- Breadcrumb styles shared with the rest of Hive Academy -->
+    <link rel="stylesheet" href="prism-bc.css" />
+
+    <!-- ES module import map: Three.js r160 and OrbitControls, self-hosted and pinned -->
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "./vendor/three-0.160.0/three.module.min.js",
+            "three/addons/": "./vendor/three-0.160.0/addons/"
+        }
+    }
+    </script>
+
+    <style>
+        :root {
+            --lab-bg: #0B111D;
+            --lab-card: #141E2E;
+            --lab-border: rgba(148, 163, 184, 0.16);
+            --lab-cyan: #22D3EE;
+            --lab-gold: #F5B041;
+            --lab-text: #F1F5F9;
+            --lab-muted: #94A3B8;
+        }
+
+        * { box-sizing: border-box; }
+
+        html, body {
+            background-color: var(--lab-bg);
+            color: var(--lab-text);
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+        body { margin: 0; }
+
+        /* Subtle dark-studio ambient background glow */
+        .studio-bg {
+            background-image:
+                radial-gradient(circle at 20% 0%, rgba(34, 211, 238, 0.06) 0%, transparent 45%),
+                radial-gradient(circle at 85% 15%, rgba(245, 176, 65, 0.04) 0%, transparent 40%);
+        }
+
+        .lab-card {
+            background: linear-gradient(180deg, rgba(22, 33, 51, 0.94) 0%, rgba(16, 25, 39, 0.96) 100%);
+            border: 1px solid var(--lab-border);
+            box-shadow: 0 12px 32px -12px rgba(2, 6, 23, 0.75);
+        }
+
+        /* Luminous cyan range sliders */
+        input[type="range"].lab-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 999px;
+            background: #1E293B;
+            outline: none;
+            cursor: pointer;
+        }
+        input[type="range"].lab-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #0F172A;
+            border: 2.5px solid #22D3EE;
+            box-shadow: 0 0 12px rgba(34, 211, 238, 0.75);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        input[type="range"].lab-slider::-webkit-slider-thumb:hover,
+        input[type="range"].lab-slider:active::-webkit-slider-thumb {
+            transform: scale(1.14);
+            box-shadow: 0 0 18px rgba(34, 211, 238, 0.95);
+        }
+        input[type="range"].lab-slider::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #0F172A;
+            border: 2.5px solid #22D3EE;
+            box-shadow: 0 0 12px rgba(34, 211, 238, 0.75);
+        }
+        input[type="range"].lab-slider:focus-visible { outline: 2px solid #E8C78B; outline-offset: 4px; }
+
+        /* Canvas HUD floating labels */
+        .hud-label {
+            position: absolute;
+            pointer-events: none;
+            transform: translate(-50%, -100%);
+            font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+            font-size: 10px;
+            line-height: 1.25;
+            letter-spacing: 0.04em;
+            text-align: center;
+            white-space: nowrap;
+            text-shadow: 0 2px 8px rgba(2, 6, 23, 0.95);
+            transition: opacity 0.2s ease;
+        }
+        @media (min-width: 640px) { .hud-label { font-size: 11px; } }
+        /* Narrow viewports: keep the four key labels so they do not collide */
+        @media (max-width: 520px) { #hudSource, #hudIncident, #hudSensor, #hudEField { display: none; } #hudTransmitted { margin-top: 30px; } }
+
+        #threeMount canvas { display: block; }
+        #benchContainer { touch-action: none; }
+        #malusChart { touch-action: pan-y; }
+        #btnWebXR.vr-supported { border-color: rgba(232, 199, 139, 0.65); color: #E8C78B; background: rgba(201, 168, 76, 0.12); }
+        #btnWebXR:focus-visible, .pol-back:focus-visible, #malusChart:focus-visible { outline: 2px solid #E8C78B; outline-offset: 2px; }
+        html.xr-active #hudLayer { display: none !important; }
+
+        /* ---- Page chrome (standalone) ---- */
+        .pol-back { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; font-size: 13px; font-weight: 500; color: #e8c78b; text-decoration: none; padding: 8px 2px; min-height: 40px; }
+        .pol-back:hover { text-decoration: underline; text-underline-offset: 4px; color: #ffd36b; }
+        .pol-page .bc { margin: 0; }
+
+        /* ---- Embed mode (inside Optics & Light, Tab 05) ---- */
+        html.embed, html.embed body { overflow: hidden !important; min-height: 0 !important; height: auto !important; background: #0B111D; }
+        html.embed .bc, html.embed .pol-head, html.embed .pol-back, html.embed .pol-foot { display: none !important; }
+        html.embed .pol-wrap { padding: 0 !important; }
+        html.embed #benchContainer, html.embed #benchContainer canvas { touch-action: pan-y !important; }
+
+        /* ---- Reduced motion ---- */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+        }
+    </style>
+</head>
+<body class="prism-page pol-page studio-bg min-h-screen flex flex-col text-lab-text">
+<!-- chl-bc -->
+<nav class="bc bc--deep bc--deeper" aria-label="Breadcrumb">
+  <div class="bc__in">
+    <ol class="bc__list" id="bc">
+      <li class="bc__item bc__item--home"><a href="https://codex-hive.com" aria-label="Codex Hive Labs, codex-hive.com"><picture><source type="image/webp" srcset="/chl-assets/codex-hive-mark-1x.webp 1x, /chl-assets/codex-hive-mark-2x.webp 2x, /chl-assets/codex-hive-mark-3x.webp 3x"><img src="/chl-assets/codex-hive-mark-1x.png" srcset="/chl-assets/codex-hive-mark-1x.png 1x, /chl-assets/codex-hive-mark-2x.png 2x, /chl-assets/codex-hive-mark-3x.png 3x" width="26" height="32" alt="" decoding="async"></picture><span class="bc__t">Codex Hive <span class="bc__labs">Labs</span></span></a></li>
+      <li class="bc__item bc__item--academy"><a href="/" aria-label="Hive Academy"><span class="bc__t">Hive Academy</span><span class="bc__dots" aria-hidden="true">…</span></a></li>
+      <li class="bc__item bc__item--module"><a href="/science/">Science</a></li>
+    <li class="bc__item bc__item--extra bc__item--matter"><a href="/science/matter/">Matter Explorer</a></li><li class="bc__item bc__item--extra"><a href="./">Optics &amp; Light</a></li><li class="bc__item bc__item--extra"><span class="cur" aria-current="page">Polarization</span></li>
+    </ol>
+    <span class="bc__badge">Preview</span>
+  </div>
+</nav>
+<!-- /chl-bc -->
+
+    <div class="pol-wrap w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 flex-1 flex flex-col">
+        <a class="pol-back" href="./">&larr; Back to Optics &amp; Light</a>
+
+        <header class="pol-head mb-5">
+            <div class="font-mono text-[11px] sm:text-xs font-semibold tracking-[0.18em] uppercase text-lab-gold">Experiment 05 &middot; Maxwell</div>
+            <h1 class="mt-1 text-3xl sm:text-4xl font-bold tracking-tight text-slate-50">Light &amp; polarization</h1>
+            <p class="mt-1.5 text-sm sm:text-[15px] text-lab-muted max-w-3xl leading-relaxed">Transverse electromagnetic waves &amp; Malus's law</p>
+        </header>
+
+        <main class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+            <!-- LEFT: 3D / 2D optical bench, live metrics, Malus's law chart -->
+            <div class="lg:col-span-7 xl:col-span-8 space-y-5 min-w-0">
+
+                <section class="lab-card rounded-2xl overflow-hidden" aria-label="Optical bench">
+                    <!-- Toolbar -->
+                    <div class="px-4 py-3.5 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-2.5 bg-[#101929]/90">
+                        <div class="inline-flex items-center p-1 rounded-lg bg-[#0B111D] border border-slate-700/60">
+                            <button id="btnView3D" type="button" aria-pressed="true" class="px-3 py-1.5 rounded-md text-xs font-medium transition bg-cyan-400/15 text-lab-cyan border border-cyan-400/60 shadow-[0_0_14px_rgba(34,211,238,0.18)]">3D Bench</button>
+                            <button id="btnView2D" type="button" aria-pressed="false" class="px-3 py-1.5 rounded-md text-xs font-medium transition text-slate-400 hover:text-slate-200 border border-transparent">2D Ortho</button>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button id="btnWebXR" type="button" title="Meta Quest 3S / WebXR immersive mode" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#0B111D] text-slate-300 border border-slate-700/70 hover:border-cyan-400/50 hover:text-cyan-200 transition">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect x="2" y="7" width="20" height="10" rx="3"></rect>
+                                    <circle cx="8" cy="12" r="2"></circle>
+                                    <circle cx="16" cy="12" r="2"></circle>
+                                </svg>
+                                <span id="btnWebXRText">WebXR Ready</span>
+                            </button>
+
+                            <button id="btnToggleBField" type="button" aria-pressed="true" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-400/15 text-amber-300 border border-amber-400/50 hover:bg-amber-400/20 transition">
+                                <span id="bFieldDot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                                <span>Show B-Field</span>
+                            </button>
+
+                            <button id="btnResetView" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[#0B111D] text-slate-300 border border-slate-700/70 hover:border-slate-500 hover:text-white transition">Reset View</button>
+                        </div>
+                    </div>
+
+                    <!-- Viewport -->
+                    <div id="benchContainer" class="relative w-full h-[360px] sm:h-[430px] bg-[#070C16] select-none overflow-hidden cursor-grab active:cursor-grabbing">
+                        <div id="threeMount" class="absolute inset-0 w-full h-full"></div>
+                        <canvas id="orthoCanvas" class="hidden absolute inset-0 w-full h-full"></canvas>
+
+                        <div id="hudLayer" class="absolute inset-0 pointer-events-none overflow-hidden">
+                            <div id="hudSource" class="hud-label text-slate-300">UNPOLARIZED<br/>SOURCE</div>
+                            <div id="hudIncident" class="hud-label text-slate-400">INCIDENT<br/>(UNPOLARIZED)</div>
+                            <div id="hudPolarizer" class="hud-label text-slate-200">POLARIZER<br/><span id="hudPolDeg" class="text-lab-cyan">(0°)</span></div>
+                            <div id="hudEField" class="hud-label text-lab-cyan font-semibold">E-FIELD<br/><span id="hudEAngle">(0°)</span></div>
+                            <div id="hudBField" class="hud-label text-lab-gold font-semibold">B-FIELD</div>
+                            <div id="hudAnalyzer" class="hud-label text-slate-200"><span id="hudAnaTitle">ANALYZER</span><br/><span id="hudAnaDeg" class="text-lab-cyan">(45°)</span></div>
+                            <div id="hudTransmitted" class="hud-label text-lab-cyan font-semibold">TRANSMITTED<br/><span id="hudTransPct">(50.0%)</span></div>
+                            <div id="hudSensor" class="hud-label text-slate-300">SENSOR<br/>SCREEN</div>
+                        </div>
+
+                        <!-- Shown only when WebGL is unavailable -->
+                        <div id="webglFallback" class="hidden absolute left-3 right-3 top-3 z-10 rounded-lg bg-[#0B111D]/90 border border-slate-700/70 px-3 py-2 text-xs text-slate-300">
+                            <strong class="text-slate-100">3D viewport unavailable.</strong> Your browser or device could not start WebGL, so the 2D orthographic bench is shown. Live telemetry and the Malus chart remain active.
+                        </div>
+                    </div>
+
+                    <!-- Caption -->
+                    <div class="px-4 py-3 border-t border-slate-800/80 bg-[#0F1726]/90 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 text-xs">
+                        <p class="text-slate-400">
+                            <span class="text-lab-cyan">Cyan:</span> E-field oscillation &middot;
+                            <span class="text-lab-gold">gold:</span> B-field oscillation &middot;
+                            <span class="text-slate-300">dashed:</span> transmission axis
+                        </p>
+                        <p id="benchInteractionHint" class="font-mono text-[10px] tracking-[0.12em] uppercase text-slate-500">DRAG TO ORBIT &middot; SCROLL TO ZOOM</p>
+                    </div>
+                </section>
+
+                <!-- Live metrics -->
+                <section aria-label="Live optical metrics" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    <div class="lab-card rounded-xl p-3.5 sm:p-4">
+                        <div id="metricAnalyzerLabel" class="text-xs text-lab-muted">Analyzer angle</div>
+                        <div id="metricAnalyzerVal" class="mt-1 font-mono text-lg sm:text-xl font-semibold text-lab-cyan">45°</div>
+                    </div>
+                    <div class="lab-card rounded-xl p-3.5 sm:p-4">
+                        <div class="text-xs text-lab-muted">Transmitted I / I₀</div>
+                        <div id="metricTransmittedVal" class="mt-1 font-mono text-lg sm:text-xl font-semibold text-lab-cyan">50.0%</div>
+                    </div>
+                    <div class="lab-card rounded-xl p-3.5 sm:p-4">
+                        <div class="text-xs text-lab-muted">Brewster angle</div>
+                        <div class="mt-1 font-mono text-lg sm:text-xl font-semibold text-slate-100">56.3°</div>
+                    </div>
+                    <div class="lab-card rounded-xl p-3.5 sm:p-4">
+                        <div class="text-xs text-lab-muted">Polarization state</div>
+                        <div id="metricStateVal" class="mt-1 font-mono text-base sm:text-lg font-semibold text-slate-100">Linear</div>
+                    </div>
+                    <div class="lab-card rounded-xl p-3.5 sm:p-4">
+                        <div class="text-xs text-lab-muted">E-field amplitude</div>
+                        <div id="metricAmplitudeVal" class="mt-1 font-mono text-lg sm:text-xl font-semibold text-lab-gold">0.71 E₀</div>
+                    </div>
+                    <div class="lab-card rounded-xl p-3.5 sm:p-4">
+                        <div class="text-xs text-lab-muted">Wavelength</div>
+                        <div id="metricWavelengthVal" class="mt-1 font-mono text-lg sm:text-xl font-semibold text-lab-cyan">550 nm</div>
+                    </div>
+                </section>
+
+                <!-- Malus's law chart -->
+                <section class="lab-card rounded-2xl p-5 sm:p-6 space-y-4">
+                    <div class="flex items-baseline justify-between gap-2">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-bold text-slate-100">Malus's law transmittance</h3>
+                            <p class="font-mono text-xs text-lab-muted mt-0.5">% · degrees <span class="text-slate-500">· click or drag curve to set angle</span></p>
+                        </div>
+                        <span id="chartModeBadge" class="font-mono text-[11px] px-2.5 py-1 rounded-full bg-cyan-400/10 text-lab-cyan border border-cyan-400/30">cos²(Δθ)</span>
+                    </div>
+
+                    <div class="relative w-full">
+                        <svg id="malusChart" viewBox="0 0 640 240" tabindex="0" class="w-full h-auto select-none cursor-crosshair overflow-visible" role="img" aria-label="Malus's law transmittance chart. Use left and right arrow keys to change the analyzer angle.">
+                            <defs>
+                                <filter id="cyanGlow" x="-20%" y="-20%" width="140%" height="140%">
+                                    <feGaussianBlur stdDeviation="3" result="blur" />
+                                    <feMerge>
+                                        <feMergeNode in="blur" />
+                                        <feMergeNode in="SourceGraphic" />
+                                    </feMerge>
+                                </filter>
+                                <linearGradient id="cyanAreaGrad" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#22D3EE" stop-opacity="0.20" />
+                                    <stop offset="100%" stop-color="#22D3EE" stop-opacity="0.00" />
+                                </linearGradient>
+                            </defs>
+
+                            <g id="chartGrid" stroke="rgba(148,163,184,0.14)" stroke-width="1"></g>
+
+                            <g class="font-mono text-[11px]" fill="#94A3B8">
+                                <text x="48" y="24" text-anchor="end">100</text>
+                                <text x="48" y="66.5" text-anchor="end">75</text>
+                                <text x="48" y="109" text-anchor="end">50</text>
+                                <text x="48" y="151.5" text-anchor="end">25</text>
+                                <text x="48" y="194" text-anchor="end">0</text>
+
+                                <text x="16" y="108" text-anchor="middle" transform="rotate(-90 16 108)" fill="#64748B">Power (%)</text>
+
+                                <text x="58" y="214" text-anchor="middle">0</text>
+                                <text x="196" y="214" text-anchor="middle">45</text>
+                                <text x="334" y="214" text-anchor="middle">90</text>
+                                <text x="472" y="214" text-anchor="middle">135</text>
+                                <text x="610" y="214" text-anchor="middle">180</text>
+                                <text x="334" y="233" text-anchor="middle" fill="#64748B">Relative Angle Δθ (°)</text>
+                            </g>
+
+                            <path id="chartCyanArea" fill="url(#cyanAreaGrad)" d="" />
+                            <path id="chartGoldPath" fill="none" stroke="#F5B041" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="" />
+                            <path id="chartCyanPath" fill="none" stroke="#22D3EE" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" filter="url(#cyanGlow)" d="" />
+                            <line id="chartGuideLine" x1="196" y1="20" x2="196" y2="190" stroke="rgba(34,211,238,0.35)" stroke-dasharray="4 4" stroke-width="1.2" />
+                            <circle id="chartMarkerOuter" cx="196" cy="105" r="9" fill="rgba(34,211,238,0.22)" />
+                            <circle id="chartMarkerDot" cx="196" cy="105" r="4.8" fill="#0B111D" stroke="#22D3EE" stroke-width="2.5" />
+
+                            <g id="chartTooltip" transform="translate(196, 80)">
+                                <rect x="-56" y="-22" width="112" height="24" rx="12" fill="#0B111D" stroke="rgba(34,211,238,0.55)" stroke-width="1" />
+                                <text id="chartTooltipText" x="0" y="-6" text-anchor="middle" fill="#F1F5F9" class="font-mono text-[11px] font-medium">(45°, 50.0%)</text>
+                            </g>
+                        </svg>
+                    </div>
+
+                    <p class="text-xs text-lab-muted">
+                        <span class="text-lab-cyan">Cyan:</span> transmitted intensity &middot; <span class="text-lab-gold">Gold:</span> E-field amplitude
+                    </p>
+                </section>
+            </div>
+
+            <!-- RIGHT: optical controls -->
+            <aside class="lg:col-span-5 xl:col-span-4 min-w-0" aria-label="Optical controls">
+                <section class="lab-card rounded-2xl p-5 sm:p-6 space-y-6">
+                    <div class="space-y-1">
+                        <div class="font-mono text-xs tracking-[0.14em] uppercase text-lab-gold">OPTICAL CONTROLS</div>
+                        <h3 class="text-xl sm:text-2xl font-bold text-slate-50">Set the polarizer</h3>
+                    </div>
+
+                    <div class="grid grid-cols-2 p-1 rounded-xl bg-[#0B111D] border border-slate-700/60 gap-1">
+                        <button id="btnModeLinear" type="button" aria-pressed="true" class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-medium transition bg-cyan-400/15 text-lab-cyan border border-cyan-400/60 shadow-[0_0_14px_rgba(34,211,238,0.18)]">Linear (Malus)</button>
+                        <button id="btnModeCircular" type="button" aria-pressed="false" class="py-2.5 px-3 rounded-lg text-xs sm:text-sm font-medium transition text-slate-400 hover:text-slate-200 border border-transparent">Circular (λ/4 plate)</button>
+                    </div>
+
+                    <div class="space-y-5">
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between text-xs sm:text-sm">
+                                <label for="sliderPolarizer" class="text-slate-200 font-medium">Polarizer angle (°)</label>
+                                <span id="valPolarizer" class="font-mono text-slate-100 font-semibold">0</span>
+                            </div>
+                            <input id="sliderPolarizer" type="range" min="0" max="180" step="1" value="0" class="lab-slider" />
+                        </div>
+
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between text-xs sm:text-sm">
+                                <label id="labelAnalyzerSlider" for="sliderAnalyzer" class="text-slate-200 font-medium">Analyzer angle (°)</label>
+                                <span id="valAnalyzer" class="font-mono text-slate-100 font-semibold">45</span>
+                            </div>
+                            <input id="sliderAnalyzer" type="range" min="0" max="180" step="1" value="45" class="lab-slider" />
+                        </div>
+
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between text-xs sm:text-sm">
+                                <label for="sliderIntensity" class="text-slate-200 font-medium">Incident intensity I₀</label>
+                                <span id="valIntensity" class="font-mono text-slate-100 font-semibold">1.00</span>
+                            </div>
+                            <input id="sliderIntensity" type="range" min="0.10" max="1.00" step="0.05" value="1.00" class="lab-slider" />
+                        </div>
+
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between text-xs sm:text-sm">
+                                <label for="sliderWavelength" class="text-slate-200 font-medium">Wavelength (nm)</label>
+                                <span id="valWavelength" class="font-mono text-slate-100 font-semibold">550</span>
+                            </div>
+                            <input id="sliderWavelength" type="range" min="400" max="700" step="5" value="550" class="lab-slider" />
+                        </div>
+                    </div>
+
+                    <p id="modeNote" class="text-xs sm:text-sm text-lab-muted leading-relaxed">
+                        An ideal linear polarizer transmits only the electric-field component parallel to its transmission axis.
+                    </p>
+
+                    <div class="rounded-xl bg-[#0D1524] border border-slate-700/60 border-l-4 border-l-cyan-400 p-4 sm:p-5 space-y-2">
+                        <div class="font-mono text-[11px] tracking-[0.14em] uppercase text-slate-400">THE PHYSICS</div>
+                        <div id="physicsFormula" class="font-mono text-lg sm:text-xl font-semibold text-slate-50 tracking-wide">I = I₀ cos²(θ)</div>
+                        <p id="physicsExplanation" class="text-xs sm:text-sm text-lab-muted leading-relaxed">
+                            Transmitted intensity decreases with the square of the cosine of the angle between the polarizer and analyzer axes.
+                        </p>
+                    </div>
+
+                    <button id="btnResetExperiment" type="button" class="w-full py-3 rounded-xl font-medium text-sm text-lab-cyan bg-cyan-400/10 border border-cyan-400/60 hover:bg-cyan-400/20 hover:shadow-[0_0_18px_rgba(34,211,238,0.22)] transition">Reset experiment</button>
+                </section>
+            </aside>
+        </main>
+
+        <!-- Scientific scope (standalone only; Optics & Light already carries it) -->
+        <section class="pol-foot lab-card rounded-2xl p-5 sm:p-6 border-l-4 border-l-cyan-400 space-y-2 mt-5">
+            <h3 class="text-base font-bold text-slate-100">Scientific scope</h3>
+            <p class="text-xs sm:text-sm text-lab-muted leading-relaxed">
+                Analytic transverse electromagnetic wave optics, not a full Maxwell-equation FDTD wave solver. Screen colors are approximate wavelength-to-display mappings; ray intensities, optical components, and wave oscillations are visualized schematically. No actual laser safety or optical-design certification is implied. Reference: <span class="text-slate-200">OpenStax University Physics, Volume 3.</span>
+            </p>
+        </section>
+
+        <p id="statusLive" class="sr-only" role="status" aria-live="polite"></p>
+    </div>
+
+    <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // =========================================================================
+    // EMBED / MOTION FLAGS
+    // =========================================================================
+    const EMBED = !!window.__POL_EMBED__;
+    const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    let needsRender = true;
+    let lastPhys = null;
+
+    function setStatus(message) {
+      const el = document.getElementById('statusLive');
+      if (el) el.textContent = message;
+    }
+
+    // =========================================================================
+    // APPLICATION STATE & PHYSICS ENGINE
+    // =========================================================================
+    const state = {
+      mode: 'linear',         // 'linear' (Malus) | 'circular' (λ/4 plate)
+      viewMode: '3d',         // '3d' | '2d'
+      showBField: true,
+      polarizerAngle: 0,      // degrees (0..180)
+      analyzerAngle: 45,      // degrees (0..180)
+      intensity: 1.00,        // I0 (0.10..1.00)
+      wavelength: 550,        // nm (400..700)
+      time: 0,
+    };
+
+    const DEFAULTS = {
+      mode: 'linear',
+      polarizerAngle: 0,
+      analyzerAngle: 45,
+      intensity: 1.00,
+      wavelength: 550,
+    };
+
+    /**
+     * Compute optical physics values from current state.
+     */
+    function computePhysics() {
+      const rawDiff = state.analyzerAngle - state.polarizerAngle;
+      // Relative angle normalized to [0, 180]
+      const deltaDeg = ((rawDiff % 180) + 180) % 180;
+      const deltaRad = (deltaDeg * Math.PI) / 180;
+      const cosDelta = Math.cos(deltaRad);
+
+      let transmittedFrac = 1.0;
+      let eAmpRatio = 1.0;
+      let polarizationState = 'Linear';
+
+      if (state.mode === 'linear') {
+        transmittedFrac = cosDelta * cosDelta; // Malus's Law: cos²(Δθ)
+        eAmpRatio = Math.abs(cosDelta);
+        if (Math.abs(deltaDeg - 90) < 1.5) {
+          polarizationState = 'Blocked (Extinction)';
+        } else {
+          polarizationState = 'Linear';
+        }
+      } else {
+        // Ideal lossless quarter-wave plate (λ/4)
+        transmittedFrac = 1.0;
+        eAmpRatio = 1.0;
+        const mod90 = deltaDeg % 90;
+        if (mod90 < 2.5 || mod90 > 87.5) {
+          polarizationState = 'Linear';
+        } else if (Math.abs(mod90 - 45) < 2.5) {
+          polarizationState = 'Circular';
+        } else {
+          polarizationState = 'Elliptical';
+        }
+      }
+
+      const transmittedPowerPct = transmittedFrac * state.intensity * 100;
+      const eAmplitude = eAmpRatio * Math.sqrt(state.intensity);
+
+      return {
+        deltaDeg,
+        deltaRad,
+        cosDelta,
+        transmittedFrac,
+        transmittedPowerPct,
+        eAmplitude,
+        polarizationState,
+      };
+    }
+
+    /**
+     * Update slider gradient fill to match luminous cyan progress
+     */
+    function updateSliderFill(input) {
+      const min = parseFloat(input.min);
+      const max = parseFloat(input.max);
+      const val = parseFloat(input.value);
+      const pct = ((val - min) / (max - min)) * 100;
+      input.style.background = `linear-gradient(90deg, #22D3EE 0%, #22D3EE ${pct}%, #1E293B ${pct}%, #1E293B 100%)`;
+    }
+
+    // =========================================================================
+    // MALUS'S LAW INTERACTIVE SVG CHART
+    // =========================================================================
+    const CHART = {
+      x0: 58,
+      x1: 610,
+      y0: 20,
+      y1: 190,
+    };
+
+    function initChartGrid() {
+      const g = document.getElementById('chartGrid');
+      let html = '';
+      // Horizontal lines (0, 25, 50, 75, 100)
+      for (let i = 0; i <= 4; i++) {
+        const y = CHART.y0 + ((CHART.y1 - CHART.y0) * i) / 4;
+        html += `<line x1="${CHART.x0}" y1="${y}" x2="${CHART.x1}" y2="${y}" />`;
+      }
+      // Vertical lines (0, 45, 90, 135, 180)
+      for (let i = 0; i <= 4; i++) {
+        const x = CHART.x0 + ((CHART.x1 - CHART.x0) * i) / 4;
+        html += `<line x1="${x}" y1="${CHART.y0}" x2="${x}" y2="${CHART.y1}" />`;
+      }
+      g.innerHTML = html;
+    }
+
+    function updateMalusChart(phys) {
+      const { x0, x1, y0, y1 } = CHART;
+      const w = x1 - x0;
+      const h = y1 - y0;
+      const steps = 90;
+
+      let cyanD = '';
+      let goldD = '';
+      let areaD = `M ${x0} ${y1} `;
+
+      for (let i = 0; i <= steps; i++) {
+        const deg = (180 * i) / steps;
+        const rad = (deg * Math.PI) / 180;
+        const x = x0 + (deg / 180) * w;
+
+        const intensityVal = state.mode === 'linear'
+          ? state.intensity * Math.cos(rad) * Math.cos(rad)
+          : state.intensity;
+        const ampVal = state.mode === 'linear'
+          ? Math.sqrt(state.intensity) * Math.abs(Math.cos(rad)) * 0.5 // scaled to 50% max for clear contrast
+          : Math.sqrt(state.intensity) * 0.5;
+
+        const yCyan = y1 - intensityVal * h;
+        const yGold = y1 - ampVal * h;
+
+        cyanD += (i === 0 ? 'M ' : 'L ') + `${x.toFixed(1)} ${yCyan.toFixed(1)} `;
+        goldD += (i === 0 ? 'M ' : 'L ') + `${x.toFixed(1)} ${yGold.toFixed(1)} `;
+        areaD += `L ${x.toFixed(1)} ${yCyan.toFixed(1)} `;
+      }
+      areaD += `L ${x1} ${y1} Z`;
+
+      document.getElementById('chartCyanPath').setAttribute('d', cyanD);
+      document.getElementById('chartGoldPath').setAttribute('d', goldD);
+      document.getElementById('chartCyanArea').setAttribute('d', areaD);
+
+      // Active marker at phys.deltaDeg
+      const mx = x0 + (phys.deltaDeg / 180) * w;
+      const my = y1 - (phys.transmittedPowerPct / 100) * h;
+
+      document.getElementById('chartGuideLine').setAttribute('x1', mx.toFixed(1));
+      document.getElementById('chartGuideLine').setAttribute('x2', mx.toFixed(1));
+      document.getElementById('chartMarkerOuter').setAttribute('cx', mx.toFixed(1));
+      document.getElementById('chartMarkerOuter').setAttribute('cy', my.toFixed(1));
+      document.getElementById('chartMarkerDot').setAttribute('cx', mx.toFixed(1));
+      document.getElementById('chartMarkerDot').setAttribute('cy', my.toFixed(1));
+
+      // Keep tooltip inside chart bounds
+      const tx = Math.max(x0 + 58, Math.min(x1 - 58, mx));
+      const ty = my < 54 ? my + 36 : my - 16;
+      document.getElementById('chartTooltip').setAttribute('transform', `translate(${tx.toFixed(1)}, ${ty.toFixed(1)})`);
+      document.getElementById('chartTooltipText').textContent = `(${Math.round(phys.deltaDeg)}°, ${phys.transmittedPowerPct.toFixed(1)}%)`;
+    }
+
+    function setupChartInteraction() {
+      const svg = document.getElementById('malusChart');
+      let dragging = false;
+
+      const setAngleFromEvent = (clientX) => {
+        const rect = svg.getBoundingClientRect();
+        const svgX = ((clientX - rect.left) / rect.width) * 640;
+        const t = Math.max(0, Math.min(1, (svgX - CHART.x0) / (CHART.x1 - CHART.x0)));
+        const targetDelta = Math.round(t * 180);
+        state.analyzerAngle = (state.polarizerAngle + targetDelta) % 181;
+        if (state.analyzerAngle > 180) state.analyzerAngle -= 180;
+        document.getElementById('sliderAnalyzer').value = state.analyzerAngle;
+        updateAllUI();
+      };
+
+      svg.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        svg.setPointerCapture(e.pointerId);
+        setAngleFromEvent(e.clientX);
+      });
+      svg.addEventListener('pointermove', (e) => {
+        if (dragging) setAngleFromEvent(e.clientX);
+      });
+      svg.addEventListener('pointerup', () => { dragging = false; });
+      svg.addEventListener('pointercancel', () => { dragging = false; });
+    }
+
+    // =========================================================================
+    // THREE.JS (r160) INTERACTIVE 3D OPTICAL BENCH
+    // =========================================================================
+    let scene, camera, renderer, controls, xrRig, gridHelper;
+    let webglReady = false;
+    let polarizerGroup, analyzerGroup, incidentArrowsGroup;
+    let eWaveMid, bWaveMid, eWaveRight, bWaveRight;
+    let sensorGlowMat, sensorSpotMat;
+    const rigLights = [];
+    const CAM_MAX_DIST = 21;
+    let camUserMoved = false;
+    const camTarget = new THREE.Vector3(0, 0.35, 0);
+    const DEFAULT_CAM = { theta: -0.34, phi: 0.42, radius: 11.2 };
+
+    // Key 3D positions along optical axis (X-axis from -5.2 to +5.2)
+    const POS = {
+      source: -4.8,
+      incident: -3.4,
+      polarizer: -1.8,
+      mid: 0.25,
+      analyzer: 2.3,
+      transmitted: 3.6,
+      sensor: 4.8,
+    };
+
+    function createPolarizerRing(accentColor) {
+      const group = new THREE.Group();
+
+      // Anodized dark metallic housing ring
+      const ringGeo = new THREE.TorusGeometry(1.18, 0.11, 20, 48);
+      const ringMat = new THREE.MeshStandardMaterial({
+        color: 0x1e293b,
+        metalness: 0.78,
+        roughness: 0.28,
+      });
+      const ring = new THREE.Mesh(ringGeo, ringMat);
+      ring.rotation.y = Math.PI / 2;
+      group.add(ring);
+
+      // Inner translucent optical glass disc
+      const glassGeo = new THREE.CylinderGeometry(1.1, 1.1, 0.04, 40);
+      const glassMat = new THREE.MeshStandardMaterial({
+        color: accentColor,
+        transparent: true,
+        opacity: 0.12,
+        roughness: 0.1,
+        metalness: 0.2,
+      });
+      const glass = new THREE.Mesh(glassGeo, glassMat);
+      glass.rotation.z = Math.PI / 2;
+      group.add(glass);
+
+      // Graduated degree tick marks around perimeter
+      const tickMat = new THREE.LineBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.65 });
+      for (let deg = 0; deg < 360; deg += 15) {
+        const rad = (deg * Math.PI) / 180;
+        const isMajor = deg % 45 === 0;
+        const rIn = isMajor ? 0.96 : 1.03;
+        const rOut = 1.13;
+        const pts = [
+          new THREE.Vector3(0.06, Math.cos(rad) * rIn, Math.sin(rad) * rIn),
+          new THREE.Vector3(0.06, Math.cos(rad) * rOut, Math.sin(rad) * rOut),
+        ];
+        group.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), tickMat));
+      }
+
+      // Dashed cyan transmission axis line (rotates with group)
+      const axisPts = [
+        new THREE.Vector3(0.04, -1.06, 0),
+        new THREE.Vector3(0.04, 1.06, 0),
+      ];
+      const axisGeo = new THREE.BufferGeometry().setFromPoints(axisPts);
+      const axisMat = new THREE.LineDashedMaterial({
+        color: 0x22d3ee,
+        dashSize: 0.14,
+        gapSize: 0.09,
+        transparent: true,
+        opacity: 0.95,
+      });
+      const axisLine = new THREE.Line(axisGeo, axisMat);
+      axisLine.computeLineDistances();
+      group.add(axisLine);
+
+      return group;
+    }
+
+    function createPostMount(xPos) {
+      const mount = new THREE.Group();
+      const darkMetal = new THREE.MeshStandardMaterial({ color: 0x162032, metalness: 0.8, roughness: 0.35 });
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 1.1, 16), darkMetal);
+      post.position.set(xPos, -1.55, 0);
+      mount.add(post);
+
+      const base = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.24, 1.05), darkMetal);
+      base.position.set(xPos, -2.02, 0);
+      mount.add(base);
+      return mount;
+    }
+
+
+    function webglSupported() {
+      try {
+        const c = document.createElement('canvas');
+        return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')));
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function showFallback() {
+      webglReady = false;
+      document.getElementById('webglFallback').classList.remove('hidden');
+      const b3 = document.getElementById('btnView3D');
+      b3.disabled = true;
+      b3.classList.add('opacity-50', 'cursor-not-allowed');
+      document.getElementById('btnWebXR').hidden = true;
+      setViewMode('2d');
+    }
+
+    function hideFallback() {
+      document.getElementById('webglFallback').classList.add('hidden');
+      const b3 = document.getElementById('btnView3D');
+      b3.disabled = false;
+      b3.classList.remove('opacity-50', 'cursor-not-allowed');
+    }
+
+    // Default orbit distance: the 10.4-unit bench plus its labels needs ~1.9:1 viewport width; pull back on narrower viewports.
+    function fitRadius() {
+      const aspect = camera && camera.aspect ? camera.aspect : 2;
+      return Math.min(CAM_MAX_DIST, DEFAULT_CAM.radius * Math.max(1, 1.95 / aspect));
+    }
+
+    function resetCamera() {
+      if (!camera) return;
+      const c = DEFAULT_CAM;
+      const radius = fitRadius();
+      camUserMoved = false;
+      camera.position.set(
+        camTarget.x + radius * Math.sin(c.theta) * Math.cos(c.phi),
+        camTarget.y + radius * Math.sin(c.phi),
+        camTarget.z + radius * Math.cos(c.theta) * Math.cos(c.phi)
+      );
+      if (controls) {
+        controls.target.copy(camTarget);
+        controls.update();
+      } else {
+        camera.lookAt(camTarget);
+      }
+      needsRender = true;
+    }
+
+    function initThreeBench() {
+      const container = document.getElementById('threeMount');
+      try {
+        if (!webglSupported()) throw new Error('no-webgl');
+        const width = container.clientWidth || 800;
+        const height = container.clientHeight || 420;
+
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(width, height);
+        renderer.outputColorSpace = THREE.SRGBColorSpace; // r128 outputEncoding -> r160 outputColorSpace
+        container.innerHTML = '';
+        container.appendChild(renderer.domElement);
+        renderer.domElement.addEventListener('webglcontextlost', (ev) => { ev.preventDefault(); showFallback(); });
+        renderer.domElement.addEventListener('webglcontextrestored', () => { hideFallback(); webglReady = true; needsRender = true; });
+
+        scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x070c16, 0.032);
+        camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
+
+        // XR rig: holds the whole optical bench so it can be placed in front of the viewer in WebXR (as in prism.html / lens.html)
+        xrRig = new THREE.Group();
+        scene.add(xrRig);
+
+        // Studio lighting (r160 uses physically based light units, so intensities are scaled by PI vs. the r128 original)
+        scene.add(new THREE.AmbientLight(0x94a3b8, 0.65 * Math.PI));
+        const keyLight = new THREE.DirectionalLight(0xe0f2fe, 1.1 * Math.PI);
+        keyLight.position.set(4, 9, 7);
+        scene.add(keyLight);
+
+        const addRigPoint = (color, intensity, dist, x, y, z) => {
+          const l = new THREE.PointLight(color, intensity, dist, 0);
+          l.position.set(x, y, z);
+          xrRig.add(l);
+          rigLights.push({ light: l, dist });
+        };
+        addRigPoint(0x22d3ee, 3.4, 16, -2, 3, 3);
+        addRigPoint(0xf5b041, 2.2, 14, 3, 2, -4);
+
+        // Optical breadboard grid floor
+        gridHelper = new THREE.GridHelper(22, 28, 0x1e3a5f, 0x132036);
+        gridHelper.position.y = BENCH_FLOOR_Y;
+        xrRig.add(gridHelper);
+
+        // Anodized Twin Optical Rails
+        const railMat = new THREE.MeshStandardMaterial({ color: 0x24344d, metalness: 0.85, roughness: 0.25 });
+        const railGeo = new THREE.CylinderGeometry(0.08, 0.08, 11.4, 16);
+        railGeo.rotateZ(Math.PI / 2);
+        const railFront = new THREE.Mesh(railGeo, railMat);
+        railFront.position.set(0, -2.02, 0.36);
+        xrRig.add(railFront);
+
+        const railBack = new THREE.Mesh(railGeo, railMat);
+        railBack.position.set(0, -2.02, -0.36);
+        xrRig.add(railBack);
+
+        // 1. Unpolarized Source Laser Housing
+        const sourceMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.8, roughness: 0.3 });
+        const sourceBody = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.42, 1.25, 24), sourceMat);
+        sourceBody.rotation.z = Math.PI / 2;
+        sourceBody.position.set(POS.source, 0, 0);
+        xrRig.add(sourceBody);
+
+        const emitterLens = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.24, 0.24, 0.08, 24),
+          new THREE.MeshBasicMaterial({ color: 0x67e8f9 })
+        );
+        emitterLens.rotation.z = Math.PI / 2;
+        emitterLens.position.set(POS.source + 0.64, 0, 0);
+        xrRig.add(emitterLens);
+        xrRig.add(createPostMount(POS.source));
+
+        // Central optical beam axis line
+        const axisBeam = new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(POS.source + 0.65, 0, 0),
+            new THREE.Vector3(POS.sensor, 0, 0),
+          ]),
+          new THREE.LineBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.32 })
+        );
+        xrRig.add(axisBeam);
+
+        // Multi-angle radial arrows for unpolarized incident light
+        incidentArrowsGroup = new THREE.Group();
+        incidentArrowsGroup.position.set(POS.incident, 0, 0);
+        const arrowMat = new THREE.LineBasicMaterial({ color: 0xf5b041, transparent: true, opacity: 0.85 });
+        for (let i = 0; i < 8; i++) {
+          const ang = (i * Math.PI) / 4;
+          const pts = [
+            new THREE.Vector3(0, -Math.cos(ang) * 0.68, -Math.sin(ang) * 0.68),
+            new THREE.Vector3(0, Math.cos(ang) * 0.68, Math.sin(ang) * 0.68),
+          ];
+          incidentArrowsGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), arrowMat));
+        }
+        xrRig.add(incidentArrowsGroup);
+
+        // 2. Polarizer Ring
+        polarizerGroup = createPolarizerRing(0x22d3ee);
+        polarizerGroup.position.set(POS.polarizer, 0, 0);
+        xrRig.add(polarizerGroup);
+        xrRig.add(createPostMount(POS.polarizer));
+
+        // 3. Analyzer / λ/4 Plate Ring
+        analyzerGroup = createPolarizerRing(0x38bdf8);
+        analyzerGroup.position.set(POS.analyzer, 0, 0);
+        xrRig.add(analyzerGroup);
+        xrRig.add(createPostMount(POS.analyzer));
+
+        // 4. Sensor Screen
+        const frameMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.75, roughness: 0.3 });
+        const sensorFrame = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.9, 1.9), frameMat);
+        sensorFrame.position.set(POS.sensor + 0.08, 0, 0);
+        xrRig.add(sensorFrame);
+
+        sensorGlowMat = new THREE.MeshBasicMaterial({ color: 0x0e2a3a });
+        const sensorFace = new THREE.Mesh(new THREE.PlaneGeometry(1.65, 1.65), sensorGlowMat);
+        sensorFace.rotation.y = -Math.PI / 2;
+        sensorFace.position.set(POS.sensor, 0, 0);
+        xrRig.add(sensorFace);
+
+        sensorSpotMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.8 });
+        const sensorSpot = new THREE.Mesh(new THREE.CircleGeometry(0.45, 32), sensorSpotMat);
+        sensorSpot.rotation.y = -Math.PI / 2;
+        sensorSpot.position.set(POS.sensor - 0.01, 0, 0);
+        xrRig.add(sensorSpot);
+        xrRig.add(createPostMount(POS.sensor + 0.08));
+
+        // 5. Dynamic Wave Lines (Middle & Right Regions)
+        const wavePtsMid = new Float32Array(120 * 3);
+        const wavePtsRight = new Float32Array(90 * 3);
+
+        const makeWaveLine = (buf, color, opacity = 1.0) => {
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute('position', new THREE.BufferAttribute(buf, 3));
+          const mat = new THREE.LineBasicMaterial({ color, transparent: true, opacity });
+          return new THREE.Line(geo, mat);
+        };
+
+        eWaveMid = makeWaveLine(new Float32Array(wavePtsMid.length), 0x22d3ee, 1.0);
+        bWaveMid = makeWaveLine(new Float32Array(wavePtsMid.length), 0xf5b041, 0.9);
+        eWaveRight = makeWaveLine(new Float32Array(wavePtsRight.length), 0x22d3ee, 1.0);
+        bWaveRight = makeWaveLine(new Float32Array(wavePtsRight.length), 0xf5b041, 0.85);
+
+        xrRig.add(eWaveMid, bWaveMid, eWaveRight, bWaveRight);
+
+        // XR info panel (shown only in VR)
+        buildXRPanel();
+
+        controls = new OrbitControls(camera, renderer.domElement);
+        controls.enablePan = false;
+        controls.enableDamping = !reduceMotion;
+        controls.dampingFactor = 0.08;
+        controls.minDistance = 6.5;
+        controls.maxDistance = CAM_MAX_DIST;
+        controls.minPolarAngle = Math.PI / 2 - 1.25;
+        controls.maxPolarAngle = Math.PI / 2 - 0.08;
+        if (EMBED) controls.enableZoom = false; // embedded: wheel / pinch leave normal page scroll alone; zoom is in the full-screen view
+        controls.addEventListener('change', () => { needsRender = true; });
+        controls.addEventListener('start', () => { camUserMoved = true; });
+        resetCamera();
+
+        webglReady = true;
+      } catch (err) {
+        console.warn('3D bench unavailable, using 2D orthographic fallback:', err && err.message ? err.message : err);
+        if (renderer) { try { renderer.dispose(); } catch (e) { /* ignore */ } }
+        if (container) container.innerHTML = '';
+        showFallback();
+      }
+    }
+
+    function handleResize() {
+      if (!renderer || !camera || !webglReady) return;
+      if (renderer.xr.isPresenting) return;
+      const c = document.getElementById('threeMount');
+      const w = c.clientWidth;
+      const h = c.clientHeight;
+      if (!w || !h) return;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      if (!camUserMoved) resetCamera();
+      needsRender = true;
+    }
+
+    function updateWaves3D(phys) {
+      if (!eWaveMid) return;
+
+      // Rotate polarizer & analyzer rings around X-axis
+      const polRad = (state.polarizerAngle * Math.PI) / 180;
+      const anaRad = (state.analyzerAngle * Math.PI) / 180;
+      polarizerGroup.rotation.x = polRad;
+      analyzerGroup.rotation.x = anaRad;
+
+      // Subtle animated rotation of unpolarized radial arrows
+      incidentArrowsGroup.rotation.x = state.time * 0.55;
+
+      // Spatial wave number k depends on wavelength (400nm = higher freq, 700nm = lower freq)
+      const k = 3.2 * (550 / state.wavelength);
+      const omega = 4.2;
+      const baseAmp = 0.72 * Math.sqrt(state.intensity);
+
+      // Mid region: POS.polarizer -> POS.analyzer
+      const midPosE = eWaveMid.geometry.attributes.position.array;
+      const midPosB = bWaveMid.geometry.attributes.position.array;
+      const nMid = midPosE.length / 3;
+
+      for (let i = 0; i < nMid; i++) {
+        const t = i / (nMid - 1);
+        const x = POS.polarizer + t * (POS.analyzer - POS.polarizer);
+        const wave = Math.sin(k * x - omega * state.time) * baseAmp;
+
+        // E-field oscillates along polarizer axis
+        midPosE[i * 3] = x;
+        midPosE[i * 3 + 1] = Math.cos(polRad) * wave;
+        midPosE[i * 3 + 2] = Math.sin(polRad) * wave;
+
+        // B-field is perpendicular (polRad + 90°)
+        midPosB[i * 3] = x;
+        midPosB[i * 3 + 1] = -Math.sin(polRad) * wave * 0.85;
+        midPosB[i * 3 + 2] = Math.cos(polRad) * wave * 0.85;
+      }
+      eWaveMid.geometry.attributes.position.needsUpdate = true;
+      bWaveMid.geometry.attributes.position.needsUpdate = true;
+      bWaveMid.visible = state.showBField;
+
+      // Right region: POS.analyzer -> POS.sensor
+      const rightPosE = eWaveRight.geometry.attributes.position.array;
+      const rightPosB = bWaveRight.geometry.attributes.position.array;
+      const nRight = rightPosE.length / 3;
+
+      for (let i = 0; i < nRight; i++) {
+        const t = i / (nRight - 1);
+        const x = POS.analyzer + t * (POS.sensor - POS.analyzer);
+        const phase = k * x - omega * state.time;
+
+        if (state.mode === 'linear') {
+          const amp = baseAmp * phys.cosDelta;
+          const wave = Math.sin(phase) * amp;
+          rightPosE[i * 3] = x;
+          rightPosE[i * 3 + 1] = Math.cos(anaRad) * wave;
+          rightPosE[i * 3 + 2] = Math.sin(anaRad) * wave;
+
+          rightPosB[i * 3] = x;
+          rightPosB[i * 3 + 1] = -Math.sin(anaRad) * wave * 0.85;
+          rightPosB[i * 3 + 2] = Math.cos(anaRad) * wave * 0.85;
+        } else {
+          // Circular / Elliptical (λ/4 plate): fast axis along anaRad, slow axis +90° with π/2 retardation
+          const delta = anaRad - polRad;
+          const fastComp = Math.cos(delta) * Math.sin(phase) * baseAmp;
+          const slowComp = Math.sin(delta) * Math.sin(phase - Math.PI / 2) * baseAmp;
+
+          // Project fast & slow components back into Y-Z world coordinates
+          const ey = fastComp * Math.cos(anaRad) - slowComp * Math.sin(anaRad);
+          const ez = fastComp * Math.sin(anaRad) + slowComp * Math.cos(anaRad);
+
+          rightPosE[i * 3] = x;
+          rightPosE[i * 3 + 1] = ey;
+          rightPosE[i * 3 + 2] = ez;
+
+          // Perpendicular B-field
+          rightPosB[i * 3] = x;
+          rightPosB[i * 3 + 1] = -ez * 0.85;
+          rightPosB[i * 3 + 2] = ey * 0.85;
+        }
+      }
+      eWaveRight.geometry.attributes.position.needsUpdate = true;
+      bWaveRight.geometry.attributes.position.needsUpdate = true;
+      eWaveRight.material.opacity = Math.max(0.12, Math.sqrt(phys.transmittedFrac));
+      bWaveRight.visible = state.showBField;
+
+      // Update sensor screen illumination
+      const brightness = phys.transmittedPowerPct / 100;
+      sensorSpotMat.opacity = 0.08 + brightness * 0.88;
+      sensorGlowMat.color.setRGB(0.05 + brightness * 0.08, 0.14 + brightness * 0.35, 0.20 + brightness * 0.42, THREE.SRGBColorSpace);
+    }
+
+    function updateHUDLabels3D() {
+      if (!camera || !renderer) return;
+      const width = renderer.domElement.clientWidth;
+      const height = renderer.domElement.clientHeight;
+
+      const project = (id, x, y, z) => {
+        const el = document.getElementById(id);
+        const v = new THREE.Vector3(x, y, z).project(camera);
+        if (v.z > 1) {
+          el.style.opacity = '0';
+          return;
+        }
+        const px = (v.x * 0.5 + 0.5) * width;
+        const py = (-v.y * 0.5 + 0.5) * height;
+        el.style.left = `${px}px`;
+        el.style.top = `${py}px`;
+        el.style.opacity = '1';
+      };
+
+      project('hudSource', POS.source, 0.85, 0);
+      project('hudIncident', POS.incident, -0.8, 0);
+      project('hudPolarizer', POS.polarizer, 1.48, 0);
+      project('hudEField', POS.mid - 0.15, 1.12, 0);
+      project('hudBField', POS.mid + 0.35, -0.78, 0.55);
+      document.getElementById('hudBField').style.opacity = state.showBField ? '1' : '0';
+      project('hudAnalyzer', POS.analyzer, 1.48, 0);
+      project('hudTransmitted', POS.transmitted + 0.15, 0.66, 0);
+      project('hudSensor', POS.sensor + 0.1, 1.42, 0);
+    }
+
+    function renderOrtho2D(phys) {
+      const canvas = document.getElementById('orthoCanvas');
+      const parent = document.getElementById('benchContainer');
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = parent.clientWidth;
+      const h = parent.clientHeight;
+
+      if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+      }
+
+      const ctx = canvas.getContext('2d');
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      // Background
+      ctx.fillStyle = '#070C16';
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle orthographic grid
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < w; x += 32) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      for (let y = 0; y < h; y += 32) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      const midY = h * 0.52;
+      const xSrc = w * 0.09;
+      const xPol = w * 0.31;
+      const xAna = w * 0.62;
+      const xSen = w * 0.84;
+
+      // Optical axis
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.25)';
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath(); ctx.moveTo(xSrc, midY); ctx.lineTo(xSen, midY); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Draw Waves
+      const k = 0.055 * (550 / state.wavelength);
+      const omega = 4.2;
+      const amp = Math.min(h * 0.2, 68) * Math.sqrt(state.intensity);
+
+      // Mid wave (Polarizer -> Analyzer)
+      ctx.strokeStyle = '#22D3EE';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let x = xPol; x <= xAna; x += 2) {
+        const y = midY - Math.sin(k * (x - xPol) - omega * state.time) * amp;
+        if (x === xPol) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      if (state.showBField) {
+        ctx.strokeStyle = 'rgba(245, 176, 65, 0.75)';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        for (let x = xPol; x <= xAna; x += 2) {
+          const y = midY - Math.cos(k * (x - xPol) - omega * state.time) * amp * 0.42;
+          if (x === xPol) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Transmitted wave (Analyzer -> Sensor)
+      const rightAmp = state.mode === 'linear' ? amp * Math.abs(phys.cosDelta) : amp;
+      ctx.strokeStyle = '#22D3EE';
+      ctx.lineWidth = 2.5;
+      ctx.globalAlpha = Math.max(0.18, Math.sqrt(phys.transmittedFrac));
+      ctx.beginPath();
+      for (let x = xAna; x <= xSen; x += 2) {
+        const y = midY - Math.sin(k * (x - xPol) - omega * state.time) * rightAmp;
+        if (x === xAna) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+
+      // Optical Elements (Source, Polarizer, Analyzer, Sensor)
+      ctx.fillStyle = '#1E293B';
+      ctx.strokeStyle = '#22D3EE';
+      ctx.lineWidth = 2;
+
+      // Source box
+      ctx.fillRect(xSrc - 24, midY - 16, 36, 32);
+      ctx.strokeRect(xSrc - 24, midY - 16, 36, 32);
+
+      // Polarizer vertical bar
+      ctx.fillStyle = 'rgba(34, 211, 238, 0.2)';
+      ctx.fillRect(xPol - 5, midY - 82, 10, 164);
+      ctx.strokeRect(xPol - 5, midY - 82, 10, 164);
+
+      // Analyzer vertical bar
+      ctx.fillRect(xAna - 5, midY - 82, 10, 164);
+      ctx.strokeRect(xAna - 5, midY - 82, 10, 164);
+
+      // Sensor bar
+      const glow = phys.transmittedPowerPct / 100;
+      ctx.fillStyle = `rgba(34, 211, 238, ${0.15 + glow * 0.75})`;
+      ctx.fillRect(xSen - 4, midY - 72, 12, 144);
+      ctx.strokeStyle = '#94A3B8';
+      ctx.strokeRect(xSen - 4, midY - 72, 12, 144);
+
+      // End-on Polarization Vector Inset (Top Right)
+      const cx = w - 68;
+      const cy = 68;
+      const r = 42;
+      ctx.fillStyle = 'rgba(11, 17, 29, 0.88)';
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.3)';
+      ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(cx, cy, r + 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      const polRad = (state.polarizerAngle * Math.PI) / 180;
+      const anaRad = (state.analyzerAngle * Math.PI) / 180;
+
+      // Polarizer axis
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(cx - Math.sin(polRad) * r, cy + Math.cos(polRad) * r);
+      ctx.lineTo(cx + Math.sin(polRad) * r, cy - Math.cos(polRad) * r);
+      ctx.stroke();
+
+      // Analyzer axis
+      ctx.strokeStyle = '#22D3EE';
+      ctx.setLineDash([]);
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx - Math.sin(anaRad) * r, cy + Math.cos(anaRad) * r);
+      ctx.lineTo(cx + Math.sin(anaRad) * r, cy - Math.cos(anaRad) * r);
+      ctx.stroke();
+
+      // Labels
+      ctx.font = '600 11px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#E2E8F0';
+      ctx.fillText(`POLARIZER (${state.polarizerAngle}°)`, xPol, midY - 94);
+      ctx.fillText(`${state.mode === 'linear' ? 'ANALYZER' : 'λ/4 PLATE'} (${state.analyzerAngle}°)`, xAna, midY - 94);
+      ctx.fillStyle = '#22D3EE';
+      ctx.fillText(`TRANSMITTED (${phys.transmittedPowerPct.toFixed(1)}%)`, (xAna + xSen) / 2, midY - 58);
+      ctx.fillStyle = '#94A3B8';
+      ctx.fillText('END-ON AXIS', cx, cy + r + 20);
+
+      ctx.restore();
+    }
+
+    function updateAllUI() {
+      const phys = computePhysics();
+
+      // Update slider readouts & cyan fills
+      const sPol = document.getElementById('sliderPolarizer');
+      const sAna = document.getElementById('sliderAnalyzer');
+      const sInt = document.getElementById('sliderIntensity');
+      const sWav = document.getElementById('sliderWavelength');
+
+      document.getElementById('valPolarizer').textContent = state.polarizerAngle;
+      document.getElementById('valAnalyzer').textContent = state.analyzerAngle;
+      document.getElementById('valIntensity').textContent = state.intensity.toFixed(2);
+      document.getElementById('valWavelength').textContent = state.wavelength;
+
+      [sPol, sAna, sInt, sWav].forEach(updateSliderFill);
+
+      // Update 6 Metric Cards
+      document.getElementById('metricAnalyzerLabel').textContent = state.mode === 'linear' ? 'Analyzer angle' : 'λ/4 fast axis';
+      document.getElementById('metricAnalyzerVal').textContent = `${state.analyzerAngle}°`;
+      document.getElementById('metricTransmittedVal').textContent = `${phys.transmittedPowerPct.toFixed(1)}%`;
+      document.getElementById('metricStateVal').textContent = phys.polarizationState;
+      document.getElementById('metricAmplitudeVal').textContent = `${phys.eAmplitude.toFixed(2)} E₀`;
+      document.getElementById('metricWavelengthVal').textContent = `${state.wavelength} nm`;
+
+      // Update 3D HUD dynamic text
+      document.getElementById('hudPolDeg').textContent = `(${state.polarizerAngle}°)`;
+      document.getElementById('hudEAngle').textContent = `(${state.polarizerAngle}°)`;
+      document.getElementById('hudAnaTitle').textContent = state.mode === 'linear' ? 'ANALYZER' : 'λ/4 PLATE';
+      document.getElementById('hudAnaDeg').textContent = `(${state.analyzerAngle}°)`;
+      document.getElementById('hudTransPct').textContent = `(${phys.transmittedPowerPct.toFixed(1)}%)`;
+
+      // Update Mode-specific Physics Callout
+      if (state.mode === 'linear') {
+        document.getElementById('labelAnalyzerSlider').textContent = 'Analyzer angle (°)';
+        document.getElementById('modeNote').textContent = 'An ideal linear polarizer transmits only the electric-field component parallel to its transmission axis.';
+        document.getElementById('physicsFormula').textContent = 'I = I₀ cos²(θ)';
+        document.getElementById('physicsExplanation').textContent = 'Transmitted intensity decreases with the square of the cosine of the angle between the polarizer and analyzer axes.';
+        document.getElementById('chartModeBadge').textContent = 'cos²(Δθ)';
+      } else {
+        document.getElementById('labelAnalyzerSlider').textContent = 'λ/4 plate fast axis (°)';
+        document.getElementById('modeNote').textContent = 'A quarter-wave plate introduces a 90° (π/2) phase shift between orthogonal field components, converting linear light into circular or elliptical polarization.';
+        document.getElementById('physicsFormula').textContent = 'Δφ = π / 2  (λ/4 retardation)';
+        document.getElementById('physicsExplanation').textContent = 'At Δθ = 45° or 135°, equal fast and slow amplitudes combine 90° out of phase to produce circularly polarized light with constant total intensity.';
+        document.getElementById('chartModeBadge').textContent = 'Lossless λ/4';
+      }
+
+      updateMalusChart(phys);
+      lastPhys = phys;
+      needsRender = true;
+      if (xrPanel && xrPanel.visible) drawXRPanel(phys);
+    }
+
+    // =========================================================================
+    // WEBXR (META QUEST 3S) - mirrors the PhotonicsXR pattern in prism.html / lens.html
+    // =========================================================================
+    const BENCH_FLOOR_Y = -2.25;               // breadboard grid height inside the rig
+    const XR_RIG_SCALE = 0.18;                 // 10.4-unit bench -> ~1.9 m across
+    const XR_TABLE_Y = 0.88;                   // table height (m)
+    const XR_RIG_POS = new THREE.Vector3(0, XR_TABLE_Y - BENCH_FLOOR_Y * XR_RIG_SCALE, -1.1); // ~0.88 m high, 1.1 m ahead
+    const XR_GRID_SCALE = 0.55;
+    const vrBtn = document.getElementById('btnWebXR');
+    const vrBtnText = document.getElementById('btnWebXRText');
+    let xrSession = null;
+    let xrSavedCam = null;
+    let xrPanel = null, xrPanelCtx = null, xrPanelTex = null;
+
+    function buildXRPanel() {
+      const c = document.createElement('canvas');
+      c.width = 1024;
+      c.height = 320;
+      xrPanelCtx = c.getContext('2d');
+      xrPanelTex = new THREE.CanvasTexture(c);
+      xrPanelTex.colorSpace = THREE.SRGBColorSpace;
+      xrPanel = new THREE.Mesh(
+        new THREE.PlaneGeometry(4.8, 1.5),
+        new THREE.MeshBasicMaterial({ map: xrPanelTex, transparent: true, depthWrite: false, fog: false })
+      );
+      xrPanel.position.set(0, 2.9, 0.9);
+      xrPanel.renderOrder = 10;
+      xrPanel.visible = false;
+      xrRig.add(xrPanel);
+    }
+
+    function drawXRPanel(phys) {
+      if (!xrPanelCtx || !phys) return;
+      const ctx = xrPanelCtx;
+      ctx.clearRect(0, 0, 1024, 320);
+      ctx.fillStyle = 'rgba(11, 17, 29, 0.88)';
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.6)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(6, 6, 1012, 308, 28);
+      ctx.fill();
+      ctx.stroke();
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#F5B041';
+      ctx.font = '600 30px ui-monospace, Menlo, Consolas, monospace';
+      ctx.fillText('LIGHT & POLARIZATION · MAXWELL', 40, 62);
+      ctx.fillStyle = '#F1F5F9';
+      ctx.font = '600 44px ui-monospace, Menlo, Consolas, monospace';
+      const anaName = state.mode === 'linear' ? 'Analyzer' : 'λ/4 axis';
+      ctx.fillText('Polarizer ' + state.polarizerAngle + '°   ' + anaName + ' ' + state.analyzerAngle + '°', 40, 128);
+      ctx.fillStyle = '#22D3EE';
+      ctx.fillText('Transmitted ' + phys.transmittedPowerPct.toFixed(1) + '%   ' + phys.polarizationState, 40, 192);
+      ctx.fillStyle = '#94A3B8';
+      ctx.font = '500 28px ui-monospace, Menlo, Consolas, monospace';
+      ctx.fillText('Trigger: analyzer +15°   ·   Grip: Linear / λ/4 plate', 40, 262);
+      xrPanelTex.needsUpdate = true;
+    }
+
+    function setupBenchXR() {
+      if (!vrBtn || !vrBtnText) return;
+      if (!webglReady || !renderer || !scene || !xrRig) { vrBtn.hidden = true; return; }
+      renderer.xr.enabled = true;
+      renderer.xr.setReferenceSpaceType('local-floor');
+
+      // Gold controller pointer rays (+ trigger / grip shortcuts)
+      const rayGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0, -3.5)]);
+      const rayMat = new THREE.LineBasicMaterial({ color: 0xe8c78b, transparent: true, opacity: 0.8 });
+      for (let i = 0; i < 2; i++) {
+        const controller = renderer.xr.getController(i);
+        controller.add(new THREE.Line(rayGeo, rayMat));
+        controller.addEventListener('selectstart', () => {
+          let next = state.analyzerAngle + 15;
+          if (next > 180) next = 0;
+          state.analyzerAngle = next;
+          document.getElementById('sliderAnalyzer').value = next;
+          updateAllUI();
+        });
+        controller.addEventListener('squeezestart', () => { setMode(state.mode === 'linear' ? 'circular' : 'linear'); });
+        scene.add(controller);
+      }
+
+      renderer.xr.addEventListener('sessionstart', () => {
+        xrSavedCam = {
+          pos: camera.position.clone(),
+          quat: camera.quaternion.clone(),
+          target: controls ? controls.target.clone() : null,
+          enabled: controls ? controls.enabled : true
+        };
+        xrRig.scale.setScalar(XR_RIG_SCALE);
+        xrRig.position.copy(XR_RIG_POS);
+        rigLights.forEach((r) => { r.light.distance = r.dist * XR_RIG_SCALE; });
+        gridHelper.scale.setScalar(XR_GRID_SCALE);
+        scene.background = new THREE.Color(0x070c16);
+        if (controls) controls.enabled = false;
+        document.documentElement.classList.add('xr-active'); // hides the 2D HUD labels
+        if (xrPanel) xrPanel.visible = true;
+        drawXRPanel(lastPhys);
+        vrBtnText.textContent = 'Exit VR';
+      });
+
+      renderer.xr.addEventListener('sessionend', () => {
+        xrRig.scale.setScalar(1.0);
+        xrRig.position.set(0, 0, 0);
+        rigLights.forEach((r) => { r.light.distance = r.dist; });
+        gridHelper.scale.setScalar(1.0);
+        scene.background = null;
+        if (xrPanel) xrPanel.visible = false;
+        xrSession = null;
+        if (xrSavedCam) {
+          camera.position.copy(xrSavedCam.pos);
+          camera.quaternion.copy(xrSavedCam.quat);
+          if (controls) {
+            if (xrSavedCam.target) controls.target.copy(xrSavedCam.target);
+            controls.enabled = xrSavedCam.enabled;
+            controls.update();
+          }
+          xrSavedCam = null;
+        }
+        document.documentElement.classList.remove('xr-active');
+        vrBtnText.textContent = 'Enter VR (Quest 3S)';
+        handleResize();
+        needsRender = true;
+      });
+
+      if ('xr' in navigator && navigator.xr) {
+        navigator.xr.isSessionSupported('immersive-vr').then((supported) => {
+          if (!supported) return;
+          vrBtnText.textContent = 'Enter VR (Quest 3S)';
+          vrBtn.classList.add('vr-supported');
+          vrBtn.addEventListener('click', async () => {
+            if (!xrSession) {
+              try {
+                const session = await navigator.xr.requestSession('immersive-vr', {
+                  optionalFeatures: ['local-floor', 'bounded-floor', 'hand-tracking']
+                });
+                xrSession = session;
+                await renderer.xr.setSession(session);
+              } catch (err) {
+                xrSession = null;
+                vrBtnText.textContent = 'VR Unavailable';
+              }
+            } else {
+              try { await xrSession.end(); } catch (err) { /* session already ended */ }
+            }
+          });
+        }).catch(() => {});
+      }
+    }
+
+    // =========================================================================
+    // MODE / VIEW TOGGLES & EVENT HANDLERS
+    // =========================================================================
+    const activeModeCls = ['bg-cyan-400/15', 'text-lab-cyan', 'border-cyan-400/60', 'shadow-[0_0_14px_rgba(34,211,238,0.18)]'];
+    const inactiveModeCls = ['text-slate-400', 'hover:text-slate-200', 'border-transparent'];
+
+    function setToggle(on, off) {
+      on.classList.add(...activeModeCls);
+      on.classList.remove(...inactiveModeCls);
+      on.setAttribute('aria-pressed', 'true');
+      off.classList.remove(...activeModeCls);
+      off.classList.add(...inactiveModeCls);
+      off.setAttribute('aria-pressed', 'false');
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      const btnLinear = document.getElementById('btnModeLinear');
+      const btnCircular = document.getElementById('btnModeCircular');
+      if (mode === 'linear') setToggle(btnLinear, btnCircular); else setToggle(btnCircular, btnLinear);
+      updateAllUI();
+    }
+
+    function setViewMode(mode) {
+      const btn3D = document.getElementById('btnView3D');
+      const btn2D = document.getElementById('btnView2D');
+      const threeMount = document.getElementById('threeMount');
+      const orthoCanvas = document.getElementById('orthoCanvas');
+      const hudLayer = document.getElementById('hudLayer');
+      const hint = document.getElementById('benchInteractionHint');
+      state.viewMode = mode;
+      if (mode === '3d') {
+        setToggle(btn3D, btn2D);
+        threeMount.classList.remove('hidden');
+        hudLayer.classList.remove('hidden');
+        orthoCanvas.classList.add('hidden');
+        hint.textContent = EMBED ? 'DRAG TO ORBIT · OPEN FULL-SCREEN TO ZOOM' : 'DRAG TO ORBIT · SCROLL TO ZOOM';
+        handleResize();
+      } else {
+        setToggle(btn2D, btn3D);
+        threeMount.classList.add('hidden');
+        hudLayer.classList.add('hidden');
+        orthoCanvas.classList.remove('hidden');
+        hint.textContent = 'ORTHOGRAPHIC SIDE & END-ON VIEW';
+      }
+      needsRender = true;
+    }
+
+    function setBField(on) {
+      state.showBField = on;
+      const btn = document.getElementById('btnToggleBField');
+      const dot = document.getElementById('bFieldDot');
+      btn.setAttribute('aria-pressed', String(on));
+      if (on) {
+        btn.classList.add('bg-amber-400/15', 'text-amber-300', 'border-amber-400/50');
+        btn.classList.remove('bg-[#0B111D]', 'text-slate-400', 'border-slate-700/70');
+        dot.classList.add('bg-amber-400');
+        dot.classList.remove('bg-slate-600');
+      } else {
+        btn.classList.remove('bg-amber-400/15', 'text-amber-300', 'border-amber-400/50');
+        btn.classList.add('bg-[#0B111D]', 'text-slate-400', 'border-slate-700/70');
+        dot.classList.remove('bg-amber-400');
+        dot.classList.add('bg-slate-600');
+      }
+      needsRender = true;
+    }
+
+    function bindEvents() {
+      const $ = (id) => document.getElementById(id);
+
+      // Sliders
+      $('sliderPolarizer').addEventListener('input', (e) => { state.polarizerAngle = parseInt(e.target.value, 10); updateAllUI(); });
+      $('sliderAnalyzer').addEventListener('input', (e) => { state.analyzerAngle = parseInt(e.target.value, 10); updateAllUI(); });
+      $('sliderIntensity').addEventListener('input', (e) => { state.intensity = parseFloat(e.target.value); updateAllUI(); });
+      $('sliderWavelength').addEventListener('input', (e) => { state.wavelength = parseInt(e.target.value, 10); updateAllUI(); });
+
+      // Linear (Malus) <-> Circular (lambda/4 plate)
+      $('btnModeLinear').addEventListener('click', () => setMode('linear'));
+      $('btnModeCircular').addEventListener('click', () => setMode('circular'));
+
+      // 3D bench <-> 2D ortho
+      $('btnView3D').addEventListener('click', () => { if (webglReady) setViewMode('3d'); });
+      $('btnView2D').addEventListener('click', () => setViewMode('2d'));
+
+      $('btnToggleBField').addEventListener('click', () => setBField(!state.showBField));
+
+      $('btnResetView').addEventListener('click', () => {
+        resetCamera();
+        setStatus('Camera view reset to the default studio angle.');
+      });
+
+      $('btnResetExperiment').addEventListener('click', () => {
+        state.polarizerAngle = DEFAULTS.polarizerAngle;
+        state.analyzerAngle = DEFAULTS.analyzerAngle;
+        state.intensity = DEFAULTS.intensity;
+        state.wavelength = DEFAULTS.wavelength;
+        $('sliderPolarizer').value = state.polarizerAngle;
+        $('sliderAnalyzer').value = state.analyzerAngle;
+        $('sliderIntensity').value = state.intensity;
+        $('sliderWavelength').value = state.wavelength;
+        setBField(true);
+        setMode('linear');
+        resetCamera();
+        setStatus('Experiment reset to default parameters.');
+      });
+
+      // Keyboard access for the Malus chart: left / right change the analyzer angle
+      $('malusChart').addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        e.preventDefault();
+        const step = e.shiftKey ? 5 : 1;
+        state.analyzerAngle = Math.max(0, Math.min(180, state.analyzerAngle + (e.key === 'ArrowRight' ? step : -step)));
+        $('sliderAnalyzer').value = state.analyzerAngle;
+        updateAllUI();
+      });
+
+      // Responsive resize
+      if (typeof ResizeObserver !== 'undefined') new ResizeObserver(handleResize).observe($('benchContainer'));
+      window.addEventListener('resize', () => { handleResize(); needsRender = true; });
+    }
+
+    // =========================================================================
+    // MAIN ANIMATION LOOP (pauses while the tab is hidden; static when reduced motion is requested)
+    // =========================================================================
+    const clock = new THREE.Clock();
+
+    function frame() {
+      const inXR = !!(renderer && renderer.xr.isPresenting);
+      if (document.hidden && !inXR) return;
+      const dt = Math.min(clock.getDelta(), 0.1);
+      if (!reduceMotion) {
+        state.time += dt;
+        needsRender = true;
+      }
+      if (controls && !inXR) controls.update();
+      const phys = computePhysics();
+      lastPhys = phys;
+
+      if (webglReady && (inXR || state.viewMode === '3d')) {
+        if (needsRender || inXR) {
+          updateWaves3D(phys);
+          renderer.render(scene, camera);
+          if (!inXR) updateHUDLabels3D();
+        }
+      } else if (state.viewMode === '2d') {
+        if (needsRender) renderOrtho2D(phys);
+      }
+      if (!inXR) needsRender = false;
+    }
+
+    function startLoop() {
+      if (webglReady) {
+        renderer.setAnimationLoop(frame);
+      } else {
+        const tick = () => { frame(); requestAnimationFrame(tick); };
+        requestAnimationFrame(tick);
+      }
+    }
+
+    // Embed mode: report the rendered content height so the host iframe can auto-size (no inner scrollbar).
+    function setupEmbedSizing() {
+      if (!EMBED || window.parent === window) return;
+      let lastH = 0;
+      const postHeight = () => {
+        const h = Math.ceil(document.body.getBoundingClientRect().height);
+        if (h > 0 && h !== lastH) {
+          lastH = h;
+          window.parent.postMessage({ type: 'hive-polarization-height', height: h }, location.origin);
+        }
+      };
+      if (typeof ResizeObserver !== 'undefined') new ResizeObserver(postHeight).observe(document.body);
+      window.addEventListener('resize', postHeight);
+      window.addEventListener('load', postHeight);
+      window.addEventListener('message', (e) => {
+        if (e.origin === location.origin && e.data && e.data.type === 'hive-polarization-measure') { lastH = 0; postHeight(); }
+      });
+      postHeight();
+    }
+
+    function boot() {
+      initChartGrid();
+      setupChartInteraction();
+      initThreeBench();
+      setupBenchXR();
+      bindEvents();
+      updateAllUI();
+      handleResize();
+      if (EMBED) document.getElementById('benchInteractionHint').textContent = 'DRAG TO ORBIT · OPEN FULL-SCREEN TO ZOOM';
+      startLoop();
+      setupEmbedSizing();
+    }
+
+    if (document.readyState === 'complete') boot();
+    else window.addEventListener('load', boot);
+    </script>
+</body>
+</html>

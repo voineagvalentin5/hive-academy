@@ -44,3 +44,9 @@
   .sc-label{font-size:20px}
   .sc-bagtext{font-size:19px}
 }
+
+/* the 3D scale (scale3d.html) inside the lesson: sized by the frame's own height message, no scroll bars */
+.scale3d{margin:0 0 6px}
+.scale3d__frame{display:block;width:100%;height:clamp(260px,52vw,420px);border:0;border-radius:12px;background:#0d0e12;overflow:hidden}
+.scale3d__full{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:2px 0 0;font:700 14px/1.2 var(--head);color:#F2A900;text-decoration:none}
+.scale3d__full:hover,.scale3d__full:focus-visible{text-decoration:underline}

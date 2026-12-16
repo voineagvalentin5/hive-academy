@@ -14,6 +14,8 @@
 <link rel="preload" href="/assets/fonts/montserrat-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/ai/landing.css">
+<link rel="stylesheet" href="/nav-hub.css?v=20261205nav">
+<link rel="stylesheet" href="/hub-cards.css">
 </head>
 <body>
 <a class="skip" href="#content">Skip to the labs</a>
@@ -45,41 +47,25 @@
     </div>
   </section>
 
+  <section class="nh-section wrap" aria-labelledby="branches-title">
+    <div class="nh-head"><h2 id="branches-title" class="section-title"><span class="hex" aria-hidden="true"></span>Explore AI &amp; Creativity by branch</h2></div>
+    <div class="br-grid">
+      <a class="br-card" href="/ai/story-machine/"><span class="br-card__art" aria-hidden="true"><img src="/assets/badges/writing-256.webp" srcset="/assets/badges/writing-256.webp 1x, /assets/badges/writing-512.webp 2x" width="256" height="256" alt="" loading="lazy" decoding="async"></span><span class="br-card__body"><span class="br-card__path">AI &amp; Creativity › How machines write</span><h3>How machines write</h3><p>A machine writes by picking one word at a time.</p><span class="br-card__foot"><span class="br-card__meta">Lesson 1</span><span class="br-card__go">Open <span aria-hidden="true">→</span></span></span></span></a>
+      <a class="br-card" href="/ai/teach-a-machine/"><span class="br-card__art" aria-hidden="true"><img src="/assets/badges/learning-256.webp" srcset="/assets/badges/learning-256.webp 1x, /assets/badges/learning-512.webp 2x" width="256" height="256" alt="" loading="lazy" decoding="async"></span><span class="br-card__body"><span class="br-card__path">AI &amp; Creativity › How machines learn</span><h3>How machines learn</h3><p>A machine can learn from examples.</p><span class="br-card__foot"><span class="br-card__meta">Lesson 2</span><span class="br-card__go">Open <span aria-hidden="true">→</span></span></span></span></a>
+      <a class="br-card" href="/ai/noise-to-picture/"><span class="br-card__art" aria-hidden="true"><img src="/assets/badges/pictures-256.webp" srcset="/assets/badges/pictures-256.webp 1x, /assets/badges/pictures-512.webp 2x" width="256" height="256" alt="" loading="lazy" decoding="async"></span><span class="br-card__body"><span class="br-card__path">AI &amp; Creativity › How picture makers work</span><h3>How picture makers work</h3><p>A picture maker starts with random dots and cleans them up a little at a time.</p><span class="br-card__foot"><span class="br-card__meta">Lesson 3</span><span class="br-card__go">Open <span aria-hidden="true">→</span></span></span></span></a>
+    </div>
+  </section>
+
+
   <section class="experience wrap" id="labs" aria-labelledby="labs-title">
     <h2 id="labs-title" class="section-title"><span class="hex" aria-hidden="true"></span>Three labs</h2>
     <p class="section-lede">Each lab is a tiny machine you can poke at. Guess first, try it, then say why.</p>
-    <div class="experience-grid">
-      <a class="astra" href="/ai/story-machine/" data-lab="story-machine" data-total="6">
-        <div class="astra__emblem aihex" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M9 9h30a3 3 0 0 1 3 3v18a3 3 0 0 1-3 3H25l-9 7v-7H9a3 3 0 0 1-3-3V12a3 3 0 0 1 3-3z"/><path d="M13 17h22M13 24h14"/></svg></div>
-        <div class="astra__body">
-          <p class="eyebrow eyebrow--muted">Preview · How machines write · Suggested ages 10 and up</p>
-          <h3>Story machine</h3>
-          <p>A machine writes by picking one word at a time. Count which word comes after which. Teach it your own words. Then see why a smooth sentence is not always a true one. Six rounds.</p>
-          <p class="progress" hidden></p>
-          <span class="btn btn--gold btn--sm">Open Story machine <span aria-hidden="true">→</span></span>
-        </div>
-      </a>
-      <a class="astra" href="/ai/teach-a-machine/" data-lab="teach-a-machine" data-total="5">
-        <div class="astra__emblem aihex" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="7" y="7" width="10" height="10" rx="1.5"/><rect x="19" y="7" width="10" height="10" rx="1.5" fill="currentColor"/><rect x="31" y="7" width="10" height="10" rx="1.5"/><rect x="7" y="19" width="10" height="10" rx="1.5" fill="currentColor"/><rect x="19" y="19" width="10" height="10" rx="1.5" fill="currentColor"/><rect x="31" y="19" width="10" height="10" rx="1.5" fill="currentColor"/><rect x="7" y="31" width="10" height="10" rx="1.5"/><rect x="19" y="31" width="10" height="10" rx="1.5" fill="currentColor"/><rect x="31" y="31" width="10" height="10" rx="1.5"/></svg></div>
-        <div class="astra__body">
-          <p class="eyebrow eyebrow--muted">Preview · How machines learn · Suggested ages 10 and up</p>
-          <h3>Teach a machine</h3>
-          <p>A machine can learn from examples. Draw shapes to teach a tiny machine. Then see what goes wrong when it has too few examples, the wrong ones, or a shape it has never seen. Five rounds.</p>
-          <p class="progress" hidden></p>
-          <span class="btn btn--gold btn--sm">Open Teach a machine <span aria-hidden="true">→</span></span>
-        </div>
-      </a>
-      <a class="astra astra--wide" href="/ai/noise-to-picture/" data-lab="noise-to-picture" data-total="5">
-        <div class="astra__emblem aihex" aria-hidden="true"><svg viewBox="0 0 48 48"><rect x="6" y="8" width="36" height="32" rx="3"/><circle cx="31" cy="18" r="4"/><path d="M6 34l10-10 8 8 6-5 12 9"/><path d="M12 14h.01M17 18h.01M11 21h.01M20 13h.01" stroke-width="3"/></svg></div>
-        <div class="astra__body">
-          <p class="eyebrow eyebrow--muted">Preview · How picture makers work · Suggested ages 10 and up</p>
-          <h3>Picture from noise</h3>
-          <p>A picture maker starts with random dots and cleans them up a little at a time. Watch it happen. Then change the words and the start, and make pictures to keep. Five rounds.</p>
-          <p class="progress" hidden></p>
-          <span class="btn btn--gold btn--sm">Open Picture from noise <span aria-hidden="true">→</span></span>
-        </div>
-      </a>
-    </div>
+    <ul class="lab-grid">
+      <li><a class="lab-card" href="/ai/story-machine/" data-lab="story-machine" data-total="6"><span class="lab-card__img"><img src="/assets/cards/ai-story.webp" width="800" height="500" alt="Story machine word table and quiz" loading="lazy" decoding="async"></span><span class="lab-card__body"><span class="lab-card__path">AI &amp; Creativity › How machines write · Lesson 1 of 3</span><h3>Story machine</h3><p>A machine writes by picking one word at a time. Count which word comes after which. Teach it your own words. Then see why a smooth sentence is not always a true one. Six rounds.</p><span class="lab-card__meta">Preview · Suggested ages 10 and up</span><p class="progress" hidden></p><span class="lab-card__go">Open <span aria-hidden="true">→</span></span></span></a></li>
+      <li><a class="lab-card" href="/ai/teach-a-machine/" data-lab="teach-a-machine" data-total="5"><span class="lab-card__img"><img src="/assets/cards/ai-teach.webp" width="800" height="500" alt="Teach a machine with drawn shapes" loading="lazy" decoding="async"></span><span class="lab-card__body"><span class="lab-card__path">AI &amp; Creativity › How machines learn · Lesson 2 of 3</span><h3>Teach a machine</h3><p>A machine can learn from examples. Draw shapes to teach a tiny machine. Then see what goes wrong when it has too few examples, the wrong ones, or a shape it has never seen. Five rounds.</p><span class="lab-card__meta">Preview · Suggested ages 10 and up</span><p class="progress" hidden></p><span class="lab-card__go">Open <span aria-hidden="true">→</span></span></span></a></li>
+      <li><a class="lab-card" href="/ai/noise-to-picture/" data-lab="noise-to-picture" data-total="5"><span class="lab-card__img"><img src="/assets/cards/ai-noise.webp" width="800" height="500" alt="A picture emerging from noise" loading="lazy" decoding="async"></span><span class="lab-card__body"><span class="lab-card__path">AI &amp; Creativity › How picture makers work · Lesson 3 of 3</span><h3>Picture from noise</h3><p>A picture maker starts with random dots and cleans them up a little at a time. Watch it happen. Then change the words and the start, and make pictures to keep. Five rounds.</p><span class="lab-card__meta">Preview · Suggested ages 10 and up</span><p class="progress" hidden></p><span class="lab-card__go">Open <span aria-hidden="true">→</span></span></span></a></li>
+    </ul>
+  
   </section>
 
   <section class="how wrap" aria-labelledby="how-title">

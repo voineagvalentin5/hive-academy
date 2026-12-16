@@ -2,8 +2,9 @@
    Network first, so a new version shows up right away; if the network is slow (3 seconds) or gone, the copy kept on this
    device is used instead. Only same-origin GET requests are stored. Nothing from another host is ever cached or fetched.
    Change CACHE when the file list changes. */
-var CACHE = "hive-ai-v2";
-var CORE = [
+var CACHE = "hive-ai-v3";
+var CORE = ["/nav-hub.css?v=20261205nav", "/hub-cards.css", "/assets/cards/ai-story.webp", "/assets/cards/ai-teach.webp", "/assets/cards/ai-noise.webp", "/assets/badges/writing-256.webp", "/assets/badges/writing-512.webp", "/assets/badges/learning-256.webp", "/assets/badges/learning-512.webp", "/assets/badges/pictures-256.webp", "/assets/badges/pictures-512.webp",
+  
   "/ai/", "/ai/ai.css", "/ai/landing.css", "/ai/landing.js", "/ai/offline.js",
   "/math/labs/lab.css", "/math/labs/lab.js",
   "/ai/story-machine/", "/ai/story-machine/engine.js", "/ai/story-machine/app.js",

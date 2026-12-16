@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="googlebot" content="noindex, nofollow">
+<title>Balance the scale · 3D scale · Hive Academy</title>
+<meta name="description" content="The Hive Academy balance scale in 3D: bags and weights land on the pans and the beam settles where the turning forces match. Works full-screen and on Quest 3S WebXR.">
+<meta name="theme-color" content="#111216">
+<script>if(/[?&]embed=1(&|$)/.test(location.search))document.documentElement.classList.add('embed');</script>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png">
+<link rel="preload" href="/assets/fonts/montserrat-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="scale3d.css">
+<script type="importmap">{"imports":{"three":"/science/matter/optics/vendor/three-0.160.0/three.module.min.js","three/addons/":"/science/matter/optics/vendor/three-0.160.0/addons/"}}</script>
+<script src="engine.js"></script>
+<script src="scale-physics.js"></script>
+<script type="module" src="scale3d.js"></script>
+</head>
+<body class="s3">
+<!-- chl-bc -->
+<nav class="bc" aria-label="Breadcrumb">
+  <div class="bc__in">
+    <ol class="bc__list" id="bc">
+      <li class="bc__item bc__item--home"><a href="https://codex-hive.com" aria-label="Codex Hive Labs, codex-hive.com"><picture><source type="image/webp" srcset="/chl-assets/codex-hive-mark-1x.webp 1x, /chl-assets/codex-hive-mark-2x.webp 2x, /chl-assets/codex-hive-mark-3x.webp 3x"><img src="/chl-assets/codex-hive-mark-1x.png" srcset="/chl-assets/codex-hive-mark-1x.png 1x, /chl-assets/codex-hive-mark-2x.png 2x, /chl-assets/codex-hive-mark-3x.png 3x" width="26" height="32" alt="" decoding="async"></picture><span class="bc__t">Codex Hive <span class="bc__labs">Labs</span></span></a></li>
+      <li class="bc__item bc__item--academy"><a href="/" aria-label="Hive Academy"><span class="bc__t">Hive Academy</span><span class="bc__dots" aria-hidden="true">…</span></a></li>
+      <li class="bc__item bc__item--module"><a href="/math/">Math</a></li>
+      <li class="bc__item bc__item--extra"><a href="./">Balance</a></li>
+      <li class="bc__item bc__item--extra"><span class="cur" aria-current="page">3D scale</span></li>
+    </ol>
+  </div>
+</nav>
+
+<main class="s3-shell" id="content">
+  <header class="s3-head">
+    <p class="s3-eyebrow">Math lab · 3D scale</p>
+    <h1>Balance the <span class="gold">scale.</span></h1>
+    <p class="s3-lede">An equals sign says both sides weigh the same. Put the same on both sides and the scale stays level.</p>
+  </header>
+  <div class="s3-grid">
+    <div class="s3-view" id="view" aria-label="A 3D balance scale. Its beam tips toward the heavier side and is level when both sides weigh the same." role="img">
+      <p class="s3-nogl" id="nogl" hidden>This 3D scale needs WebGL. The lesson's flat scale works everywhere.</p>
+      <p class="s3-pill" id="pill" aria-hidden="true">Drag to look around</p>
+    </div>
+    <aside class="s3-side" aria-label="Scale controls">
+      <p class="s3-k">Round <span id="rnum">1</span> of <span id="rtot">7</span> · <span id="rtitle"></span></p>
+      <p class="s3-eq" id="eq" aria-live="polite"></p>
+      <dl class="s3-totals">
+        <div><dt>Left</dt><dd id="tl"></dd></div>
+        <div><dt>Right</dt><dd id="tr"></dd></div>
+      </dl>
+      <p class="s3-state" id="state" aria-live="polite"></p>
+      <div class="s3-btns">
+        <button type="button" data-act="add" data-side="L">+1 left</button>
+        <button type="button" data-act="add" data-side="R">+1 right</button>
+        <button type="button" data-act="sub" data-side="L">−1 left</button>
+        <button type="button" data-act="sub" data-side="R">−1 right</button>
+      </div>
+      <div class="s3-btns s3-btns--2">
+        <button type="button" id="reset">Start this round again</button>
+        <button type="button" id="next">Next round →</button>
+      </div>
+      <button type="button" class="s3-vr" id="vr" hidden>Enter VR · Quest 3S</button>
+      <p class="s3-help">Click a pan to add a weight. Click a weight to take it off.<br>In VR: trigger adds or takes off a weight on the pan you point at · grip goes to the next round.</p>
+      <p class="s3-back"><a href="./">← Back to the lesson</a></p>
+    </aside>
+  </div>
+</main>
+</body>
+</html>
