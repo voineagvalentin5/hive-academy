@@ -1,0 +1,48 @@
+name: Great Pyramids lesson browser check
+on:
+  pull_request:
+    paths:
+      - 'history/great-pyramids/**'
+      - 'lesson3d/**'
+      - '.github/workflows/history-pyramids.yml'
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check out main for the before pictures
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: before-site
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Lesson parts tests
+        run: |
+          node history/great-pyramids/parts.test.mjs
+          node history/tabernacle/parts.test.mjs
+          node history/solomons-temple/parts.test.mjs
+          node history/pont-du-gard/parts.test.mjs
+          node history/machu-picchu/parts.test.mjs
+      - name: Install browser test tools outside site tree
+        run: |
+          npm install --prefix "$RUNNER_TEMP/pyramids-test" --no-package-lock playwright@1.56.1
+          "$RUNNER_TEMP/pyramids-test/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Desktop, phone, walk mode and no-WebGL checks
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 > /tmp/pyramids-http.log 2>&1 &
+          (cd before-site && python3 -m http.server 8001 --bind 127.0.0.1 > /tmp/pyramids-before-http.log 2>&1 &)
+          sleep 1
+          export PYRAMIDS_PLAYWRIGHT="$RUNNER_TEMP/pyramids-test/node_modules/playwright"
+          export PYRAMIDS_BEFORE_URL=http://127.0.0.1:8001
+          node history/great-pyramids/browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: great-pyramids-screenshots
+          path: pyramids-*.png
+          if-no-files-found: ignore

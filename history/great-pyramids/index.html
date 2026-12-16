@@ -7,7 +7,7 @@
 <meta name="googlebot" content="noindex, nofollow">
 <title>The Great Pyramids of Giza · History · Hive Academy</title>
 <meta name="description" content="A History lesson about the Great Pyramids of Giza and the Sphinx. Look around the plateau in 360° in morning or sunset light, select any part of it to see a hologram, then read how the pyramids were built and what became of them. The pictures are a 3D model made from published dimensions.">
-<meta name="theme-color" content="#111216">
+<meta name="theme-color" content="#061320">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
@@ -18,10 +18,11 @@
 <link rel="stylesheet" href="/lesson.css">
 <link rel="stylesheet" href="/lesson3d/lesson3d.css">
 <link rel="stylesheet" href="/lesson3d/walk.css?v=20261205pub">
+<link rel="stylesheet" href="/history/great-pyramids/stage.css">
 <script type="importmap">{"imports":{"three":"/tour/vendor/build/three.module.js","three/addons/":"/tour/vendor/jsm/"}}</script>
 <noscript><style>.pano__boot{display:none}</style></noscript>
 <link rel="stylesheet" href="/learning/depth.css"><script src="/learning/depth.js" defer></script></head>
-<body>
+<body class="gz-page">
 <a class="skip" href="#content">Skip to the Great Pyramids lesson</a>
 <!-- chl-bc -->
 <nav class="bc bc--deep" aria-label="Breadcrumb">
@@ -38,28 +39,38 @@
 <!-- /chl-bc -->
 
 <section class="hive-depth" id="hive-depth" data-lesson="pyramids" aria-label="Learning depth"><p class="hd-kicker">HIVE ACADEMY · UNIVERSAL LEARNING</p><p>Loading six learning depths. <a href="/learning/">Explore all guides.</a></p></section><div id="hive-original-lesson"></div><main id="content">
-  <header class="pagehead wrap">
-    <div class="pagehead__intro">
-      <div class="pagehead__copy">
-        <p class="eyebrow"><span class="dot" aria-hidden="true"></span>History</p>
-        <h1>The Great <span class="gold">Pyramids.</span></h1>
-        <p class="lede">Three royal tombs and a stone lion on a desert plateau, built about 4,500 years ago at Giza, in Egypt. Look around the plateau in 360°, select any part of it, then read how the pyramids were built and what became of them.</p>
+  <section class="gz" id="lesson-stage" aria-labelledby="gz-title">
+    <header class="gz-bar">
+      <a class="gz-back" href="/history/"><span aria-hidden="true">‹</span><span>History</span></a>
+      <div class="gz-heading">
+        <p class="gz-kicker">Ancient Egypt · History lesson 2</p>
+        <h1 id="gz-title">The Great Pyramids of Giza</h1>
       </div>
-      <picture class="pagehead__badge"><source type="image/webp" srcset="/assets/badges/history-256.webp 1x, /assets/badges/history-512.webp 2x"><img src="/assets/badges/history-256.png" srcset="/assets/badges/history-256.png 1x, /assets/badges/history-512.png 2x" width="256" height="256" alt="Hive Academy History badge" decoding="async"></picture>
-    </div>
-    <p class="note note--full">The pictures are renders of a 3D model, not photographs. The model follows the monuments’ published sizes and the published places of the pyramids and the Sphinx, but the ground, the stone pattern, the smaller tombs, the plants and the light are the model’s own choices. Figures on this page are approximate and cited, and where the sources disagree the table further down says so.</p>
-    <p class="note note--short">3D model, not photographs. Figures are approximate and cited below.</p>
-  </header>
+      <nav class="gz-jump" aria-label="On this page">
+        <a href="#story-title">The story</a>
+        <a href="#check-title">Check yourself</a>
+        <a href="#sources-title">Sources</a>
+      </nav>
+    </header>
 
-  <div class="studio wrap">
-    <div class="pano" id="pano">
-      <img id="poster" class="pano__poster" src="img/giza-morning-1280.webp" srcset="img/giza-morning-640.webp 640w, img/giza-morning-1280.webp 1280w" sizes="(max-width: 800px) 100vw, 760px" width="1280" height="720" alt="A rendering of the Giza plateau: the Pyramid of Khafre, with some of its smooth casing still at the top, on the left, and the Great Pyramid on the right, rising from the desert under a clear sky." fetchpriority="high" decoding="async">
-      <canvas id="scene" tabindex="0" role="application" aria-label="A 360-degree view around the Giza plateau, with the three great pyramids and the Sphinx. Drag to look around, scroll or pinch to zoom. Arrow keys turn the view, plus and minus zoom, Home resets it. Tap or click a part to select it, Enter selects the part in the middle of the view, Escape clears the selection."></canvas>
-      <p class="pano__tag">3D model · not a photograph</p>
-      <p class="pano__tip" id="tip" hidden></p>
-      <p class="pano__boot" id="boot">Loading the 360° view…</p>
-    </div>
-    <section class="holo" id="holo" hidden aria-labelledby="holo-title">
+    <div class="studio gz-studio">
+      <div class="pano" id="pano">
+        <img id="poster" class="pano__poster" src="img/giza-morning-1280.webp" srcset="img/giza-morning-640.webp 640w, img/giza-morning-1280.webp 1280w" sizes="(max-width: 800px) 100vw, 75vw" width="1280" height="720" alt="A rendering of the Giza plateau: the Pyramid of Khafre, with some of its smooth casing still at the top, on the left, and the Great Pyramid on the right, rising from the desert under a clear sky." fetchpriority="high" decoding="async">
+        <canvas id="scene" tabindex="0" role="application" aria-label="A 360-degree view around the Giza plateau, with the three great pyramids and the Sphinx. Drag to look around, scroll or pinch to zoom. Arrow keys turn the view, plus and minus zoom, Home resets it. Tap or click a part to select it, Enter selects the part in the middle of the view, Escape clears the selection."></canvas>
+        <p class="pano__tag">3D model · not a photograph</p>
+        <p class="pano__tip" id="tip" hidden></p>
+        <p class="pano__boot" id="boot">Loading the 360° view…</p>
+        <div class="gz-shade" aria-hidden="true"></div>
+        <div class="gz-pins" id="gz-pins" hidden></div>
+        <div class="gz-nav" role="group" aria-label="View">
+          <button type="button" class="gz-btn" data-view="reset">Reset</button>
+          <button type="button" class="gz-btn" data-view="out" aria-label="Zoom out">−</button>
+          <button type="button" class="gz-btn" data-view="in" aria-label="Zoom in">+</button>
+          <button type="button" class="gz-btn gz-btn--wide" data-view="turn">Turn around</button>
+          <button type="button" class="gz-btn" id="gz-labels" aria-pressed="true">Labels</button>
+        </div>
+      </div>
+      <section class="holo" id="holo" hidden aria-labelledby="holo-title">
       <div class="holo__head">
         <div>
           <p class="eyebrow holo__eyebrow">Hologram</p>
@@ -82,37 +93,37 @@
       <p class="holo__note" id="holo-note" hidden></p>
       <p class="holo__foot" id="holo-foot"></p>
     </section>
-    <div class="tools">
-      <div class="tools__top">
-        <div class="tools__nav" role="group" aria-label="View">
-          <button type="button" class="btn btn--ghost" data-view="in">Zoom in</button>
-          <button type="button" class="btn btn--ghost" data-view="out">Zoom out</button>
-          <button type="button" class="btn btn--ghost" data-view="turn">Turn around</button>
-          <button type="button" class="btn btn--ghost" data-view="reset">Reset view</button>
-        </div>
-        <div class="tools__row">
-          <span class="tools__label" id="light-label">Light</span>
-          <div class="chips" role="group" aria-labelledby="light-label">
-            <button type="button" class="chip" data-light="morning" aria-pressed="true">Morning</button>
-            <button type="button" class="chip" data-light="sunset" aria-pressed="false">Sunset</button>
+      <div class="tools gz-rail">
+        <div class="tools__row parts gz-stops">
+          <span class="tools__label" id="parts-label">Tour stops</span>
+          <div class="chips" role="group" aria-labelledby="parts-label">
+          <button type="button" class="chip" data-part="plateau" aria-pressed="false"><span class="gz-n" aria-hidden="true">1</span>The plateau</button>
+          <button type="button" class="chip" data-part="pyramid:khufu" aria-pressed="false"><span class="gz-n" aria-hidden="true">2</span>Great Pyramid</button>
+          <button type="button" class="chip" data-part="pyramid:khafre" aria-pressed="false"><span class="gz-n" aria-hidden="true">3</span>Khafre</button>
+          <button type="button" class="chip" data-part="pyramid:menkaure" aria-pressed="false"><span class="gz-n" aria-hidden="true">4</span>Menkaure</button>
+          <button type="button" class="chip" data-part="queens" aria-pressed="false"><span class="gz-n" aria-hidden="true">5</span>Small pyramids</button>
+          <button type="button" class="chip" data-part="sphinx" aria-pressed="false"><span class="gz-n" aria-hidden="true">6</span>Sphinx</button>
+          <button type="button" class="chip" data-part="temples" aria-pressed="false"><span class="gz-n" aria-hidden="true">7</span>Temples</button>
+          <button type="button" class="chip" data-part="fields" aria-pressed="false"><span class="gz-n" aria-hidden="true">8</span>Tombs of nobles</button>
+          <button type="button" class="chip" data-part="inside" aria-pressed="false"><span class="gz-n" aria-hidden="true">9</span>Inside the Great Pyramid</button>
           </div>
         </div>
-      </div>
-      <div class="tools__row parts">
-        <span class="tools__label" id="parts-label">Parts</span>
-        <div class="chips" role="group" aria-labelledby="parts-label">
-          <button type="button" class="chip" data-part="plateau" aria-pressed="false">The plateau</button>
-          <button type="button" class="chip" data-part="pyramid:khufu" aria-pressed="false">Great Pyramid</button>
-          <button type="button" class="chip" data-part="pyramid:khafre" aria-pressed="false">Khafre</button>
-          <button type="button" class="chip" data-part="pyramid:menkaure" aria-pressed="false">Menkaure</button>
-          <button type="button" class="chip" data-part="queens" aria-pressed="false">Small pyramids</button>
-          <button type="button" class="chip" data-part="sphinx" aria-pressed="false">Sphinx</button>
-          <button type="button" class="chip" data-part="temples" aria-pressed="false">Temples</button>
-          <button type="button" class="chip" data-part="fields" aria-pressed="false">Tombs of nobles</button>
-          <button type="button" class="chip" data-part="inside" aria-pressed="false">Inside the Great Pyramid</button>
+        <div class="gz-steps" role="group" aria-label="Step through the stops">
+          <button type="button" class="gz-btn" id="gz-prev" aria-label="Previous stop">‹</button>
+          <span class="gz-now" id="gz-now" aria-live="polite"></span>
+          <button type="button" class="gz-btn" id="gz-next" aria-label="Next stop">›</button>
         </div>
-      </div>
-      <div class="tools__row parts" id="arch-step" hidden>
+        <div class="gz-light">
+          <p class="hint" id="hint">Drag to look around · scroll or pinch to zoom · arrow keys turn, + and − zoom<span class="hint__tap"> · tap a part of the plateau to select it<span class="hint__kb"> (Enter picks the middle of the view, Esc clears)</span></span></p>
+          <div class="tools__row">
+            <span class="tools__label" id="light-label">Light</span>
+            <div class="chips" role="group" aria-labelledby="light-label">
+              <button type="button" class="chip" data-light="morning" aria-pressed="true">Morning</button>
+              <button type="button" class="chip" data-light="sunset" aria-pressed="false">Sunset</button>
+            </div>
+          </div>
+        </div>
+        <div class="tools__row parts" id="arch-step" hidden>
         <span class="tools__label" id="arch-label">Browse</span>
         <div class="tools__nav" role="group" aria-labelledby="arch-label">
           <button type="button" class="btn btn--ghost" id="arch-prev" aria-label="Previous">‹</button>
@@ -121,12 +132,13 @@
           <button type="button" class="btn btn--ghost" id="arch-up" hidden>The whole group</button>
         </div>
       </div>
-      <p class="hint" id="hint">Drag to look around · scroll or pinch to zoom · arrow keys turn, + and − zoom<span class="hint__tap"> · tap a part of the plateau to select it<span class="hint__kb"> (Enter picks the middle of the view, Esc clears)</span></span></p>
-    </div>
-    <aside class="glass" aria-labelledby="glance-title">
-      <p class="eyebrow">At a glance</p>
-      <h2 id="glance-title">Tombs on a plateau</h2>
-      <ul class="glance">
+      </div>
+      <aside class="glass" aria-labelledby="glance-title">
+        <p class="eyebrow">Field notes</p>
+        <h2 id="glance-title">Tombs on a plateau</h2>
+        <p class="gz-lede">Three royal tombs and a stone lion on a desert plateau, built about 4,500 years ago at Giza, in Egypt. Look around in 360°, then choose a pin or a tour stop to raise a hologram of that part.</p>
+        <hr>
+        <ul class="glance">
         <li><strong>Where:</strong> Giza, on the west bank of the Nile, at the edge of today’s Cairo, Egypt.</li>
         <li><strong>When:</strong> about 4,500 years ago, in the Fourth Dynasty. Sources differ by decades.</li>
         <li><strong>What for:</strong> tombs for three kings: Khufu, Khafre and Menkaure.</li>
@@ -134,13 +146,15 @@
         <li><strong>Built of:</strong> limestone, with granite in the King’s Chamber and on Menkaure’s lowest courses.</li>
         <li><strong>Today:</strong> part of a UNESCO World Heritage Site since 1979.</li>
       </ul>
-      <p class="glance__cue"><span aria-hidden="true">▸</span> Tap a pyramid, the Sphinx or a temple in the view, or choose a part under it: a hologram of it appears here.</p>
-    </aside>
-  </div>
+        <p class="glance__cue"><span aria-hidden="true">▸</span> Tap a pyramid, the Sphinx or a temple in the view, or choose a part under it: a hologram of it appears here.</p>
+        <p class="note note--full">The pictures are renders of a 3D model, not photographs. The model follows the monuments’ published sizes and the published places of the pyramids and the Sphinx, but the ground, the stone pattern, the smaller tombs, the plants and the light are the model’s own choices. Figures on this page are approximate and cited, and where the sources disagree the table further down says so.</p>
+      </aside>
+    </div>
+  </section>
   <p id="live" class="sr-only" aria-live="polite"></p>
 
   <div class="wrap prose">
-    <h2>The story</h2>
+    <h2 id="story-title">The story</h2>
 
     <section class="lesson">
       <h3>Tombs for three kings</h3>
@@ -306,6 +320,7 @@
 <script type="module" src="/lesson3d/viewer.js"></script>
 <script type="module" src="/lesson3d/sections.js"></script>
 <script type="module" src="/lesson3d/walk.js?v=20261205pub"></script>
+<script type="module" src="/history/great-pyramids/stage.js"></script>
 <script src="/lesson.js" defer></script>
 <script src="/feedback.js" defer></script>
 </body>
