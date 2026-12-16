@@ -42,7 +42,8 @@ var P={
   ['/math/growth/','Growth & Decay Observatory','Concept labs'],
   ['/math/trigonometry/','Triangle & Trig Lab','Concept labs']]},
  history:{label:'History',hub:'/history/',lessons:[
-  ['/history/great-pyramids/','The Great Pyramids','Oldest first'],
+  ['/history/uruk/','Uruk','Oldest first'],
+['/history/great-pyramids/','The Great Pyramids','Oldest first'],
   ['/history/tabernacle/','The Tabernacle','Oldest first'],
   ['/history/solomons-temple/','Solomon\u2019s Temple','Oldest first'],
   ['/history/pont-du-gard/','The Pont du Gard','Oldest first'],
