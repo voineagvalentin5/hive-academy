@@ -30,3 +30,9 @@
  .rail li{padding:7px 9px;gap:6px}
  .lcard .fb{padding:12px;font-size:16px}
 }
+/* A fourth basic button appears when an advanced depth is selected.
+   Four 72px minimums and three gaps need 306px inside the banner. */
+@media(max-width:380px){
+ body.lab #hive-depth.hd-is-collapsed .hd-levels-basic{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ body.lab #hive-depth.hd-is-collapsed .hd-levels-basic button:last-child:nth-child(odd){grid-column:1/-1}
+}

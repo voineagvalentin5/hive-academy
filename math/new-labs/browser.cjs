@@ -30,13 +30,13 @@ async function exercise(type,width){
   await page.locator('#hd-toggle').waitFor();
   await page.locator('.hp-bar').waitFor();
   await fit();
-  await activate(page.locator('#hd-toggle'));
+  await activate(page.locator('#hd-toggle'));await fit();
   await page.locator('.hd-guide').waitFor();
   for(let i=0;i<6;i++){
    await activate(page.locator('.hd-levels-full [data-hd-level="'+i+'"]'));
    await page.locator('.hd-guide[data-depth="'+i+'"]').waitFor();await fit();
   }
-  await activate(page.locator('#hd-toggle'));
+  await activate(page.locator('#hd-toggle'));await fit();
   for(const [i,r] of lab.rounds.entries()){
    console.log(type.name(),width,id,r.id);
    assert.equal(await page.locator('.choices legend').textContent(),r.question);
