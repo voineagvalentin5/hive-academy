@@ -108,7 +108,20 @@ async function hologram(page) {
       const pano = await page.locator('#pano').boundingBox();
       assert.ok(pano.height > 700, `walk view height ${pano.height}`);
     });
+    const near = async (x, z, what) => {
+      await page.waitForFunction(([x, z]) => window.__walk && Math.hypot(window.__walk.pos.x - x, window.__walk.pos.z - z) < 3, [x, z], { timeout: 10000 })
+        .catch(async () => { throw new Error(`${what}: walker at ${JSON.stringify(await page.evaluate(() => window.__walk && window.__walk.pos))}`); });
+    };
+    await check('walk: a part chosen in the 360° view is where the walk starts', () => near(-120, 250, 'Khafre'));
     await page.screenshot({ path: 'pyramids-after-desktop-walk.png' });
+    await check('walk: a tour stop button takes the walker to that part', async () => {
+      await page.locator('[data-part="sphinx"]').click();
+      await near(345, 395, 'Sphinx');
+      await page.locator('[data-part="pyramid:menkaure"]').click();
+      await near(-440, 690, 'Menkaure');
+      await page.waitForTimeout(2500);
+    });
+    await page.screenshot({ path: 'pyramids-after-desktop-walk-menkaure.png' });
     await check('desktop: back to 360° puts the hologram back beside the view', async () => {
       await page.locator('.walkui [data-walk="pano"]').click();
       await page.waitForFunction(() => !document.getElementById('pano').classList.contains('is-walk'));
