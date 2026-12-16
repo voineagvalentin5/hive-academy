@@ -1,0 +1,74 @@
+// Run from a checkout served by a static local server. See math/new-labs/README.md.
+const assert=require('node:assert/strict');
+const {chromium,webkit}=require(process.env.MATH_PLAYWRIGHT||'playwright');
+const {labs}=require('./engine.js');
+const base='http://127.0.0.1:8000';
+async function exercise(type,width){
+ const browser=await type.launch();
+ try{
+ const context=await browser.newContext({viewport:{width,height:900},hasTouch:width<600,reducedMotion:'reduce'});
+ const page=await context.newPage();
+ const errors=[],foreign=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ page.on('request',r=>{if(/^https?:/.test(r.url())&&!r.url().startsWith(base+'/'))foreign.push(r.url());});
+ page.setDefaultTimeout(9000);
+ const btn=name=>page.getByRole('button',{name,exact:true});
+ const fit=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),page.url()+' overflow at '+width);
+ const activate=async el=>width<600?el.tap():el.press('Enter');
+ await page.goto(base+'/math/');
+ assert.equal(await page.locator('.lab-card').count(),10);
+ await fit();
+ if(type===chromium)await page.evaluate(async()=>{await navigator.serviceWorker.ready});
+ for(const [id,lab] of Object.entries(labs)){
+  await page.goto(base+'/math/'+id+'/');
+  await page.locator('#hd-toggle').waitFor();
+  await page.locator('.hp-bar').waitFor();
+  await fit();
+  await activate(page.locator('#hd-toggle'));
+  await page.locator('.hd-guide').waitFor();
+  for(let i=0;i<6;i++){
+   await activate(page.locator('.hd-levels-full [data-hd-level="'+i+'"]'));
+   await page.locator('.hd-guide[data-depth="'+i+'"]').waitFor();await fit();
+  }
+  await activate(page.locator('#hd-toggle'));
+  for(const [i,r] of lab.rounds.entries()){
+   console.log(type.name(),width,id,r.id);
+   assert.equal(await page.locator('.choices legend').textContent(),r.question);
+   const select=async key=>{
+    const el=page.locator('.choices input[value="'+key+'"]');
+    if(width<600)await el.tap();else await el.press('Space');
+   };
+   await select((r.correct+1)%3);await activate(btn('Try the model'));
+   await activate(btn('Check model'));
+   assert.equal(await btn('Say why').getAttribute('aria-disabled'),'true');
+   for(const c of r.controls){
+    for(let j=0;j<Math.abs(c.target-c.start)/c.step;j++)await activate(btn((c.target>c.start?'More ':'Less ')+c.label));
+   }
+   if(r.mode==='sample')await activate(btn('Repeat random sample'));
+   await activate(btn('Check model'));await fit();
+   assert.equal(await btn('Say why').getAttribute('aria-disabled'),'false');
+   const summary=await page.locator('.math-summary').textContent();
+   assert.ok(await page.locator('canvas').evaluate(canvas=>canvas.toDataURL().length>5000));
+   await activate(btn('Say why'));assert.equal(await page.locator('.math-summary').textContent(),summary);
+   await select('slip1');await activate(btn('Check my answer'));await page.locator('.fb--try').waitFor();
+   await select('why');await activate(btn('Check my answer'));await fit();
+   assert.equal(await page.locator('.rounds .is-done').count(),i+1);
+   if(i<2)await activate(btn('Next round →'));
+  }
+ }
+ await page.goto(base+'/math/');assert.equal(await page.locator('.lab-card .progress:not([hidden])').count(),6);
+ if(type===chromium){
+   await context.setOffline(true);
+   for(const id of Object.keys(labs)){
+    await page.goto(base+'/math/'+id+'/?depth=3');
+    await page.locator('#hd-toggle').waitFor();
+    await activate(page.locator('#hd-toggle'));await page.locator('.hd-guide[data-depth="3"]').waitFor();
+    await page.locator('.math-summary').waitFor();assert.equal(await page.locator('.rounds .is-done').count(),3);
+    await activate(page.locator('#reset'));assert.equal(await page.locator('.rounds .is-done').count(),0);
+   }
+ }
+ assert.deepEqual(errors,[]);assert.deepEqual(foreign,[]);
+ console.log('Passed',type.name(),width);
+ }finally{await browser.close();}
+}
+(async()=>{await exercise(chromium,1366);await exercise(webkit,390);await exercise(chromium,320);})().catch(e=>{console.error(e);process.exitCode=1});
