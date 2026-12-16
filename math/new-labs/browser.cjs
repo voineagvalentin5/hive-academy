@@ -32,11 +32,15 @@ async function exercise(type,width){
  await page.goto(base+'/math/');
  const mathCards=await thumbnails('.lab-card');
  assert.deepEqual(exploreCards,mathCards);
- assert.equal(new Set(mathCards.map(pair=>pair[1])).size,10);
+ assert.equal(new Set(mathCards.map(pair=>pair[1])).size,12);
 
- assert.equal(await page.locator('.lab-card').count(),10);
+ assert.equal(await page.locator('.lab-card').count(),12);
  await fit();
  if(type===chromium)await page.evaluate(async()=>{await navigator.serviceWorker.ready});
+ await page.goto(base+'/math/algebra/');
+ await fit();
+ const section=await thumbnails('.lab-card');
+ assert.deepEqual(section,mathCards.filter(([route])=>['/math/expressions/','/math/balance/','/math/graphs/','/math/linear/','/math/growth/'].includes(route)));
  for(const [id,lab] of Object.entries(labs)){
   await page.goto(base+'/math/'+id+'/');
   await page.locator('#hd-toggle').waitFor();
@@ -74,7 +78,7 @@ async function exercise(type,width){
    if(i<2)await activate(btn('Next round →'));
   }
  }
- await page.goto(base+'/math/');assert.equal(await page.locator('.lab-card .progress:not([hidden])').count(),6);
+ await page.goto(base+'/math/');assert.equal(await page.locator('.lab-card .progress:not([hidden])').count(),8);
  if(type===chromium){
    await context.setOffline(true);
    for(const id of Object.keys(labs)){

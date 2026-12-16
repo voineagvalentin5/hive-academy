@@ -15,7 +15,37 @@ function draw(canvas,r,m){
  function poly(pts,color){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.closePath();ctx.fillStyle=color;ctx.fill();}
  for(let x=20;x<W;x+=30)line(x,0,x,H,'#1b2c3d',.6);for(let y=20;y<H;y+=30)line(0,y,W,y,'#1b2c3d',.6);
  text(r.title,24,36,colors.gold,23,'left');
- if(m.bars){
+ if(m.count){
+   text(m.formula,320,83,colors.cyan,32);
+   const packs=r.mode==='packs';
+   for(let i=0;i<m.count;i++){
+     const y=109+i*69;
+     rect(76,y, packs?487:326,60,'#263d53');
+     text('x',107,y+37,colors.cyan,25);
+     for(let j=0;j<m.x;j++)rect(144+41*j,y+12,35,35,colors.cyan);
+     if(packs)for(let j=0;j<2;j++)dot(458+j*55,y+30,colors.gold,17);
+   }
+   if(!packs)for(let j=0;j<m.extra;j++)dot(490,138+j*53,colors.gold,18);
+   text(m.count+' × '+m.x+' + '+m.extra+' = '+m.total,320,355,colors.gold,27);
+ }else if(m.slope!==undefined){
+   const X=x=>318+x*60,Y=y=>201-y*13;
+   text(m.formula,611,35,colors.cyan,23,'right');
+   for(let x=-4;x<=4;x++){
+     line(X(x),58,X(x),344,x===0?colors.muted:colors.grid,2);
+     text(x,X(x),366,colors.muted,18);
+   }
+   for(let y=-10;y<=10;y+=2){
+     line(78,Y(y),558,Y(y),y===0?colors.muted:colors.grid,2);
+     text(y,66,Y(y)+6,colors.muted,17,'right');
+   }
+   text('x',581,207);text('y',301,63);
+   ctx.save();ctx.beginPath();ctx.rect(78,58,480,286);ctx.clip();
+   line(X(-4),Y(m.intercept-4*m.slope),X(4),Y(m.intercept+4*m.slope),colors.cyan,4);
+   ctx.setLineDash([7,5]);line(X(0),Y(m.intercept),X(m.x),Y(m.intercept),colors.gold,3);
+   line(X(m.x),Y(m.intercept),X(m.x),Y(m.y),colors.gold,3);ctx.restore();
+   dot(X(0),Y(m.intercept),colors.cyan,10);dot(X(m.x),Y(m.y),colors.gold,8);
+   text('('+m.x+', '+m.y+')',X(m.x)+16,Y(m.y)+(m.y>7?28:-12),colors.gold,20,'left');
+ }else if(m.bars){
    m.bars.forEach(([num,den],i)=>{let y=70+i*(m.bars.length===3?98:145),sx=48,w=544,h=m.bars.length===3?52:80;
      text(num+'/'+den,sx,y+23,colors.gold,23,'left');let x=sx+75,ww=w-75;
      for(let k=0;k<den;k++){let xx=x+k*ww/den;rect(xx+2,y,ww/den-4,h,k<num?(i===1?colors.cyan:colors.gold):'#26394d');}
