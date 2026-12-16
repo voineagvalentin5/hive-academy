@@ -25,7 +25,7 @@ import { createSolid } from './walk-solid.js?v=20261205pub';
 
 const world = (await import(document.documentElement.dataset.world)).default;
 let config = null;
-try { config = (await import(new URL('walk-config.js?v=20261205pub', world.dir).href)).default; } catch { config = null; }
+try { config = (await import(new URL('walk-config.js?v=temple2', world.dir).href)).default; } catch { config = null; }
 const host = document.getElementById('pano');
 if (config && host && window.WebGLRenderingContext) setup();
 
@@ -176,6 +176,7 @@ function setup() {
     });
     // the Solid look, and the switch between it and the Hologram
     const solid = createSolid({ parts, config, scene, camera });
+    config.environment?.({ parts, scene, renderer });
     const LOOK_KEY = 'ha-walk-look';
     let look = 'solid';
     try { look = sessionStorage.getItem(LOOK_KEY) === 'holo' ? 'holo' : 'solid'; } catch { /* storage off: Solid */ }
