@@ -88,7 +88,7 @@ function environment({parts, renderer}) {
   const dome=group.children.find(m=>m.material?.isShaderMaterial);
   dome.material.uniforms.lightDir={value:sun.position.clone().sub(sun.target.position).normalize()};
   dome.material.fragmentShader=`
-    uniform vec3 lightDir;
+    uniform float period; uniform vec3 lightDir;
     varying vec3 vD;
     float hash(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*43758.54);}
     float noise2d(vec2 p){
@@ -103,6 +103,20 @@ function environment({parts, renderer}) {
       float n=noise2d(p)*.55+noise2d(p*2.3)*.27+noise2d(p*5.)*.12+noise2d(p*11.)*.06;
       c=mix(c,vec3(1.,.98,.91),smoothstep(.56,.82,n)*smoothstep(.08,.38,d.y)*.84);
       c+=vec3(1.,.84,.58)*(.24*pow(a,16.)+.6*pow(a,480.));
+      if(period>.5 && period<1.5){
+        float h=max(d.y,0.);
+        c=mix(vec3(1.,.45,.2),vec3(.38,.21,.39),smoothstep(.0,.36,h));
+        c=mix(c,vec3(.035,.065,.19),smoothstep(.22,.93,h));
+        c=mix(c,vec3(1.,.57,.33),.55*smoothstep(.55,.83,n)*smoothstep(.03,.23,h));
+        c+=vec3(1.,.54,.19)*(pow(a,48.)+.7*pow(a,500.))+vec3(1.,.93,.7)*smoothstep(.99972,.99981,a);
+      }else if(period>1.5){
+        c=mix(vec3(.10,.16,.27),vec3(.006,.012,.05),smoothstep(-.04,.65,d.y));
+        vec2 s=d.xz/(1.+max(0.,d.y))*166.;
+        float star=hash(floor(s));
+        float rad=length(fract(s)-.5);
+        c+=vec3(.85,.9,1.)*smoothstep(.945,1.,star)*(1.-smoothstep(.015,.19,rad))*smoothstep(.03,.24,d.y);
+        c+=vec3(.26,.39,.62)*pow(a,140.)+vec3(.85,.92,1.)*smoothstep(.99977,.99986,a);
+      }
       gl_FragColor=vec4(c,1.);
     }`;
   // Light from the lampstand is approximated by one warm source. The room
@@ -114,6 +128,36 @@ function environment({parts, renderer}) {
   const fill=new THREE.PointLight(0xffedc9,3.3,3.9,2);
   fill.position.set(-14.8,2.15,1.3);
   group.add(fill);
+  const hemi=group.children.find(x=>x.isHemisphereLight);
+  const daySky=hemi.color.clone(),dayGround=hemi.groundColor.clone();
+  const period=dome.material.uniforms.period={value:0};
+  function updateTime(){
+    const mode=document.documentElement.dataset.hour;
+    const n=mode==='night'?2:mode==='evening'?1:0;
+    period.value=n;
+    const dir=dome.material.uniforms.lightDir.value;
+    if(n===2)dir.set(-.84,.43,.32);
+    else if(n===1)dir.set(-.96,.23,-.16);
+    else dir.set(.57,.65,-.65);
+    dir.normalize();
+    sun.position.copy(dir).multiplyScalar(100);
+    sun.color.setHex([0xfff1d6,0xff9e52,0x91baff][n]);
+    sun.intensity=[3.15,2.85,.6][n];
+    hemi.color.copy(daySky);hemi.groundColor.copy(dayGround);
+    if(n){hemi.color.setHex(n===1?0xb19acf:0x718fcc);hemi.groundColor.setHex(n===1?0xc57b53:0x364164)}
+    hemi.intensity=[1.24,.96,.66][n];
+    light.intensity=[3.2,5.5,7][n];
+    fill.intensity=[3.3,2.8,2.2][n];
+    sun.shadow.needsUpdate=true;
+  }
+  updateTime();
+  document.addEventListener('tent-light',updateTime);
+  const previous=dome.onBeforeRender;
+  dome.onBeforeRender=function(r,scene,camera){
+    previous.call(this,r,scene,camera);
+    if(scene.fog)scene.fog.color.setHex([0xece2cf,0xda8867,0x162743][period.value]);
+  };
+
   for(const m of group.children){
     if(!m.isMesh||m===dome) continue;
     const name=m.userData.part?.name||'';
