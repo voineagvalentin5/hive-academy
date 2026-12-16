@@ -21,7 +21,19 @@ async function exercise(type,width){
    assert.equal(overflow,null,page.url()+' overflow at '+width+' '+JSON.stringify(overflow));
  };
  const activate=async el=>width<600?el.tap():el.press('Enter');
+ const thumbnails=async selector=>page.locator(selector).evaluateAll(async cards=>Promise.all(cards.map(async card=>{
+   const img=card.querySelector('img');
+   img.loading='eager';await img.decode();
+   if(!img.naturalWidth||!img.clientWidth)throw Error('Missing image for '+card.pathname);
+   return [card.pathname,img.getAttribute('src')];
+ })));
+ await page.goto(base+'/explore/');
+ const exploreCards=await thumbnails('#math .nh-card');
  await page.goto(base+'/math/');
+ const mathCards=await thumbnails('.lab-card');
+ assert.deepEqual(exploreCards,mathCards);
+ assert.equal(new Set(mathCards.map(pair=>pair[1])).size,10);
+
  assert.equal(await page.locator('.lab-card').count(),10);
  await fit();
  if(type===chromium)await page.evaluate(async()=>{await navigator.serviceWorker.ready});

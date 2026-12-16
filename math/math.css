@@ -47,3 +47,6 @@
 .math-jump a:focus-visible{outline:2px solid var(--goldhi);outline-offset:2px}
 @media(max-width:850px){.math-jump{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:380px){.math-jump{padding-inline:12px;gap:7px}.math-jump a{font-size:14px}}
+
+/* Keep the complete lesson diagram visible, including axes and scale pans. */
+#content .lab-card__img img{object-fit:contain;transform:none}
