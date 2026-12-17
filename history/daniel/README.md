@@ -20,3 +20,11 @@ Chromium checks at 390 × 844 completed all five history questions and all five 
 - The Metropolitan Museum of Art, Babylon — https://www.metmuseum.org/essays/babylon
 
 Three.js licensing is included in THREE-LICENSE.txt.
+
+## Graphics upgrade
+
+Figures now use folded cloth, articulated arms and hands, smaller heads, facial features, belts, sashes and sandals. The fourth figure uses the same body model with a luminous garment. Fire uses paired animated flame surfaces, moving smoke and embers, a coal bed and flickering light. These are artistic real-time effects rather than a combustion simulation.
+
+Procedural brick relief, glazed surfaces, wood grain, woven cloth, more detailed lions and shared lighting reflections add depth across the district. The lighting button cycles through daylight, dusk and night. Repeated model parts and flame surfaces are instanced to limit draw calls. No external model or texture downloads are required.
+
+The phone-sized graphics review reported 89 draw calls and approximately 130,000 triangles for the district before the final flame-density adjustment. This is a rendering workload count, not a physical-phone performance measurement. History and math completion passed after the material and geometry upgrade. Furnace inspection, hologram mode and all three lighting modes passed with no browser or shader errors.

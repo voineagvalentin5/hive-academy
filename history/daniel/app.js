@@ -8,12 +8,19 @@ doc.querySelectorAll('i').forEach(e=>e.innerHTML=icon(e.dataset.i))
 const canvas=doc.createElement('canvas'),ctx=canvas.getContext('webgl2',{antialias:true,alpha:false,xrCompatible:false});
 if(!ctx){$('loading').innerText='This district needs WebGL 2. Enable graphics acceleration and reopen it in a current browser.';throw Error('WebGL 2 unavailable')}
 const R=new T.WebGLRenderer({canvas,context:ctx,antialias:true}),S=new T.Scene(),C=new T.PerspectiveCamera(46,1,.045,220),rig=new T.Group();
-$('scene').append(canvas);S.add(rig);rig.add(C);R.xr.enabled=true;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true;
-let sun=new T.DirectionalLight('#ffdeb1',2.65),ambient=new T.HemisphereLight('#fffcf1','#e4ac83',1.65);
-sun.position.set(-42,39,17);sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-41,right:41,top:40,bottom:-40,near:1,far:139});sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.00026;sun.shadow.normalBias=.025;
-S.add(sun,ambient);S.fog=new T.FogExp2('#ffe3c0',.0106);
+$('scene').append(canvas);S.add(rig);rig.add(C);R.xr.enabled=true;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.12;
+// A small procedural lighting environment supplies reflections without a network asset.
+const envScene=new T.Scene();envScene.background=new T.Color('#9aaab6');
+for(let [x,y,z,w,h,col] of [[0,10,0,25,25,'#f4e5d0'],[-12,2,0,18,8,'#d8b985'],[12,4,0,16,12,'#aec9e0']]){let m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:col,side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);envScene.add(m)}
+let pmrem=new T.PMREMGenerator(R);S.environment=pmrem.fromScene(envScene,.12).texture;S.environmentIntensity=.45;pmrem.dispose();
+let sun=new T.DirectionalLight('#fff0d9',3.2),ambient=new T.HemisphereLight('#dbe7f0','#685540',1.15);
+sun.position.set(-32,48,20);sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-41,right:41,top:40,bottom:-40,near:1,far:139});sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.00026;sun.shadow.normalBias=.025;
+S.add(sun,ambient);S.fog=new T.FogExp2('#bec6cb',.0035);
 let sky=new T.Mesh(new T.SphereGeometry(174,32,24),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,uniforms:{warm:{value:0}},vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`varying vec3 d; uniform float warm;
-void main(){vec3 n=normalize(d);float h=clamp(n.y*2.1,0.,1.);vec3 c=mix(mix(vec3(1.,.84,.67),vec3(1.,.59,.31),warm),mix(vec3(.21,.57,.8),vec3(.12,.18,.38),warm),pow(h,.62));float a=distance(n,normalize(vec3(-.68,.095,-1.)));c+=vec3(1.,.8,.43)*(.45*exp(-a*5.)+1.-smoothstep(.031,.034,a));gl_FragColor=vec4(c,1.);}`}));
+void main(){vec3 n=normalize(d);float h=clamp(n.y*1.8,0.,1.);float dusk=clamp(warm,0.,1.),night=clamp(warm-1.,0.,1.);
+vec3 day=mix(vec3(.78,.78,.73),vec3(.22,.45,.65),pow(h,.58));vec3 evening=mix(vec3(.75,.44,.27),vec3(.12,.2,.34),pow(h,.58));vec3 c=mix(mix(day,evening,dusk),mix(vec3(.055,.075,.13),vec3(.014,.025,.065),h),night);
+float a=distance(n,normalize(vec3(-.68,.5,.25)));c+=vec3(1.,.79,.48)*(.12*exp(-a*7.)+1.-smoothstep(.025,.029,a))*(1.-night);
+vec2 star=floor(n.xz/max(.15,n.y)*300.);float v=fract(sin(dot(star,vec2(12.9898,78.233)))*43758.5453);c+=vec3(.6,.72,1.)*step(.9994,v)*smoothstep(.1,.6,n.y)*night;gl_FragColor=vec4(c,1.);}`}));
 S.add(sky);let world=district(S);
 const stops=[["Royal court", "temple", [-16, 5, -11], [-10, 8, 1], [-16, 2, -13], "Four trainees receive one bowl each for ten days. How many bowls are served?", ["14 bowls", "40 bowls", "10 bowls"], 1, "4 × 10 = 40 bowls. This serving count is an invented practice problem.", "This is a teaching reconstruction. Room plans, objects and practice quantities are illustrative."], ["Fiery furnace", "fire", [16, 7, -12], [16, 4.4, -3], [16, 2.5, -14], "The king sees four figures after three men were thrown in. What is the increase?", ["One figure", "Three figures", "Seven figures"], 0, "4 − 3 = 1. Daniel 3:24–25 contrasts three men with four figures.", "This is a teaching reconstruction. Room plans, objects and practice quantities are illustrative."], ["Feast hall", "tablet", [16, 6, 7], [16, 8, 24], [16, 2.8, 8], "A model banquet has five settings on each side of a table. How many settings are there?", ["5 settings", "10 settings", "25 settings"], 1, "5 × 2 = 10. The model table has invented proportions and quantities.", "This is a teaching reconstruction. Room plans, objects and practice quantities are illustrative."], ["Lions’ den", "house", [-16, 4, 13], [-13, 14, 29], [-16, 1, 13], "Daniel prayed three times a day. Across a thirty-day period, how many occasions would that be?", ["10", "33", "90"], 2, "3 × 30 = 90. This multiplies the prayer frequency by the decree’s duration.", "This is a teaching reconstruction. Room plans, objects and practice quantities are illustrative."], ["Prayer chamber", "book", [0, 6, -29], [0, 9, -14], [0, 2, -29], "Seventy groups of seven contain how many units?", ["77", "490", "700"], 1, "70 × 7 = 490. Arithmetic alone does not determine prophetic dates.", "This is a teaching reconstruction. Room plans, objects and practice quantities are illustrative."]];
 let done=[],level=0,marks=[],n=-1,mode='map',yaw=.12,dist=62,pitch=.65,look=V(0,2,-10),theta=0,tilt=0,pos=V(-11,1.65,12),dest=null,keys={},stickX=0,stickY=0,panels=[],xr=false,answer='',good=false,previous='map',notice;
@@ -87,7 +94,7 @@ const names=["Royal court", "Fiery furnace", "Feast hall", "Lions’ den", "Pray
 const stories=["The court, throne, table and foods are illustrative. No identified room or artifact is claimed to belong to Daniel.", "Daniel 3 places the image in the plain of Dura. This furnace is a narrative exhibit within our learning district, not a claim about its exact site or construction.", "The writing appears in English transliteration for reading. It is not a reproduction of an excavated inscription. Vessels and architecture are imagined.", "The den’s shape and location are unknown. This open-top enclosure lets learners see inside. The identity of Darius the Mede is debated.", "The window and scroll are illustrative. Chapter 6 supplies the window detail and chapter 9 supplies the prayer and prophecy. Interpretations of the seventy weeks differ."];
 let item=null,turn=.64,elev=.37,range=6;
 const studio=new T.Scene(),viewer=new T.PerspectiveCamera(43,1,.05,50),keyLight=new T.DirectionalLight(0xffe1c0,3),holo=new T.MeshBasicMaterial({color:0x69deff,wireframe:true,transparent:true,opacity:.38});
-keyLight.position.set(3,6,4);studio.add(keyLight,new T.HemisphereLight(0xfff6eb,0xaabadd,1.8));studio.background=new T.Color('#091829');
+keyLight.position.set(3,6,4);studio.add(keyLight,new T.HemisphereLight(0xfff6eb,0xaabadd,1.8));studio.background=new T.Color('#091829');studio.environment=S.environment;studio.environmentIntensity=.7;
 function endInspect(){if(!item)return;studio.remove(item);item.traverse(o=>{if(o.isInstancedMesh)o.dispose()});item=null;studio.overrideMaterial=null}
 function inspect(){
 item=world.exhibit(n);studio.add(item);turn=n===0?1.1:.55;elev=n===3?1.12:.33;range=mobile()?11:6;
@@ -109,7 +116,9 @@ show(label('Codex Hive Labs')+'<h2>Inside Babylon</h2><p>Drag to orbit the distr
 $('help').onclick=guide;$('home').onclick=reset;$('close').onclick=hide;$('book').onclick=journal;$('begin').onclick=()=>go(stops.findIndex((s,i)=>!done.includes(i))<0?0:stops.findIndex((s,i)=>!done.includes(i)));$('walk').onclick=enterWalk;
 function zoom(d){if(item){range=clamp(range*d,3.7,18);return}if(mode==='map'){dist=clamp(dist*d,16,66);dest=aerial()}}
 $('plus').onclick=()=>zoom(.83);$('minus').onclick=()=>zoom(1.2);
-$('time').onclick=()=>{let v=sky.material.uniforms.warm.value=1-sky.material.uniforms.warm.value;sun.position.set(-42,v?14:39,v?-22:17);ambient.intensity=v?1.05:1.65;ambient.color.set(v?'#bfc4fb':'#fffcf1');sun.color.set(v?'#ff9950':'#ffdeb1');S.fog.color.set(v?'#ffa777':'#ffe3c0');R.shadowMap.needsUpdate=true;$('time').setAttribute('aria-pressed',!!v);say(v?'Sunset':'Daylight')};
+let lightMode=0;
+$('time').title='Daylight, dusk and night';$('time').setAttribute('aria-label','Change lighting');
+$('time').onclick=()=>{lightMode=(lightMode+1)%3;let v=lightMode;sky.material.uniforms.warm.value=v;sun.position.set(-32,v===0?48:v===1?13:35,v===1?-20:20);sun.intensity=[3.2,2.2,.35][v];ambient.intensity=[1.15,.65,.36][v];ambient.color.set(['#dbe7f0','#c2b7d0','#879ebf'][v]);sun.color.set(['#fff0d9','#ffab65','#a9c6ff'][v]);S.fog.color.set(['#bec6cb','#b68c75','#18253d'][v]);S.environmentIntensity=[.45,.32,.12][v];R.toneMappingExposure=[1.12,1.05,.95][v];R.shadowMap.needsUpdate=true;$('time').setAttribute('aria-pressed',v>0);say(['Daylight','Dusk','Night'][v])};
 let audio;
 $('audio').onclick=async()=>{if(!audio){audio=new AudioContext();let buf=audio.createBuffer(1,audio.sampleRate*5,audio.sampleRate),a=buf.getChannelData(0),x=0;for(let i=0;i<a.length;i++){x=x*.978+.022*(Math.random()*2-1);a[i]=x*(.3+.18*Math.sin(i/buf.length*PI*6))}let src=audio.createBufferSource();src.buffer=buf;src.loop=true;src.connect(audio.destination);src.start();await audio.resume()}else if(audio.state==='running')await audio.suspend();else await audio.resume();
 let on=audio.state==='running';$('audio').setAttribute('aria-pressed',on);$('audio').innerHTML=icon(on?'sound':'mute')};
@@ -177,5 +186,5 @@ if(mode==='walk'&&$('panel').hidden)walk(dt);
 else if(dest){let k=matchMedia('(prefers-reduced-motion:reduce)').matches?1:1-Math.exp(-dt*6);C.position.lerp(dest[0],k);currentAim.lerp(dest[1],k);C.lookAt(currentAim);if(C.position.distanceTo(dest[0])<.005&&currentAim.distanceTo(dest[1])<.005)dest=null}
 C.updateMatrixWorld();if(dest||frame%6===0||mode==='walk')labels()}
 if(xr&&xrWalk)xrTravel(dt);sky.position.copy(xr?rig.position:C.position);
-S.fog.density=mobile()&&mode==='map'?.0079:.0106;
-world.tick(t*.001);R.render(S,C);if(frame++===0)$('loading').remove()});
+S.fog.density=lightMode===2?.006:.0035;
+world.tick(t*.001);R.render(S,C);if(location.search.includes('metrics'))window.renderMetrics={calls:R.info.render.calls,triangles:R.info.render.triangles,textures:R.info.memory.textures,geometries:R.info.memory.geometries};if(frame++===0)$('loading').remove()});
