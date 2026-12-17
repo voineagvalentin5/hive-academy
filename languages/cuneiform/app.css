@@ -6,6 +6,8 @@
 /* On a wide screen the tablet stays in view while the side panel scrolls, so the light sliders never take the clay off the screen.
    It sticks just under the page's own sticky breadcrumb bar (53px): slid under it, a part of the picture was left unpainted. */
 @media (min-width:901px){.cu-view{position:sticky;top:68px}}
+/* On a phone the hint wraps onto two lines: give them room, and keep the pill inside the picture. */
+.cu-view .s3-pill{line-height:1.35;max-width:calc(100% - 24px)}
 .cu-view canvas{cursor:crosshair}
 .cu-view canvas:focus-visible{outline:2px solid var(--honey);outline-offset:-4px}
 .cu-side{display:flex;flex-direction:column;gap:10px}
