@@ -30,7 +30,7 @@ var P={
   ['/science/matter/research/HL3_Explorer.html','HL-3 Fusion Laboratory','Matter Explorer']]},
  math:{label:'Math',hub:'/math/',lessons:[
   ['/math/times-tables/','Multiplication Trainer','Practice'],
-  ['/math/fractions/','Fraction Studio','Concept labs'],
+  ['/math/fractions/','Fraction Lab','Concept labs'],
   ['/math/geometry/','Geometry Workshop','Concept labs'],
   ['/math/ratios/','Stretch the recipe (ratios)','Concept labs'],
   ['/math/integers/','Number Line Navigator','Concept labs'],
