@@ -52,7 +52,7 @@ return [center.clone().add(V(Math.sin(yaw)*Math.cos(p),Math.sin(p),Math.cos(yaw)
 function frameStop(){let s=stops[n],eye=V(...s[3]),aim=V(...s[4]);if(!xr){
 let f=aim.clone().sub(eye),right=f.clone().cross(V(0,1,0)).normalize();
 if(mobile()){
- eye.addScaledVector(f,-.25);if(n===3)eye.set(10.32,1.81,12.28);if(n===4){eye.set(1,6,11);aim.set(4,1,-19)}
+ eye.addScaledVector(f,-.25);if(n===3)eye.set(10.32,1.81,12.28);if(n===4){eye.set(4,15,18);aim.set(4,5,-19)}
 }else aim.addScaledVector(right,f.length()*.18)
 dest=[eye,aim]}else teleport(n)}
 let currentAim=look.clone();
