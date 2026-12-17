@@ -8,7 +8,7 @@ Each stop has a passage, a scene interaction, a question, feedback and a journal
 
 ## Historical framing
 
-This is a narrative exhibition, not a surveyed reconstruction of Babylon. The furnace account is set at Dura. The prayer chamber combines the window detail from Daniel 6 and the prayer in Daniel 9. Room plans, furniture, figures, food arrangements and the three lions are illustrative. The wall writing is an English transliteration. The guide distinguishes Jeremiah’s seventy years from Gabriel’s seventy weeks without assigning a prophetic date. Passage links lead to Scribe and KJV chapters. An Atlas link opens Babylon.
+This is a narrative exhibition, not a surveyed reconstruction of Babylon. The furnace account is set at Dura. The prayer chamber combines the window detail from Daniel 6 and the prayer in Daniel 9. Room plans, furniture, figures, food arrangements and the three lions are illustrative. The wall writing is an English transliteration. The guide distinguishes Jeremiah’s seventy years from Gabriel’s seventy weeks without assigning a prophetic date. Passage and chapter links lead to Scribe. An Atlas link opens Babylon.
 
 ## Validation
 
@@ -28,3 +28,11 @@ Figures now use folded cloth, articulated arms and hands, smaller heads, facial 
 Procedural brick relief, glazed surfaces, wood grain, woven cloth, more detailed lions and shared lighting reflections add depth across the district. The lighting button cycles through daylight, dusk and night. Repeated model parts and flame surfaces are instanced to limit draw calls. No external model or texture downloads are required.
 
 The phone-sized graphics review reported 89 draw calls and approximately 130,000 triangles for the district before the final flame-density adjustment. This is a rendering workload count, not a physical-phone performance measurement. History and math completion passed after the material and geometry upgrade. Furnace inspection, hologram mode and all three lighting modes passed with no browser or shader errors.
+
+## Palace scene expansion
+
+The court gains glazed rosette panels, hangings and attendants. The feast adds food arrangements, attendants, textiles and a hand that accompanies a progressive reveal of the English transliteration. The den gains weathered ground, a framed entrance and a sealing mark that moves with its stone. The prayer room includes a window lattice and a parchment that unfurls on its desk. All of these details remain illustrative.
+
+All chapter links now lead to Scribe. The historical sources remain accessible through the evidence notes.
+
+The expanded scenes passed the five history questions and five math questions in a 390 × 844 browser viewport. Text placement and the court camera were corrected after inspecting mobile renders. The animated writing was rendered frame by frame for the preview. Physical-device verification remains outstanding.

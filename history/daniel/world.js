@@ -57,10 +57,18 @@ const sphere=new T.SphereGeometry(1,20,14);
 function ell(x,y,z,w,h,d,col){put(sphere,x,y,z,w,h,d,col)}
 function label(text,x,y,z,w=5,col='#fff0c6'){
  let c=document.createElement('canvas');c.width=1024;c.height=256;let g=c.getContext('2d');g.fillStyle=col;g.font='600 72px Georgia';g.textAlign='center';g.textBaseline='middle';g.fillText(text,512,128,990);
- let tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;let m=new T.Mesh(new T.PlaneGeometry(w,w/4),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));m.position.set(x,y,z);scene.add(m);if(active>=0)parts[active].push(m);return m;
+ let tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;let m=new T.Mesh(new T.PlaneGeometry(w,w/4),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));m.position.set(x,y,z);scene.add(m);if(active>=0)parts[active].push(m);m.userData.paint=(s)=>{g.clearRect(0,0,1024,256);g.shadowColor=col;g.shadowBlur=8;g.fillStyle=col;g.textAlign='left';g.font='600 64px Georgia';g.fillText(s,22,128,980);tex.needsUpdate=true};return m;
 }
 function dyn(g,mat,x,y,z){let o=new T.Mesh(g,mat);o.castShadow=o.receiveShadow=true;o.position.set(x,y,z);scene.add(o);if(active>=0){parts[active].push(o);dynamic[active].push(o)}return o}
 function pillar(x,z,h=6){put(cyl,x,h/2,z,.65,h,.65,cream);box(x,0,z,1,.28,1,gold);box(x,h-.2,z,.9,.3,.9,gold)}
+function rosette(x,y,z,size=.23){
+ for(let i=0;i<8;i++){let a=i*PI/4;put(sphere,x+cos(a)*size*.68,y+sin(a)*size*.68,z,size*.28,size*.16,.035,gold,0,0,a)}ell(x,y,z+.02,size*.2,size*.2,.04,'#f5db92')
+}
+function hanging(x,z,height,width,color){
+ const geo=new T.PlaneGeometry(width,height,32,24),v=geo.attributes.position;
+ for(let i=0;i<v.count;i++){let u=v.getX(i)/width+.5,y=v.getY(i);v.setZ(i,sin(u*PI*12)*.11+cos(y*.8)*.03)}geo.computeVertexNormals();
+ const mat=textile.clone();mat.color.set(color);let o=dyn(geo,mat,x,height/2+.22,z);o.castShadow=true;return o;
+}
 function room(x,z,w,d,h=5){
  wall(x,0,z-d/2,w,h,.55,cream);for(let k of [-1,1]){if(active===4&&k===-1){wall(x+k*w/2,0,z,.55,2.2,d,cream);for(let q of [-1,1])wall(x+k*w/2,2.2,z+q*3.5,.55,h-2.2,3,cream);wall(x+k*w/2,4.7,z,.55,h-4.7,4,cream)}else wall(x+k*w/2,0,z,.55,h,d,cream)}
  for(let y of [.3,h-.55])box(x,y,z-d/2+.3,w,.18,.08,blue);
@@ -168,7 +176,15 @@ for(let x of [-22,-10]){jar(x,-16,1.1);jar(x+.7,-15.5,.72)}
 for(let j=0;j<7;j++)box(-16,.11,-16+j*.9,2.6,.025,.85,j%2?blue:'#c5a66d');
 for(let k of [-1,1]){box(-16+k*1.06,1.15,-16.6,.1,2.35,.11,gold);for(let j=0;j<6;j++)box(-16+k*1.05,1.32+j*.34,-16.5,.14,.14,.08,gold,0,0,PI/4)}
 for(let j=-3;j<=3;j++){put(new T.TorusGeometry(.1,.022,6,12),-16+j*.3,3.43,-16.6,1,1,1,gold)}
-label('ROYAL COURT',-16,5.3,-18.65,9);
+// Decorative court furnishings are illustrative.
+for(let k of [-1,1]){
+ let x=-16+k*4.4;box(x,.35,-18.25,2.8,4.3,.14,blue);for(let yy of [.4,4.5])box(x,yy,-18.13,2.85,.08,.08,gold);
+ for(let row=0;row<3;row++)for(let j=-1;j<=1;j++)rosette(x+j*.75,1.3+row*.95,-18.1,.22);
+ hanging(-16+k*6.6,-17.5,4.8,1.2,k===1?'#723a36':'#967b43');
+ figure(-16+k*5.5,.13,-13,k===1?'#9caaab':'#d2ba91');
+}
+for(let j=0;j<5;j++){let x=-18+j*.95;put(bowlGeo,x,1.3,-10.7,.38,.38,.38,gold)}
+label('ROYAL COURT',-16,5.3,-17.95,9);
 // 2. The furnace, represented as a cutaway narrative setting.
 active=1;
 box(16,0,-14,12,.2,10,'#776049');
@@ -208,8 +224,22 @@ for(let j=-4;j<=4;j++)box(16+j*1.4,4.65,2.86,.22,.22,.07,gold,0,0,PI/4);
 for(let x of [10,22])for(let z of [7,11])jar(x,z,.95);
 box(16,1.285,10,10.3,.025,.75,'#7d3940');for(let k of [-1,1])box(16,1.315,10+k*.31,10.25,.015,.045,gold);
 for(let x of [11,21])box(x,.73,10,.025,.55,.75,'#7d3940');
-label('THE FEAST',16,5.9,2.84,9);
-let inscription=label('MENE  MENE  TEKEL  UPHARSIN',16,3.7,2.85,9.8,'#ffdd8e');inscription.visible=false;
+label('THE FEAST',16,5.9,3.3,9);
+let writingStarted=0,writingChars=-1;
+let inscription=label('MENE  MENE  TEKEL  UPHARSIN',16,3.7,3.3,9.8,'#ffdd8e');inscription.visible=false;
+const message='MENE  MENE  TEKEL  UPHARSIN';
+const writingHand=new T.Group(),handMat=new T.MeshStandardMaterial({color:'#d9b68c',emissive:'#b8894d',emissiveIntensity:.55,roughness:.65});
+function handPart(x,y,z,sx,sy,sz){let o=new T.Mesh(sphere,handMat);o.position.set(x,y,z);o.scale.set(sx,sy,sz);writingHand.add(o)}
+handPart(0,0,0,.13,.18,.065);handPart(-.1,-.1,0,.07,.12,.07);
+// Extended index finger, with the other fingers curled toward the palm.
+handPart(.075,.22,0,.03,.15,.035);for(let j=0;j<3;j++)handPart(-.02-j*.055,.1,.05,.032,.07,.047);
+compactModel(writingHand);writingHand.visible=false;scene.add(writingHand);parts[2].push(writingHand);
+for(let k of [-1,1]){hanging(16+k*6.4,3.2,5.2,1.35,'#713637');figure(16+k*5.6,.13,6.5,k===1?'#bca278':'#8d9a9c');}
+for(let x=12;x<=20;x+=2){
+ for(let j=0;j<6;j++)ell(x+r(-.17,.17),1.47,9.25+r(-.17,.17),.07,.055,.085,pick(['#5c3847','#73516a','#9c8250']));
+ for(let j=-1;j<=1;j++)ell(x+j*.13,1.42,10.75,.08,.045,.15,'#b88b50');
+}
+
 for(let x of [10,22]){put(cyl,x,1.4,4,.3,2.8,.3,gold);cup(x,4,2.9)}
 // 4. A den with an open top and a movable sealing stone.
 active=3;const dx=-16,dz=13;
@@ -239,6 +269,12 @@ function lion(x,z,rot){
 let lions=[lion(-18,12,.45),lion(-14,13,-.8),lion(-17,15,2.1)];
 figure(-15,.2,10,'#ddd0ac');
 let stone=dyn(new T.CylinderGeometry(1.35,1.35,.55,40),new T.MeshStandardMaterial({color:'#93856f',map:stoneTex,bumpMap:stoneBump,bumpScale:.12,roughness:1}),-16,1.37,18);stone.rotation.x=PI/2;
+for(let k of [-1,1]){
+ wall(-16+k*2.3,0,18,.7,3.8,1.2,'#ad9575');box(-16+k*2.3,3.8,18,.9,.25,1.4,cream);
+ for(let j=0;j<5;j++)ell(-16+k*(4.2+r(0,1.5)),r(.15,.4),12+j*1.2,r(.2,.5),r(.15,.35),r(.2,.45),pick(['#b09b7e','#8f7b63','#c5ac86']));
+}
+for(let j=0;j<60;j++){let a=r(0,PI*2),d=r(1,4.3);ell(-16+sin(a)*d,.19,13+cos(a)*d,r(.02,.09),.02,r(.03,.12),'#aa9273')}
+let seal=dyn(new T.SphereGeometry(.16,16,10),new T.MeshStandardMaterial({color:'#a95437',roughness:.9}),-16,1.37,18.3);seal.scale.set(1,1,.3);
 label('THE LIONS’ DEN',-16,4.7,8.2,8);
 // 5. Daniel's prayer chamber, represented with the roof removed.
 active=4;room(0,-29,11,10,5.7);
@@ -248,14 +284,21 @@ box(-4.9,.1,-29,.2,2.2,3.4,blue);
 for(let z of [-30.8,-27.2])box(-4.75,2.3,z,.3,2.4,.3,gold);
 box(-4.75,4.6,-29,.3,.2,3.9,gold);
 box(-2,.13,-28,3.2,.04,2.5,'#7d3940');for(let z of [-29.1,-26.9])box(-2,.18,z,3.15,.02,.08,gold);
-table(2,-29,3,1.6);box(2,1.28,-29,2.2,.04,1.25,'#e8d7b0');
-for(let x of [.8,3.2])put(cyl,x,1.4,-29,.22,1.55,.22,wood,PI/2);
+table(2,-29,3,1.6);
+let paperTexture=texture(512,(c,S)=>{c.fillStyle='#dfc99a';c.fillRect(0,0,S,S);for(let i=0;i<4000;i++){c.fillStyle='#805c3020';c.fillRect(rand()*S,rand()*S,2,1)}c.fillStyle='#65472f';c.font='28px Georgia';c.fillText('JEREMIAH',45,95);c.font='24px Georgia';c.fillText('Seventy years',45,145);for(let y=190;y<450;y+=32){c.fillStyle='#8f7450';c.fillRect(45,y,380-r(0,70),3)}});
+let paper=dyn(new T.PlaneGeometry(2.2,1.25),new T.MeshStandardMaterial({map:paperTexture,side:T.DoubleSide,roughness:1}),2,1.32,-29);paper.rotation.x=-PI/2;
+let rollers=[];for(let x of [.9,3.1]){let o=dyn(new T.CylinderGeometry(.12,.12,1.5,24),new T.MeshStandardMaterial({color:'#6c4e33',roughness:.7}),x,1.43,-29);o.rotation.x=PI/2;rollers.push(o)}
+let unroll=.1;paper.scale.x=unroll;paper.position.x=.9+1.1*unroll;paperTexture.repeat.x=unroll;rollers[1].position.x=.9+2.2*unroll;
+
 jar(4,-32,.8);jar(3,-32,.5);cup(3,-29.35);
-for(let j=0;j<8;j++)box(1.4+j*.16,1.335,-29,.01,.005,.8,'#9c845d');
+
 for(let k of [-1,1])for(let j=0;j<28;j++){let x=-3.5+j*.112;box(x,.175,-28+k*1.28,.025,.012,.16,'#b4a083')}
 for(let j=0;j<9;j++)box(-3.3+j*.32,.185,-28, .12,.01,.12,'#caa56b',0,0,PI/4);
-label('PRAYER & PROMISE',0,5,-33.65,9);
-let scroll=label('70 YEARS  →  PRAYER  →  70 WEEKS',0,3.35,-33.64,10);scroll.visible=false;
+for(let j=0;j<5;j++)box(-4.72,2.3,-30.4+j*.7,.1,2.1,.08,wood);
+for(let j=0;j<4;j++)box(-4.7,2.5+j*.57,-29,.11,.07,3.3,wood);
+hanging(4.6,-32.9,4.2,.8,'#b7a17b');
+label('PRAYER & PROMISE',0,5,-33.1,9);
+let scroll=label('70 YEARS  →  PRAYER  →  70 WEEKS',0,3.35,-33.1,10);scroll.visible=false;
 for(let [id,x,z] of [[0,-21,-15],[2,22,4],[4,3.9,-31.5]]){
  active=id;put(pot,x,1.55,z,.28,.18,.28,'#b48b4a');put(cyl,x,.75,z,.22,1.5,.22,gold);
  let f=dyn(new T.PlaneGeometry(.28,.56),fireMat,x,1.9,z);f.castShadow=false;
@@ -267,5 +310,8 @@ for(let {g,m,a,station} of batches.values()){
  let b=new T.InstancedMesh(g,m,a.length);a.forEach(([matrix,c],i)=>{b.setMatrixAt(i,matrix);b.setColorAt(i,c)});b.castShadow=b.receiveShadow=m!==shade;scene.add(b);mesh.push(b);if(station>=0)parts[station].push(b)
 }
 function exhibit(i){let group=new T.Group();for(let source of parts[i]){let copy=source.clone();copy.visible=true;group.add(copy)}let bounds=new T.Box3().setFromObject(group),size=bounds.getSize(new T.Vector3()).length();group.position.copy(bounds.getCenter(new T.Vector3())).negate();let pivot=new T.Group();pivot.add(group);pivot.scale.setScalar(4/Math.max(size,.01));return pivot}
-return {walls,mesh,exhibit,impress(){},setFlow(){},toggle(i){states[i]=!states[i];if(i===0)food.forEach((o,j)=>{o.visible=!states[0];pulse[j].visible=states[0]});if(i===1)fourth.visible=states[1];if(i===2)inscription.visible=states[2];if(i===4)scroll.visible=states[4];return states[i]},tick(t){fireTime.value=t;lions.forEach((o,j)=>o.scale.y=1+.006*sin(t*1.2+j));smoke.forEach((o,j)=>{o.position.y=2.2+(t*.38+j*.61)%4.8;o.material.opacity=.13*sin((o.position.y-2.2)/4.8*PI)});for(let j=0;j<55;j++)sparkPos[j*3+1]=.6+(t*(.55+j%4*.1)+j*.2)%5.3;sparkGeom.attributes.position.needsUpdate=true;glow.intensity=43+sin(t*4)*3;stone.position.x+=( (states[3]?-12.5:-16)-stone.position.x)*.06;}};
+return {walls,mesh,exhibit,impress(){},setFlow(){},toggle(i){states[i]=!states[i];if(i===0)food.forEach((o,j)=>{o.visible=!states[0];pulse[j].visible=states[0]});if(i===1)fourth.visible=states[1];if(i===2){inscription.visible=states[2];writingHand.visible=states[2];writingStarted=fireTime.value;writingChars=-1;inscription.userData.paint('')}if(i===4)scroll.visible=states[4];return states[i]},tick(t){fireTime.value=t;
+if(states[2]){let progress=Math.min(1,(t-writingStarted)/4.2),count=Math.floor(progress*message.length);if(count!==writingChars){inscription.userData.paint(message.slice(0,count));writingChars=count}writingHand.visible=progress<1;writingHand.position.set(11.65+progress*8.7,3.42+sin(progress*70)*.06,3.46)}
+unroll+=((states[4]?1:.1)-unroll)*.07;paper.scale.x=unroll;paper.position.x=.9+1.1*unroll;paperTexture.repeat.x=unroll;rollers[1].position.x=.9+2.2*unroll;
+lions.forEach((o,j)=>o.scale.y=1+.006*sin(t*1.2+j));smoke.forEach((o,j)=>{o.position.y=2.2+(t*.38+j*.61)%4.8;o.material.opacity=.13*sin((o.position.y-2.2)/4.8*PI)});for(let j=0;j<55;j++)sparkPos[j*3+1]=.6+(t*(.55+j%4*.1)+j*.2)%5.3;sparkGeom.attributes.position.needsUpdate=true;glow.intensity=43+sin(t*4)*3;let moving=Math.abs((states[3]?-12.5:-16)-stone.position.x)>.025;stone.position.x+=( (states[3]?-12.5:-16)-stone.position.x)*.06;seal.position.x=stone.position.x;return moving;}};
 }
