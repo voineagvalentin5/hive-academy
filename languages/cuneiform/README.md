@@ -107,9 +107,10 @@ lab; no request leaves the site; and that a light from the side makes the hidden
 times larger than under a light from above). The site smooths its scrolling, which stops a test from scrolling to a button, so the check
 turns that off in the page it opens.
 
-Accessibility was also run with axe-core on the landing page and the lab in eight states each (first step, a miss, reading, a wrong and a
-right answer, the hidden number, all done, "For grown-ups" open) at desktop and phone width, with no violations; that run is not part of
-the repository.
+Accessibility was also run with axe-core, at desktop and phone width, on the Languages landing page and on the lab in eight states (first
+step, a miss, reading, a wrong and a right answer, the hidden number, all done, "For grown-ups" open). It found one problem, the shared
+footer link relying on colour alone, which the lab's style sheet now fixes as the math labs do; after that there were no violations. That
+run is not part of the repository.
 
 `?debug` on the lab page (for example `/languages/cuneiform/?debug`) exposes `window.__cu` (the desk, the camera, the session) for the browser
 check. Without it the hook does not exist.
