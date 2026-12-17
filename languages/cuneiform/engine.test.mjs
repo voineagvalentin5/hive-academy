@@ -3,7 +3,7 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   FACE, KINDS, SHAPES, GROUP_GAP, extentOf, canWrite, placesOf, numberLayout, centredNumber, spell, explain,
-  readTablet, checkWrite, checkRead, matchCopy, choicesFor, rng, createSession,
+  readTablet, checkWrite, checkRead, matchCopy, choicesFor, rng, createSession, lampWords,
 } from './engine.js';
 
 const count = (wedges, kind) => wedges.filter((w) => w.kind === kind).length;
@@ -30,6 +30,20 @@ describe('the wedges', () => {
     assert.ok(Math.abs(h.x0 - 5) < 1e-9 && Math.abs(h.x1 - 6) < 1e-9 && h.y0 < 2 && h.y1 > 2);
     const c = extentOf({ kind: 'corner', x: 5, y: 2 });
     assert.ok(Math.abs(c.x1 - 5) < 1e-9 && Math.abs(c.x0 - 4.5) < 1e-9);
+  });
+});
+
+describe('the light, in words', () => {
+  test('eight sides as seen on the tablet, and four heights', () => {
+    assert.equal(lampWords({ azimuth: -135, elevation: 30 }), 'from the top left, low');
+    assert.equal(lampWords({ azimuth: 0, elevation: 10 }), 'from the bottom, very low');
+    assert.equal(lampWords({ azimuth: 90, elevation: 50 }), 'from the right, high');
+    assert.equal(lampWords({ azimuth: 180, elevation: 30 }), 'from the top, low');
+    assert.equal(lampWords({ azimuth: 45, elevation: 30 }), 'from the bottom right, low');
+    assert.equal(lampWords({ azimuth: -90, elevation: 80 }), 'overhead');
+  });
+  test('a turn all the way round says the same thing', () => {
+    for (const el of [5, 30, 60]) for (let a = -180; a < 180; a += 15) assert.equal(lampWords({ azimuth: a, elevation: el }), lampWords({ azimuth: a + 360, elevation: el }));
   });
 });
 

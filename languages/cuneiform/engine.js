@@ -42,6 +42,21 @@ export function extentOf(w) {
   return { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) };
 }
 
+// --- the light ----------------------------------------------------------------------------------------------------------------
+
+const SIDES = ['bottom', 'bottom right', 'right', 'top right', 'top', 'top left', 'left', 'bottom left']; // as seen on the tablet's face: your side is the bottom
+
+/**
+ * Where the lamp is, in words, for a place that has no picture of it. `lamp` is { azimuth, elevation } in degrees: round the face from
+ * your side (0), positive toward your right (90 is the right, 180 the far side), and above the face.
+ */
+export function lampWords(lamp) {
+  if (lamp.elevation >= 65) return 'overhead';
+  const a = ((lamp.azimuth % 360) + 360) % 360;
+  const height = lamp.elevation < 18 ? 'very low' : lamp.elevation < 40 ? 'low' : 'high';
+  return `from the ${SIDES[Math.round(a / 45) % 8]}, ${height}`;
+}
+
 // --- numbers ------------------------------------------------------------------------------------------------------------------
 
 const ONES_ROWS = [null, [1], [2], [3], [2, 2], [3, 2], [3, 3], [4, 3], [4, 4], [3, 3, 3]];

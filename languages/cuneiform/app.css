@@ -1,0 +1,57 @@
+/* Press a tablet: the lab's own parts of the page. The 3D page shell is the shared one (/math/labs/lab3d.css); colours are its. */
+/* the shared page footer: its link must not rely on colour alone (the same rule the math labs use) */
+.foot a{text-decoration:underline;text-underline-offset:3px}
+.skip{position:absolute;left:-999px;top:8px;z-index:80;background:#111216;color:#ffd36b;padding:8px 12px;border-radius:8px}
+.skip:focus{left:12px}
+/* On a wide screen the tablet stays in view while the side panel scrolls, so the light sliders never take the clay off the screen.
+   It sticks just under the page's own sticky breadcrumb bar (53px): slid under it, a part of the picture was left unpainted. */
+@media (min-width:901px){.cu-view{position:sticky;top:68px}}
+.cu-view canvas{cursor:crosshair}
+.cu-view canvas:focus-visible{outline:2px solid var(--honey);outline-offset:-4px}
+.cu-side{display:flex;flex-direction:column;gap:10px}
+.cu-side .s3-big{margin:0;font-size:clamp(17px,1.8vw,21px);font-weight:700;line-height:1.35}
+.cu-prompt{min-height:3.8em}
+.cu-feedback{margin:0;min-height:1.4em;font-weight:700;line-height:1.4}
+.cu-feedback.is-ok{color:var(--level)}
+.cu-feedback.is-no{color:var(--off)}
+.cu-hint{margin:0;color:#d6d1c8;font-size:15px;line-height:1.5}
+.cu-tools,.cu-light{border:0;margin:0;padding:0;min-width:0}
+.cu-light{border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:10px 12px 12px}
+.cu-tools legend,.cu-light legend{padding:0;margin:0 0 6px}
+.cu-light legend{padding:0 4px;margin-left:-4px}
+.cu-tool-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.s3 .cu-tool{display:flex;align-items:center;justify-content:space-between;gap:6px;text-align:left;font-size:14px;padding:8px}
+.cu-tool span{white-space:nowrap}
+.cu-tool small{opacity:.6;font-weight:600}
+.cu-tool svg{width:28px;height:28px;flex:none;fill:var(--honey)}
+.cu-tool[aria-pressed="true"]{border-color:var(--honey);background:rgba(242,169,0,.18)}
+.cu-answers{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cu-answers[hidden],.cu-tools[hidden]{display:none}
+.cu-answers button{min-height:60px;font-size:24px}
+.cu-actions button[hidden]{display:none}
+/* Check (or Next) is the main action, so it takes the whole row; Undo and Smooth share the next one. */
+.cu-actions #cu-check,.cu-actions #cu-next{grid-column:1/-1}
+.cu-count{margin:0;min-height:1.3em;color:#bdb8ad;font-size:14px}
+.cu-lamp{margin:2px 0 8px;font-weight:700}
+.s3 .cu-skip{background:transparent;border-color:transparent;color:#bdb8ad;text-decoration:underline;text-underline-offset:3px;min-height:36px;justify-self:start;padding:4px 2px}
+.s3 .cu-skip:hover{color:#fff;border-color:transparent}
+.s3-help{margin:2px 0 0}
+.s3-back{margin:6px 0 0;font-size:13px;line-height:1.5;color:#bdb8ad}
+.s3-back a{color:var(--honey)}
+.cu-more{max-width:1240px;margin:34px auto 0;padding:0 2px}
+.cu-more h2{font:800 clamp(22px,2.6vw,30px)/1.2 var(--head,"Montserrat",system-ui,sans-serif);margin:0 0 16px}
+.cu-steps{list-style:none;margin:0 0 20px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;counter-reset:s}
+.cu-steps li{counter-increment:s;border:1px solid var(--line3);border-radius:14px;background:var(--panel3);padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.cu-steps li::before{content:counter(s);display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:linear-gradient(180deg,var(--honey),var(--amber));color:#16130d;font:700 14px var(--head,"Montserrat",system-ui,sans-serif)}
+.cu-steps strong{font:700 19px/1.2 var(--head,"Montserrat",system-ui,sans-serif)}
+.cu-steps span{color:#d6d1c8;line-height:1.55}
+.cu-grownups{border:1px solid var(--line3);border-radius:14px;background:var(--panel3);margin:0 0 20px}
+.cu-grownups summary{cursor:pointer;min-height:44px;display:flex;align-items:center;padding:8px 16px;font:650 16px/1.3 var(--head,"Montserrat",system-ui,sans-serif);color:#ffd36b}
+.cu-grownups summary:focus-visible{outline:2px solid var(--honey);outline-offset:2px;border-radius:12px}
+.cu-grownups>div{padding:0 18px 16px;color:#d6d1c8;line-height:1.6;font-size:16px}
+.cu-grownups h3{font-size:16px;margin:16px 0 6px;color:#fff}
+.cu-grownups p,.cu-grownups ul{margin:0 0 8px}
+.cu-grownups ul{padding-left:22px}
+.cu-note{color:#bdb8ad;font-size:14px}
+@media (max-width:900px){.cu-steps{grid-template-columns:minmax(0,1fr)}.cu-prompt{min-height:0}}
+@media (prefers-reduced-motion:reduce){.cu-view canvas{scroll-behavior:auto}}
