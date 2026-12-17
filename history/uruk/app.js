@@ -162,7 +162,7 @@ const tex=new T.CanvasTexture(surface);tex.colorSpace=T.SRGBColorSpace;
 const panelMesh=new T.Mesh(new T.PlaneGeometry(1.28,1.28),new T.MeshBasicMaterial({map:tex,transparent:true,depthTest:false,depthWrite:false}));panelMesh.renderOrder=400;panelMesh.visible=false;rig.add(panelMesh);
 let xrObject=null,xrWalk=false,snapReady=true,hit=[],controllers=[],ray=new T.Raycaster();
 function board(title,desc,choices,actions){
-const g=surface.getContext('2d');g.fillStyle='#0c1c2eef';g.fillRect(0,0,1024,1024);g.fillStyle='#ffda89';g.font='bold 48px Georgia';g.fillText(title,45,75);g.fillStyle='#fff';g.font='33px sans-serif';
+const g=surface.getContext('2d');g.fillStyle='#0c1c2eef';g.fillRect(0,0,1024,1024);g.fillStyle='#ffda89';g.font='bold 48px Montserrat, Georgia';g.fillText(title,45,75);g.fillStyle='#fff';g.font='33px sans-serif';
 let line='',y=139;for(let word of desc.split(' ')){if(g.measureText(line+word).width>915){g.fillText(line,45,y);y+=40;line=''}line+=word+' '}g.fillText(line,45,y);hit=[];
 choices.forEach((choice,i)=>{let y=330+i*86;g.fillStyle='#265072';g.fillRect(40,y,944,80);g.fillStyle='#ffedc1';g.fillText(choice,72,y+52);hit.push([y,actions[i]])});
 tex.needsUpdate=true;panelMesh.visible=true;

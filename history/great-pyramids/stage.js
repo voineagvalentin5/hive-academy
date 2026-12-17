@@ -57,7 +57,19 @@ function place(d) {
     const ny = cy / -cz / ty;
     const off = cz >= 0 || nx < -1.02 || nx > 1.02 || ny < -1 || ny > 1;
     p.el.hidden = off;
-    if (!off) p.el.style.transform = `translate(${((nx + 1) / 2 * w).toFixed(1)}px, ${((1 - ny) / 2 * h).toFixed(1)}px)`;
+    if (!off) {
+      const px = (nx + 1) / 2 * w;
+      p.el.style.transform = `translate(${px.toFixed(1)}px, ${((1 - ny) / 2 * h).toFixed(1)}px)`;
+      // keep the whole label inside the view: shift it inward near the left or right edge,
+      // and move its stem and dot the other way so they still point at the part
+      const lw = p.el.offsetWidth;
+      const edge = 6;
+      let dx = 0;
+      if (px - lw / 2 < edge) dx = edge - (px - lw / 2);
+      if (px + lw / 2 + dx > w - edge) dx = (w - edge) - (px + lw / 2);
+      if (lw + 2 * edge > w) dx = w / 2 - px;
+      p.el.style.setProperty('--dx', `${dx.toFixed(1)}px`);
+    }
   }
   layer.hidden = false;
 }
