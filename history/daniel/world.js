@@ -15,7 +15,7 @@ vec3 wp=(instanceMatrix*vec4(position,1.)).xyz;
 vMapUv=vec2(abs(normal.z)>.5?wp.x:wp.z,abs(normal.y)>.5?wp.x:wp.y)/5.;`)};
 let shade=new T.MeshBasicMaterial({map:texture(128,(c,S)=>{let g=c.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'#401909aa');g.addColorStop(.55,'#48231366');g.addColorStop(1,'#46201000');c.fillStyle=g;c.fillRect(0,0,S,S)}),transparent:true,depthWrite:false}),plane=new T.PlaneGeometry();
 function put(g,x,y,z,w,h,d,color,rx=0,ry=0,rz=0,m=plain){
-let key=g.uuid+m.uuid;if(!batches.has(key))batches.set(key,{g,m,a:[]});
+let key=g.uuid+m.uuid+active;if(!batches.has(key))batches.set(key,{g,m,a:[],station:active});
 obj.position.set(x,y,z);obj.rotation.set(rx,ry,rz,'YXZ');obj.scale.set(w,h,d);obj.updateMatrix();batches.get(key).a.push([obj.matrix.clone(),new T.Color(color)])}
 function box(x,y,z,w,h,d,color,ry=0,rx=0,rz=0,m=plain){put(G,x,y+h/2,z,w,h,d,color,rx,ry,rz,m)}
 function wall(x,y,z,w,h,d,col){box(x,y,z,w,h,d,col,0,0,0,brick);if(y<1.7&&z>-32)walls.push([x-w/2,x+w/2,z-d/2,z+d/2])}
@@ -25,138 +25,137 @@ function ground(x,z,w,d,h,col){box(x,-2,z,w,2+h,d,col)}
 let sand=texture(512,(c,S)=>{c.fillStyle='#dfb783';c.fillRect(0,0,S,S);for(let j=0;j<11000;j++){c.fillStyle=rand()<.65?'#a56c3630':'#fff0bc30';c.fillRect(rand()*S,rand()*S,r(1,9),r(1,5))}});
 sand.repeat.set(17,17);let soil=new T.MeshLambertMaterial({map:sand});
 function land(x,z,w,d){put(G,x,-1,z,w,2,d,0xffffff,0,0,0,soil)}
-land(49,-47.7,124,108);land(49,60.85,124,106.3);land(59.5,7,103,1.4);land(-78,0,107,200);land(0,-110,290,60);
-let stream=new T.MeshPhongMaterial({color:0x318f96,shininess:95,specular:0xffeacd});
-const clock={value:0};stream.onBeforeCompile=s=>{s.uniforms.clock=clock;s.vertexShader='varying vec3 pos;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\npos=(modelMatrix*vec4(position,1.)).xyz;');s.fragmentShader='varying vec3 pos;uniform float clock;\n'+s.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-float f=sin(pos.z*13.+sin(pos.x*4.+clock)+clock*1.7)+.5*sin(pos.z*32.-pos.x*6.-clock*2.)+.24*sin(55.*pos.z+cos(pos.x*10.+clock*3.));
-normal=normalize(normal+vec3(f*.045,f*.095,0.));
-float edge=smoothstep(3.,5.75,abs(pos.x+18.75));
-diffuseColor.rgb+=vec3(.025,.087,.102)*f*.48+vec3(.07,.2,.11)*edge;
-`)};
-function pool(x,z,w,d){let o=new T.Mesh(new T.PlaneGeometry(w,d),stream);o.position.set(x,-.32,z);o.rotation.x=-PI/2;o.receiveShadow=true;scene.add(o);return o}
-pool(-18.75,0,11.5,160);pool(-10.5,7,5,1.4);let channel=pool(0,7,16,1.4);ground(0,7,16,1.4,-.73,'#855634');
-for(let z=-78;z<65;z+=.55){for(let x of [-24.5,-13]){if(x===-13&&z>5.9&&z<8.1)continue;box(x,-1,z,r(.2,1.2),r(.8,1.18),.84,pick(earth),r(-.3,.3))}}
-for(let i=0;i<2200;i++){let x=r(-13,26),z=r(-13,28);if(Math.abs(z-7)>.82)box(x,0,z,r(.028,.17),r(.01,.045),r(.04,.15),pick(earth),rand()*PI)}
-// Date palms with arched, split fronds
-const leaf=new T.BufferGeometry(),v=[];
-for(let j=0;j<12;j++){let a=j/12,b=a+.077;for(let side of [-1,1]){
-let p=t=>[t,Math.sin(t*2.6)*.34-t*t*.22,0],q=t=>[t+.06,p(t)[1]-.046,side*(.015+Math.sin(t*PI)*.108)];
-v.push(...p(a),...q(a),...p(b),...p(b),...q(a),...q(b))}}
-leaf.setAttribute('position',new T.Float32BufferAttribute(v,3));leaf.computeVertexNormals();
-function palm(x,z,h){ao(x,z,4,4);let lean=r(-.08,.08);for(let i=0;i<12;i++)put(cyl,x+lean*i*h/12,h*(i+.5)/12,z,h*.068,h/11,h*.068,pick(['#795332','#855835','#95603b']),0,0,-lean);
-for(let i=0;i<17;i++){let s=r(.37,.58)*h;put(leaf,x+lean*h,h,z,s,s,s,i<9?pick(['#516329','#405527','#718033']):pick(['#7e902f','#94a43a','#8d932b']),0,i*2.4,r(-.54,.07)+i*.055)}
-for(let i=0;i<4;i++)put(cyl,x+lean*h+sin(i*1.6)*.24,h-.25,z+cos(i*1.6)*.24,.2,.46,.2,'#b97223')}
-for(let i=0;i<74;i++){let z=r(-59,42),x=i<38?r(-36,-25):r(-12,-10);if(x>-15&&z>-5&&z<17)continue;palm(x,z,r(3.7,8))}
-for(let [x,z,h] of [[-12,3,6],[-8,15,4],[-5,14,6],[1,12,5],[6,-4,7],[16,5,6],[14,14,6],[5,18,7],[-2,-8,5],[-8,-5,4],[19,-9,6],[-11,18,8],[3,23,7]])palm(x,z,h);
-for(let i=0;i<300;i++){let z=r(-40,36),x=rand()>.5?-24:-13.3;if(x>-16&&z>5&&z<14)continue;for(let j=0;j<7;j++)box(x+rand()*.4,-.39,z+r(-.3,.3),.047,r(.46,1.3),.07,pick(['#889142','#a4a44d','#596633']),r(0,6),r(-.32,.32),r(-.38,.38))}
-function house(x,z,w,d,h,detail=true){
-let col=pick(earth);ao(x,z,w*1.8,d*1.8);let f=z+d/2;
-if(detail){
-wall(x,0,z-d/2,w,h,.35,col);for(let k of [-1,1]){wall(x+k*(w-.34)/2,0,z,.34,h,d,col);wall(x+k*(w+1.2)/4,0,f,(w-1.2)/2,h,.35,col)}
-wall(x,2.1,f,1.22,h-2.1,.35,col);wall(x,h,z,w+.14,.2,d+.16,col);
-box(x,2.03,f+.16,1.59,.14,.18,wood);
-for(let j=0;j<4;j++)jar(x+(j-1.5)*.76,z-d*.29,r(.46,.89));
-for(let j=0;j<3;j++)jar(x+w*.32+(j-1)*.57,f+r(.5,.76),r(.47,.73));
-for(let i=0;i<8;i++)box(x-w*.45+i*w*.128,h-.21,f,.12,.14,.9,wood);
-for(let k of [-1,1]){box(x+k*w*.31,1.61,f+.18,.57,.53,.04,'#432919');for(let j=-1;j<=1;j++)box(x+k*w*.31+j*.14,1.61,f+.21,.035,.53,.05,wood)}
-}else{wall(x,0,z,w,h,d,col);box(x,.02,f+.012,1,1.87,.045,'#4d3528')}
-for(let k of [-1,1]){box(x,h,f+(k-1)*d/2,w,.44,.25,col);box(x+k*(w/2-.12),h,z,.25,.44,d,col)}
-if(rand()>.52)box(x+w*.16,h,z-d*.12,w*.53,h*.52,d*.61,pick(earth))
-}
-for(let j=0;j<10;j++)for(let i=0;i<15;i++){let x=-9+i*7.4+r(-.7,.7),z=23-j*8+r(-.7,.7);if((x<21&&z>-34&&z<21)||(x<6&&z>=21))continue;house(x,z,r(4,6.4),r(4,6.3),r(2.8,5.7),false)}
-for(let i=0;i<65;i++)house(r(-65,-34),r(-62,18),r(3,6),r(3,6),r(3,7),false);
-house(10,-.8,6,6,3.55);house(17,-1,5,6,4.3);house(17,11.6,5,5,3.55);house(11,18,5.6,4,3.4);house(-5,20,5,5,3.4);
+// A narrative courtyard, not a surveyed plan of ancient Babylon.
 
-{
-const blue='#134197',gold='#ffc458',ivory='#fff0b9',sky='#2380bf';
+const blue='#204b81', gold='#d9ab59', cream='#e7c28d';
+let active=-1,parts=Array.from({length:5},()=>[]),dynamic=Array.from({length:5},()=>[]),states=[false,false,false,false,false];
+land(0,0,220,220);
+const sphere=new T.SphereGeometry(1,14,10);
+function ell(x,y,z,w,h,d,col){put(sphere,x,y,z,w,h,d,col)}
+function label(text,x,y,z,w=5,col='#fff0c6'){
+ let c=document.createElement('canvas');c.width=1024;c.height=256;let g=c.getContext('2d');g.fillStyle=col;g.font='600 72px Georgia';g.textAlign='center';g.textBaseline='middle';g.fillText(text,512,128,990);
+ let tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;let m=new T.Mesh(new T.PlaneGeometry(w,w/4),new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false}));m.position.set(x,y,z);scene.add(m);if(active>=0)parts[active].push(m);return m;
+}
+function dyn(g,mat,x,y,z){let o=new T.Mesh(g,mat);o.position.set(x,y,z);scene.add(o);if(active>=0){parts[active].push(o);dynamic[active].push(o)}return o}
+function pillar(x,z,h=6){put(cyl,x,h/2,z,.65,h,.65,cream);box(x,0,z,1,.28,1,gold);box(x,h-.2,z,.9,.3,.9,gold)}
+function room(x,z,w,d,h=5){
+ wall(x,0,z-d/2,w,h,.55,cream);for(let k of [-1,1]){if(active===4&&k===-1){wall(x+k*w/2,0,z,.55,2.2,d,cream);for(let q of [-1,1])wall(x+k*w/2,2.2,z+q*3.5,.55,h-2.2,3,cream);wall(x+k*w/2,4.7,z,.55,h-4.7,4,cream)}else wall(x+k*w/2,0,z,.55,h,d,cream)}
+ for(let y of [.3,h-.55])box(x,y,z-d/2+.3,w,.18,.08,blue);
+ box(x,.01,z,w,.08,d,'#c6a77c');
+ for(let i=0;i<6;i++)box(x+(i-2.5)*w/6,h,z-d/2,w/9,.55,.65,cream);
+ for(let k of [-1,1])pillar(x+k*(w/2-1),z+d/2,4.7);
+}
+function table(x,z,w=5,d=2,col=wood){box(x,1.05,z,w,.22,d,col);for(let i of [-1,1])for(let j of [-1,1])box(x+i*(w/2-.3),0,z+j*(d/2-.25),.22,1.08,.22,wood);walls.push([x-w/2,x+w/2,z-d/2,z+d/2]);}
+function cup(x,z,y=1.32){put(cyl,x,y+.22,z,.34,.25,.34,gold);put(cyl,x,y+.045,z,.12,.2,.12,gold);put(cyl,x,y-.04,z,.29,.06,.29,gold)}
+function plate(x,z,y=1.3){put(cyl,x,y,z,.8,.07,.8,'#efe0b7')}
+function figure(x,y,z,col='#e2d0a6'){
+ put(new T.ConeGeometry(.35,1.3,12),x,y+.65,z,1,1,1,col);ell(x,y+1.5,z,.21,.26,.21,'#ad7950');
+ box(x-.33,y+.7,z,.15,.64,.15,col,0,0,-.16);box(x+.33,y+.7,z,.15,.64,.15,col,0,0,.16)
+}
+// The old canals, crop fields, dock and village grid are gone.
+for(let i=-20;i<=20;i++)for(let j=-25;j<=24;j++){
+ if(Math.abs(i)>4&&Math.abs(j-1)>3)continue;
+ box(i*1.4,.015,j*1.4,1.36,.08,1.36,pick(['#c8ae89','#dac19c','#bfa27c']));
+}
+// A distant river establishes the Babylonian setting without directing the lesson.
+let waterMat=new T.MeshPhongMaterial({color:'#397b8a',shininess:65});let river=new T.Mesh(new T.PlaneGeometry(13,200),waterMat);river.rotation.x=-PI/2;river.position.set(-48,.02,0);scene.add(river);
+for(let z=-60;z<60;z+=4)wall(-40,0,z,1.4,1.2,3.9,'#a78963');
+// Monumental northern city wall and glazed entry.
 for(let k of [-1,1]){
- let x=4+k*6;
- wall(x,0,-21,6,13,6,blue);
- wall(4+k*12.75,0,-22,7.5,7,3,sky);
- for(let j=-2;j<=2;j++){
- box(x+j*1.2,13,-21,.81,1.04,6,blue);
- box(x+j*1.2,14,-21,.86,.14,6,gold);
- for(let y of [1,11.5])for(let m=0;m<4;m++)box(x+j*1.16,y,-17.9,.56,.13,.13,m%2?ivory:gold,0,0,m*PI/4);
- }
- for(let y of [.4,1.6,10.9,12.2,12.8])box(x,y,-21,6.09,.17,6.22,gold);
- for(let y of [3,6,9]){
- let c=y===6?gold:ivory;
- box(x,y,-17.93,2.5,.86,.26,c);
- box(x-k*1.35,y+.4,-17.93,.84,.78,.26,c);
- box(x-k*1.72,y+.49,-17.93,.53,.34,.26,c);
- box(x-k*1.17,y+1.07,-17.93,.14,.52,.26,gold,0,0,-k*.65);
- for(let v of [-1,1])for(let q of [-1,1])box(x+v*.94+q*.23,y-.88,-17.93,.19,1.1,.23,c,0,0,q*.25);
- box(x+k*1.51,y-.26,-17.93,.13,1.22,.2,c,0,0,k*.48)
- }
- wall(4+k*4.8,0,-13,1,2.5,10,blue);
- for(let y of [.3,2.38])box(4+k*4.8,y,-13,1.1,.16,10.1,gold)
+ wall(k*10,0,-42,9,14,7,blue);for(let j=-3;j<=3;j++)box(k*10+j*1.2,14,-42,.8,.9,7,blue);
+ wall(k*28,0,-44,27,8,3,cream);
+ for(let y of [1,3,11,13])box(k*10,y,-38.45,9,.16,.12,gold);
+ for(let row=0;row<3;row++)for(let j=-2;j<=2;j++)box(k*10+j*1.6,4+row*2.4,-38.4,.6,.6,.13,gold,0,0,PI/4);
 }
-for(let j=0;j<60;j++){
- let dx=(j-29.5)/10,y=5+Math.sqrt(9-dx*dx);
- box(4+dx,y,-21,.103,10.6-y,5,blue);
- let t=j*PI/59;box(4+3.2*cos(t),4.87+3.2*sin(t),-18.45,.4,.26,.2,j%3?gold:ivory,0,0,t)
+wall(0,8,-42,11,4,6,blue);box(0,11.6,-38.9,11,.2,.14,gold);
+// Far skyline, kept outside the walkable teaching district.
+for(let i=0;i<65;i++){
+ let x=r(-30,37),z=r(-76,-53),h=r(3,7);wall(x,0,z,r(3,6),h,r(3,6),pick(earth));
 }
-for(let k of [-1,1])box(4+k*3.18,0,-17.9,.34,5.2,.22,gold);
-for(let j=-2;j<=2;j++)box(4+j*1.2,10.6,-21,.8,.88,5,blue);
-for(let y of [9,10.35])box(4,y,-18.48,6,.18,.18,gold);
-for(let j=0;j<22;j++)for(let i=-3;i<=3;i++)box(4+i*1.19,0,-28+j,1.17,.09,.98,pick(earth));
+// Slender palms mark the edges rather than hiding the story objects.
+for(let [x,z] of [[-29,-28],[-28,-1],[-28,24],[29,-27],[28,1],[29,24],[1,24]]){
+ for(let j=0;j<11;j++)put(cyl,x,j*.5+.25,z,.42,.53,.42,wood);
+ for(let j=0;j<12;j++){let a=j*PI/6;for(let k=0;k<7;k++){let d=k*.42;box(x+sin(a)*d,5.5+sin(k/7*PI)*.5-k*.15,z+cos(a)*d,.36,.07,.65,pick(['#577547','#788744','#425d39']),a)}}
 }
-
-// Fields, furrows and distribution gate
-const crops=new T.Group();scene.add(crops);
-for(let i=0;i<3;i++){
-let x=-8+i*3.1;ground(x,.8,2.95,9,.075,'#96643a');
-for(let j=0;j<7;j++){box(x-1.26+j*.42,.084,.8,.25,.11,8.86,'#694b27')}
+// 1. Royal service and the ten-day test.
+active=0;room(-16,-13,15,12,6.2);
+for(let j=0;j<3;j++)box(-16,.08+j*.24,-16,5-j*.65,.24,3.7-j*.35,cream);
+box(-16,.8,-16,2.3,.36,1.8,blue);box(-16,1.1,-16.8,2.3,2.5,.3,blue);
+for(let k of [-1,1]){box(-16+k*1.1,1,-16, .2,1.3,1.8,gold);ell(-16+k*1.1,2.38,-15.2,.23,.23,.23,gold)}
+box(-16,3.6,-16.8,2.45,.17,.4,gold);
+table(-16,-10,8,2.1);for(let x of [-19,-17,-15,-13]){plate(x,-10);cup(x,-10.65)}
+let food=[],pulse=[];
+for(let x of [-19,-17,-15,-13]){
+ let m=dyn(new T.SphereGeometry(.3,10,8),new T.MeshLambertMaterial({color:'#874329'}),x,1.48,-10);m.scale.set(1,.55,.7);food.push(m);
+ let beans=new T.Group();beans.visible=false;parts[0].push(beans);scene.add(beans);pulse.push(beans);
+ for(let j=0;j<15;j++){let bean=new T.Mesh(new T.SphereGeometry(.07,8,6),new T.MeshLambertMaterial({color:j%2?'#82944d':'#a4a15a'}));bean.scale.set(1,.65,1.4);bean.position.set(x+r(-.25,.25),1.38+r(0,.06),-10+r(-.25,.25));beans.add(bean)}
 }
-const blades=new T.InstancedMesh(G,plain,3600);
-for(let i=0;i<3600;i++){obj.position.set(-9.3+Math.floor(rand()*21)*.44+r(-.09,.09),.35,r(-3.6,5.1));obj.scale.set(.064,r(.37,.82),.082);obj.rotation.set(r(-.27,.27),r(0,6),r(-.3,.3));obj.updateMatrix();blades.setMatrixAt(i,obj.matrix);blades.setColorAt(i,new T.Color(pick(['#b6aa39','#d7b53d','#9e9a28','#98a037','#77832d'])))}
-blades.receiveShadow=true;crops.add(blades)
-for(let z of [6.15,7.85]){box(-8,0,z,.26,2,.27,wood);box(-4,.02,z,7,.19,.15,wood)}
-box(-8,1.88,7,.3,.17,2.3,wood)
-let gate=new T.Mesh(new T.BoxGeometry(.22,1.36,1.54),new T.MeshLambertMaterial({color:'#905632'}));gate.position.set(-8,0,7);gate.castShadow=true;scene.add(gate);
-for(let x of [-5,4]){for(let j=-4;j<=4;j++)box(x+j*.245,.07,7,.235,.12,2.51,pick(['#92643b','#ac7746','#82502a']));for(let k of [-1,1])for(let m of [-1,1])box(x+k*1.13,-.42,7+m,.11,1.15,.11,wood)}
-// reed skiffs and landing
-for(let j=0;j<20;j++)box(-14.3,.02,9+j*.21,3.64,.11,.202,pick(['#875634','#b08156','#9b6840']))
-for(let x of [-15.9,-13.2])for(let z of [9,11,13])put(cyl,x,0,z,.18,1.46,.18,wood)
-for(let [x,z] of [[-17,11],[-21,-4],[-18,25],[-17,-21]]){for(let j=-24;j<=24;j++){let t=j/24,angle=-Math.atan(.95*t**3);box(x,-.41+.69*t**4,z+j*.105,1.34-1.2*t*t,.32,.156,'#ac763d',0,angle);for(let k of [-1,1])box(x+k*(.62-.58*t*t),-.12+.69*t**4,z+j*.105,.12,.26,.147,'#dda959',0,angle)}
-for(let j=-1;j<=1;j++)jar(x,z+j*.65,.55,-.06)}
-// Shaded workbench and market stalls
-function tent(x,z,color){
-for(let k of [-1,1])for(let m of [-1,1])box(x+2.08*k,0,z+m*1.65,.105,2.91,.105,wood)
-for(let i=-8;i<=8;i++)box(x+i*.27,2.62+.34*(i/8)**2,z,.28,.063,3.69,i%4===0?'#f4d294':color,0,0,i*.035)
-box(x,.64,z,3.3,.17,1.08,wood);for(let k of [-1,1])box(x+k*1.39,0,z,.19,.69,.93,wood)
-walls.push([x-1.7,x+1.7,z-.54,z+.54])
-for(let j=0;j<4;j++)jar(x-1.34+j*.33,z,.33,.82)
-for(let j=0;j<5&&x!==10;j++)box(x+.21+j*.245,.82,z,.205,.069,.32,'#d69362',j*.08)
-ao(x,z,5,4)}
-tent(10,11,'#b64e28');tent(18,6,'#3b7774');tent(-5,-6,'#b7804b')
-for(let i=0;i<8;i++)jar(-12.3+i%2*.74,9.6+Math.floor(i/2)*.8,r(.52,.84))
-for(let {g,m,a} of batches.values()){let b=new T.InstancedMesh(g,m,a.length);a.forEach(([matrix,c],i)=>{b.setMatrixAt(i,matrix);b.setColorAt(i,c)});b.castShadow=b.receiveShadow=m!==shade;scene.add(b);mesh.push(b)}
-const clay=new T.Group();scene.add(clay);clay.position.set(10.32,.826,11);
-let outline=new T.Shape();outline.moveTo(-.28,-.22);outline.lineTo(.28,-.22);outline.quadraticCurveTo(.35,-.22,.35,-.15);outline.lineTo(.35,.15);outline.quadraticCurveTo(.35,.22,.28,.22);outline.lineTo(-.28,.22);outline.quadraticCurveTo(-.35,.22,-.35,.15);outline.lineTo(-.35,-.15);outline.quadraticCurveTo(-.35,-.22,-.28,-.22)
-const slab=new T.Mesh(new T.ExtrudeGeometry(outline,{depth:.065,bevelSize:.018,bevelThickness:.015,bevelSegments:4}),new T.MeshStandardMaterial({color:'#cf8352',map:bricks}));slab.rotation.x=-PI/2;slab.receiveShadow=true;clay.add(slab)
-const holes=Array.from({length:10},(_,i)=>[5,1].map(k=>{let h=new T.Mesh(new T.CylinderGeometry(k===5?.046:.034,.01,.006,k===5?20:3),new T.MeshBasicMaterial({color:'#6c391e'}));h.position.set(-.235+i%5*.116,.081,-.08+Math.floor(i/5)*.156);h.visible=false;clay.add(h);return h}))
-let flow=0,target=0;
-function exhibit(i){
-let group=new T.Group(),mat=new T.Matrix4(),color=new T.Color(),p=new T.Vector3();
-let [x,z,w,d]=[[-17,11,.8,2.8],[-8,7,.22,1.08],[11.9,3,1.4,1.33],[10.32,11,.45,.29],[4,-21,15,13]][i];
-for(let base of mesh){
-if(base.material===shade||base.material===soil)continue;
-let selected=[];
-for(let j=0;j<base.count;j++){
-base.getMatrixAt(j,mat);p.setFromMatrixPosition(mat);
-if(Math.abs(p.x-x)>w||Math.abs(p.z-z)>d)continue;
-if(i===2&&(p.x<11||base.geometry!==pot&&base.geometry!==cyl))continue;
-if(i===4&&p.y<.55)continue;
-if(i===1&&p.y<.32)continue;
-if(i===3)continue;
-base.getColorAt(j,color);selected.push([mat.clone(),color.clone()])}
-if(!selected.length)continue;
-let copy=new T.InstancedMesh(base.geometry,base.material,selected.length);selected.forEach(([m,c],j)=>{copy.setMatrixAt(j,m);copy.setColorAt(j,c)});group.add(copy)
+for(let j=-3;j<=3;j++)box(-16+j*1.4,4.25,-18.68,.35,.35,.06,gold,0,0,PI/4);
+for(let x of [-22,-10]){jar(x,-16,1.1);jar(x+.7,-15.5,.72)}
+for(let j=0;j<7;j++)box(-16,.11,-16+j*.9,2.6,.025,.85,j%2?blue:'#c5a66d');
+label('ROYAL COURT',-16,5.3,-18.65,9);
+// 2. The furnace, represented as a cutaway narrative setting.
+active=1;
+box(16,0,-14,12,.2,10,'#776049');
+for(let k of [-1,1])wall(16+k*4,0,-14,1.3,7.2,7,'#9d6745');
+wall(16,0,-17.5,9.3,7.2,1.1,'#9d6745');wall(16,6.2,-10.5,9.3,1.2,1.2,'#9d6745');
+for(let j=-3;j<=3;j++)box(16+j,7.4,-14,.62,.6,7.8,'#ad7851');
+box(16,.2,-13,6.7,.12,5,'#251a19');
+const flameMat=new T.MeshBasicMaterial({color:'#ff9f37',transparent:true,opacity:.65,depthWrite:false});let flames=[];
+for(let j=0;j<19;j++){let o=dyn(new T.ConeGeometry(.27,r(.8,1.9),7),flameMat,13+r(0,6),.8,-14.8+r(0,3));flames.push(o)}
+for(let x of [14.3,16,17.7])figure(x,.4,-14.1,'#e6c395');
+let fourth=new T.Group();scene.add(fourth);parts[1].push(fourth);fourth.position.set(15.15,.4,-15.7);
+let robe=new T.Mesh(new T.ConeGeometry(.34,1.3,12),new T.MeshBasicMaterial({color:'#fff2ca'}));robe.position.y=.65;fourth.add(robe);let face=new T.Mesh(new T.SphereGeometry(.22,12,10),robe.material);face.position.y=1.5;fourth.add(face);fourth.visible=false;
+let glow=new T.PointLight('#ff7930',13,16,2);glow.position.set(16,2,-12);scene.add(glow);
+label('THE FURNACE',16,6.8,-9.84,8);
+// 3. Belshazzar's feast. The words are an English transliteration.
+active=2;room(16,9,15,13,6.8);
+table(16,10,10,2.7);for(let x=12;x<=20;x+=2){plate(x,9.25);plate(x,10.75);cup(x,9.8);cup(x,10.2)}
+for(let x of [11,14,18,21]){box(x,0,12.2,1,.75,.8,blue);box(x,.7,12.6,1,1.1,.17,blue)}
+for(let j=-4;j<=4;j++)box(16+j*1.4,4.65,2.86,.22,.22,.07,gold,0,0,PI/4);
+for(let x of [10,22])for(let z of [7,11])jar(x,z,.95);
+label('THE FEAST',16,5.9,2.84,9);
+let inscription=label('MENE  MENE  TEKEL  UPHARSIN',16,3.7,2.85,9.8,'#ffdd8e');inscription.visible=false;
+for(let x of [10,22]){put(cyl,x,1.4,4,.3,2.8,.3,gold);cup(x,4,2.9)}
+// 4. A den with an open top and a movable sealing stone.
+active=3;const dx=-16,dz=13;
+put(cyl,dx,.08,dz,11,.16,11,'#8e795c');
+for(let j=0;j<30;j++){
+ let a=j*PI*2/30;if(j<=2||j>=28)continue;
+ wall(dx+sin(a)*5,0,dz+cos(a)*5,1.15,3.5,1.15,'#b19a76');
+ box(dx+sin(a)*5,3.5,dz+cos(a)*5,1.27,.25,1.27,cream)
 }
-if(i===1)group.add(gate.clone());if(i===3)group.add(clay.clone());
-let bounds=new T.Box3().setFromObject(group),extent=bounds.getSize(new T.Vector3()).length();
-group.position.copy(bounds.getCenter(new T.Vector3())).negate();
-let pivot=new T.Group();pivot.add(group);pivot.scale.setScalar(4/extent);return pivot}
-return {walls,mesh,exhibit,impress(a){holes.forEach(([big,small],i)=>{big.visible=a[i]===5;small.visible=a[i]===1})},setFlow(n){target=n},tick(t){clock.value=t;flow+=(target-flow)*.055;gate.position.y=.07+flow*.44;channel.position.y=-.686+.174*flow;crops.scale.y=.51+.29*flow;blades.material=plain}}
+function lion(x,z,rot){
+ let group=new T.Group(),mat=new T.MeshLambertMaterial({color:'#ba8c4f'}),mane=new T.MeshLambertMaterial({color:'#79512e'});
+ const add=(xx,y,zz,w,h,d,m=mat)=>{let o=new T.Mesh(sphere,m);o.position.set(xx,y,zz);o.scale.set(w,h,d);group.add(o)};
+ add(0,.7,0,.95,.45,.42);add(.77,.98,0,.44,.54,.46,mane);add(.98,1.05,0,.34,.32,.32);add(1.22,.96,0,.23,.14,.23);
+ for(let k of [-1,1]){add(.92,1.34,k*.23,.12,.16,.1);add(1.17,1.14,k*.22,.035,.04,.035,new T.MeshBasicMaterial({color:'#221c18'}));for(let j of [-1,1]){add(j*.62,.36,k*.27,.16,.36,.14);add(j*.62+.11,.08,k*.27,.24,.1,.16)}}
+ let curve=new T.CatmullRomCurve3([new T.Vector3(-.8,.8,0),new T.Vector3(-1.3,.9,.12),new T.Vector3(-1.5,.4,.23)]);group.add(new T.Mesh(new T.TubeGeometry(curve,10,.05,6,false),mat));add(-1.5,.4,.23,.12,.15,.1,mane);
+ group.position.set(x,.2,z);group.rotation.y=rot;scene.add(group);parts[3].push(group);return group
+}
+let lions=[lion(-18,12,.45),lion(-14,13,-.8),lion(-17,15,2.1)];
+figure(-15,.2,10,'#ddd0ac');
+let stone=dyn(new T.CylinderGeometry(1.35,1.35,.55,18),new T.MeshLambertMaterial({color:'#93856f'}),-16,1.37,18);stone.rotation.x=PI/2;
+label('THE LIONS’ DEN',-16,4.7,8.2,8);
+// 5. Daniel's prayer chamber, represented with the roof removed.
+active=4;room(0,-29,11,10,5.7);
+// West-facing opening. Jerusalem lies generally west of Babylon.
+// The long side wall is replaced by low courses and two piers to expose the room.
+box(-4.9,.1,-29,.2,2.2,3.4,blue);
+for(let z of [-30.8,-27.2])box(-4.75,2.3,z,.3,2.4,.3,gold);
+box(-4.75,4.6,-29,.3,.2,3.9,gold);
+box(-2,.13,-28,3.2,.04,2.5,'#7d3940');for(let z of [-29.1,-26.9])box(-2,.18,z,3.15,.02,.08,gold);
+table(2,-29,3,1.6);box(2,1.28,-29,2.2,.04,1.25,'#e8d7b0');
+for(let x of [.8,3.2])put(cyl,x,1.4,-29,.22,1.55,.22,wood,PI/2);
+jar(4,-32,.8);jar(3,-32,.5);cup(3,-29.35);
+for(let j=0;j<8;j++)box(1.4+j*.16,1.335,-29,.01,.005,.8,'#9c845d');
+label('PRAYER & PROMISE',0,5,-33.65,9);
+let scroll=label('70 YEARS  →  PRAYER  →  70 WEEKS',0,3.35,-33.64,10);scroll.visible=false;
+active=-1;
+// Build one batch for each material, geometry and narrative station.
+for(let {g,m,a,station} of batches.values()){
+ let b=new T.InstancedMesh(g,m,a.length);a.forEach(([matrix,c],i)=>{b.setMatrixAt(i,matrix);b.setColorAt(i,c)});b.castShadow=b.receiveShadow=m!==shade;scene.add(b);mesh.push(b);if(station>=0)parts[station].push(b)
+}
+function exhibit(i){let group=new T.Group();for(let source of parts[i]){let copy=source.clone();copy.visible=true;group.add(copy)}let bounds=new T.Box3().setFromObject(group),size=bounds.getSize(new T.Vector3()).length();group.position.copy(bounds.getCenter(new T.Vector3())).negate();let pivot=new T.Group();pivot.add(group);pivot.scale.setScalar(4/Math.max(size,.01));return pivot}
+return {walls,mesh,exhibit,impress(){},setFlow(){},toggle(i){states[i]=!states[i];if(i===0)food.forEach((o,j)=>{o.visible=!states[0];pulse[j].visible=states[0]});if(i===1)fourth.visible=states[1];if(i===2)inscription.visible=states[2];if(i===4)scroll.visible=states[4];return states[i]},tick(t){flames.forEach((o,j)=>{o.scale.y=.8+.25*sin(t*3+j);o.rotation.y=t*.5+j});glow.intensity=12+sin(t*4);stone.position.x+=( (states[3]?-12.5:-16)-stone.position.x)*.06;}};
 }

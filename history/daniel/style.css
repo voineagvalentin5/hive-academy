@@ -30,3 +30,7 @@ em{display:inline-block;width:26px;height:1px;background:currentColor;vertical-a
 .busy #subjects{display:none}
 @media(max-width:760px){#subjects{top:72px;left:12px}#subjects button{padding:0 13px;font-size:13px}}
 @media(max-height:540px){#subjects{top:56px}}
+
+@media(max-width:760px){.pin{width:auto;max-width:145px;height:36px;min-height:36px;padding:0 9px;font-size:10px;gap:5px}.pin span{display:inline}.pin i,.pin svg{width:16px;height:16px}#intro p{max-width:76vw}#toast{font-size:13px;bottom:51dvh;max-height:25dvh;overflow:auto}}
+
+#places{position:fixed;top:150px;left:3.2vw;display:flex;gap:5px;z-index:2}#places button{font-size:12px;padding:0 10px;min-height:36px}.busy #places,.walking #places{display:none}@media(max-width:760px){#places{top:124px;left:10px;right:10px;gap:4px}#places button{flex:1;min-width:0;font-size:10px;padding:0 4px;min-height:34px}}@media(max-height:540px){#places{top:103px}}
