@@ -130,7 +130,7 @@ function markers(){
 $('#pins').replaceChildren();pins=(id?[id,...eras[e][3].filter(x=>x!==id)]:eras[e][3]).map(key=>{let el=document.createElement('button');el.className='pin'+(key===id?' hot':'');el.textContent=sites[key][2];el.onclick=()=>focusSite(key);$('#pins').append(el);return [el,key]})}
 function focusSite(key,step=-1){
 id=key;tour=step;let [x,z,title,grade,info,verse,quote,h]=sites[key]
-side.innerHTML='<div class=row><button id=return>‹ All places</button>'+(tour>=0?'<button class=hot id=forward>'+(tour===3?'Finish':'Next stop ›')+'</button>':'<small>'+eras[e][0]+'</small>')+'</div><hr><small>'+(tour>=0?'Passion • '+(tour+1)+' / 4 • ':'')+grade+'</small><h1>'+title+'</h1><p>'+info+'</p><blockquote>“'+quote+'”</blockquote><a rel=noopener target=_blank href="https://www.biblegateway.com/passage/?search='+encodeURIComponent(verse.replaceAll('–','-'))+'&version=KJV">'+verse+' · KJV ›</a>'
+side.innerHTML='<div class=row><button id=return>‹ All places</button>'+(tour>=0?'<button class=hot id=forward>'+(tour===3?'Finish':'Next stop ›')+'</button>':'<small>'+eras[e][0]+'</small>')+'</div><hr><small>'+(tour>=0?'Passion • '+(tour+1)+' / 4 • ':'')+grade+'</small><h1>'+title+'</h1><p>'+info+'</p><blockquote>“'+quote+'”</blockquote><a rel=noopener target=_blank href="'+verseURL(verse)+'">'+verse+' · Hive Scribe ›</a>'
 side.insertAdjacentHTML('beforeend',links(key)+'<button id="investigate" class="hot">Explore lessons</button>')
 $('#investigate').onclick=menu
 $('#return').onclick=reset;if(tour>=0)$('#forward').onclick=()=>tour===3?reset():focusSite(route[tour+1],tour+1)
@@ -155,10 +155,14 @@ view.onpointermove=ev=>{let p=pts.get(ev.pointerId);if(!p)return;cancelAnimation
 view.onlostpointercapture=view.onpointerup=view.onpointercancel=ev=>pts.delete(ev.pointerId)
 view.onwheel=ev=>{ev.preventDefault();cancelAnimationFrame(frame);state[5]=Math.max(.78,Math.min(6,state[5]*exp(-ev.deltaY*.001)));dest=[...state];draw()}
 function resize(){W=view.clientWidth;L=view.clientHeight;r.setSize(W,L);draw()}
+function verseURL(ref){
+ const [,book,ch,v]=ref.match(/^(.+) (\d+):(\d+)/)
+ return 'https://scribe.codex-hive.com/#'+books[book]+'.'+ch+'.'+v
+}
 function links(key){
 let place=({garden:'gethsemane',cross:'golgotha',olives:'olives'})[key]||'jerusalem',year=[-1000,-700,-586,-445,30,70][e],url='https://atlas.codex-hive.com/#place-'+place+'&tab='
 let a=(u,t)=>'<a target="_blank" rel="noopener" href="'+u+'">'+t+' ›</a>',s=''
-if(key){let [,book,ch,v]=sites[key][5].match(/^(.+) (\d+):(\d+)/);s=a('https://scribe.codex-hive.com/#'+books[book]+'.'+ch+'.'+v,'Read in Hive Scribe')}
+if(key)s=a(verseURL(sites[key][5]),'Read in Hive Scribe')
 return '<div class=links>'+s+a(url+'history&year='+year,'Atlas · History')+a(url+'geography','Atlas · Geography')+a('https://atlas.codex-hive.com/#place-jerusalem&tab=archaeology','Atlas · Archaeology')+'</div>'
 }
 const courses=[
