@@ -12,7 +12,7 @@ const SPAN_LOW = 0.78;  // 0–100 km
 const SPAN_MID = 0.33;  // 100–700 km
 const SPAN_HIGH = 0.19; // 700–10,000 km
 const THERMO_TOP = 650; // drawing split inside the approximate 500–700 km top
-const GAP = 1.22;
+const GAP = Math.PI; // Open hemisphere exposes the actual radial section faces.
 const AZ0 = GAP / 2;
 const AZ1 = Math.PI * 2 - GAP / 2;
 
@@ -141,15 +141,15 @@ function setPressed(id) {
 
 function frameFor(id) {
   // 34° vertical FOV. Distance is chosen so the selected shell, the Earth, and the cut all sit in frame.
-  if (!id) return { radius: earthOnly ? 5.55 : 9.75, theta: earthOnly ? 0.78 : 0.23, phi: 1.18 };
+  if (!id) return { radius: earthOnly ? 5.55 : 9.35, theta: earthOnly ? 0.78 : 0.12, phi: earthOnly ? 1.18 : 1.42 };
   const layer = LAYERS.find((l) => l.id === id);
   const inner = layer.km0 === 0 ? EARTH_R : radiusAt(layer.km0);
   const outer = radiusAt(layer.km1);
   const dist = (Math.max(outer, EARTH_R) * 1.18) / Math.tan(THREE.MathUtils.degToRad(17));
   return {
     radius: THREE.MathUtils.clamp(dist, inner + 1.35, 15.5),
-    theta: 0.23,
-    phi: 1.2,
+    theta: 0.12,
+    phi: 1.42,
   };
 }
 
@@ -441,9 +441,12 @@ function layerMaterial(color, opacity, additive) {
         float fres = pow(1.0 - abs(dot(N, V)), 1.55);
         float ndl = dot(N, normalize(uSun));
         float light = 0.42 + 0.58 * smoothstep(-0.35, 0.55, ndl);
-        float shell = 0.28 + 0.72 * fres;
-        vec3 col = uColor * (0.65 + 0.7 * fres) * light;
-        float alpha = uOpacity * shell * (0.75 + 0.25 * light);
+        float wall = 1.0-smoothstep(0.08,0.30,abs(dot(N,normalize(vWorld))));
+        float shell = 0.16 + 0.58 * fres;
+        vec3 shellCol = uColor * (0.7 + 0.6 * fres) * light;
+        vec3 faceCol = mix(uColor, vec3(0.28,0.43,0.59), 0.12) * (0.84+0.16*light);
+        vec3 col = mix(shellCol,faceCol,wall);
+        float alpha = mix(uOpacity * shell, min(0.91,uOpacity*3.1),wall);
         if (alpha < 0.012) discard;
         gl_FragColor = vec4(col, alpha);
       }
@@ -880,6 +883,14 @@ function init3D() {
   pickables.push(meteor);
   dimmable.push(meteor);
 
+  // Trace boundaries on the exposed meridional section, never as equatorial orbit rings.
+  const sectionEdges = [];
+  for(const km of [12,50,85,100,THERMO_TOP,10000]){
+    const rr=radiusAt(km),pts=[];
+    for(let j=0;j<=80;j++)pts.push(new THREE.Vector3(0,rr*Math.cos(j*Math.PI/40),rr*Math.sin(j*Math.PI/40)));
+    const line=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts.slice(0,-1)),new THREE.LineBasicMaterial({color:km===100?0xe9bc74:0x8aa9c2,transparent:true,opacity:km===100?.78:.48,depthWrite:false}));
+    line.renderOrder=12;scene.add(line);sectionEdges.push(line);
+  }
   const ringBag = { pos: [], nrm: [], col: [], idx: [] };
   for (const [km, tube, color] of [[12, 0.0042, [0.88, 0.72, 0.42]], [50, 0.0042, [0.88, 0.72, 0.42]], [85, 0.0042, [0.88, 0.72, 0.42]], [100, 0.0065, [1.0, 0.83, 0.42]]]) {
     const ring = new THREE.Mesh(new THREE.TorusGeometry(radiusAt(km) + 0.01, tube, 4, small ? 40 : 56));
@@ -907,7 +918,7 @@ function init3D() {
   rings.geometry.setAttribute('color', new THREE.Float32BufferAttribute(ringBag.col, 3));
   rings.geometry.setIndex(ringBag.idx);
   rings.renderOrder = 13;
-  scene.add(rings);
+  scene.add(rings);rings.visible=false;
 
   const issR = radiusAt(400);
   const orbitPts = [];
@@ -958,15 +969,18 @@ function init3D() {
   scene.add(stars);
 
   const labels = [
-    [makeTag('Tropopause · ~12 km', 'troposphere stratosphere', false), anchor(radiusAt(12), AZ0, Math.PI / 2)],
-    [makeTag('Stratopause · ~50 km', 'stratosphere mesosphere', false), anchor(radiusAt(50), AZ0, Math.PI / 2)],
-    [makeTag('Mesopause · ~85 km', 'mesosphere thermosphere', false), anchor(radiusAt(85), AZ0, Math.PI / 2)],
-    [makeTag('Kármán line · 100 km', 'thermosphere', false), anchor(radiusAt(100), AZ0, Math.PI / 2)],
+    [makeTag('Tropopause · ~12 km', 'troposphere stratosphere', false), anchor(radiusAt(12), AZ0, 2.05)],
+    [makeTag('Stratopause · ~50 km', 'stratosphere mesosphere', false), anchor(radiusAt(50), AZ0, 1.78)],
+    [makeTag('Mesopause · ~85 km', 'mesosphere thermosphere', false), anchor(radiusAt(85), AZ0, 1.48)],
+    [makeTag('Kármán line · 100 km', 'thermosphere', false), anchor(radiusAt(100), AZ0, 1.18)],
+    [makeTag('Thermopause · ~650 km', 'thermosphere exosphere', false), anchor(radiusAt(THERMO_TOP), AZ0, 0.85)],
     [makeTag('Ozone', 'stratosphere', true), anchor(radiusAt(32), AZ0, Math.PI / 2)],
     [makeTag('Aurora', 'thermosphere', true), anchor(radiusAt(180), 0.15, 0.42)],
     [makeTag('ISS · ~400 km', 'thermosphere', true), orbitXYZ(0.35, issR).multiplyScalar(1.04)],
   ];
 
+  const leaderSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  leaderSvg.setAttribute('class','section-leaders');leaderSvg.setAttribute('aria-hidden','true');labelsEl.prepend(leaderSvg);
   const raycaster = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
   const tmp = new THREE.Vector3();
@@ -1006,11 +1020,11 @@ function init3D() {
       if (getComputedStyle(el).display === 'none') { el.style.opacity = '0'; continue; }
       tmpN.copy(point).normalize();
       tmp.copy(point).project(camera);
-      const seen = tmpN.dot(camN) > -0.15 && tmp.z < 1;
+      const seen = tmp.z < 1 && tmp.z > -1 && Math.abs(tmp.x)<1.05 && Math.abs(tmp.y)<1.05;
       if (!seen) { el.style.opacity = '0'; continue; }
       const x = 12;
       let y = Math.min(h - 16, Math.max(28, (-tmp.y * 0.5 + 0.5) * h));
-      shown.push({ el, x, y });
+      shown.push({ el, x, y, ax:(tmp.x*.5+.5)*w, ay:(-.5*tmp.y+.5)*h });
     }
     shown.sort((a, b) => a.y - b.y);
     const gap = 24;
@@ -1027,9 +1041,15 @@ function init3D() {
       const shift = top - shown[0].y;
       for (const item of shown) item.y += shift;
     }
+    leaderSvg.setAttribute('viewBox','0 0 '+w+' '+h);leaderSvg.replaceChildren();
     for (const item of shown) {
-      item.el.style.opacity = item.el.classList.contains('is-dim') ? '0.4' : '1';
-      item.el.style.transform = `translate(12px, ${item.y}px) translateY(-50%)`;
+      const dim=item.el.classList.contains('is-dim');
+      item.el.style.opacity = dim ? '0.4' : '1';
+      item.el.style.transform = `translate(10px, ${item.y}px) translateY(-50%)`;
+      const x=Math.min(w*.53,10+item.el.offsetWidth+3),line=document.createElementNS('http://www.w3.org/2000/svg','polyline'),dot=document.createElementNS('http://www.w3.org/2000/svg','circle');
+      line.setAttribute('points',x+','+item.y+' '+Math.max(x+4,item.ax-10)+','+item.y+' '+item.ax+','+item.ay);
+      line.setAttribute('fill','none');line.setAttribute('stroke','#d8c092');line.setAttribute('stroke-width','.8');line.setAttribute('opacity',dim?'.22':'.65');
+      dot.setAttribute('cx',item.ax);dot.setAttribute('cy',item.ay);dot.setAttribute('r','1.8');dot.setAttribute('fill','#e7d0a1');dot.setAttribute('opacity',dim?'.25':'.9');leaderSvg.append(line,dot);
     }
   }
 
@@ -1092,8 +1112,9 @@ function init3D() {
   }
 
   sceneApi = {
-    mode(){for(const o of [...dimmable,rings,orbit])o.visible=!earthOnly||o===clouds;labelsEl.hidden=earthOnly; $('earth-mode').setAttribute('aria-pressed',String(earthOnly));$('cutaway-mode').setAttribute('aria-pressed',String(!earthOnly));$('scale-badge').hidden=earthOnly;poke();},
+    mode(){for(const o of dimmable)o.visible=!earthOnly||o===clouds;for(const o of sectionEdges)o.visible=!earthOnly;rings.visible=false;orbit.visible=!earthOnly&&current==='thermosphere';labelsEl.hidden=earthOnly; $('earth-mode').setAttribute('aria-pressed',String(earthOnly));$('cutaway-mode').setAttribute('aria-pressed',String(!earthOnly));$('scale-badge').hidden=earthOnly;poke();},
     highlight(id) {
+      orbit.visible=!earthOnly&&id==='thermosphere';
       for (const mesh of dimmable) {
         const dim = !!id && mesh.userData.layer !== id;
         const base = mesh.userData.baseOpacity ?? 1;
@@ -1194,7 +1215,7 @@ function init3D() {
   requestDraw = poke;
   sceneApi.mode();
   poke();
-  window.__atmoStats = () => ({ calls: stats.calls, triangles: stats.triangles, layer: current, reduce, earthOnly, animate, dayReady, cloudReady, firstEarthMs, firstRenderMs, renderCount, running, pixelRatio:renderer.getPixelRatio(),width:canvas.width,height:canvas.height });
+  window.__atmoStats = () => ({ calls: stats.calls, triangles: stats.triangles, layer: current, reduce, earthOnly, animate, dayReady, cloudReady, firstEarthMs, firstRenderMs, renderCount, running, sectionBoundaryCount:sectionEdges.filter(o=>o.visible).length, orbitVisible:orbit.visible, leaderCount:leaderSvg.querySelectorAll('polyline').length, pixelRatio:renderer.getPixelRatio(),width:canvas.width,height:canvas.height });
 }
 
 function ignoreKey(el) {
