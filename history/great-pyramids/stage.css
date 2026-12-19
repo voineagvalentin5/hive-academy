@@ -61,17 +61,17 @@
 .gz-pins{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
 .gz-pins[hidden],.gz-nolabels .gz-pins{display:none}
 .gz-pin{
-  --lift:0px;position:absolute;left:0;top:0;pointer-events:auto;
-  translate:-50% calc(-100% - 22px - var(--lift));
+  --lift:0px;--dx:0px;position:absolute;left:0;top:0;pointer-events:auto;
+  translate:calc(-50% + var(--dx)) calc(-100% - 22px - var(--lift));
   margin:0;padding:6px 10px;min-height:30px;white-space:nowrap;
   font:600 12px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--gz-text);
   background:#091b2be8;border:1px solid #dbbd8180;border-radius:7px;cursor:pointer;
   box-shadow:0 2px 10px #08152666;transition:background .2s ease,color .2s ease;
 }
 .gz-pin[hidden]{display:none}
-.gz-pin::after{content:"";position:absolute;left:calc(50% - 1px);top:100%;width:2px;height:calc(18px + var(--lift));background:var(--gz-goldhi)}
+.gz-pin::after{content:"";position:absolute;left:calc(50% - 1px - var(--dx));top:100%;width:2px;height:calc(18px + var(--lift));background:var(--gz-goldhi)}
 .gz-pin::before{
-  content:"";position:absolute;left:calc(50% - 4px);top:calc(100% + 18px + var(--lift));width:8px;height:8px;border-radius:50%;
+  content:"";position:absolute;left:calc(50% - 4px - var(--dx));top:calc(100% + 18px + var(--lift));width:8px;height:8px;border-radius:50%;
   background:#ffdd85;box-shadow:0 0 0 4px #ffca5966,0 0 10px #ffae49;animation:gz-glow 2.4s ease-in-out infinite;
 }
 .gz-pin:hover,.gz-pin.is-on{background:#f6cd86;color:#0b1826;border-color:#f6cd86}
@@ -166,4 +166,10 @@
   .gz-back span:not([aria-hidden]){display:none}
   .gz-back{padding:0 12px}
   .gz-nav .gz-btn--wide{display:none}
+}
+
+/* Walk on narrow screens: keep the floating hologram a clear gap above the joystick and Run button. */
+@media (max-width:800px){
+  .gz .pano.is-walk .holo.holo--hud{max-height:calc(100% - 96px - 144px)}
+  .gz .pano.is-walk:has(.walk__go:not([hidden])) .holo.holo--hud{max-height:calc(100% - 134px - 144px)}
 }

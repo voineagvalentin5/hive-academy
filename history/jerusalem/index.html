@@ -1,6 +1,8 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Jerusalem • Codex Hive Labs</title>
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="googlebot" content="noindex, nofollow"><title>Jerusalem • Codex Hive Labs</title>
+<link rel="preload" href="/assets/fonts/montserrat-var.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#061320;color:#fcf3dc;font:15px/1.5 system-ui;overflow:hidden}main{height:100dvh;display:grid;grid-template-rows:64px 1fr auto}header,footer,aside,dialog{background:#091927;border:1px solid #bbad8338}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding:0 3vw}b,small,label{color:#f5c77a;font:600 11px/1.5 system-ui;text-transform:uppercase;letter-spacing:2px}header strong{font:26px Georgia;letter-spacing:1px}section{display:grid;grid-template-columns:1fr 335px;min-height:0}#view{position:relative;min-width:0;overflow:hidden;background:#122434;touch-action:none;cursor:grab}canvas,#shade{position:absolute;inset:0}#shade{background:radial-gradient(ellipse at center,transparent 45%,#05142255 80%,#051422cc),linear-gradient(#00152b66,transparent 25%,transparent 80%,#00122699);pointer-events:none}button,a{font:600 13px system-ui;color:inherit;border:1px solid #dbbd8170;background:#091b2be8;border-radius:7px;padding:10px 13px;cursor:pointer;text-decoration:none}button:hover,a:hover,.hot{background:#f6cd86;color:#0b1826}button:disabled{opacity:.4;cursor:default}.pin{position:absolute;transform:translate(-50%,-100%);margin-top:-14px;white-space:nowrap;padding:5px 9px;font-size:12px;box-shadow:0 2px 9px #08152655}.pin:after{content:"";position:absolute;left:50%;top:100%;width:2px;background:#ffd779;height:14px}.pin:before{content:"";position:absolute;top:calc(100% + 10px);left:calc(50% - 3px);border-radius:50%;background:#ffdd85;width:8px;height:8px;box-shadow:0 0 0 4px #ffca5966,0 0 9px #ffae49}nav{position:absolute;bottom:14px;left:14px;display:flex;gap:5px}aside{padding:26px;overflow:auto;scrollbar-width:thin}h1,h2{font:34px/1.09 Georgia;margin:12px 0}p{color:#ccd6dc;margin:14px 0}hr{border:0;border-top:1px solid #ffffff26;margin:20px 0}article button{display:block;text-align:left;width:100%;border:0;border-bottom:1px solid #ffffff1c;border-radius:0;padding:12px 3px}article button span{float:right;color:#cbab74}blockquote{margin:18px 0;padding-left:15px;border-left:2px solid #eec377;font:20px/1.4 Georgia}a{display:inline-block;color:#f3cb80}footer{padding:15px 4vw 20px}#dates{display:flex;justify-content:space-between;margin:0 -30px}#dates button{background:none;padding:4px 0;width:72px;border:0;color:#a1b5c4}#dates .hot{color:#ffce7a}input{width:100%;accent-color:#ffca73;cursor:pointer;margin:10px 0 4px}dialog{width:min(510px,95%);color:white;border-radius:14px;padding:24px}dialog::backdrop{background:#020914bb}dialog a{margin:4px}#stamp{position:absolute;top:14px;left:15px;text-shadow:0 1px 5px #000;font-size:11px;color:white;pointer-events:none}#era{font:21px Georgia;color:#ffce82}#status{padding:50px}#tour{margin-top:12px;width:100%}
+@font-face{font-family:"Montserrat";src:url(/assets/fonts/montserrat-var.woff2) format("woff2");font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}body{margin:0;background:#061320;color:#fcf3dc;font:15px/1.5 "Montserrat",system-ui,sans-serif;overflow:hidden}main{height:100dvh;display:grid;grid-template-rows:64px 1fr auto}header,footer,aside,dialog{background:#091927;border:1px solid #bbad8338}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding:0 3vw}b,small,label{color:#f5c77a;font:600 11px/1.5 "Montserrat",system-ui,sans-serif;text-transform:uppercase;letter-spacing:2px}header strong{font:600 26px "Montserrat",Georgia,serif;letter-spacing:1px}section{display:grid;grid-template-columns:1fr 335px;min-height:0}#view{position:relative;min-width:0;overflow:hidden;background:#122434;touch-action:none;cursor:grab}canvas,#shade{position:absolute;inset:0}#shade{background:radial-gradient(ellipse at center,transparent 45%,#05142255 80%,#051422cc),linear-gradient(#00152b66,transparent 25%,transparent 80%,#00122699);pointer-events:none}button,a{font:600 13px "Montserrat",system-ui,sans-serif;color:inherit;border:1px solid #dbbd8170;background:#091b2be8;border-radius:7px;padding:10px 13px;cursor:pointer;text-decoration:none}button:hover,a:hover,.hot{background:#f6cd86;color:#0b1826}button:disabled{opacity:.4;cursor:default}.pin{position:absolute;transform:translate(-50%,-100%);margin-top:-14px;white-space:nowrap;padding:5px 9px;font-size:12px;box-shadow:0 2px 9px #08152655}.pin:after{content:"";position:absolute;left:50%;top:100%;width:2px;background:#ffd779;height:14px}.pin:before{content:"";position:absolute;top:calc(100% + 10px);left:calc(50% - 3px);border-radius:50%;background:#ffdd85;width:8px;height:8px;box-shadow:0 0 0 4px #ffca5966,0 0 9px #ffae49}nav{position:absolute;bottom:14px;left:14px;display:flex;gap:5px}aside{padding:26px;overflow:auto;scrollbar-width:thin}h1,h2{font:600 34px/1.09 "Montserrat",Georgia,serif;margin:12px 0}p{color:#ccd6dc;margin:14px 0}hr{border:0;border-top:1px solid #ffffff26;margin:20px 0}article button{display:block;text-align:left;width:100%;border:0;border-bottom:1px solid #ffffff1c;border-radius:0;padding:12px 3px}article button span{float:right;color:#cbab74}blockquote{margin:18px 0;padding-left:15px;border-left:2px solid #eec377;font:20px/1.4 "Montserrat",Georgia,serif}a{display:inline-block;color:#f3cb80}footer{padding:15px 4vw 20px}#dates{display:flex;justify-content:space-between;margin:0 -30px}#dates button{background:none;padding:4px 0;width:72px;border:0;color:#a1b5c4}#dates .hot{color:#ffce7a}input{width:100%;accent-color:#ffca73;cursor:pointer;margin:10px 0 4px}dialog{width:min(510px,95%);color:white;border-radius:14px;padding:24px}dialog::backdrop{background:#020914bb}dialog a{margin:4px}#stamp{position:absolute;top:14px;left:15px;text-shadow:0 1px 5px #000;font-size:11px;color:white;pointer-events:none}#era{font:600 21px "Montserrat",Georgia,serif;color:#ffce82}#status{padding:50px}#tour{margin-top:12px;width:100%}
 @media(max-width:760px){main{grid-template-rows:49px 1fr auto}section{grid-template-columns:100%;grid-template-rows:57% 43%}aside{padding:13px 18px;font-size:14px}header b{font-size:9px;letter-spacing:1px}header strong{font-size:20px}header button,nav button{padding:7px 9px;font-size:12px}h1{font-size:25px;margin:5px 0}p{margin:7px 0}footer{padding:8px 8vw max(9px,env(safe-area-inset-bottom))}#dates button{font-size:10px;width:16.66%}#dates{margin:0 -7%}#era{font-size:17px}.pin{font-size:10px;padding:4px 6px}#stamp{font-size:9px;top:6px;left:8px}nav{left:7px;bottom:6px}footer button{padding:6px 12px}input{margin:6px 0}small{font-size:10px}hr{margin:10px 0}}
 #study button,aside a{margin:4px 2px}#study{max-height:90dvh;overflow:auto}#study .answer{display:block;width:100%;text-align:left}#study p{margin:10px 0}.links{display:flex;flex-wrap:wrap} @media(max-width:500px){header{gap:4px}header b{max-width:70px}header strong{font-size:17px}} </style>
 <main><header><b><a style="padding:0;border:none;font:inherit" href="/history/">‹ Codex Hive Labs</a></b><strong>Jerusalem</strong><button id=learn>Lessons</button><button onclick="document.querySelector('dialog').showModal()">Sources</button></header>
@@ -128,7 +130,7 @@ function markers(){
 $('#pins').replaceChildren();pins=(id?[id,...eras[e][3].filter(x=>x!==id)]:eras[e][3]).map(key=>{let el=document.createElement('button');el.className='pin'+(key===id?' hot':'');el.textContent=sites[key][2];el.onclick=()=>focusSite(key);$('#pins').append(el);return [el,key]})}
 function focusSite(key,step=-1){
 id=key;tour=step;let [x,z,title,grade,info,verse,quote,h]=sites[key]
-side.innerHTML='<div class=row><button id=return>‹ All places</button>'+(tour>=0?'<button class=hot id=forward>'+(tour===3?'Finish':'Next stop ›')+'</button>':'<small>'+eras[e][0]+'</small>')+'</div><hr><small>'+(tour>=0?'Passion • '+(tour+1)+' / 4 • ':'')+grade+'</small><h1>'+title+'</h1><p>'+info+'</p><blockquote>“'+quote+'”</blockquote><a rel=noopener target=_blank href="https://www.biblegateway.com/passage/?search='+encodeURIComponent(verse.replaceAll('–','-'))+'&version=KJV">'+verse+' · KJV ›</a>'
+side.innerHTML='<div class=row><button id=return>‹ All places</button>'+(tour>=0?'<button class=hot id=forward>'+(tour===3?'Finish':'Next stop ›')+'</button>':'<small>'+eras[e][0]+'</small>')+'</div><hr><small>'+(tour>=0?'Passion • '+(tour+1)+' / 4 • ':'')+grade+'</small><h1>'+title+'</h1><p>'+info+'</p><blockquote>“'+quote+'”</blockquote><a rel=noopener target=_blank href="'+verseURL(verse)+'">'+verse+' · Hive Scribe ›</a>'
 side.insertAdjacentHTML('beforeend',links(key)+'<button id="investigate" class="hot">Explore lessons</button>')
 $('#investigate').onclick=menu
 $('#return').onclick=reset;if(tour>=0)$('#forward').onclick=()=>tour===3?reset():focusSite(route[tour+1],tour+1)
@@ -153,10 +155,14 @@ view.onpointermove=ev=>{let p=pts.get(ev.pointerId);if(!p)return;cancelAnimation
 view.onlostpointercapture=view.onpointerup=view.onpointercancel=ev=>pts.delete(ev.pointerId)
 view.onwheel=ev=>{ev.preventDefault();cancelAnimationFrame(frame);state[5]=Math.max(.78,Math.min(6,state[5]*exp(-ev.deltaY*.001)));dest=[...state];draw()}
 function resize(){W=view.clientWidth;L=view.clientHeight;r.setSize(W,L);draw()}
+function verseURL(ref){
+ const [,book,ch,v]=ref.match(/^(.+) (\d+):(\d+)/)
+ return 'https://scribe.codex-hive.com/#'+books[book]+'.'+ch+'.'+v
+}
 function links(key){
 let place=({garden:'gethsemane',cross:'golgotha',olives:'olives'})[key]||'jerusalem',year=[-1000,-700,-586,-445,30,70][e],url='https://atlas.codex-hive.com/#place-'+place+'&tab='
 let a=(u,t)=>'<a target="_blank" rel="noopener" href="'+u+'">'+t+' ›</a>',s=''
-if(key){let [,book,ch,v]=sites[key][5].match(/^(.+) (\d+):(\d+)/);s=a('https://scribe.codex-hive.com/#'+books[book]+'.'+ch+'.'+v,'Read in Hive Scribe')}
+if(key)s=a(verseURL(sites[key][5]),'Read in Hive Scribe')
 return '<div class=links>'+s+a(url+'history&year='+year,'Atlas · History')+a(url+'geography','Atlas · Geography')+a('https://atlas.codex-hive.com/#place-jerusalem&tab=archaeology','Atlas · Archaeology')+'</div>'
 }
 const courses=[
@@ -215,4 +221,32 @@ r.setAnimationLoop(()=>r.render(scene,eye))
 session.addEventListener('end',()=>{r.setAnimationLoop(null);r.xr.enabled=false;scene.remove(rig);resize()})
 }catch{if(!lesson.open)menu();$('#vrmsg').textContent='VR needs a secure browser and compatible headset. Select on the controller to cycle eras. The web city is available here.'}}
 if(flat){$('#pins').hidden=true;$('nav').hidden=true;$('#still').hidden=false;$('#stamp').textContent='Illustrated view · choose a place below'}window.onresize=resize;resize();change(4);$('#status').remove()
-</script></html>
+</script><script>
+(()=>{
+if(!window.HTMLDialogElement||!HTMLDialogElement.prototype.showModal)return;
+const names={'scribe.codex-hive.com':'Scribe','atlas.codex-hive.com':'Atlas','academy.codex-hive.com':'Academy'};
+const back={Scribe:'Scripture',Atlas:'journey',Academy:'lesson'}[names[location.hostname]]||'study';
+let open=false;
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a[href]');
+ if(!a||open||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+ const url=new URL(a.href),name=names[url.hostname];
+ if(!name||url.origin!=='https://'+url.hostname)return;
+ if(!(name==='Scribe'&&/^#[a-z0-9]+\.\d+\.\d+/i.test(url.hash))&&!a.closest('#studyPlaces')&&!a.matches('.feature'))return;
+ if(window!==top&&window.parent!==top)return;
+ const d=document.createElement('dialog');
+ d.setAttribute('aria-label',name+' study');
+ d.style.cssText='position:fixed;inset:0;margin:auto;padding:0;width:min(1180px,100vw);height:96vh;height:96dvh;max-width:100vw;max-height:100%;border:1px solid #395268;border-radius:16px;background:#081726;color:#fff;box-sizing:border-box;overflow:hidden;box-shadow:0 0 0 100vmax #030916b8';
+ d.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 12px;height:54px;background:#081726"><button type="button" autofocus style="background:#183247;color:#ffdc98;padding:10px 13px;border:1px solid #547187;border-radius:24px;font:600 14px system-ui">‹ Back to '+back+'</button><a target="_blank" rel="noopener" style="font:600 14px system-ui;color:#a9e9fc;text-decoration:none" aria-label="Open '+name+' separately">'+name+' ↗</a></div><iframe title="'+name+' study" allow="fullscreen" style="display:block;border:0;width:100%;height:calc(100% - 54px);background:#081726"></iframe>';
+ d.querySelector('a').href=url.href;
+ d.querySelector('button').onclick=()=>d.close();
+ const root=document.documentElement,old=root.style.overflow;
+ d.onclose=()=>{root.style.overflow=old;d.remove();open=false;if(a.isConnected)a.focus({preventScroll:true})};
+ document.body.append(d);
+ try{d.showModal()}catch{d.remove();return}
+ e.preventDefault();open=true;root.style.overflow='hidden';
+ d.querySelector('iframe').src=url.href;
+},true)
+})();
+</script>
+</body></html>

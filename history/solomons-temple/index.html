@@ -257,12 +257,12 @@
     <h2 id="sources-title" class="section-title"><span class="hex" aria-hidden="true"></span>Sources</h2>
     <p>The sizes and quotations come from the Bible’s text, read in several translations; numbers and verse references were gathered from search summaries of the pages below, and a few (the capital of 3 cubits in 2 Kings 25:17 and the shields in 1 Kings 10:17 among them) from memory, so check them against the text. Where translations differ, the table above says so. The 360° pictures were rendered with Blender from a 3D model made for Hive Academy. They are not photographs.</p>
     <ul>
-      <li><a href="https://www.esv.org/verses/1+Kings+6/">1 Kings 6</a> (ESV) and <a href="https://www.esv.org/2Ch3.3-4%3B1K6.2-3/">2 Chronicles 3:3 to 4 with 1 Kings 6:2 to 3</a> (ESV). The house, its porch and the court.</li>
-      <li><a href="https://www.bible.com/bible/59/1KI.6.19-38.ESV">1 Kings 6:19 to 38</a> (ESV). The inner sanctuary, the cherubim, the doors and the court.</li>
-      <li><a href="https://www.esv.org/verses/1+Kings+7:1–14">1 Kings 7:1 to 14</a> (ESV). Solomon’s own buildings.</li>
-      <li><a href="https://www.esv.org/1K7.15-21%3B2Ch3.15-17">1 Kings 7:15 to 21 with 2 Chronicles 3:15 to 17</a> (ESV). The two bronze pillars.</li>
-      <li><a href="https://www.esv.org/1K7.23-26%3B2Ch4.2-5/">1 Kings 7:23 to 26 with 2 Chronicles 4:2 to 5</a> (ESV). The Sea.</li>
-      <li><a href="https://www.esv.org/verses/1+Kings+7:27–47/">1 Kings 7:27 to 47</a> (ESV) and <a href="https://biblehub.com/esv/2_chronicles/4.htm">2 Chronicles 4</a> (ESV, Bible Hub). The stands, the basins, the altar and the lampstands.</li>
+      <li><a href="https://scribe.codex-hive.com/#1kgs.6.1" target="_blank" rel="noopener" title="Read in Hive Scribe">1 Kings 6</a> and <a href="https://scribe.codex-hive.com/#2chr.3.3" target="_blank" rel="noopener" title="Read in Hive Scribe">2 Chronicles 3:3 to 4</a> with <a href="https://scribe.codex-hive.com/#1kgs.6.2" target="_blank" rel="noopener" title="Read in Hive Scribe">1 Kings 6:2 to 3</a>. The house, its porch and the court.</li>
+      <li><a href="https://scribe.codex-hive.com/#1kgs.6.19" target="_blank" rel="noopener" title="Read in Hive Scribe">1 Kings 6:19 to 38</a>. The inner sanctuary, the cherubim, the doors and the court.</li>
+      <li><a href="https://scribe.codex-hive.com/#1kgs.7.1" target="_blank" rel="noopener" title="Read in Hive Scribe">1 Kings 7:1 to 14</a>. Solomon’s own buildings.</li>
+      <li><a href="https://scribe.codex-hive.com/#1kgs.7.15" target="_blank" rel="noopener" title="Read in Hive Scribe">1 Kings 7:15 to 21</a> with <a href="https://scribe.codex-hive.com/#2chr.3.15" target="_blank" rel="noopener" title="Read in Hive Scribe">2 Chronicles 3:15 to 17</a>. The two bronze pillars.</li>
+      <li><a href="https://scribe.codex-hive.com/#1kgs.7.23" target="_blank" rel="noopener" title="Read in Hive Scribe">1 Kings 7:23 to 26</a> with <a href="https://scribe.codex-hive.com/#2chr.4.2" target="_blank" rel="noopener" title="Read in Hive Scribe">2 Chronicles 4:2 to 5</a>. The Sea.</li>
+      <li><a href="https://scribe.codex-hive.com/#1kgs.7.27" target="_blank" rel="noopener" title="Read in Hive Scribe">1 Kings 7:27 to 47</a> and <a href="https://scribe.codex-hive.com/#2chr.4.1" target="_blank" rel="noopener" title="Read in Hive Scribe">2 Chronicles 4</a>. The stands, the basins, the altar and the lampstands.</li>
       <li><a href="https://biblehub.com/topical/t/the_cubit.htm">Bible Hub, the cubit</a> and <a href="https://library.biblicalarchaeology.org/sidebar/measurements-in-the-bible-evidence-at-st-etienne-for-the-length-of-the-cubit-and-the-reed/">Biblical Archaeology Review, measurements in the Bible</a>. The length of a cubit.</li>
     </ul>
   </section>
@@ -281,5 +281,32 @@
 <script type="module" src="/lesson3d/walk.js?v=temple2"></script>
 <script src="/lesson.js" defer></script>
 <script src="/feedback.js" defer></script>
-</body>
-</html>
+<script>
+(()=>{
+if(!window.HTMLDialogElement||!HTMLDialogElement.prototype.showModal)return;
+const names={'scribe.codex-hive.com':'Scribe','atlas.codex-hive.com':'Atlas','academy.codex-hive.com':'Academy'};
+const back={Scribe:'Scripture',Atlas:'journey',Academy:'lesson'}[names[location.hostname]]||'study';
+let open=false;
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a[href]');
+ if(!a||open||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+ const url=new URL(a.href),name=names[url.hostname];
+ if(!name||url.origin!=='https://'+url.hostname)return;
+ if(!(name==='Scribe'&&/^#[a-z0-9]+\.\d+\.\d+/i.test(url.hash))&&!a.closest('#studyPlaces')&&!a.matches('.feature'))return;
+ if(window!==top&&window.parent!==top)return;
+ const d=document.createElement('dialog');
+ d.setAttribute('aria-label',name+' study');
+ d.style.cssText='position:fixed;inset:0;margin:auto;padding:0;width:min(1180px,100vw);height:96vh;height:96dvh;max-width:100vw;max-height:100%;border:1px solid #395268;border-radius:16px;background:#081726;color:#fff;box-sizing:border-box;overflow:hidden;box-shadow:0 0 0 100vmax #030916b8';
+ d.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 12px;height:54px;background:#081726"><button type="button" autofocus style="background:#183247;color:#ffdc98;padding:10px 13px;border:1px solid #547187;border-radius:24px;font:600 14px system-ui">‹ Back to '+back+'</button><a target="_blank" rel="noopener" style="font:600 14px system-ui;color:#a9e9fc;text-decoration:none" aria-label="Open '+name+' separately">'+name+' ↗</a></div><iframe title="'+name+' study" allow="fullscreen" style="display:block;border:0;width:100%;height:calc(100% - 54px);background:#081726"></iframe>';
+ d.querySelector('a').href=url.href;
+ d.querySelector('button').onclick=()=>d.close();
+ const root=document.documentElement,old=root.style.overflow;
+ d.onclose=()=>{root.style.overflow=old;d.remove();open=false;if(a.isConnected)a.focus({preventScroll:true})};
+ document.body.append(d);
+ try{d.showModal()}catch{d.remove();return}
+ e.preventDefault();open=true;root.style.overflow='hidden';
+ d.querySelector('iframe').src=url.href;
+},true)
+})();
+</script>
+</body></html>

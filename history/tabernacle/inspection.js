@@ -76,7 +76,7 @@ buttons($('#choose-object'),entries,i=>choose(i));
 $('#inspect').onclick=async()=>{
  dlg.showModal();choose(current,focus);
  $('#object-status').textContent='Loading the sanctuary model…';
- try{await (loading??=load());$('#object-status').textContent='Drag to rotate. Studio lighting is used for inspection.'}
+ try{await (loading??=load());$('#object-status').textContent='Drag to rotate. Bright inspection lighting is used here.'}
  catch{loading=null;$('#object-status').textContent='The model could not open. You can still select details and read the passages.'}
 };
 $('#leave-study').onclick=()=>dlg.close();
