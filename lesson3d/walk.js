@@ -25,7 +25,7 @@ import { createSolid } from './walk-solid.js?v=20261205pub';
 
 const world = (await import(document.documentElement.dataset.world)).default;
 let config = null;
-try { config = (await import(new URL('walk-config.js?v=20261205pub', world.dir).href)).default; } catch { config = null; }
+try { config = (await import(new URL('walk-config.js?v=spots1', world.dir).href)).default; } catch { config = null; }
 const host = document.getElementById('pano');
 if (config && host && window.WebGLRenderingContext) setup();
 
@@ -50,6 +50,11 @@ function setup() {
   optWalk.addEventListener('click', () => enter());
 
   let active = false;
+  // A part chosen with its own button (the chips and stepper under the view, or a page's pins) rather than by walking up to it.
+  // Where the lesson's walk-config names a place to stand for that part (partSpots), Walk takes the walker there: at once while
+  // walking, or on the way in if the part was chosen in the 360° view.
+  let chosen = null;
+  document.addEventListener('pdg:set', (e) => { const d = e.detail || {}; chosen = d.sel && d.center ? d.sel : null; });
   let W = null; // the walk scene, built the first time Walk is chosen
   let building = null;
   const panel = document.getElementById('holo');
@@ -176,6 +181,7 @@ function setup() {
     });
     // the Solid look, and the switch between it and the Hologram
     const solid = createSolid({ parts, config, scene, camera });
+    config.environment?.({ parts, scene, renderer });
     const LOOK_KEY = 'ha-walk-look';
     let look = 'solid';
     try { look = sessionStorage.getItem(LOOK_KEY) === 'holo' ? 'holo' : 'solid'; } catch { /* storage off: Solid */ }
@@ -367,8 +373,14 @@ function setup() {
     let hover = null;
     const auto = { key: null };
     const dismissed = new Set();
+    let placed = false;
+    const spotFor = (s) => {
+      const v = s && config.partSpots ? config.partSpots[P.key(s)] : null;
+      return typeof v === 'string' ? config.spots[v] : v || null;
+    };
     document.addEventListener('pdg:set', (e) => {
       const next = e.detail ? e.detail.sel : null;
+      if (active && e.detail && e.detail.center && spotFor(next)) { place(spotFor(next)); placed = true; chosen = null; }
       if (!next && sel && auto.key === P.key(sel)) dismissed.add(auto.key); // closed by hand while still close: leave it shut
       if (!next || P.key(next) !== auto.key) auto.key = null;
       sel = next;
@@ -923,10 +935,10 @@ function setup() {
     };
     msg.textContent = '';
     msg.hidden = true;
-    let placed = false;
     return {
       start() {
-        if (!placed) { place(config.spots[station || config.start] || config.spots[config.start]); placed = true; }
+        if (chosen && spotFor(chosen)) { place(spotFor(chosen)); placed = true; chosen = null; }
+        else if (!placed) { place(config.spots[station || config.start] || config.spots[config.start]); placed = true; }
         else if (world.stations && region() !== station) place(config.spots[station]);
         size();
         lastT = performance.now();

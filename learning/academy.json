@@ -4155,5 +4155,757 @@
     "answer": "The star catalogue (1991) is oldest; the earthquake list is a snapshot dated 9 December 2026."
    }
   ]
+ },
+ {
+  "id": "fractions",
+  "title": "Fraction Lab",
+  "url": "/math/fractions/",
+  "subject": "Math",
+  "vocabulary": [
+   "whole",
+   "denominator",
+   "equivalent",
+   "common denominator",
+   "greatest common divisor",
+   "rational number"
+  ],
+  "levels": [
+   {
+    "title": "Notice parts",
+    "explanation": "Equal pieces make one whole. Shade some pieces and count them.",
+    "example": "A sandwich cut into four equal pieces has four quarters.",
+    "words": [
+     [
+      "whole",
+      "one complete amount"
+     ]
+    ],
+    "quest": "How many quarters make one whole?",
+    "answer": "Four."
+   },
+   {
+    "title": "Read a fraction",
+    "explanation": "The bottom number tells how many equal pieces make one whole. The top counts how many are selected.",
+    "example": "Three of four equal tiles is 3/4.",
+    "words": [
+     [
+      "denominator",
+      "number of equal parts in one whole"
+     ]
+    ],
+    "quest": "What does 5 in 2/5 tell you?",
+    "answer": "Each whole is split into five equal pieces."
+   },
+   {
+    "title": "Equivalent fractions",
+    "explanation": "Multiplying numerator and denominator by the same positive integer keeps the fraction unchanged.",
+    "example": "1/2 = 2/4 = 3/6.",
+    "words": [
+     [
+      "equivalent",
+      "having the same value"
+     ]
+    ],
+    "quest": "Which is larger, 1/2 or 3/6?",
+    "answer": "They are equal."
+   },
+   {
+    "title": "Compare on a common scale",
+    "explanation": "To compare fractions, express them as the same-sized pieces. A common denominator makes the pieces match.",
+    "example": "3/4 = 9/12 and 2/3 = 8/12.",
+    "words": [
+     [
+      "common denominator",
+      "a shared number of equal pieces per whole"
+     ]
+    ],
+    "quest": "Which is larger, 3/4 or 2/3?",
+    "answer": "3/4 because 9/12 is larger than 8/12."
+   },
+   {
+    "title": "Add and simplify",
+    "explanation": "Use a common denominator for addition. Simplify with the greatest common divisor when possible.",
+    "example": "1/6 + 1/3 = 1/6 + 2/6 = 3/6 = 1/2.",
+    "words": [
+     [
+      "greatest common divisor",
+      "largest whole number dividing both integers exactly"
+     ]
+    ],
+    "quest": "Calculate 2/5 + 1/10.",
+    "answer": "1/2."
+   },
+   {
+    "title": "Reason about rational numbers",
+    "explanation": "A rational number is represented by a/b with integer a and nonzero integer b. Different pairs represent the same number when their cross-products agree.",
+    "example": "2/3 = 8/12 since 2 × 12 = 3 × 8.",
+    "words": [
+     [
+      "rational number",
+      "quotient of two integers with nonzero denominator"
+     ]
+    ],
+    "quest": "Why can you not add the denominators directly?",
+    "answer": "The denominator defines the unit size. Addition must count matching units, not combine unit sizes."
+   }
+  ]
+ },
+ {
+  "id": "integers",
+  "title": "Number Line Navigator",
+  "url": "/math/integers/",
+  "subject": "Math",
+  "vocabulary": [
+   "zero",
+   "integer",
+   "magnitude",
+   "opposite",
+   "absolute value",
+   "additive inverse"
+  ],
+  "levels": [
+   {
+    "title": "Move left and right",
+    "explanation": "Numbers can go below zero. Walk right for more and left for less.",
+    "example": "A thermometer can show three degrees below zero.",
+    "words": [
+     [
+      "zero",
+      "the number separating positive and negative numbers"
+     ]
+    ],
+    "quest": "Which way moves from zero to −2?",
+    "answer": "Left."
+   },
+   {
+    "title": "Signed numbers",
+    "explanation": "A positive number is above zero and a negative number is below zero on the number line.",
+    "example": "−4 lies farther left than −1.",
+    "words": [
+     [
+      "integer",
+      "a whole number, its negative, or zero"
+     ]
+    ],
+    "quest": "Which is greater, −4 or −1?",
+    "answer": "−1."
+   },
+   {
+    "title": "Adding negatives",
+    "explanation": "Adding a negative means walking left by its magnitude. Adding positive means walking right.",
+    "example": "3 + (−5) = −2.",
+    "words": [
+     [
+      "magnitude",
+      "distance from zero without direction"
+     ]
+    ],
+    "quest": "What is −2 + 5?",
+    "answer": "3."
+   },
+   {
+    "title": "Subtraction as opposite",
+    "explanation": "Subtracting a number is adding its opposite. A negative subtrahend therefore produces a positive movement.",
+    "example": "−3 − (−5) = −3 + 5 = 2.",
+    "words": [
+     [
+      "opposite",
+      "number the same distance from zero on the other side"
+     ]
+    ],
+    "quest": "What is 2 − (−3)?",
+    "answer": "5."
+   },
+   {
+    "title": "Distance versus displacement",
+    "explanation": "Absolute value gives distance. Directed displacement is end minus start and can be negative.",
+    "example": "From 3 to −2, displacement is −5 and distance is 5.",
+    "words": [
+     [
+      "absolute value",
+      "nonnegative distance from zero"
+     ]
+    ],
+    "quest": "What is the distance between −7 and 2?",
+    "answer": "9."
+   },
+   {
+    "title": "The additive inverse",
+    "explanation": "Integers form an additive group: addition is associative, zero is the identity, and each element has an opposite. Subtraction is addition of the inverse.",
+    "example": "a + (−a) = 0 for every integer a.",
+    "words": [
+     [
+      "additive inverse",
+      "element whose sum with a is zero"
+     ]
+    ],
+    "quest": "Why is integer subtraction always an integer?",
+    "answer": "The inverse of an integer is an integer and integer addition is closed."
+   }
+  ]
+ },
+ {
+  "id": "geometry",
+  "title": "Geometry Workshop",
+  "url": "/math/geometry/",
+  "subject": "Math",
+  "vocabulary": [
+   "area",
+   "perimeter",
+   "rectangle",
+   "perpendicular",
+   "constraint",
+   "quadratic"
+  ],
+  "levels": [
+   {
+    "title": "Count squares",
+    "explanation": "A shape can cover little squares. Count them to see how much space it takes.",
+    "example": "A floor with two rows of three tiles covers six tiles.",
+    "words": [
+     [
+      "area",
+      "space covered by a flat shape"
+     ]
+    ],
+    "quest": "How many squares in two rows of four?",
+    "answer": "Eight."
+   },
+   {
+    "title": "Inside and around",
+    "explanation": "Area counts the inside; perimeter measures the border.",
+    "example": "A 3-by-2 rectangle has area 6 square units and perimeter 10 units.",
+    "words": [
+     [
+      "perimeter",
+      "length around a flat shape"
+     ]
+    ],
+    "quest": "Do area and perimeter use the same units?",
+    "answer": "No. Area uses square units; perimeter uses length units."
+   },
+   {
+    "title": "Measure rectangles",
+    "explanation": "Multiply perpendicular width and height to get area; add opposite edge lengths for perimeter.",
+    "example": "A 6-by-4 rectangle has area 24 and perimeter 20.",
+    "words": [
+     [
+      "rectangle",
+      "quadrilateral with four right angles"
+     ]
+    ],
+    "quest": "Find the area of a 7-by-3 rectangle.",
+    "answer": "21 square units."
+   },
+   {
+    "title": "Build a triangle",
+    "explanation": "Cut a rectangle along its diagonal. Each right triangle covers half the rectangle.",
+    "example": "A triangle of base 8 and height 3 has area 12.",
+    "words": [
+     [
+      "perpendicular",
+      "meeting at a right angle"
+     ]
+    ],
+    "quest": "What is the area of a triangle with base 6 and perpendicular height 4?",
+    "answer": "12 square units."
+   },
+   {
+    "title": "Same perimeter, different areas",
+    "explanation": "A fixed perimeter constrains width plus height, not their product.",
+    "example": "2 × 8 gives area 16; 5 × 5 gives area 25, both with perimeter 20.",
+    "words": [
+     [
+      "constraint",
+      "a condition limiting possible values"
+     ]
+    ],
+    "quest": "Which maximizes area among rectangles with perimeter 20?",
+    "answer": "The square, 5 × 5."
+   },
+   {
+    "title": "Generalize the geometry",
+    "explanation": "For perimeter P, area A = w(P/2 − w) is a quadratic. Completing the square shows its maximum occurs at w = P/4.",
+    "example": "If P = 20, A = 25 − (w − 5)².",
+    "words": [
+     [
+      "quadratic",
+      "a polynomial of degree two"
+     ]
+    ],
+    "quest": "Why is the maximum at equal sides?",
+    "answer": "The squared deviation subtracts a nonnegative amount from the maximum."
+   }
+  ]
+ },
+ {
+  "id": "probability",
+  "title": "Probability Lab",
+  "url": "/math/probability/",
+  "subject": "Math",
+  "vocabulary": [
+   "chance",
+   "probability",
+   "expected count",
+   "independent",
+   "variance",
+   "model assumption"
+  ],
+  "levels": [
+   {
+    "title": "Which color comes out?",
+    "explanation": "A bag has tokens of two colors. If there are more gold tokens, a gold draw is more likely when every token has the same chance.",
+    "example": "Three gold and one blue makes gold more likely.",
+    "words": [
+     [
+      "chance",
+      "how likely an event is"
+     ]
+    ],
+    "quest": "Which color is more likely in a bag of five blue and one gold?",
+    "answer": "Blue."
+   },
+   {
+    "title": "Count outcomes",
+    "explanation": "For equally likely tokens, divide the number you want by the total.",
+    "example": "Two gold out of five gives chance 2/5.",
+    "words": [
+     [
+      "probability",
+      "a number from zero to one describing a chance"
+     ]
+    ],
+    "quest": "What is the probability of gold with one gold and three blue?",
+    "answer": "1/4."
+   },
+   {
+    "title": "Expected versus observed",
+    "explanation": "Expected frequency is the number of draws times the probability, but actual samples vary.",
+    "example": "At p = 1/2, ten draws have an expected five gold results, not a guaranteed five.",
+    "words": [
+     [
+      "expected count",
+      "long-run average count for a fixed number of draws"
+     ]
+    ],
+    "quest": "Must ten fair draws give five gold results?",
+    "answer": "No."
+   },
+   {
+    "title": "Independent trials",
+    "explanation": "Replacing the token and mixing before every draw preserves the same probability; each draw is independent in the model.",
+    "example": "With gold chance 1/2, two gold draws have probability 1/4.",
+    "words": [
+     [
+      "independent",
+      "one outcome does not change the probability of another"
+     ]
+    ],
+    "quest": "What is the chance of three independent gold draws at p = 1/2?",
+    "answer": "1/8."
+   },
+   {
+    "title": "The binomial model",
+    "explanation": "If n independent draws have the same probability p, the expected number of successes is np and variance is np(1−p).",
+    "example": "For n=100 and p=0.3, mean is 30 and variance is 21.",
+    "words": [
+     [
+      "variance",
+      "mean squared spread around the expected value"
+     ]
+    ],
+    "quest": "Find the expected successes with n=50 and p=0.2.",
+    "answer": "10."
+   },
+   {
+    "title": "Check the assumptions",
+    "explanation": "Uniform selection and replacement are assumptions of this simulated bag. Without replacement, probabilities change after each draw.",
+    "example": "From one gold and one blue, two gold draws are impossible without replacement.",
+    "words": [
+     [
+      "model assumption",
+      "condition needed for a mathematical model to apply"
+     ]
+    ],
+    "quest": "Why cannot this lab predict an exact short run?",
+    "answer": "It models a probability distribution; random outcomes vary and the pseudo-random generator only simulates them."
+   }
+  ]
+ },
+ {
+  "id": "trigonometry",
+  "title": "Triangle & Trig Lab",
+  "url": "/math/trigonometry/",
+  "subject": "Math",
+  "vocabulary": [
+   "angle",
+   "hypotenuse",
+   "sine",
+   "tangent",
+   "identity",
+   "unit circle"
+  ],
+  "levels": [
+   {
+    "title": "A tilted ladder",
+    "explanation": "A tilted line and the ground make a triangle with a right angle. A steeper line reaches higher for the same length.",
+    "example": "Tilt a ladder upward and its top rises.",
+    "words": [
+     [
+      "angle",
+      "amount of turn between two directions"
+     ]
+    ],
+    "quest": "If a ladder of fixed length stands steeper, does it reach higher?",
+    "answer": "Yes, for angles between zero and ninety degrees."
+   },
+   {
+    "title": "Name triangle sides",
+    "explanation": "The hypotenuse is opposite the right angle. Relative to a marked acute angle, the other sides are called opposite and adjacent.",
+    "example": "In a 3-4-5 right triangle, the hypotenuse is 5.",
+    "words": [
+     [
+      "hypotenuse",
+      "longest side of a right triangle"
+     ]
+    ],
+    "quest": "Which side never changes name when the other acute angle is chosen?",
+    "answer": "The hypotenuse."
+   },
+   {
+    "title": "Sine and cosine",
+    "explanation": "Sine compares opposite with hypotenuse. Cosine compares adjacent with hypotenuse.",
+    "example": "At 30 degrees, sine is 0.5.",
+    "words": [
+     [
+      "sine",
+      "opposite divided by hypotenuse in a right triangle"
+     ]
+    ],
+    "quest": "Find the opposite side if the angle is 30 degrees and hypotenuse is 8.",
+    "answer": "4."
+   },
+   {
+    "title": "Tangent measures steepness",
+    "explanation": "Tangent is the ratio of opposite to adjacent, equivalent to slope for a line rising above the positive horizontal axis.",
+    "example": "At 45 degrees, tan is 1.",
+    "words": [
+     [
+      "tangent",
+      "opposite divided by adjacent"
+     ]
+    ],
+    "quest": "What is tan 45 degrees?",
+    "answer": "1."
+   },
+   {
+    "title": "Use identities",
+    "explanation": "Since opposite squared plus adjacent squared equals hypotenuse squared, sin²θ + cos²θ = 1.",
+    "example": "If sine is 0.6 for an acute angle, cosine is 0.8.",
+    "words": [
+     [
+      "identity",
+      "equation true throughout its defined domain"
+     ]
+    ],
+    "quest": "Find cosine for an acute angle with sine 0.8.",
+    "answer": "0.6."
+   },
+   {
+    "title": "Generalize beyond triangles",
+    "explanation": "The unit circle defines sin θ as vertical coordinate and cos θ as horizontal coordinate. Right-triangle ratios are the first-quadrant special case; tangent is undefined when cosine is zero.",
+    "example": "At 180 degrees, sin is 0 and cos is −1.",
+    "words": [
+     [
+      "unit circle",
+      "circle centered at the origin with radius one"
+     ]
+    ],
+    "quest": "Why does tangent become undefined at 90 degrees?",
+    "answer": "Its denominator, cosine, is zero."
+   }
+  ]
+ },
+ {
+  "id": "growth",
+  "title": "Growth & Decay Observatory",
+  "url": "/math/growth/",
+  "subject": "Math",
+  "vocabulary": [
+   "double",
+   "growth factor",
+   "exponent",
+   "half-life",
+   "compound growth",
+   "logarithm"
+  ],
+  "levels": [
+   {
+    "title": "Keep doubling",
+    "explanation": "Start with one thing. Double it and keep doubling; the amount grows faster each time.",
+    "example": "1, 2, 4, 8, 16.",
+    "words": [
+     [
+      "double",
+      "multiply by two"
+     ]
+    ],
+    "quest": "What follows 8 if you double it?",
+    "answer": "16."
+   },
+   {
+    "title": "Add or multiply",
+    "explanation": "Adding the same amount each step gives steady growth. Multiplying by the same factor gives exponential growth or decay.",
+    "example": "Start 2, then add 2: 2, 4, 6; double: 2, 4, 8.",
+    "words": [
+     [
+      "growth factor",
+      "number multiplying the previous amount"
+     ]
+    ],
+    "quest": "Which sequence grows by a factor of three: 2, 5, 8 or 2, 6, 18?",
+    "answer": "2, 6, 18."
+   },
+   {
+    "title": "Write exponential growth",
+    "explanation": "With start A and factor r, the amount after n steps is A × rⁿ. The exponent counts steps, not starting values.",
+    "example": "3 × 2⁴ = 48.",
+    "words": [
+     [
+      "exponent",
+      "number of repeated multiplications for a positive whole exponent"
+     ]
+    ],
+    "quest": "Start with 5 and double three times. How much?",
+    "answer": "40."
+   },
+   {
+    "title": "Half-life",
+    "explanation": "Each half-life multiplies the remaining amount by one half. Equal intervals remove equal fractions, not equal absolute amounts.",
+    "example": "64 becomes 32, 16, then 8.",
+    "words": [
+     [
+      "half-life",
+      "time for a modeled quantity to reach half its current size"
+     ]
+    ],
+    "quest": "How much remains of 80 after two half-lives?",
+    "answer": "20."
+   },
+   {
+    "title": "Compound percentages",
+    "explanation": "A percentage increase p per step gives multiplier 1 + p when p is written as a decimal.",
+    "example": "100 × 1.1³ = 133.1.",
+    "words": [
+     [
+      "compound growth",
+      "repeated proportional change applied to the current quantity"
+     ]
+    ],
+    "quest": "What is 200 increased by 5% twice?",
+    "answer": "220.5."
+   },
+   {
+    "title": "Model limitations",
+    "explanation": "A discrete exponential model assumes a constant multiplier. Actual populations, physical decay and investments may have different assumptions or variable rates. For r > 0, logs can solve for elapsed steps.",
+    "example": "To solve A rⁿ = B with r ≠ 1, use n = log(B/A)/log(r).",
+    "words": [
+     [
+      "logarithm",
+      "inverse of exponentiation for a fixed positive base other than one"
+     ]
+    ],
+    "quest": "Does a doubling model prove a real population can grow without limit?",
+    "answer": "No. Resource limits and changing rates can invalidate constant-factor growth."
+   }
+  ]
+ },
+ {
+  "id": "expressions",
+  "title": "Algebra tiles",
+  "url": "/math/expressions/",
+  "subject": "Math",
+  "vocabulary": [
+   "algebra",
+   "variable",
+   "expression",
+   "coefficient",
+   "like terms",
+   "distribute"
+  ],
+  "levels": [
+   {
+    "title": "What is in the bag?",
+    "explanation": "Each bag holds the same number of tiles. Count loose tiles separately.",
+    "example": "One bag holds two tiles. One loose tile makes three in all.",
+    "words": [
+     [
+      "group",
+      "things counted together"
+     ]
+    ],
+    "quest": "Two bags hold two tiles each. How many tiles are there?",
+    "answer": "Four. Count two, then two more."
+   },
+   {
+    "title": "Give a number a name",
+    "explanation": "Use x for the number of tiles in one bag. Each x in the same picture stands for the same number.",
+    "example": "Two bags and one loose tile make x + x + 1.",
+    "words": [
+     [
+      "variable",
+      "a symbol that can stand for a number"
+     ]
+    ],
+    "quest": "How would you write one bag and three loose tiles?",
+    "answer": "x + 3. Only the bag has an unknown count."
+   },
+   {
+    "title": "Open the bags",
+    "explanation": "In 2x + 3, the 2 tells you how many copies of x to count. Replace x with a number before multiplying.",
+    "example": "When x is 4, the total is 2 × 4 + 3 = 11.",
+    "words": [
+     [
+      "coefficient",
+      "a factor multiplying a variable"
+     ]
+    ],
+    "quest": "At x = 5, what is 2x + 3?",
+    "answer": "13. Two bags of five make ten, then add three."
+   },
+   {
+    "title": "Sort like terms",
+    "explanation": "Combine bag counts with bag counts. Loose tiles stay separate because a bag might hold more than one tile.",
+    "example": "2x + x + 2 is three bags and two tiles, or 3x + 2.",
+    "words": [
+     [
+      "like terms",
+      "terms with the same variables raised to the same powers"
+     ]
+    ],
+    "quest": "Simplify 4x + 3 + 2x + 1.",
+    "answer": "6x + 4. Add the six bags and the four loose tiles separately."
+   },
+   {
+    "title": "Unpack every group",
+    "explanation": "A factor outside parentheses multiplies every term inside. Draw a row for each copy and count by column.",
+    "example": "Three rows of x + 2 give 3x + 6.",
+    "words": [
+     [
+      "distribute",
+      "multiply each term of a sum by the same factor"
+     ]
+    ],
+    "quest": "Expand 4(x + 3) and check at x = 2.",
+    "answer": "4x + 12. Both forms give 20 when x = 2."
+   },
+   {
+    "title": "Test a proposed rule",
+    "explanation": "One disagreement disproves an identity. Agreement at one input alone cannot prove it.",
+    "example": "2x and x + 3 both give 6 at x = 3, but give 2 and 4 at x = 1.",
+    "words": [
+     [
+      "identity",
+      "an equality true for every allowed input"
+     ]
+    ],
+    "quest": "Does 3(x + 2) always equal 3x + 2? Find a counterexample.",
+    "answer": "No. At x = 0 the left side is 6 and the right side is 2. Distributing gives 3x + 6."
+   }
+  ]
+ },
+ {
+  "id": "linear",
+  "title": "Linear functions",
+  "url": "/math/linear/",
+  "subject": "Math",
+  "vocabulary": [
+   "algebra",
+   "function",
+   "slope",
+   "intercept",
+   "graph",
+   "rate"
+  ],
+  "levels": [
+   {
+    "title": "Follow the dots",
+    "explanation": "Read a line from left to right. Notice whether the dots go up, down or stay level.",
+    "example": "A staircase goes up one step at a time.",
+    "words": [
+     [
+      "rise",
+      "how far up or down a point moves"
+     ]
+    ],
+    "quest": "The dots go from height 2 to 3 to 4. Which way do they go?",
+    "answer": "Up. Each dot is one step higher."
+   },
+   {
+    "title": "Find the start",
+    "explanation": "At zero minutes, read the height where the line crosses the upright axis.",
+    "example": "A tank starts with three liters. Its graph starts at (0, 3).",
+    "words": [
+     [
+      "vertical axis",
+      "the up-and-down number line"
+     ]
+    ],
+    "quest": "A graph crosses the vertical axis at 5. How much is in the tank at the start?",
+    "answer": "Five liters. No time has passed yet."
+   },
+   {
+    "title": "Count equal steps",
+    "explanation": "A straight line changes by the same amount for each equal step to the right.",
+    "example": "A tank gains two liters each minute, going from 3 to 5 to 7.",
+    "words": [
+     [
+      "rate",
+      "how much one quantity changes per unit of another"
+     ]
+    ],
+    "quest": "How much water is there one minute after 7 liters at this rate?",
+    "answer": "Nine liters. Add another two."
+   },
+   {
+    "title": "Measure the slope",
+    "explanation": "Divide the change in height by the change in horizontal position. Use the same point order for both changes.",
+    "example": "From (0, −1) to (3, 5), rise is 6 and run is 3. The slope is 2.",
+    "words": [
+     [
+      "slope",
+      "vertical change divided by nonzero horizontal change"
+     ]
+    ],
+    "quest": "What is the slope from (1, 7) to (4, 1)?",
+    "answer": "−2. Divide 1 − 7 by 4 − 1. The line falls as you move right."
+   },
+   {
+    "title": "Build a function",
+    "explanation": "In y = mx + b, m is the slope and b is the value at x = 0. Substitute a known point to recover b.",
+    "example": "A slope of 2 through (3, 5) gives 5 = 6 + b, so b = −1.",
+    "words": [
+     [
+      "intercept",
+      "the value of y where x equals zero"
+     ]
+    ],
+    "quest": "Find the line with slope −2 through (2, 6).",
+    "answer": "y = −2x + 10. Since 6 = −4 + b, the intercept is 10."
+   },
+   {
+    "title": "Where does the model stop?",
+    "explanation": "A formula can give values beyond the physical situation it describes. Restrict the inputs to times when the rule applies.",
+    "example": "A tank with 8 liters drains at 2 liters per minute. After four minutes the tank is empty.",
+    "words": [
+     [
+      "domain",
+      "the set of allowed inputs"
+     ]
+    ],
+    "quest": "For y = 8 − 2x, what does the prediction at minute 5 tell you about the model?",
+    "answer": "It predicts −2 liters, which is impossible here. Use the draining rule for 0 ≤ x ≤ 4, then use zero until the tank is refilled."
+   }
+  ]
  }
 ]

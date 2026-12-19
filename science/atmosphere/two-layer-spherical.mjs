@@ -1,0 +1,30 @@
+// Closed-sphere nonlinear smooth-flow mimetic shallow-water analogue.
+export function sphericalMimetic(mesh){
+ const N=mesh.cells.length,dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>{const d=Math.hypot(...a);return a.map(x=>x/d)},transport=(v,a,b)=>{const d=dot(v,b)/(1+dot(a,b));return v.map((x,i)=>x-d*(a[i]+b[i]))},area=Float64Array.from(mesh.cells,c=>c.area);
+ const edges=mesh.edges.map(e=>{const a=mesh.vertices[e.a],b=mesh.vertices[e.b],mid=unit(a.map((x,i)=>x+b[i])),n=unit(cross(b,a));return {l:e.left,r:e.right,w:e.length*.5,nl:transport(n,mid,mesh.cells[e.left].center),nr:transport(n,mid,mesh.cells[e.right].center)}});
+ function div(v,out=new Float64Array(N)){out.fill(0);for(const e of edges){const l=e.l*3,r=e.r*3,q=e.w*(e.nl[0]*v[l]+e.nl[1]*v[l+1]+e.nl[2]*v[l+2]+e.nr[0]*v[r]+e.nr[1]*v[r+1]+e.nr[2]*v[r+2]);out[e.l]+=q;out[e.r]-=q;}for(let i=0;i<N;i++)out[i]/=area[i];return out;}
+ function grad(p,out=new Float64Array(3*N)){out.fill(0);for(const e of edges){const q=e.w*(p[e.r]-p[e.l]),l=e.l*3,r=e.r*3;for(let j=0;j<3;j++){out[l+j]+=q*e.nl[j];out[r+j]+=q*e.nr[j];}}for(let i=0;i<N;i++)for(let j=0;j<3;j++)out[3*i+j]/=area[i];return out;}
+ function rotate(v,out=new Float64Array(3*N)){for(let i=0;i<N;i++){const r=mesh.cells[i].center,j=3*i,x=v[j],y=v[j+1],z=v[j+2];out[j]=r[1]*z-r[2]*y;out[j+1]=r[2]*x-r[0]*z;out[j+2]=r[0]*y-r[1]*x;}return out;}
+ function curl(v){return div(rotate(v)).map(x=>-x)}
+ return {N,area,div,grad,rotate,curl};
+}
+export function sphericalTwoLayer({mesh,H1=4000,H2=4000,r=.8,g=9.80665,omega=7.292e-5,axis=[0,0,1],initial}={}){
+ if(!mesh||!Number.isFinite(mesh.radius)||mesh.radius<=0||![H1,H2,r,g,omega].every(Number.isFinite)||Math.min(H1,H2,g)<=0||r<=0||r>=1||axis.length!==3||!axis.every(Number.isFinite)||!Math.hypot(...axis))throw RangeError("Invalid configuration");
+ const op=sphericalMimetic(mesh),N=op.N,A=op.area,ax=axis.map(x=>x/Math.hypot(...axis)),fc=Float64Array.from(mesh.cells,c=>2*omega*c.center.reduce((s,x,k)=>s+x*ax[k],0)),perim=new Float64Array(N);
+ for(const e of mesh.edges){perim[e.left]+=e.length;perim[e.right]+=e.length}const length=Math.min(...A.map((a,i)=>a/perim[i]));
+ const state=new Float64Array(8*N);
+ for(let i=0;i<N;i++){const c=mesh.cells[i].center,q=initial?initial(c):{a:0,b:0,u:[0,0,0],v:[0,0,0]};if(!q||!Number.isFinite(q.a)||!Number.isFinite(q.b)||q.u?.length!==3||q.v?.length!==3||![...q.u,...q.v].every(Number.isFinite))throw RangeError("Invalid initial field");state[i]=q.a;state[N+i]=q.b;for(const [l,w] of [[0,q.u],[1,q.v]]){const dot=w.reduce((s,x,k)=>s+x*c[k],0);if(Math.abs(dot)>1e-10*Math.max(1,Math.hypot(...w)))throw RangeError("Initial velocity must be tangent");state.set(w.map((x,k)=>x-dot*c[k]),(2+3*l)*N+3*i)}}
+ const depth=(a,l,i)=>(l?H2:H1)+a[l*N+i],B=[new Float64Array(N),new Float64Array(N)],F=[new Float64Array(3*N),new Float64Array(3*N)];
+ function check(a){for(let i=0;i<N;i++)for(let l=0;l<2;l++){if(!(depth(a,l,i)>.05*(l?H2:H1)))throw RangeError("Invalid layer depth");const p=(2+3*l)*N+3*i;if(!Number.isFinite(a[p])||!Number.isFinite(a[p+1])||!Number.isFinite(a[p+2]))throw RangeError("Invalid velocity");}}
+ check(state);
+ function tendency(a,b=new Float64Array(8*N)){check(a);for(let l=0;l<2;l++){const p=(2+3*l)*N,v=a.subarray(p,p+3*N),z=op.curl(v);for(let i=0;i<N;i++){const h=depth(a,l,i),j=3*i;for(let k=0;k<3;k++)F[l][j+k]=h*v[j+k];B[l][i]=.5*(v[j]**2+v[j+1]**2+v[j+2]**2)+g*((l?r:1)*a[i]+a[N+i]);}
+ const d=op.div(F[l]),grad=op.grad(B[l]),JF=op.rotate(F[l]);for(let i=0;i<N;i++){b[l*N+i]=-d[i];const q=(fc[i]+z[i])/depth(a,l,i);for(let k=0;k<3;k++)b[p+3*i+k]=-q*JF[3*i+k]-grad[3*i+k];}}return b;}
+ function energy(a){let s=0;for(let i=0;i<N;i++){const j=2*N+3*i,k=5*N+3*i;s+=.5*A[i]*(r*depth(a,0,i)*(a[j]**2+a[j+1]**2+a[j+2]**2)+depth(a,1,i)*(a[k]**2+a[k+1]**2+a[k+2]**2)+g*(r*a[i]**2+2*r*a[i]*a[N+i]+a[N+i]**2));}return s;}
+ function energyRate(a){const b=tendency(a);let s=0;for(let l=0;l<2;l++)for(let i=0;i<N;i++){const p=(2+3*l)*N+3*i,j=3*i;s+=(l?1:r)*A[i]*(B[l][i]*b[l*N+i]+F[l][j]*b[p]+F[l][j+1]*b[p+1]+F[l][j+2]*b[p+2]);}return s;}
+ const e0=energy(state);let time=0,steps=0,rejections=0;
+ function limit(a){let speed=0;for(let i=0;i<N;i++){const j=2*N+3*i,k=5*N+3*i;speed=Math.max(speed,Math.sqrt(g*(depth(a,0,i)+depth(a,1,i)))+Math.hypot(a[j],a[j+1],a[j+2])+Math.hypot(a[k],a[k+1],a[k+2]));}return .35/(2*Math.abs(omega)+speed/length);}
+ function diagnostics(){let minDepth=[Infinity,Infinity],meanThicknessAnomaly=[0,0],maxSpeed=0,maxRadial=0;for(let l=0;l<2;l++)for(let i=0;i<N;i++){const j=(2+3*l)*N+3*i,c=mesh.cells[i].center;minDepth[l]=Math.min(minDepth[l],depth(state,l,i));meanThicknessAnomaly[l]+=state[l*N+i]*A[i]/mesh.totalArea;maxSpeed=Math.max(maxSpeed,Math.hypot(state[j],state[j+1],state[j+2]));maxRadial=Math.max(maxRadial,Math.abs(c[0]*state[j]+c[1]*state[j+1]+c[2]*state[j+2]));}return {time,steps,rejections,minDepth,meanThicknessAnomaly,maxSpeed,maxRadial,energy:energy(state),energyDrift:e0?energy(state)/e0-1:0,state:state.slice()};}
+ const K1=state.slice(),K2=state.slice(),K3=state.slice(),K4=state.slice(),tmp=state.slice(),trial=state.slice();
+ function advance(seconds,{dt=Infinity}={}){if(!Number.isFinite(seconds)||seconds<0||seconds>86400||!(dt>0))throw RangeError("Invalid advance");const target=time+seconds;let count=0;while(time<target){if(++count>100000)throw Error("Step budget exhausted");let h=Math.min(dt,limit(state),target-time);for(let retry=0;;retry++){try{tendency(state,K1);for(let i=0;i<state.length;i++)tmp[i]=state[i]+h*.5*K1[i];tendency(tmp,K2);for(let i=0;i<state.length;i++)tmp[i]=state[i]+h*.5*K2[i];tendency(tmp,K3);for(let i=0;i<state.length;i++)tmp[i]=state[i]+h*K3[i];tendency(tmp,K4);for(let i=0;i<state.length;i++)trial[i]=state[i]+h*(K1[i]+2*K2[i]+2*K3[i]+K4[i])/6;check(trial);break;}catch(e){if(retry>=10)throw e;h*=.5;rejections++;}}state.set(trial);time+=h;steps++;}return diagnostics();}
+ return {N,op,tendency,energy,energyRate,diagnostics,advance};
+}

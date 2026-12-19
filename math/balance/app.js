@@ -10,8 +10,62 @@
   function optionLabel(r, value) { var o = r.options.filter(function (x) { return x[0] === value; })[0]; return o ? o[1] : value; }
   function plural(n, one, many) { return n === 1 ? one : many; }
 
-  /* ---- the scale: a beam that tips, two pans with bags and weights ---- */
+  /* ---- the scale: a 3D beam balance (scale3d.html in an auto-sizing frame, real torque physics).
+     The flat SVG scale below stays as the fallback when a device has no WebGL. Same { node, show } either way. ---- */
+  var frameHeight = 0; // the last height the 3D frame asked for, so a new step does not jump
+  function has3D() {
+    try { var c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); }
+    catch (e) { return false; }
+  }
   function makeScale() {
+    var flat = makeFlatScale();
+    if (!has3D()) return flat;
+    var wrap = el('div', { class: 'scale3d' });
+    var frame = document.createElement('iframe');
+    frame.className = 'scale3d__frame';
+    frame.title = 'A 3D balance scale. It tips toward the heavier side and is level when both sides weigh the same.';
+    frame.setAttribute('src', 'scale3d.html?embed=1');
+    frame.setAttribute('allow', 'xr-spatial-tracking; fullscreen');
+    frame.setAttribute('scrolling', 'no');
+    if (frameHeight) frame.style.height = frameHeight + 'px';
+    var full = document.createElement('a');
+    full.className = 'scale3d__full'; full.href = 'scale3d.html';
+    full.appendChild(document.createTextNode('Open Full-Screen / Quest 3S WebXR '));
+    var arrow = document.createElement('span'); arrow.setAttribute('aria-hidden', 'true'); arrow.textContent = '↗'; full.appendChild(arrow);
+    wrap.appendChild(frame); wrap.appendChild(full);
+    var ready = false, pending = null, last = null, gone = false;
+    function send() { if (ready && pending && frame.contentWindow) { frame.contentWindow.postMessage(pending, location.origin); pending = null; } }
+    function useFlat() {
+      if (gone) return; gone = true; window.removeEventListener('message', onMsg);
+      if (wrap.parentNode) wrap.parentNode.replaceChild(flat.node, wrap);
+      if (last) flat.show(last[0], last[1]);
+    }
+    function onMsg(e) {
+      if (!wrap.isConnected) { window.removeEventListener('message', onMsg); return; }
+      if (e.origin !== location.origin || e.source !== frame.contentWindow || !e.data) return;
+      var t = e.data.type;
+      if (t === 'hive-balance-ready') { ready = true; send(); }
+      else if (t === 'hive-balance-height') {
+        var h = Math.round(+e.data.height);
+        if (h > 0 && h < 5000) { frame.style.height = h + 'px'; frameHeight = h; }
+      } else if (t === 'hive-balance-nogl') useFlat();
+    }
+    window.addEventListener('message', onMsg);
+    return {
+      node: wrap,
+      show: function (state, o) {
+        o = o || {};
+        last = [state, o];
+        if (gone) { flat.show(state, o); return; }
+        pending = { type: 'hive-balance-show', state: { L: { x: state.L.x, c: state.L.c }, R: { x: state.R.x, c: state.R.c }, xv: state.xv },
+          xTry: o.xTry == null ? null : o.xTry, bagText: o.bagText || 'x', labels: o.labels || null };
+        send();
+      }
+    };
+  }
+
+  /* the flat scale (fallback): a beam that tips, two pans with bags and weights */
+  function makeFlatScale() {
     var s = svg('svg', { viewBox: '0 0 420 300', class: 'scale', 'aria-hidden': 'true', focusable: 'false' });
     s.appendChild(svg('path', { d: 'M210 76 L174 268 L246 268 Z', class: 'sc-stand' }));
     s.appendChild(svg('rect', { x: 138, y: 266, width: 144, height: 12, rx: 6, class: 'sc-base' }));

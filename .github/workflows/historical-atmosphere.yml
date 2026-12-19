@@ -1,0 +1,46 @@
+name: Historical atmosphere validation
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['science/atmosphere/historical-*','science/atmosphere/fetch-historical-wind.py','.github/workflows/historical-atmosphere.yml']
+  push:
+    branches: [academy-historical-atmosphere]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node science/atmosphere/historical-wind.test.mjs
+      - run: |
+          npm install --prefix "$RUNNER_TEMP/obs-test" --no-package-lock playwright@1.56.1
+          "$RUNNER_TEMP/obs-test/node_modules/.bin/playwright" install --with-deps chromium
+      - run: |
+          python3 -m http.server 8000 >/tmp/obs-http.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8000/science/atmosphere/historical-observatory.html >/dev/null && break; sleep 1; done
+          OCEAN_PLAYWRIGHT="$RUNNER_TEMP/obs-test/node_modules/playwright" node science/atmosphere/historical-observatory-browser.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: historical-atmosphere-screenshots
+          path: historical-*.png
+          if-no-files-found: ignore
+  source:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install requests netCDF4 numpy
+      - run: python science/atmosphere/fetch-historical-wind.py
+      - run: node --input-type=module -e "import fs from 'node:fs';import {historicalWind} from './science/atmosphere/historical-wind.mjs';const a=historicalWind(JSON.parse(fs.readFileSync('science/atmosphere/historical-wind-2015.json')));console.log(a.source.name,a.times.length,a.levels)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: noaa-historical-wind-2015
+          path: science/atmosphere/historical-wind-2015.json

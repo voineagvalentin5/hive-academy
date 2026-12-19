@@ -129,3 +129,10 @@
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
+
+/* the lesson side: the 3D frame and its full-screen link */
+.lab3d{margin:0 0 8px}
+.lab3d__frame{display:block;width:100%;height:clamp(260px,52vw,420px);border:0;border-radius:12px;background:#0d0e12;overflow:hidden}
+.lab3d__full{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:2px 0 0;font:700 14px/1.2 var(--head);color:#F2A900;text-decoration:none}
+.lab3d__full:hover,.lab3d__full:focus-visible{text-decoration:underline}
+.has3d .swatch__chip{display:none}

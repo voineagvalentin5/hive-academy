@@ -12,6 +12,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/montserrat-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="textures/earth-day-1k.jpg" media="(max-width: 760px)">
 <link rel="modulepreload" href="/tour/vendor/build/three.module.js">
 <link rel="modulepreload" href="/tour/vendor/build/three.core.js">
 <link rel="stylesheet" href="/styles.css">
@@ -40,7 +41,7 @@
       <div class="pagehead__copy">
         <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Science</p>
         <h1>Layers of the <span class="gold">atmosphere.</span></h1>
-        <p class="lede">A stylized Earth, cut open so the five layers of air are easy to see. Turn it, zoom in, and tap a layer.</p>
+        <p class="lede">Explore Earth with NASA imagery, then open the atmospheric cutaway to inspect its five layers. Turn, pinch to zoom, or choose a layer.</p>
       </div>
       <picture class="pagehead__badge"><source type="image/webp" srcset="/assets/badges/atmosphere-256.webp 1x, /assets/badges/atmosphere-512.webp 2x"><img src="/assets/badges/atmosphere-256.png" srcset="/assets/badges/atmosphere-256.png 1x, /assets/badges/atmosphere-512.png 2x" width="256" height="256" alt="Hive Academy Atmosphere badge" decoding="async"></picture>
     </div>
@@ -51,15 +52,30 @@
   <div class="studio wrap">
     <div class="scene-col">
     <div class="globe">
-      <canvas id="scene" tabindex="0" aria-label="Stylized Earth with the atmosphere cut open. Drag to turn, scroll or pinch to zoom, click or tap a layer. Arrow keys change the layer."></canvas>
+      <canvas id="scene" tabindex="0" aria-label="Photographic Earth with an optional open-hemisphere atmospheric section. Drag to turn, scroll or pinch to zoom, click or tap a layer. Arrow keys change the layer."></canvas>
       <div class="labels" id="labels" aria-hidden="true"></div>
-      <p class="scale-badge">Heights stretched · not to scale</p>
-      <p class="boot" id="boot">Loading the 3D view. If it does not appear, the text lesson further down lists every layer.</p>
+      <p class="scale-badge" id="scale-badge" hidden>Heights stretched · not to scale</p>
+      <p class="boot" id="boot"><span class="boot-orb" aria-hidden="true"></span><span>Preparing Earth imagery…</span></p>
     </div>
+    <div class="tools globe-tools">
+    <p class="hint" id="hint">Drag to turn · scroll or pinch to zoom · tap a layer · arrow keys move between layers</p>
+    <div class="tools__nav" role="group" aria-label="Guided layers">
+      <button type="button" id="prev" class="btn btn--ghost">Previous layer</button>
+      <button type="button" id="next" class="btn btn--gold">Next layer</button>
+      <span id="step" class="step">Overview</span>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Atmosphere layers"></div>
+    <div class="tools__nav" role="group" aria-label="View"><button type="button" id="earth-mode" class="btn btn--ghost" aria-pressed="true">Earth</button><button type="button" id="cutaway-mode" class="btn btn--ghost" aria-pressed="false">Atmospheric cutaway</button><button type="button" id="animate-scene" class="btn btn--ghost" aria-pressed="false">Animate</button>
+      <button type="button" id="zoom-in" class="btn btn--ghost">Zoom in</button>
+      <button type="button" id="zoom-out" class="btn btn--ghost">Zoom out</button>
+      <button type="button" id="reset" class="btn btn--ghost">Reset view</button>
+      <button type="button" id="motion" class="btn btn--ghost" aria-pressed="false">Reduce motion</button>
+    </div>
+  </div>
       <aside id="card" class="glass" aria-live="polite">
         <p class="eyebrow" data-slot="kicker">Five layers</p>
         <h2 id="card-title">Turn the Earth.</h2>
-        <p data-slot="range">Tap a layer, or press Next layer. Gold rings mark the pauses between layers, and the Kármán line at 100 km.</p>
+        <p data-slot="range">Explore the planet, then select Atmospheric cutaway or a layer to see the vertical structure. The exposed section faces show the five layers. Fine boundary lines mark the approximate layer transitions and Kármán line at 100 km.</p>
         <p data-slot="trend"></p>
         <ul data-slot="facts"></ul>
         <div data-slot="flies"></div>
@@ -74,25 +90,9 @@
       </figure>
   </div>
 
-  <div class="tools wrap">
-    <p class="hint" id="hint">Drag to turn · scroll or pinch to zoom · tap a layer · arrow keys move between layers</p>
-    <div class="tools__nav" role="group" aria-label="Guided layers">
-      <button type="button" id="prev" class="btn btn--ghost">Previous layer</button>
-      <button type="button" id="next" class="btn btn--gold">Next layer</button>
-      <span id="step" class="step">Overview</span>
-    </div>
-    <div class="chips" id="chips" role="group" aria-label="Atmosphere layers"></div>
-    <div class="tools__nav" role="group" aria-label="View">
-      <button type="button" id="zoom-in" class="btn btn--ghost">Zoom in</button>
-      <button type="button" id="zoom-out" class="btn btn--ghost">Zoom out</button>
-      <button type="button" id="reset" class="btn btn--ghost">Reset view</button>
-      <button type="button" id="motion" class="btn btn--ghost" aria-pressed="false">Reduce motion</button>
-    </div>
-  </div>
-
 <section class="wrap atmo-instrument" aria-labelledby="atmo-quant-title">
   <p class="atmo-kicker">ATMOSPHERIC LABORATORY / HYDROSTATIC REFERENCE</p>
-  <h2 id="atmo-quant-title">Measure the atmosphere.</h2><p><a href="./sky-lab.html">Explore the 3D atmospheric optics laboratory →</a> · <a href="./nonlinear-lab.html">Nonlinear circulation →</a> · <a href="./circulation-lab.html">Explore spatial circulation →</a> · <a href="./wind-lab.html">Explore wind dynamics →</a> · <a href="./cloud-lab.html">Explore cloud formation →</a></p>
+  <h2 id="atmo-quant-title">Measure the atmosphere.</h2><p><a href="./air-sea-column.html">Coupled air–sea exchange laboratory →</a> · <a href="./historical-observatory.html">Historical wind atlas →</a> · <a href="./prognostic-observatory.html">Global fluid dynamics →</a> · <a href="./spherical-observatory.html">Explore planetary transport →</a> · <a href="./sky-lab.html">Explore the 3D atmospheric optics laboratory →</a> · <a href="./nonlinear-lab.html">Nonlinear circulation →</a> · <a href="./circulation-lab.html">Explore spatial circulation →</a> · <a href="./wind-lab.html">Explore wind dynamics →</a> · <a href="./cloud-lab.html">Explore cloud formation →</a></p>
   <p>Explore the lower U.S. Standard Atmosphere model. The instrument uses physical geometric altitude, independently of the stretched 3D globe.</p>
   <div class="atmo-instrument-layout">
     <figure class="atmo-profile"><svg id="atmo-profile" viewBox="0 0 540 320" role="img" aria-label="Atmospheric temperature, pressure and density plotted against altitude"></svg><figcaption>Normalized pressure and density use logarithmic axes; temperature uses a linear axis. All share the physical altitude scale.</figcaption></figure>
@@ -102,7 +102,7 @@
   <section class="sources wrap" aria-labelledby="sources-title">
     <h2 id="sources-title" class="section-title"><span class="hex" aria-hidden="true"></span>Sources</h2>
     <p>Ranges and trends on this page are approximate textbook values, rounded for a classroom. They are not a weather forecast, and the model is not to scale. Heights in the picture are stretched so the thin lower layers can be seen.</p>
-    <p>The globe uses public-domain NASA imagery: the day side is a <a href="https://visibleearth.nasa.gov/collection/1484/blue-marble">Blue Marble</a> land, ocean, and ice mosaic; the clouds are the Blue Marble cloud map; city lights on the night side are <a href="https://earthobservatory.nasa.gov/features/NightLights">NASA Black Marble</a> (2016). The ocean glint mask is derived from the Blue Marble. NASA does not endorse this lesson.</p>
+    <p>The globe uses public-domain NASA imagery: the day side is a <a href="https://visibleearth.nasa.gov/collection/1484/blue-marble">Blue Marble</a> land, ocean, and ice mosaic; the clouds are the Blue Marble cloud map; city lights on the night side are <a href="https://earthobservatory.nasa.gov/features/NightLights">NASA Black Marble</a> (2016). The ocean glint mask is derived from the Blue Marble. Night lights and the glint mask are desktop detail textures; mobile prioritizes the day and cloud maps. NASA does not endorse this lesson.</p>
     <ul>
       <li><a href="https://www.noaa.gov/jetstream/atmosphere/layers-of-atmosphere">NOAA / NWS JetStream, “Layers of the Atmosphere.”</a> Five layers, the pauses, temperature trends, troposphere height from about 6 km at the poles to about 18–20 km at the equator, mesosphere to about 85 km, thermosphere about 85–600 km, exosphere to about 10,000 km, meteors, and about −15°C near the base of the mesosphere.</li>
       <li><a href="https://science.nasa.gov/earth/earth-atmosphere/earths-atmosphere-a-multi-layered-cake/">NASA Science, “Earth’s Atmosphere: A Multi-layered Cake” (2019).</a> Average troposphere about 12 km, stratosphere about 12–50 km, mesosphere about 50–80 km and about −85°C at the top, thermosphere about 80–700 km, exosphere about 700–10,000 km, ozone, weather, aviation, auroras, the space station, satellites, and the Kármán line at 100 km.</li>

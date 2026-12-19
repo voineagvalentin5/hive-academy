@@ -1,0 +1,19 @@
+// Reduced dry linear hydrostatic two-level pressure-coordinate baroclinic model.
+export function baroclinicReference({n=128,length=2e6,pTop=20000,pBottom=100000,T0=260,dTdp=0,Rd=287.05,cp=1004,g=9.80665,f=1e-4,mode=2,amplitude=.2,balanced=false,initial=null}={}){
+ if(!Number.isInteger(n)||n<16||n>2048||!Number.isInteger(mode)||mode<1||mode>=n/2||![length,pTop,pBottom,T0,dTdp,Rd,cp,g,f,amplitude].every(Number.isFinite)||length<=0||pTop<=0||pBottom<=pTop||T0<=0||Rd<=0||cp<=Rd||g<=0||Math.abs(amplitude)>.01*T0)throw RangeError("Invalid pressure-coordinate reference");
+ const dp=(pBottom-pTop)/2,pm=pTop+dp,pUpper=pTop+dp/2,pLower=pBottom-dp/2,dx=length/n,A=Rd*Math.log(pLower/pUpper),B=Rd/cp*T0/pm-dTdp,C=B*dp/2;
+ if(!(C>0)||balanced&&Math.abs(f)<1e-12)throw RangeError("Stable background and nonzero rotation required for balance");
+ const k=2*Math.PI*mode/length,kd=2*Math.sin(k*dx/2)/dx,c=Math.sqrt(A*C),omega=Math.hypot(f,c*kd),dtMax=.4/Math.hypot(f,2*c/dx);
+ // Temperature anomaly at centers, velocity differences at faces. Upper/lower layer velocities ±U/2.
+ function exact(t){const a=new Float64Array(3*n);for(let i=0;i<n;i++){const p=k*(i+.5)*dx-(balanced?0:omega*t),q=p+k*dx/2;a[i]=amplitude*Math.cos(p);a[n+i]=balanced?0:omega*amplitude/(C*kd)*Math.cos(q);a[2*n+i]=balanced?-A*kd*amplitude/f*Math.sin(q):f*amplitude/(C*kd)*Math.sin(q);}return a;}
+ const state=initial===null?exact(0):Float64Array.from(initial);
+ if(state.length!==3*n||!state.every(Number.isFinite)||state.slice(0,n).some(x=>Math.abs(x)>.01*T0))throw RangeError("Invalid linear initial state");
+ function tendency(a,b=new Float64Array(3*n)){for(let i=0;i<n;i++){const j=(i+1)%n,m=(i+n-1)%n;b[i]=-C*(a[n+i]-a[n+m])/dx;b[n+i]=f*a[2*n+i]-A*(a[j]-a[i])/dx;b[2*n+i]=-f*a[n+i];}return b;}
+ function energy(a){let e=0;for(let i=0;i<n;i++)e+=(a[n+i]**2+a[2*n+i]**2+A/C*a[i]**2)*dp/g/4*dx;return e;}
+ function pressureVelocity(a){return Float64Array.from({length:n},(_,i)=>-dp/2*(a[n+i]-a[n+(i+n-1)%n])/dx);}
+ function pv(a){return Float64Array.from({length:n},(_,i)=>(a[2*n+i]-a[2*n+(i+n-1)%n])/dx-f*a[i]/C);}
+ const e0=energy(state),p0=pv(state),K1=state.slice(),K2=state.slice(),K3=state.slice(),K4=state.slice(),tmp=state.slice();let time=0,steps=0;
+ function diagnostics(){const ref=initial===null?exact(time):null,err=ref?state.map((x,i)=>x-ref[i]):null,w=pressureVelocity(state),p=pv(state);let maxPVDrift=0,meanTemperatureAnomaly=0,omegaSum=0,maxClosure=0;for(let i=0;i<n;i++){meanTemperatureAnomaly+=state[i]/n;omegaSum+=w[i]/n;const du=(state[n+i]-state[n+(i+n-1)%n])/dx;maxClosure=Math.max(maxClosure,Math.abs(dp*du/2+w[i]),Math.abs(-dp*du/2-w[i]));maxPVDrift=Math.max(maxPVDrift,Math.abs(p[i]-p0[i]));}return {time,steps,energy:energy(state),energyDrift:e0?energy(state)/e0-1:0,energyNormError:err?(e0?Math.sqrt(energy(err)/e0):0):null,meanTemperatureAnomaly,meanPressureVelocity:omegaSum,maxContinuityResidual:maxClosure,maxPVDrift,pressureVelocity:w,geopotentialDifference:state.slice(0,n).map(x=>A*x),state:state.slice()};}
+ function advance(seconds,{dt=dtMax}={}){if(!Number.isFinite(seconds)||seconds<0||seconds>604800||!Number.isFinite(dt)||dt<=0||dt>dtMax||Math.ceil(seconds/dt)>100000)throw RangeError("Invalid advance");const count=Math.ceil(seconds/dt);if(!count)return diagnostics();const h=seconds/count;for(let j=0;j<count;j++){tendency(state,K1);for(let i=0;i<state.length;i++)tmp[i]=state[i]+.5*h*K1[i];tendency(tmp,K2);for(let i=0;i<state.length;i++)tmp[i]=state[i]+.5*h*K2[i];tendency(tmp,K3);for(let i=0;i<state.length;i++)tmp[i]=state[i]+h*K3[i];tendency(tmp,K4);for(let i=0;i<state.length;i++)state[i]+=h*(K1[i]+2*K2[i]+2*K3[i]+K4[i])/6;steps++;}time+=seconds;return diagnostics();}
+ return {n,dx,pUpper,pLower,pm,dp,A,B,C,c,omega,continuousOmega:Math.hypot(f,c*k),dtMax,exact,tendency,energy,pressureVelocity,diagnostics,advance};
+}

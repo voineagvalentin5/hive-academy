@@ -1,0 +1,8 @@
+import assert from 'node:assert/strict';
+import {historicalWind} from './historical-wind.mjs';
+import {sphericalMesh} from './spherical-mesh.mjs';
+const times=['2015-01-02T00:00:00Z','2015-01-02T06:00:00Z'],levels=[850,500],latitudes=[-90,0,90],longitudes=[0,90,180,270],frames=times.flatMap((time,k)=>levels.map(level=>({time,level,u:Array(12).fill(10+k*4+(level===850?2:0)),v:Array(12).fill(0)}))),data={source:{name:'Synthetic test fixture — NOT weather',url:'https://example.invalid'},units:'m/s',times,levels,latitudes,longitudes,frames};let checks=0;const check=(x,m)=>{checks++;assert(x,m)};const a=historicalWind(data),t=Date.parse(times[0]),mid=t+10800000;
+check(a.sample(mid,500,0,45).u===12,'time interpolation');check(a.sample(mid,850,0,45).u===14,'pressure level');check(a.sample(mid,500,0,-1).u===a.sample(mid,500,0,359).u,'periodic longitude');check(a.sample(t-1,500,0,0)===null&&a.sample(t+21600001,500,0,0)===null,'no extrapolation');check(a.sample(t,300,0,0)===null,'no unknown level');
+const mesh=sphericalMesh(3),q=a.project(mesh,mid,500);check(q.valid.every(x=>x===1),'complete coverage');for(let i=0;i<mesh.cells.length;i++){const v=q.velocity.subarray(3*i,3*i+3),r=mesh.cells[i].center;check(Math.abs(Math.hypot(...v)-12)<1e-10,'speed');check(Math.abs(v.reduce((s,x,k)=>s+x*r[k],0))<1e-10,'tangent')}
+const missing=structuredClone(data);missing.frames[1].u[4]=null;const b=historicalWind(missing);check(b.sample(t,500,0,0)===null,'missing mask');check(b.sample(t,500,0,90).u===10,'exact sample beside missing');const invalid=structuredClone(data);invalid.frames.pop();assert.throws(()=>historicalWind(invalid));checks++;console.log(JSON.stringify({checks},null,2));
+export {data};

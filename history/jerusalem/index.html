@@ -1,0 +1,252 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow"><meta name="googlebot" content="noindex, nofollow"><title>Jerusalem • Codex Hive Labs</title>
+<link rel="preload" href="/assets/fonts/montserrat-var.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Montserrat";src:url(/assets/fonts/montserrat-var.woff2) format("woff2");font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}body{margin:0;background:#061320;color:#fcf3dc;font:15px/1.5 "Montserrat",system-ui,sans-serif;overflow:hidden}main{height:100dvh;display:grid;grid-template-rows:64px 1fr auto}header,footer,aside,dialog{background:#091927;border:1px solid #bbad8338}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding:0 3vw}b,small,label{color:#f5c77a;font:600 11px/1.5 "Montserrat",system-ui,sans-serif;text-transform:uppercase;letter-spacing:2px}header strong{font:600 26px "Montserrat",Georgia,serif;letter-spacing:1px}section{display:grid;grid-template-columns:1fr 335px;min-height:0}#view{position:relative;min-width:0;overflow:hidden;background:#122434;touch-action:none;cursor:grab}canvas,#shade{position:absolute;inset:0}#shade{background:radial-gradient(ellipse at center,transparent 45%,#05142255 80%,#051422cc),linear-gradient(#00152b66,transparent 25%,transparent 80%,#00122699);pointer-events:none}button,a{font:600 13px "Montserrat",system-ui,sans-serif;color:inherit;border:1px solid #dbbd8170;background:#091b2be8;border-radius:7px;padding:10px 13px;cursor:pointer;text-decoration:none}button:hover,a:hover,.hot{background:#f6cd86;color:#0b1826}button:disabled{opacity:.4;cursor:default}.pin{position:absolute;transform:translate(-50%,-100%);margin-top:-14px;white-space:nowrap;padding:5px 9px;font-size:12px;box-shadow:0 2px 9px #08152655}.pin:after{content:"";position:absolute;left:50%;top:100%;width:2px;background:#ffd779;height:14px}.pin:before{content:"";position:absolute;top:calc(100% + 10px);left:calc(50% - 3px);border-radius:50%;background:#ffdd85;width:8px;height:8px;box-shadow:0 0 0 4px #ffca5966,0 0 9px #ffae49}nav{position:absolute;bottom:14px;left:14px;display:flex;gap:5px}aside{padding:26px;overflow:auto;scrollbar-width:thin}h1,h2{font:600 34px/1.09 "Montserrat",Georgia,serif;margin:12px 0}p{color:#ccd6dc;margin:14px 0}hr{border:0;border-top:1px solid #ffffff26;margin:20px 0}article button{display:block;text-align:left;width:100%;border:0;border-bottom:1px solid #ffffff1c;border-radius:0;padding:12px 3px}article button span{float:right;color:#cbab74}blockquote{margin:18px 0;padding-left:15px;border-left:2px solid #eec377;font:20px/1.4 "Montserrat",Georgia,serif}a{display:inline-block;color:#f3cb80}footer{padding:15px 4vw 20px}#dates{display:flex;justify-content:space-between;margin:0 -30px}#dates button{background:none;padding:4px 0;width:72px;border:0;color:#a1b5c4}#dates .hot{color:#ffce7a}input{width:100%;accent-color:#ffca73;cursor:pointer;margin:10px 0 4px}dialog{width:min(510px,95%);color:white;border-radius:14px;padding:24px}dialog::backdrop{background:#020914bb}dialog a{margin:4px}#stamp{position:absolute;top:14px;left:15px;text-shadow:0 1px 5px #000;font-size:11px;color:white;pointer-events:none}#era{font:600 21px "Montserrat",Georgia,serif;color:#ffce82}#status{padding:50px}#tour{margin-top:12px;width:100%}
+@media(max-width:760px){main{grid-template-rows:49px 1fr auto}section{grid-template-columns:100%;grid-template-rows:57% 43%}aside{padding:13px 18px;font-size:14px}header b{font-size:9px;letter-spacing:1px}header strong{font-size:20px}header button,nav button{padding:7px 9px;font-size:12px}h1{font-size:25px;margin:5px 0}p{margin:7px 0}footer{padding:8px 8vw max(9px,env(safe-area-inset-bottom))}#dates button{font-size:10px;width:16.66%}#dates{margin:0 -7%}#era{font-size:17px}.pin{font-size:10px;padding:4px 6px}#stamp{font-size:9px;top:6px;left:8px}nav{left:7px;bottom:6px}footer button{padding:6px 12px}input{margin:6px 0}small{font-size:10px}hr{margin:10px 0}}
+#study button,aside a{margin:4px 2px}#study{max-height:90dvh;overflow:auto}#study .answer{display:block;width:100%;text-align:left}#study p{margin:10px 0}.links{display:flex;flex-wrap:wrap} @media(max-width:500px){header{gap:4px}header b{max-width:70px}header strong{font-size:17px}} </style>
+<main><header><b><a style="padding:0;border:none;font:inherit" href="/history/">‹ Codex Hive Labs</a></b><strong>Jerusalem</strong><button id=learn>Lessons</button><button onclick="document.querySelector('dialog').showModal()">Sources</button></header>
+<section><div id=view><div id=status>Preparing the city… If the map stays blank, open this HTML in a browser with WebGL 2 enabled.</div><div id=still hidden style="position:absolute;inset:0;margin:auto;width:100%;aspect-ratio:8/5;max-height:100%;background:url(eras.webp) center 80%/100% 600%"></div><canvas></canvas><div id=shade></div><div id=pins></div><small id=stamp>Illustrative reconstruction</small><nav><button id=home>Reset</button><button id=minus aria-label="Zoom out">−</button><button id=plus aria-label="Zoom in">+</button><button id=labels>Labels</button><button id=plan>Top view</button></nav></div><aside></aside></section>
+<footer><div class=row><button id=back aria-label="Previous period">‹</button><div id=era aria-live=polite></div><button id=next aria-label="Next period">›</button></div><input type=range min=0 max=5 value=4 aria-label="Historical period"><div id=dates></div></footer></main>
+<dialog id=refs><button style="float:right" onclick="this.parentNode.close()">Close</button><small>Field notes</small><h2>Reading the city</h2><p>North is up in Top view. Drag to orbit, pinch or scroll to zoom, and choose a place for a closer look. Reset returns to the full city.</p><p>Six snapshots use unequal time intervals. The terrain, street grid, walls, building designs, heights and damage are schematic. This model follows the broad geography of the supplied maps. It is unsuitable for surveying or identifying exact event sites.</p><p>Scripture excerpts follow the KJV. Links open full passages online. A physical location can be known even when its connection to a particular event rests on tradition. The guided sequence follows the narrative, with no claim about the precise walking route.</p><div id=sources></div></dialog>
+<dialog id=study></dialog><script type=module>import * as T from '../uruk/three.js';
+const $=s=>document.querySelector(s),view=$('#view'),side=$('aside'),range=$('input'),scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,1,5000),flat=!$("canvas").getContext("webgl2",{antialias:true}),r=flat?{shadowMap:{},xr:{},setPixelRatio(){},setSize(){}}:new T.WebGLRenderer({canvas:$('canvas'),antialias:true});
+r.setPixelRatio(Math.min(devicePixelRatio,1.7));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.shadowMap.autoUpdate=false;
+const sun=new T.DirectionalLight(0xffebc9,2.5);sun.position.set(-490,600,310);sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-650,right:650,top:650,bottom:-650,near:1,far:2000});sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.00025;sun.shadow.normalBias=.65;
+scene.add(sun,new T.HemisphereLight(0xfff5ec,0x9c96a2,1.65));scene.background=new T.Color(0x9f947b)
+let seed=417,rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),{sin,cos,exp,abs}=Math;
+function H(x,z){return 32-0.052*z+29*exp(-((x+233)**2+z*z)/70000)-43*exp(-(((x-228+z*.19)/70)**2))-26*exp(-(((x+41+z*.08)/58)**2))-44*exp(-(((z-408+.001*x*x)/68)**2))+66*exp(-(((x-436)/150)**2))+3*sin(x/42)*cos(z/45)}
+const ground=new T.PlaneGeometry(2600,2600,220,220);ground.rotateX(-Math.PI/2);let pos=ground.attributes.position,colors=[]
+for(let i=0;i<pos.count;i++){let x=pos.getX(i),z=pos.getZ(i),h=H(x,z);pos.setY(i,h);colors.push(...new T.Color(0xb29d72).lerp(new T.Color(0x72743b),Math.max(0,.35+.21*sin(x/39)+.17*cos(z/24)+.2*rand())).multiplyScalar(.81+rand()*.3).toArray())}
+ground.setAttribute('color',new T.Float32BufferAttribute(colors,3));ground.computeVertexNormals()
+let land=new T.Mesh(ground,new T.MeshStandardMaterial({vertexColors:true,flatShading:true}));land.receiveShadow=true;scene.add(land)
+let shapes=[new T.BoxGeometry(),new T.DodecahedronGeometry(.55),new T.CylinderGeometry(.47,.5,1,8)],mat=new T.MeshStandardMaterial({flatShading:true}),items=[],batch,dummy=new T.Object3D(),stone=0xe2c699,ivory=0xffedc7,gold=0xe1a439,dark=0x503b31
+function box(x,z,w,d,h,c=stone,y=H(x,z)-2,angle=0,k=0,slope=0){dummy.position.set(x,y+h/2,z);dummy.rotation.set(slope,angle,0,"YXZ");dummy.scale.set(w,h,d);dummy.updateMatrix();batch[k].push([dummy.matrix.clone(),new T.Color(c)])}
+function line(path,w,h,c,wall=false){
+for(let j=1;j<path.length;j++){let [x,z]=path[j-1],[u,v]=path[j],l=Math.hypot(u-x,v-z),n=Math.ceil(l/(wall?9:5)),a=Math.atan2(u-x,v-z)
+for(let i=0;i<n;i++){let f=(i+.5)/n,X=x+(u-x)*f,Z=z+(v-z)*f,Y=H(X,Z);let dx=(u-x)/n/2,dz=(v-z)/n/2,dy=H(X+dx,Z+dz)-H(X-dx,Z-dz);box(X,Z,w,wall?l/n+.65:Math.hypot(l/n,dy)+.26,h,c,Y-(wall?6:2.65),a,0,wall?0:-Math.atan2(dy,l/n))
+if(wall){box(X,Z,w+1,l/n+.65,1.6,ivory,Y+h-7,a);box(X,Z,w,3,2,stone,Y+h-6,a);if(i%6===0){box(X,Z,15,15,h+8,stone,Y-8,a);box(X,Z,17,17,2,ivory,Y+h,a)}}}}}
+function temple(big){
+let x=99,z=-139,w=big?186:102,d=big?252:131,y=61
+box(x,z,w,d,54,stone,7)
+for(let i=0;i<6;i++)box(x,z,w+1,d+1,.7,0xb09776,y-i*4-2)
+box(x,z,w+2,d+2,2,ivory,y)
+for(let s of [-1,1]){
+for(let i=-d/2+6;i<d/2;i+=6)box(x+s*(w/2-6),z+i,2,2,13,ivory,y+2,0,2)
+for(let i=-w/2+6;i<w/2;i+=6)box(x+i,z+s*(d/2-6),2,2,13,ivory,y+2,0,2)
+box(x+s*(w/2-6),z,13,d,3,stone,y+15);box(x,z+s*(d/2-6),w,13,3,stone,y+15)
+box(x,z+s*d*.21,w*.62,4,9,ivory,y+2)}
+for(let i=0;i<6;i++)box(x-6,z,w*.52-i*3,d*.35-i*3,1.6,ivory,y+2+i*1.5)
+let h=big?37:21;box(x-13,z,w*.28,25,h,ivory,y+11);box(x+7,z,12,38,h+8,ivory,y+11)
+box(x+13,z,1,13,h-4,gold,y+11);box(x+14,z,1,8,h-9,dark,y+11)
+for(let i of [-1,1])box(x+14,z+12*i,3,3,h+6,gold,y+11,0,2)
+box(x+7,z,15,40,3,gold,y+h+18);box(x-14,z,w*.28+2,27,2,gold,y+h+10)
+if(big){
+for(let i=0;i<10;i++)box(x+13,z-17+i*3.7,1.5,1.5,4,gold,y+h+21)
+for(let s of [-1,1]){for(let j=0;j<15;j++){box(x-53+7*j,z+43*s,2,2,11,ivory,y+2,0,2)}
+box(x-4,z+43*s,106,7,2,gold,y+13)}
+for(let i=0;i<14;i++){box(x-88+13*i,z+125,5,2,10,dark,y+2)}
+for(let i=0;i<14;i++)box(131,15-i*2.1,57,3,4+i*2,ivory,31)
+box(31,-276,49,41,38,stone,37)
+for(let s of [-1,1])for(let t of [-1,1]){box(31+s*19,-276+t*17,13,13,52,ivory,36);box(31+s*19,-276+t*17,15,15,3,stone,88)}}}
+function pool(x,z,w,d){let y=H(x,z)+5;for(let i=0;i<4;i++)box(x,z,w-i*3,d-i*3,12,ivory,y-12+i);box(x,z,w-12,d-12,1,0x318f99,y+3)}
+function build(e){if(flat){$("#still").style.backgroundPosition="center "+e*20+"%";return}
+seed=163;items.forEach(m=>{scene.remove(m);m.dispose()});items=[];batch=[[],[],[]]
+let late=e>=4,ruin=e===2||e===5,wide=e===1||e===2||late
+for(let i=0;i<2900;i++){let x=rand()*1700-850,z=rand()*1600-800;if(x>-340&&x<194&&z>-335&&z<365||rand()<.36)continue;let h=6+rand()*10;box(x,z,2,2,h*.7,dark);box(x,z,h*.95,h*.85,h,rand()<.5?0x626c3f:0x424f30,H(x,z)+h*.23,rand()*6,1)}
+for(let [x,z] of [[310,-65],[365,86],[-374,130],[220,315],[-270,-232],[420,-165]]){
+for(let i=0;i<40;i++){let X=x+rand()*86-43,Z=z+rand()*80-40;box(X,Z,2,2,10,dark);box(X,Z,13,11,11,rand()<.5?0x65753c:0x42542c,H(X,Z)+6,rand()*5,1)}}
+for(let road of [[[81,352],[92,90],[118,-44],[92,-330],[125,-790]],[[93,94],[-150,38],[-340,-40],[-800,-162]],[[93,103],[235,11],[480,-65],[750,-45]],[[-150,38],[-220,275],[-435,750]]])if(late||road[0][0]===81)line(road,11,3.3,0xe3c18e)
+let east=[[16,-20],[155,-20],[112,230],[79,367],[11,335],[-9,142],[16,-20]],west=[[-323,-82],[-79,-83],[0,-72],[7,-281],[195,-281],[156,15],[112,230],[79,367],[-130,321],[-300,208],[-323,-82]],small=[[8,-223],[162,-222],[155,-20],...east.slice(2,-1),[8,-223]]
+if(!late)west.splice(3,2,[8,-222],[162,-222]);if(late)west.splice(1,2,[-172,-109],[-160,-212],[-89,-286],[0,-281])
+let path=wide?west:e===0?east:small
+function inside(x,z){let hit=false;for(let i=1;i<path.length;i++){let [a,b]=path[i-1],[c,d]=path[i];if((b>z)!=(d>z)&&x<a+(c-a)*(z-b)/(d-b))hit=!hit}return hit}
+for(let i=-20;i<14;i++)for(let j=-20;j<24;j++){
+let x=i*17+rand()*5,z=j*17+rand()*5;
+if((x<-237&&z<-55&&late)||!inside(x,z)||x>0&&z<0||abs(x-90)<10||abs(z-(62+x*.36))<10||late&&x<-239&&z<58||z>294&&x>25||rand()<(e===0?.31:e===3?.4:.14))continue
+let w=10+rand()*6,d=10+rand()*5,h=8+rand()*12,a=(rand()-.5)*.32,Y=H(x,z),burn=ruin&&rand()<.84,c=burn?0x705849:[stone,0xd2ac80,0xeed5af,0xc7ae92][Math.floor(rand()*4)]
+if(burn)h*=rand()*.36
+box(x,z,w,d,h+6,c,Y-6,a);box(x,z,w+.7,d+.7,1,burn?0x53443c:ivory,Y+h,a)
+if(!burn){box(x+2,z,6,7,4,c,Y+h+1,a);box(x,z+d/2,2,1.6,5,dark,Y,a);box(x+w/2,z,1.5,2,2,dark,Y+h-4,a)}
+}
+line(path,8,ruin?10:26,stone,!ruin)
+if(e===1||e===3||e===4)temple(late)
+if(e===1)for(let s of [-1,1])box(126,-139+s*10,4,4,24,0xb98038,65,0,2)
+if(ruin){if(late)box(99,-139,186,252,44,0xb89b76,7);for(let i=0;i<235;i++){let x=102+(rand()-.5)*(late?171:85),z=-139+(rand()-.5)*(late?231:120);box(x,z,6+rand()*9,7,rand()*9+1,rand()<.5?0x827266:0x52473d,late?51:H(x,z),rand()*4)}}
+if(late){for(let i=0;i<46;i++){let x=-239+rand()*49-24,z=-173+rand()*34-17;box(x,z,14,12,4+rand()*15,0xc9b091,H(x,z)-5,rand()*3,1)}
+pool(58,325,48,48);pool(121,-320,48,34);pool(121,-354,48,31)
+if(!ruin){box(-276,-10,66,126,20,ivory,52);for(let i of [-1,1]){box(-276,i*42-10,60,22,19,stone,72);box(-276,i*42-10,62,24,2,ivory,91)}box(-274,-10,26,36,1,0x288593,72)
+for(let i=0;i<3;i++){box(-304+i*26,-71,20,20,50-i*6,stone,55);box(-304+i*26,-71,22,22,3,ivory,105-i*6)}}}
+pool(145,143,18,20)
+batch.forEach((list,i)=>{let m=new T.InstancedMesh(shapes[i],mat,list.length);list.forEach(([v,c],j)=>{m.setMatrixAt(j,v);m.setColorAt(j,c)});m.castShadow=m.receiveShadow=true;scene.add(m);items.push(m)});r.shadowMap.needsUpdate=true
+}
+const books={"Genesis": "gen", "Exodus": "exod", "Leviticus": "lev", "Numbers": "num", "Deuteronomy": "deut", "Joshua": "josh", "Judges": "judg", "Ruth": "ruth", "1 Samuel": "1sam", "2 Samuel": "2sam", "1 Kings": "1kgs", "2 Kings": "2kgs", "1 Chronicles": "1chr", "2 Chronicles": "2chr", "Ezra": "ezra", "Nehemiah": "neh", "Esther": "esth", "Job": "job", "Psalms": "ps", "Proverbs": "prov", "Ecclesiastes": "eccl", "Song of Solomon": "song", "Isaiah": "isa", "Jeremiah": "jer", "Lamentations": "lam", "Ezekiel": "ezek", "Daniel": "dan", "Hosea": "hos", "Joel": "joel", "Amos": "amos", "Obadiah": "obad", "Jonah": "jonah", "Micah": "mic", "Nahum": "nah", "Habakkuk": "hab", "Zephaniah": "zeph", "Haggai": "hag", "Zechariah": "zech", "Malachi": "mal", "Matthew": "matt", "Mark": "mark", "Luke": "luke", "John": "john", "Acts": "acts", "Romans": "rom", "1 Corinthians": "1cor", "2 Corinthians": "2cor", "Galatians": "gal", "Ephesians": "eph", "Philippians": "phil", "Colossians": "col", "1 Thessalonians": "1thess", "2 Thessalonians": "2thess", "1 Timothy": "1tim", "2 Timothy": "2tim", "Titus": "titus", "Philemon": "phlm", "Hebrews": "heb", "James": "jas", "1 Peter": "1pet", "2 Peter": "2pet", "1 John": "1john", "2 John": "2john", "3 John": "3john", "Jude": "jude", "Revelation": "rev", "Psalm": "ps"};
+const eras=[
+['1000 BC','The ridge settlement','The biblical account places David’s stronghold on Zion. Look for the narrow ridge by the Gihon spring. The scale of the tenth-century settlement and the course of its defenses remain debated.',['ridge','spring']],
+['700 BC','The city spreads west','The city has expanded onto the western hill. Follow the slope down from the First Temple to the water source that made settlement possible.',['first','water','hill']],
+['586 BC','After the Babylonian siege','The sanctuary is gone. Broken walls and darkened roofs stand for the devastation described in Kings. Destruction varied by neighborhood, and people remained in the region.',['fire','breach']],
+['445 BC','A city rebuilt','The Second Temple stands again. The settlement is shown concentrated on the eastern ridge during the Persian period. The extent and dating of the rebuilt walls are debated.',['second','walls','spring']],
+['AD 30','Jerusalem in the time of Jesus','Find the Temple above the valley, then follow the Gospel accounts through the city. Select a place to fly closer and read its story.',['mount','siloam','beth','room','garden','trial','cross','olives']],
+['AD 70','After the Roman siege','The Temple building has disappeared, while parts of the retaining structure survive. Compare this view with AD 30. The city had expanded northward before the siege. This view focuses on the destruction of its earlier core.',['fall','west','olives']]
+]
+const sites={
+ridge:[58,177,'City of David','Biblical account','David takes the stronghold of Zion. The ridge south of the later Temple Mount is widely identified with the early city. The drawing does not locate a palace.','2 Samuel 5:6–10','Nevertheless David took the strong hold of Zion: the same is the city of David.'],
+spring:[145,143,'Gihon Spring','Physical landmark','The spring emerges on the eastern slope above the Kidron Valley. In Kings, Solomon goes down to Gihon for his anointing. Find the downhill approach from the ridge.','1 Kings 1:32–40','And Zadok the priest took an horn of oil out of the tabernacle, and anointed Solomon.'],
+first:[99,-139,'First Temple','Text-based reconstruction','Kings describes the house Solomon built, its porch and its inner rooms. Its precise appearance remains unknown. Here the smaller courtyard distinguishes it from the later Herodian platform.','1 Kings 6:1–10','And the house which king Solomon built for the LORD, the length thereof was threescore cubits, and the breadth thereof twenty cubits, and the height thereof thirty cubits.'],
+water:[145,143,'Water for the city','Waterworks survive','Chronicles links Hezekiah to redirecting water from Gihon. The spring sits on the valley side of the ridge. Why might bringing water inside the city matter during a siege?','2 Chronicles 32:1–5,30','Why should the kings of Assyria come, and find much water?'],
+hill:[-212,12,'Western hill','Archaeological context','Excavation on the western hill shows substantial Iron Age settlement. Isaiah describes houses being counted and some removed to strengthen defenses. This pin marks the district.','Isaiah 22:9–11','And ye have numbered the houses of Jerusalem, and the houses have ye broken down to fortify the wall.'],
+fire:[99,-139,'The burned sanctuary','Historical event','The Babylonian destruction is conventionally dated to 587 or 586 BC. Kings describes fire reaching the Temple, royal house and other buildings. The rubble here is illustrative.','2 Kings 25:8–12','And he burnt the house of the LORD, and the king’s house, and all the houses of Jerusalem, and every great man’s house burnt he with fire.'],
+breach:[12,275,'Broken defenses','Illustrative location','The text describes the walls being pulled down. Switch back one period and compare the western hill. A collapsed wall here symbolizes citywide destruction.','2 Kings 25:10–12','And all the army of the Chaldees, that were with the captain of the guard, brake down the walls of Jerusalem round about.'],
+second:[99,-139,'Second Temple','Text-based reconstruction','Ezra describes celebration at the dedication of the rebuilt sanctuary, usually dated to 516/515 BC. By the time of Nehemiah the Temple was already standing.','Ezra 6:13–18','And the children of Israel, the priests, and the Levites, and the rest of the children of the captivity, kept the dedication of this house of God with joy.'],
+walls:[7,248,'The wall inspection','Route uncertain','Nehemiah rides out by night to inspect the ruins before organizing repairs. This period shows a possible result of rebuilding. The individual gates and his exact route are uncertain.','Nehemiah 2:11–18','Then said I unto them, Ye see the distress that we are in, how Jerusalem lieth waste, and the gates thereof are burned with fire: come, and let us build up the wall of Jerusalem, that we be no more a reproach.'],
+mount:[99,-139,'Temple Mount','Surviving platform • inferred buildings','Herod’s building program enlarged the sacred precinct. John places Jesus walking in Solomon’s porch at the feast of dedication. Look for the covered columns around the outer court.','John 10:22–30','And Jesus walked in the temple in Solomon’s porch.',110],
+siloam:[58,325,'Pool of Siloam','Excavated pool complex','John tells of a blind man sent to wash at Siloam. A stepped pool of this period has been excavated at the south end of the ridge. Look uphill toward the Temple.','John 9:1–12','He went his way therefore, and washed, and came seeing.'],
+beth:[121,-338,'Bethesda','Excavated pool complex','John mentions five covered porches. Two adjacent basins with a shared divider offer one explanation for that unusual number. Can you trace four sides and a fifth line between them?','John 5:1–9','Jesus saith unto him, Rise, take up thy bed, and walk.'],
+room:[-196,184,'Upper Room','Traditional area','Jesus sends two disciples ahead to prepare the Passover. Christian tradition places the room on the southwestern hill. Mark gives no street address.','Mark 14:12–26','And he will shew you a large upper room furnished and prepared: there make ready for us.'],
+garden:[313,-65,'Gethsemane','Traditional area','Jesus brings the disciples to a place called Gethsemane. John describes crossing the Kidron to a garden. Look west across the valley to see the city they left.','Matthew 26:36–46','Sit ye here, while I go and pray yonder.'],
+trial:[-277,-10,'Herod’s palace','Proposed trial location','John describes Jesus before Pilate. Herod’s former palace on the western side is a candidate for the Roman governor’s headquarters. Another tradition points to the Antonia Fortress by the Temple.','John 18:28–40','Pilate saith unto him, What is truth?',102],
+cross:[-237,-173,'Golgotha','Traditional location','John places the crucifixion near the city. The marker follows the Church of the Holy Sepulchre tradition. The Garden Tomb proposal lies farther north. The precise wall line is debated.','John 19:17–22','And he bearing his cross went forth into a place called the place of a skull, which is called in the Hebrew Golgotha:'],
+olives:[434,125,'Mount of Olives','Geographic setting','Mark places Jesus on the Mount of Olives looking toward the Temple. Find the valley between the two heights. The passage describes an earlier conversation, before the Roman siege.','Mark 13:1–8','And as he sat upon the mount of Olives over against the temple, Peter and James and John and Andrew asked him privately,'],
+fall:[98,-139,'Temple ruins','Historical event • earlier passage','In AD 70 Roman forces destroyed the Temple. Mark records Jesus speaking about its buildings decades earlier. Compare the vanished sanctuary with the retaining walls around the platform.','Mark 13:1–2','Seest thou these great buildings? there shall not be left one stone upon another, that shall not be thrown down.'],
+west:[-173,97,'Upper City','Archaeological context','Excavated houses in the Upper City preserve evidence of destruction. Luke records a warning about a siege. The passage is presented here for reflection alongside the later event.','Luke 21:20–24','And when ye shall see Jerusalem compassed with armies, then know that the desolation thereof is nigh.']
+}
+$('#sources').innerHTML=[
+['Iron Age defenses','https://doi.org/10.1080/03344355.2025.2479278'],['Persian-period excavation','https://publications.iaa.org.il/cornerstone/vol10/iss1/6/'],['Second Temple chronology','https://www.gov.il/en/pages/history-the-second-temple-period'],['Upper City excavations','https://www.gov.il/en/pages/jerusalem-the-upper-city-during-the-second-temple-period'],['Water systems and pools','https://pmc.ncbi.nlm.nih.gov/articles/PMC12271988/'],['Herodian Jerusalem','https://academic.oup.com/book/55960/chapter-abstract/439440519']].map(([t,u])=>'<a target="_blank" rel="noopener" href="'+u+'">'+t+' ›</a>').join('')
+let e=4,id=null,tour=-1,route=['room','garden','trial','cross'],pins=[],W,L,hidden=false,frame,initial=[20,0,40,.42,.77,1],state=[...initial],dest=[...initial]
+function draw(){if(flat)return;if(r.xr.isPresenting)return;
+let [x,z,y,a,b,k]=state,D=Math.max(1000/W,832/L)/k
+cam.left=-W*D/2;cam.right=-cam.left;cam.top=L*D/2;cam.bottom=-cam.top;cam.updateProjectionMatrix()
+cam.position.set(x+1700*sin(a)*cos(b),y+1700*sin(b),z+1700*cos(a)*cos(b));cam.lookAt(x,y,z);r.render(scene,cam)
+let used=[]
+for(let [el,key] of pins){let [u,v,,,,,,h]=sites[key],p=new T.Vector3(u,h||([99].includes(u)?102:H(u,v)+14),v).project(cam),X=(p.x+1)*W/2,Y=(1-p.y)*L/2,w=el.offsetWidth/2+4
+let hide=hidden||X<w||X>W-w||Y<44||Y>L-2||used.some(([i,j,l])=>abs(X-i)<w+l&&abs(Y-j)<46)
+el.style.visibility=hide?'hidden':'visible';el.style.left=X+'px';el.style.top=Y+'px';if(!hide)used.push([X,Y,w])
+}}
+function fly(end){
+cancelAnimationFrame(frame);let start=[...state],t=performance.now();dest=end
+function step(n){let f=matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.min(1,(n-t)/950),q=f*f*(3-2*f);state=end.map((x,i)=>start[i]+(x-start[i])*q);if(tour>0)state[5]-=1.2*sin(f*Math.PI)**2;draw();if(f<1)frame=requestAnimationFrame(step)}
+frame=requestAnimationFrame(step)}
+function markers(){
+$('#pins').replaceChildren();pins=(id?[id,...eras[e][3].filter(x=>x!==id)]:eras[e][3]).map(key=>{let el=document.createElement('button');el.className='pin'+(key===id?' hot':'');el.textContent=sites[key][2];el.onclick=()=>focusSite(key);$('#pins').append(el);return [el,key]})}
+function focusSite(key,step=-1){
+id=key;tour=step;let [x,z,title,grade,info,verse,quote,h]=sites[key]
+side.innerHTML='<div class=row><button id=return>‹ All places</button>'+(tour>=0?'<button class=hot id=forward>'+(tour===3?'Finish':'Next stop ›')+'</button>':'<small>'+eras[e][0]+'</small>')+'</div><hr><small>'+(tour>=0?'Passion • '+(tour+1)+' / 4 • ':'')+grade+'</small><h1>'+title+'</h1><p>'+info+'</p><blockquote>“'+quote+'”</blockquote><a rel=noopener target=_blank href="'+verseURL(verse)+'">'+verse+' · Hive Scribe ›</a>'
+side.insertAdjacentHTML('beforeend',links(key)+'<button id="investigate" class="hot">Explore lessons</button>')
+$('#investigate').onclick=menu
+$('#return').onclick=reset;if(tour>=0)$('#forward').onclick=()=>tour===3?reset():focusSite(route[tour+1],tour+1)
+side.scrollTop=0;markers();fly([x,z,h?h-20:H(x,z)+10,key==='garden'?1.14:.57,.56,3.25])}
+function overview(){
+id=null;tour=-1;let [year,title,info,list]=eras[e]
+side.innerHTML='<small>Era 0'+(e+1)+' / 06 · '+year+'</small><h1>'+title+'</h1><p>'+info+'</p>'+(e===4?'<button id=tour class=hot>Follow the Passion &nbsp; → &nbsp; 4 stops</button>':'')+'<hr><small>Biblical places</small><article>'+list.map(key=>'<button data-key="'+key+'"><span>›</span>'+sites[key][2]+'</button>').join('')+'</article>'
+side.insertAdjacentHTML('beforeend',links(null));side.scrollTop=0;side.querySelectorAll('[data-key]').forEach(b=>b.onclick=()=>focusSite(b.dataset.key));if(e===4)$('#tour').onclick=()=>focusSite('room',0);markers()}
+function reset(){overview();fly([...initial])}
+function change(v){
+e=v;range.value=v;range.setAttribute('aria-valuetext',eras[e][0]);$('#era').textContent=(e<2||e===3||e===4?'c. ':'')+eras[e][0]+'  ·  '+['David','Judah','Babylon','Restoration','The Gospels','Rome'][e]
+$('#back').disabled=e===0;$('#next').disabled=e===5;[...$('#dates').children].forEach((b,i)=>b.className=e===i?'hot':'')
+build(e);overview();draw()}
+eras.forEach(([t],i)=>{let b=document.createElement('button');b.textContent=t;b.onclick=()=>change(i);$('#dates').append(b)})
+range.oninput=()=>change(+range.value);$('#back').onclick=()=>change(e-1);$('#next').onclick=()=>change(e+1)
+$('#home').onclick=reset;$('#labels').onclick=()=>{hidden=!hidden;$('#labels').textContent=hidden?'Show labels':'Labels';draw()};$('#plan').onclick=()=>fly([20,0,40,0,1.565,.91])
+function zoom(f){let a=[...dest];a[5]=Math.min(6,Math.max(.78,a[5]*f));fly(a)}
+$('#plus').onclick=()=>zoom(1.45);$('#minus').onclick=()=>zoom(.69)
+let pts=new Map(),dist=()=>Math.hypot(...[0,1].map(i=>[...pts.values()][0][i]-[...pts.values()][1][i]))
+view.onpointerdown=ev=>{if(ev.target.closest('button'))return;view.setPointerCapture(ev.pointerId);pts.set(ev.pointerId,[ev.clientX,ev.clientY])}
+view.onpointermove=ev=>{let p=pts.get(ev.pointerId);if(!p)return;cancelAnimationFrame(frame);let d=pts.size===2?dist():0;pts.set(ev.pointerId,[ev.clientX,ev.clientY]);if(d)state[5]=Math.min(6,Math.max(.78,state[5]*dist()/d));else{state[3]-=(ev.clientX-p[0])*.007;state[4]=Math.min(1.565,Math.max(.29,state[4]+(ev.clientY-p[1])*.005))}dest=[...state];draw()}
+view.onlostpointercapture=view.onpointerup=view.onpointercancel=ev=>pts.delete(ev.pointerId)
+view.onwheel=ev=>{ev.preventDefault();cancelAnimationFrame(frame);state[5]=Math.max(.78,Math.min(6,state[5]*exp(-ev.deltaY*.001)));dest=[...state];draw()}
+function resize(){W=view.clientWidth;L=view.clientHeight;r.setSize(W,L);draw()}
+function verseURL(ref){
+ const [,book,ch,v]=ref.match(/^(.+) (\d+):(\d+)/)
+ return 'https://scribe.codex-hive.com/#'+books[book]+'.'+ch+'.'+v
+}
+function links(key){
+let place=({garden:'gethsemane',cross:'golgotha',olives:'olives'})[key]||'jerusalem',year=[-1000,-700,-586,-445,30,70][e],url='https://atlas.codex-hive.com/#place-'+place+'&tab='
+let a=(u,t)=>'<a target="_blank" rel="noopener" href="'+u+'">'+t+' ›</a>',s=''
+if(key)s=a(verseURL(sites[key][5]),'Read in Hive Scribe')
+return '<div class=links>'+s+a(url+'history&year='+year,'Atlas · History')+a(url+'geography','Atlas · Geography')+a('https://atlas.codex-hive.com/#place-jerusalem&tab=archaeology','Atlas · Archaeology')+'</div>'
+}
+const courses=[
+[
+[0,'ridge','Find the narrow ridge. What natural feature made settlement here practical?','A nearby spring|A sea harbor|A Roman road',0,'Look just east of the settlement.','Gihon supplied fresh water close to the ridge. The size of the earliest settlement remains uncertain.'],
+[1,'hill','Compare the ridge with the western hill. What could best test whether people lived here in the Iron Age?','A modern street name|Dated pottery on domestic floors|The number of roofs drawn here',1,'Look for material tied to a particular time and use.','Archaeologists use finds in their original layers to date occupation. The roofs are an interpretation.'],
+[2,'fire','Which source describes the burning of the sanctuary?','Ezra 6|John 5|2 Kings 25',2,'Read the passage attached to the burned sanctuary.','Kings describes the fire. Archaeological destruction layers provide a separate line of evidence.'],
+[3,'walls','What had already been rebuilt before Nehemiah inspected the walls?','The Second Temple|Herod’s palace|The Antonia Fortress',0,'Compare Ezra 6 with Nehemiah 2.','The sanctuary was dedicated generations before the wall project described by Nehemiah.'],
+[4,'beth','How could two adjacent pools have five covered walks?','Five separate pools|Four outer sides and one divider|Five gates on one side',1,'Trace the perimeter and the line through the middle.','The double basin offers a possible explanation for the five porches in John 5.'],
+[5,'fall','What distinction explains the surviving masonry?','The Temple was untouched|All surviving stones are modern|The platform and sanctuary were distinct',2,'Look beneath the missing sanctuary.','Retaining walls supported a platform. Their survival does not imply that the sanctuary survived.']
+],[
+[0,'spring','A household carries 6 jars per trip. How many trips supply 42 jars?','6|7|8',1,'Divide the total by the load.','42 ÷ 6 = 7 trips.'],
+[1,'first','1 Kings 6 gives a length of 60 cubits and width of 20. What is the rectangular area?','160 square cubits|80 square cubits|1,200 square cubits',2,'Multiply length by width.','60 × 20 = 1,200 square cubits. The ratio of length to width is 3 to 1.'],
+[3,'walls','Five crews repair equal lengths. Another 12 cubits are complete. If 5x + 12 = 72, what is x?','12 cubits|15 cubits|60 cubits',0,'Subtract 12 before dividing.','5x = 60. Each crew repaired 12 cubits.'],
+[4,'siloam','A model pool measures 8 m by 5 m. Water rises 0.5 m. How much water was added?','40 m³|20 m³|13 m³',1,'Multiply the surface area by the rise.','8 × 5 × 0.5 = 20 cubic meters, or 20,000 liters.'],
+[5,'fall','How many years separate the 586 BC and AD 70 snapshots at the same point in each year?','656|654|655',2,'There is no year zero in this calendar.','586 + 70 − 1 = 655 years.']
+]]
+let journal={},lesson=$('#study'),slot='jlm-notes-v1'
+try{journal=JSON.parse(localStorage.getItem(slot))||{}}catch{}
+function save(){try{localStorage.setItem(slot,JSON.stringify(journal))}catch{}}
+function showStudy(t){lesson.innerHTML='<button style="float:right" id=closeStudy>Close</button><small>Hive Academy</small>'+t;if(!lesson.open)lesson.showModal();lesson.scrollTop=0;$('#closeStudy').onclick=()=>lesson.close()}
+function menu(){
+showStudy('<h2>Field school</h2><p>Study the city across six eras. Practice quantities are invented unless the question cites a text.</p>'+courses.map((c,i)=>'<button class="answer hot" data-course="'+i+'">'+['History & Scripture','Math & algebra'][i]+' · '+c.filter((_,j)=>journal[i+"-"+j]).length+' / '+c.length+'</button>').join('')+'<button id=notes>Field journal</button><button id=outlook>Mount of Olives view</button><button id=vr>VR · select cycles eras</button><p id=vrmsg></p>')
+lesson.querySelectorAll('[data-course]').forEach(b=>b.onclick=()=>{let i=+b.dataset.course,j=courses[i].findIndex((_,j)=>!journal[i+'-'+j]);visit(i,Math.max(0,j))})
+$('#notes').onclick=notes;$('#outlook').onclick=()=>{lesson.close();change(4);fly([94,-127,62,1.57,.14,1.65])};$('#vr').onclick=enterVR;if(flat){$('#vr').hidden=true;$('#outlook').hidden=true}
+}
+function notes(){
+showStudy('<h2>Field journal</h2><button id=again>Lessons</button><button id=export>Save notes</button><div id=entries></div>')
+$('#again').onclick=menu
+courses.forEach((c,i)=>c.forEach(([v,k,q,a,b,h,f],j)=>{if(journal[i+'-'+j])$('#entries').insertAdjacentHTML('beforeend','<hr><small>'+eras[v][0]+' · '+sites[k][2]+'</small><p>'+f+'</p>'+linksFor(v,k))}))
+if(!$('#entries').children.length)$('#entries').textContent='Solve a challenge to collect your first finding.'
+$('#export').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('#entries').innerText],{type:'text/plain'}));a.download='Jerusalem-notes.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+}
+function linksFor(v,k){let prev=e;e=v;let html=links(k);e=prev;return html}
+function visit(i,j){
+lesson.close();let c=courses[i],[v,k,q,a,b,h,f]=c[j];change(v);focusSite(k)
+let btn=document.createElement('button');btn.className='hot';btn.textContent='Challenge '+(j+1)+' / '+c.length+' ›';side.prepend(btn);side.scrollTop=0
+btn.onclick=()=>{
+showStudy('<h2>'+sites[k][2]+'</h2><p>'+q+'</p>'+a.split('|').map((s,n)=>'<button class=answer data-opt="'+n+'">'+s+'</button>').join('')+'<button id=hint>Hint</button><button id=look>Inspect city</button><p role=status id=result></p><div id=go></div>')
+$('#look').onclick=()=>lesson.close();$('#hint').onclick=()=>$('#result').textContent=h
+lesson.querySelectorAll('[data-opt]').forEach(el=>el.onclick=()=>{
+if(+el.dataset.opt!==b){el.disabled=true;$('#result').textContent='Try again. '+h;return}
+journal[i+'-'+j]=true;save();el.classList.add('hot');lesson.querySelectorAll('[data-opt]').forEach(x=>x.disabled=true);$('#hint').disabled=true;$('#result').textContent=f
+$('#go').innerHTML='<button class=hot id=advance>'+(j+1<c.length?'Next stop':'View journal')+'</button>'+links(k);$('#advance').onclick=()=>j+1<c.length?visit(i,j+1):notes();$('#advance').scrollIntoView({block:'nearest'})
+})}
+}
+$('#learn').onclick=menu
+async function enterVR(){
+try{
+if(!navigator.xr)throw Error()
+let session=await navigator.xr.requestSession('immersive-vr');lesson.close()
+let rig=new T.Group(),eye=new T.PerspectiveCamera(65,1,.02,20);scene.add(rig);rig.add(eye);rig.scale.setScalar(650);rig.position.set(0,430,800)
+r.xr.enabled=true;r.xr.setReferenceSpaceType('local');await r.xr.setSession(session)
+let more=()=>change((e+1)%6);session.addEventListener('select',more)
+r.setAnimationLoop(()=>r.render(scene,eye))
+session.addEventListener('end',()=>{r.setAnimationLoop(null);r.xr.enabled=false;scene.remove(rig);resize()})
+}catch{if(!lesson.open)menu();$('#vrmsg').textContent='VR needs a secure browser and compatible headset. Select on the controller to cycle eras. The web city is available here.'}}
+if(flat){$('#pins').hidden=true;$('nav').hidden=true;$('#still').hidden=false;$('#stamp').textContent='Illustrated view · choose a place below'}window.onresize=resize;resize();change(4);$('#status').remove()
+</script><script>
+(()=>{
+if(!window.HTMLDialogElement||!HTMLDialogElement.prototype.showModal)return;
+const names={'scribe.codex-hive.com':'Scribe','atlas.codex-hive.com':'Atlas','academy.codex-hive.com':'Academy'};
+const back={Scribe:'Scripture',Atlas:'journey',Academy:'lesson'}[names[location.hostname]]||'study';
+let open=false;
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a[href]');
+ if(!a||open||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+ const url=new URL(a.href),name=names[url.hostname];
+ if(!name||url.origin!=='https://'+url.hostname)return;
+ if(!(name==='Scribe'&&/^#[a-z0-9]+\.\d+\.\d+/i.test(url.hash))&&!a.closest('#studyPlaces')&&!a.matches('.feature'))return;
+ if(window!==top&&window.parent!==top)return;
+ const d=document.createElement('dialog');
+ d.setAttribute('aria-label',name+' study');
+ d.style.cssText='position:fixed;inset:0;margin:auto;padding:0;width:min(1180px,100vw);height:96vh;height:96dvh;max-width:100vw;max-height:100%;border:1px solid #395268;border-radius:16px;background:#081726;color:#fff;box-sizing:border-box;overflow:hidden;box-shadow:0 0 0 100vmax #030916b8';
+ d.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 12px;height:54px;background:#081726"><button type="button" autofocus style="background:#183247;color:#ffdc98;padding:10px 13px;border:1px solid #547187;border-radius:24px;font:600 14px system-ui">‹ Back to '+back+'</button><a target="_blank" rel="noopener" style="font:600 14px system-ui;color:#a9e9fc;text-decoration:none" aria-label="Open '+name+' separately">'+name+' ↗</a></div><iframe title="'+name+' study" allow="fullscreen" style="display:block;border:0;width:100%;height:calc(100% - 54px);background:#081726"></iframe>';
+ d.querySelector('a').href=url.href;
+ d.querySelector('button').onclick=()=>d.close();
+ const root=document.documentElement,old=root.style.overflow;
+ d.onclose=()=>{root.style.overflow=old;d.remove();open=false;if(a.isConnected)a.focus({preventScroll:true})};
+ document.body.append(d);
+ try{d.showModal()}catch{d.remove();return}
+ e.preventDefault();open=true;root.style.overflow='hidden';
+ d.querySelector('iframe').src=url.href;
+},true)
+})();
+</script>
+</body></html>

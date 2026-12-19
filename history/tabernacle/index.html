@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="/lesson.css">
 <link rel="stylesheet" href="/lesson3d/lesson3d.css">
 <link rel="stylesheet" href="/lesson3d/walk.css?v=20261205pub">
-<script type="importmap">{"imports":{"three":"/tour/vendor/build/three.module.js","three/addons/":"/tour/vendor/jsm/"}}</script>
+<script type="importmap">{"imports":{"/history/tabernacle/walk-config.js?v=temple2":"/history/tabernacle/walk-config.js?v=study1","three":"/tour/vendor/build/three.module.js","three/addons/":"/tour/vendor/jsm/"}}</script>
 <noscript><style>.pano__boot{display:none}</style></noscript>
 <link rel="stylesheet" href="/learning/depth.css"><script src="/learning/depth.js" defer></script></head>
 <body>
@@ -91,7 +91,15 @@
           <button type="button" class="btn btn--ghost" data-view="turn">Turn around</button>
           <button type="button" class="btn btn--ghost" data-view="reset">Reset view</button>
         </div>
-        <div class="tools__row">
+        <div class="tools__row" id="hours">
+          <span class="tools__label" id="hour-title">Light</span>
+          <div class="chips" role="group" aria-labelledby="hour-title">
+            <button type="button" class="chip" data-hour="morning" aria-pressed="true">Morning</button>
+            <button type="button" class="chip" data-hour="evening" aria-pressed="false">Evening</button>
+            <button type="button" class="chip" data-hour="night" aria-pressed="false">Night</button>
+          </div>
+        </div>
+        <div class="tools__row" id="original-light">
           <span class="tools__label" id="light-label">Light</span>
           <div class="chips" role="group" aria-labelledby="light-label">
             <button type="button" class="chip" data-light="morning" aria-pressed="true">Morning</button>
@@ -144,6 +152,44 @@
           <button type="button" class="btn btn--ghost" id="arch-up" hidden>The whole group</button>
         </div>
       </div>
+<style>
+#objects{background:#0a1928;color:#f5e4bd;border:1px solid #af925966;border-radius:14px;width:min(94vw,830px);max-height:92dvh;padding:16px;overflow:auto}
+#objects::backdrop{background:#020912db}
+#objects button,#objects a{font:600 14px system-ui;border:1px solid #b2986566;border-radius:7px;background:#132638;color:#ffda90;padding:9px;cursor:pointer}
+#objects button[aria-pressed=true]{color:#0a1928;background:#ffda90}
+#objects .bar{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0}
+#objects p{color:#e4e9ed;font:15px/1.5 system-ui;margin:9px 0}
+#objects h3{font:26px Georgia;color:#f9dc9e;margin:0 0 10px}
+#objects canvas{display:block;width:100%;height:clamp(205px,38dvh,430px);touch-action:none;background:radial-gradient(ellipse at center,#294054,#081522 72%);cursor:grab;border-radius:10px}
+#objects a{display:inline-block}
+</style>
+<button class="btn btn--gold" id="inspect" type="button" style="margin:10px 0">Inspect the Ark, lampstand &amp; veil</button>
+<dialog id="objects" aria-labelledby="object-title">
+<button style="float:right" id="leave-study" aria-label="Close inspection">Close</button>
+<h3 id="object-title">Sanctuary details</h3>
+<div class="bar" id="choose-object"></div>
+<canvas id="artifact" tabindex="0" aria-label="Rotate with arrow keys or drag. Use plus and minus to zoom."></canvas>
+<div class="bar"><button id="left-turn" aria-label="Rotate left">↶</button><button id="right-turn" aria-label="Rotate right">↷</button><button id="nearer" aria-label="Zoom in">+</button><button id="farther" aria-label="Zoom out">−</button><button id="whole">Reset</button></div>
+<div id="features" class="bar"></div>
+<div aria-live="polite" id="reading"></div>
+<p id="object-status">Drag to rotate. Choose a detail to move closer.</p>
+</dialog>
+<script type="module" src="./inspection.js"></script>
+      <details style="background:#091e30;color:#f1ebdc;border:1px solid #b5995d88;border-radius:12px;padding:15px;margin:1rem 0;line-height:1.55">
+        <summary style="color:#f2cd87;cursor:pointer;font-weight:bold">Explore the four coverings · Exodus 26</summary>
+        <p>Choose <strong>Walk → Solid</strong> and stand in the court. Peel back one layer at a time. Then enter the Holy Place and look up.</p>
+        <label for="cover-study">Show the tent down to</label>
+        <select id="cover-study" onchange="document.getElementById('cover-note').textContent=this.selectedOptions[0].dataset.note" style="display:block;width:100%;padding:10px;background:#122c40;color:#fff;border:1px solid #be9b56;border-radius:6px">
+          <option value="0" data-note="Exodus 26:14 · The KJV reads “badgers’ skins.” The Hebrew term tachash is uncertain. The dark shade is an artistic choice.">Outer covering · tachash</option>
+          <option value="1" data-note="Exodus 26:14 · The ram skins are dyed red. They lie beneath the outer covering. The precise shade and tanning process are unknown.">Red-dyed ram skins</option>
+          <option value="2" data-note="Exodus 26:7–13 · Eleven goat-hair curtains, each 30 by 4 cubits, form the tent over the inner linen. Fifty bronze clasps join the two groups.">Goat hair</option>
+          <option value="3" data-note="Exodus 26:1–6 · Ten curtains, each 28 by 4 cubits, use fine twisted linen and blue, purple and scarlet yarn. Fifty gold clasps join the groups. The winged pattern illustrates the cherubim.">Woven linen with cherubim</option>
+          <option value="4" data-note="Exodus 26:15–30 · Forty-eight gold-covered acacia frames stand on 96 silver bases. The cutaway leaves the entrance screen and interior veil in place.">Uncovered frame</option>
+        </select>
+        <p id="cover-note" aria-live="polite">Exodus 26:14 · The red dye belongs to the ram skins. The KJV calls the separate outer layer “badgers’ skins.” The exact animal is uncertain.</p>
+        <p>The cloth patterns, dye shades and flat roof are interpretations. Each fabric layer is shown as a continuous surface. The curtain seams and individual clasps are not modeled.</p>
+        <a href="https://scribe.codex-hive.com/#exod.26.14" target="_blank" rel="noopener" style="color:#ffd79c">Read Exodus 26 in Hive Scribe →</a>
+      </details>
       <p class="hint" id="hint">Drag to look around · scroll or pinch to zoom · arrow keys turn, + and − zoom<span class="hint__tap"> · tap a part to select it, or the tent’s door to step inside<span class="hint__kb"> (Enter picks the middle of the view, Esc clears)</span></span></p>
     </div>
     <aside class="glass" aria-labelledby="glance-title">
@@ -153,7 +199,7 @@
         <li><strong>What:</strong> a portable sanctuary: a tent inside a court of linen hangings, where the priests served.</li>
         <li><strong>Where and when:</strong> built at Mount Sinai, set up in the second year after the Exodus (Exodus 40:17), then carried through the wilderness.</li>
         <li><strong>Built by:</strong> the craftsmen Bezalel and Oholiab, from gifts the people brought (Exodus 31:1 to 6, 35:4 to 29).</li>
-        <li><strong>Size:</strong> a court 100 cubits by 50, a tent 30 cubits long and 10 wide and high, in two rooms: the Holy Place (20 cubits) and the Most Holy Place (10).</li>
+        <li><strong>Size:</strong> a court 100 cubits by 50, a tent reconstructed as 30 cubits long and 10 wide and high, in two rooms: the Holy Place (20 cubits) and the Most Holy Place (10).</li>
         <li><strong>Inside:</strong> a table with twelve loaves, a golden lampstand with seven lamps, an altar of incense, and behind the veil the ark of the covenant.</li>
         <li><strong>A cubit:</strong> not given in the text. About 45 to 52 cm, depending on which cubit is meant.</li>
         <li><strong>Today:</strong> nothing of it has been found.</li>
@@ -276,10 +322,10 @@
       <table>
         <thead><tr><th>Figure</th><th>Used here</th><th>Source</th><th>Where readers differ</th></tr></thead>
         <tbody>
-          <tr><td>The court</td><td>100 cubits long (south and north) by 50 (east and west); hangings of fine twisted linen 5 cubits high; 20, 20, 10 and 10 pillars on bronze bases with silver hooks and bands</td><td>Exodus 27:9 to 18, 38:9 to 20</td><td>The corner pillars may be counted twice; the model spaces its pillars 5 cubits apart.</td></tr>
+          <tr><td>The court</td><td>100 cubits long (south and north) by 50 (east and west); hangings of fine twisted linen 5 cubits high; 20, 20, 10 and 10 pillars on bronze bases with silver hooks and bands</td><td>Exodus 27:9 to 18, 38:9 to 20</td><td>The four side counts total 60. This reconstruction shows 59 distinct posts, including four at the gate. Most intervals are five cubits. The way corners and gate ends are shared is a modeling choice.</td></tr>
           <tr><td>The gate of the court</td><td>A screen 20 cubits long of blue, purple, scarlet and fine linen, on four pillars; hangings 15 cubits long on each side, each on three pillars</td><td>Exodus 27:14 to 16</td><td>The pattern is not described.</td></tr>
           <tr><td>The frame of the tent</td><td>48 boards of acacia wood covered with gold, each 10 cubits high and 1.5 wide: 20 on each side and 6 at the back, with 2 at the corners; two silver sockets under each (96); five bars on each side and the back</td><td>Exodus 26:15 to 30, 36:20 to 34</td><td>The thickness of a board is not given (the model uses 1 cubit, a common reading). The width of the tent, 10 cubits, is worked out from the boards at the back.</td></tr>
-          <tr><td>The coverings</td><td>Ten linen curtains 28 by 4 cubits; eleven goat-hair curtains 30 by 4 cubits; ram skins dyed red; a covering of fine leather (<em>tachash</em>)</td><td>Exodus 26:1 to 14, 36:8 to 19</td><td>Translations render <em>tachash</em> as badger skins, goatskins, sea-cow, dugong or porpoise hides. The text does not say whether the roof was flat or pitched.</td></tr>
+          <tr><td>The coverings</td><td>Ten linen curtains 28 by 4 cubits; eleven goat-hair curtains 30 by 4 cubits; ram skins dyed red; an outer covering (<em>tachash</em>, KJV “badgers’ skins”)</td><td>Exodus 26:1 to 14, 36:8 to 19</td><td>Translations render <em>tachash</em> as badger skins, goatskins, sea-cow, dugong or porpoise hides. The text does not say whether the roof was flat or pitched.</td></tr>
           <tr><td>The veil and the door screen</td><td>A veil of blue, purple, scarlet and linen with cherubim on four gold-covered pillars on silver bases; a door screen on five gold-covered pillars on bronze bases</td><td>Exodus 26:31 to 37</td><td>Where the veil hangs along the tent is not given: the model hangs it 10 cubits from the back.</td></tr>
           <tr><td>The altar of burnt offering</td><td>5 by 5 by 3 cubits, of acacia wood covered with bronze, with four horns, a ledge and a bronze grating</td><td>Exodus 27:1 to 8, 38:1 to 7</td><td>Readers differ on where the grating went; the model puts it inside the box, halfway down.</td></tr>
           <tr><td>The basin</td><td>Bronze, between the tent and the altar; made from the women’s mirrors; no size</td><td>Exodus 30:17 to 21, 38:8</td><td>The model draws it 2 cubits across and 1.5 high.</td></tr>
@@ -301,9 +347,9 @@
     <h2 id="sources-title" class="section-title"><span class="hex" aria-hidden="true"></span>Sources</h2>
     <p>The sizes and quotations come from the Bible’s text, read in several translations; numbers and verse references were gathered from search summaries of the pages below and should be checked against the text. Where translations differ, the table above says so. The 360° pictures were rendered with Blender from a 3D model made for Hive Academy. They are not photographs.</p>
     <ul>
-      <li><a href="https://www.esv.org/verses/Exodus+25;Exodus+26/">Exodus 25 and 26</a> (ESV), <a href="https://web.mit.edu/jywang/www/cef/Bible/NIV/NIV_Bible/EXOD+26.html">Exodus 26</a> (NIV) and <a href="https://biblehub.com/q/exodus_26__do_tabernacle_sizes_match_texts.htm">Bible Hub, do the Tabernacle’s sizes match the texts?</a> The frames and the coverings.</li>
-      <li><a href="https://biblia.com/bible/esv/Exod%2025-27">Exodus 25 to 27</a> (ESV) and <a href="https://mail.biblehub.com/topical/i/instructions_for_the_tabernacle_and_its_furnishings.htm">Bible Hub, instructions for the Tabernacle and its furnishings</a>. The furniture, the altar and the court.</li>
-      <li><a href="https://biblehub.com/numbers/2.htm">Numbers 2</a>, <a href="https://web.mit.edu/jywang/www/cef/Bible/NIV/NIV_Bible/NUM+2.html">Numbers 2</a> (NIV) and <a href="https://biblia.com/bible/esv/Nu3.23-38">Numbers 3:23 to 38</a> (ESV). The camp, the counts and the Levites.</li>
+      <li><a href="https://scribe.codex-hive.com/#exod.25.1" target="_blank" rel="noopener" title="Read in Hive Scribe">Exodus 25</a>, <a href="https://scribe.codex-hive.com/#exod.26.1" target="_blank" rel="noopener" title="Read in Hive Scribe">Exodus 26</a> and <a href="https://biblehub.com/q/exodus_26__do_tabernacle_sizes_match_texts.htm">Bible Hub, do the Tabernacle’s sizes match the texts?</a> The frames and the coverings.</li>
+      <li><a href="https://scribe.codex-hive.com/#exod.25.1" target="_blank" rel="noopener" title="Read in Hive Scribe">Exodus 25 to 27</a> and <a href="https://mail.biblehub.com/topical/i/instructions_for_the_tabernacle_and_its_furnishings.htm">Bible Hub, instructions for the Tabernacle and its furnishings</a>. The furniture, the altar and the court.</li>
+      <li><a href="https://scribe.codex-hive.com/#num.2.1" target="_blank" rel="noopener" title="Read in Hive Scribe">Numbers 2</a> and <a href="https://scribe.codex-hive.com/#num.3.23" target="_blank" rel="noopener" title="Read in Hive Scribe">Numbers 3:23 to 38</a>. The camp, the counts and the Levites.</li>
       <li><a href="https://www.biblestudytools.com/dictionary/the-tabernacle">Bible Study Tools, the Tabernacle</a> and <a href="https://www.jw.org/en/library/books/insight-on-the-scriptures/tabernacle/">Insight on the Scriptures, Tabernacle</a>. Summaries of its parts.</li>
       <li><a href="https://biblehub.com/topical/t/the_cubit.htm">Bible Hub, the cubit</a> and <a href="https://library.biblicalarchaeology.org/sidebar/measurements-in-the-bible-evidence-at-st-etienne-for-the-length-of-the-cubit-and-the-reed/">Biblical Archaeology Review, measurements in the Bible</a>. The length of a cubit.</li>
     </ul>
@@ -318,10 +364,71 @@
     <p>© 2026 Codex Hive Labs LLC · <a href="https://codex-hive.com">codex-hive.com</a></p>
   </div>
 </footer>
+<style>
+#original-light{display:none!important}
+#hours .chips{display:flex;flex-wrap:wrap}
+#hours button{touch-action:manipulation}
+#scene,#poster{transition:filter .65s ease}
+html[data-hour=evening] :is(#scene,#poster){filter:sepia(.28) saturate(1.32) brightness(.85)}
+html[data-hour=night] :is(#scene,#poster){filter:grayscale(.7) brightness(.55) url(#bluehour)}
+html[data-hour=night][data-indoor=yes] :is(#scene,#poster){filter:brightness(.7) contrast(1.12) saturate(1.2)}
+@media(prefers-reduced-motion:reduce){#scene,#poster{transition:none}}
+</style>
+<svg aria-hidden="true" width="0" height="0" style="position:absolute"><defs><filter id="bluehour" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".52 0 0 0 .005  0 .78 0 0 .025  0 0 1.23 0 .065  0 0 0 1 0"/></filter></defs></svg>
+<script>
+(()=>{
+ const root=document.documentElement, buttons=[...document.querySelectorAll('[data-hour]')];
+ function sync(){
+   const station=document.querySelector('[data-station][aria-pressed=true]')?.dataset.station;
+   const indoor=station==='holy'||station==='most';
+   root.dataset.indoor=indoor?'yes':'no';
+   const native=document.querySelector('[data-light="'+(root.dataset.hour==='morning'?'morning':'evening')+'"]');
+   if(!indoor && native && !native.hidden && native.getAttribute('aria-pressed')!=='true') native.click();
+ }
+ function choose(hour,user){
+   root.dataset.hour=hour;
+   for(const b of buttons)b.setAttribute('aria-pressed',String(b.dataset.hour===hour));
+   if(user && document.querySelector('#pano.is-walk')) document.querySelector('[data-look="solid"][aria-pressed="false"]')?.click();
+   document.dispatchEvent(new Event('tent-light'));
+   if(user)sync();
+ }
+ buttons.forEach(b=>b.onclick=()=>choose(b.dataset.hour,true));
+ document.addEventListener('pdg:stationed',sync);
+ window.addEventListener('load',sync);
+ choose(location.hash.split(/[#-]/).find(s=>['morning','evening','night'].includes(s))||'morning',false);
+})();
+</script>
 <script type="module" src="/lesson3d/viewer.js"></script>
 <script type="module" src="/lesson3d/sections.js"></script>
-<script type="module" src="/lesson3d/walk.js?v=20261205pub"></script>
+<script type="module" src="/lesson3d/walk.js?v=temple2"></script>
 <script src="/lesson.js" defer></script>
 <script src="/feedback.js" defer></script>
-</body>
-</html>
+<script>
+(()=>{
+if(!window.HTMLDialogElement||!HTMLDialogElement.prototype.showModal)return;
+const names={'scribe.codex-hive.com':'Scribe','atlas.codex-hive.com':'Atlas','academy.codex-hive.com':'Academy'};
+const back={Scribe:'Scripture',Atlas:'journey',Academy:'lesson'}[names[location.hostname]]||'study';
+let open=false;
+document.addEventListener('click',e=>{
+ const a=e.target.closest('a[href]');
+ if(!a||open||e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+ const url=new URL(a.href),name=names[url.hostname];
+ if(!name||url.origin!=='https://'+url.hostname)return;
+ if(!(name==='Scribe'&&/^#[a-z0-9]+\.\d+\.\d+/i.test(url.hash))&&!a.closest('#studyPlaces')&&!a.matches('.feature'))return;
+ if(window!==top&&window.parent!==top)return;
+ const d=document.createElement('dialog');
+ d.setAttribute('aria-label',name+' study');
+ d.style.cssText='position:fixed;inset:0;margin:auto;padding:0;width:min(1180px,100vw);height:96vh;height:96dvh;max-width:100vw;max-height:100%;border:1px solid #395268;border-radius:16px;background:#081726;color:#fff;box-sizing:border-box;overflow:hidden;box-shadow:0 0 0 100vmax #030916b8';
+ d.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 12px;height:54px;background:#081726"><button type="button" autofocus style="background:#183247;color:#ffdc98;padding:10px 13px;border:1px solid #547187;border-radius:24px;font:600 14px system-ui">‹ Back to '+back+'</button><a target="_blank" rel="noopener" style="font:600 14px system-ui;color:#a9e9fc;text-decoration:none" aria-label="Open '+name+' separately">'+name+' ↗</a></div><iframe title="'+name+' study" allow="fullscreen" style="display:block;border:0;width:100%;height:calc(100% - 54px);background:#081726"></iframe>';
+ d.querySelector('a').href=url.href;
+ d.querySelector('button').onclick=()=>d.close();
+ const root=document.documentElement,old=root.style.overflow;
+ d.onclose=()=>{root.style.overflow=old;d.remove();open=false;if(a.isConnected)a.focus({preventScroll:true})};
+ document.body.append(d);
+ try{d.showModal()}catch{d.remove();return}
+ e.preventDefault();open=true;root.style.overflow='hidden';
+ d.querySelector('iframe').src=url.href;
+},true)
+})();
+</script>
+</body></html>
