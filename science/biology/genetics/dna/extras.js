@@ -165,3 +165,19 @@ $('pairing').addEventListener('keydown', (e) => {
 
 syncTour(); resetSeg(0); renderPartText();
 window.__dnaExtras = () => ({ depth, tourAt, current, letters: [...letters], seg, filled: filled.slice() });
+
+/* ---------- VR (WebXR immersive-vr): button appears only on headsets that support it ---------- */
+import { setupDnaXR, markQuest } from './dna-xr.js';
+markQuest();
+setupDnaXR({
+  button: $('enter-vr'),
+  status: $('vr-status'),
+  getData: () => window.__dnaData || null,
+  getLayers: () => ($('backbone').checked ? 1 : 0) | ($('bases').checked ? 2 : 0) | ($('bonds').checked ? 4 : 0),
+  getState: () => (window.__dnaView ? window.__dnaView() : null),
+  onPart: (id, p, s) => show(id, p, s, true),
+  onBases: (list) => { if (window.__dnaBases) window.__dnaBases(list); },
+  onLabels: (v) => { if (window.__dnaLabels) window.__dnaLabels(v); },
+  onEnter: () => { if (window.__dnaPlay) window.__dnaPlay(false); },
+  onExit: () => { if (window.__dnaRedraw) window.__dnaRedraw(); },
+}).catch((e) => console.warn('VR setup skipped', e));

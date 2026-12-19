@@ -39,3 +39,22 @@
 @media(max-width:700px){.selection-card{top:10px;bottom:auto}.selection-card #scene-detail{max-height:7.2em}}
 .stage canvas#bokeh{background:radial-gradient(ellipse 80% 75% at 62% 44%,transparent 0,transparent 30%,#02081447 62%,#020610b8 100%),linear-gradient(45deg,#030c1a8c 0,#06284a40 55%,#09467040 100%)}
 .tour .buttons{align-items:center}
+/* VR (WebXR) entry + Quest browser 2D comfort: 44px targets, larger text, nothing hover-only */
+.xr-enter{border-color:#85d8ef;color:#e6f7ff}
+.xr-enter[hidden]{display:none}
+.vr-status{color:#a8c6d5;font-size:11px;background:#061321be;padding:5px 9px;border-radius:5px}
+.vr-status:empty{display:none}
+body>.xr-canvas{position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
+html.is-quest .legend .legend-btn,html.is-quest .selection-card button,html.is-quest .stage-bottom button,html.is-quest .callout,html.is-quest .pairs button,html.is-quest .pick,html.is-quest .seg,html.is-quest .slot{min-height:44px;min-width:44px}
+html.is-quest .legend{left:auto;right:3%;top:auto;bottom:74px;font-size:max(14px,1.05vw);display:grid;grid-template-columns:repeat(2,auto);column-gap:6px;row-gap:4px}
+html.is-quest .legend b,html.is-quest .legend .legend-hint,html.is-quest .legend small{grid-column:1/-1}
+html.is-quest .legend .legend-btn{margin-left:0}
+html.is-quest .legend-hint{font-size:.8em}
+html.is-quest .legend small{font-size:.8em}
+html.is-quest .callout{font-size:max(14px,1.12vw)}
+html.is-quest .stage-bottom button{font-size:15px}
+html.is-quest #render-status,html.is-quest .vr-status{font-size:14px}
+html.is-quest .hero p{font-size:max(16px,1em)}
+html.is-quest .kicker{font-size:13px}
+html.is-quest body{font-size:max(16px,1em)}
+@media(pointer:coarse) and (min-width:701px){.legend .legend-btn,.selection-card button{min-height:44px;min-width:44px}}
