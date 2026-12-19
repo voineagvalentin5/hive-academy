@@ -17,6 +17,7 @@
 //     pdg:set   { sel, center }   (listened to) show this selection, and turn to it if center is true
 //     pdg:seen  { key, seen }     (sent back) whether any of the selection can be seen from here
 //     pdg:ids   { ready }         the ID map has loaded, or could not be trusted
+//     pdg:view  { station, band, rot, tan }   (sent) the view has just been drawn: where it points, for labels over the picture
 //
 // Three.js (vendored in /tour/vendor) only provides the WebGL context and the textures.
 // Nothing is sent anywhere.
@@ -322,6 +323,12 @@ function start() {
     rotation.multiply(pitchM);
     uniforms.uRot.value.setFromMatrix4(rotation);
     renderer.render(scene, camera);
+    // Tell the page where the view now points, so a page can place its own labels over the picture (the Great Pyramids
+    // lesson's gold pins). rot is the view's rotation, column by column; a picture direction d is on screen at
+    // ndc = (c.x / -c.z / tan.x, c.y / -c.z / tan.y) with c = rot transposed times d, when c.z < 0.
+    document.dispatchEvent(new CustomEvent('pdg:view', { detail: {
+      station, band: BAND, rot: Array.from(uniforms.uRot.value.elements), tan: [tx, tx / aspect],
+    } }));
   }
 
   // --- the parts: what is under every pixel, from the ID map -------------------------------

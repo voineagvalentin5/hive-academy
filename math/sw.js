@@ -2,10 +2,12 @@
    Network first, so a new version shows up right away; if the network is slow (3 seconds) or gone, the copy kept on this
    device is used instead. Only same-origin GET requests are stored. Nothing from another host is ever cached or fetched.
    Change CACHE when the file list changes. */
-var CACHE = "hive-math-v9";
-var CORE = ["/nav-hub.css?v=20261205nav", "/hub-cards.css", "/assets/cards/math-times.webp", "/assets/cards/math-ratios.webp", "/assets/cards/math-balance.webp", "/assets/cards/math-graphs.webp", "/assets/badges/practice-256.webp", "/assets/badges/practice-512.webp", "/assets/badges/ratios-256.webp", "/assets/badges/ratios-512.webp", "/assets/badges/equations-256.webp", "/assets/badges/equations-512.webp", "/assets/badges/graphs-256.webp", "/assets/badges/graphs-512.webp",
-  "/learning/depth.css", "/learning/depth.js", "/learning/path.js", "/learning/matter.json", "/learning/academy.json", "/learning/stories.json",
-  "/math/", "/math/math.css", "/math/landing.js", "/math/offline.js",
+var CACHE = "hive-math-v12";
+var CORE = ["/math/algebra/", "/math/expressions/", "/math/linear/", "/assets/cards/math-expressions.webp", "/assets/cards/math-linear.webp",
+  "/nav-hub.css?v=20261205nav", "/hub-cards.css", "/learning/img/times/L2.webp", "/learning/img/ratios/L2.webp", "/learning/img/balance/L2.webp", "/assets/cards/math-graphs.webp", "/assets/badges/practice-256.webp", "/assets/badges/practice-512.webp", "/assets/badges/ratios-256.webp", "/assets/badges/ratios-512.webp", "/assets/badges/equations-256.webp", "/assets/badges/equations-512.webp", "/assets/badges/graphs-256.webp", "/assets/badges/graphs-512.webp",
+  "/learning/depth.css", "/learning/depth.js", "/learning/path.js", "/learning/matter.json", "/learning/academy.json", "/learning/stories.json", "/learning/phonics.json",
+  "/math/", "/math/new-labs/engine.js", "/math/new-labs/app.js", "/math/new-labs/app.css",
+  "/math/fractions/", "/assets/cards/math-fractions.webp", "/math/integers/", "/assets/cards/math-integers.webp", "/math/geometry/", "/assets/cards/math-geometry.webp", "/math/probability/", "/assets/cards/math-probability.webp", "/math/trigonometry/", "/assets/cards/math-trigonometry.webp", "/math/growth/", "/assets/cards/math-growth.webp", "/math/math.css", "/math/landing.js", "/math/offline.js",
   "/math/labs/lab.css", "/math/labs/lab.js", "/math/labs/frame3d.js", "/math/labs/lab3d.css", "/math/labs/lab3d.js",
   "/math/ratios/", "/math/ratios/app.css", "/math/ratios/engine.js", "/math/ratios/app.js", "/math/ratios/recipe3d.html", "/math/ratios/recipe3d.js", "/math/ratios/ratio3d-model.js",
   "/math/balance/", "/math/balance/app.css", "/math/balance/engine.js", "/math/balance/app.js",
