@@ -60,3 +60,25 @@ hd.onclick=async()=>{const id=loadId;hd.disabled=true;$('velocity-status').textC
 }
 detail('velocity-hd','global-hd-manifest.json','Global detail · 0.5° resampling');
 detail('velocity-qd','global-qd-manifest.json','Global ultra detail · 0.25° resampling');
+
+// Reopen a station's exact archived field after an immersive expedition. No remote data.
+async function restoreExpedition(){
+ const q=new URLSearchParams(location.search);if(q.get('return')!=='expedition')return;
+ const lat=Number(q.get('lat')),lon=Number(q.get('lon')),res=Number(q.get('resolution')),t=Date.parse(q.get('time')),start=Date.UTC(2015,0,2);
+ if(!q.has('lat')||!q.has('lon')||!Number.isFinite(lat)||Math.abs(lat)>80||!Number.isFinite(lon)||Math.abs(lon)>360||![.2,.25,.5,1].includes(res)||!Number.isFinite(t)||t<start||t>start+172800000||(res!==1&&t!==start)){ $('velocity-status').textContent='Invalid archived expedition station.';return }
+ const id=++loadId;pause();$('velocity-status').textContent='Restoring archived expedition station…';
+ const load=async file=>{const r=await fetch('./data/'+file,{signal:AbortSignal.timeout(25000)});if(!r.ok)throw Error('HTTP '+r.status);return r.json()};
+ try{
+  let grid;
+  if(res===.2)grid=decodeSnapshot(await load('north-atlantic-2015.json'));
+  else if(res===.25||res===.5)grid=await decodeBandedSnapshot(await load(res===.25?'global-qd-manifest.json':'global-hd-manifest.json'),load);
+  else if(t===start)grid=decodeSnapshot(await load('global-2015.json'));
+  else{const files=['global-2015.json','global-2015-01-03.json','global-2015-01-04.json'];const frames=await Promise.all(files.map(async f=>decodeSnapshot(await load(f))));const next=velocityTimeline(frames);grid=next.frame(t/1000-next.start)}
+  if(id!==loadId)return;
+  if(!grid.sample(lat,lon))throw Error('Station has no valid source velocity');
+  installGrid(grid,'Restored HYCOM expedition · frozen field',false);
+  event('ocean-station-restore',{lat,lon});
+  $('velocity-status').textContent+=' · selected station restored; tracer history reset.';
+ }catch(e){if(id===loadId)$('velocity-status').textContent='Expedition restoration unavailable: '+e.message}
+}
+restoreExpedition();

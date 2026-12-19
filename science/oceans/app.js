@@ -8,10 +8,12 @@ import * as THREE from 'three';
 import { ribbonTracer } from './flow-model.mjs';
 import { createDataGlobe } from './data-globe.mjs';
 import { createEarthVisual } from './globe-visual.mjs';
+import {zones,pressure} from './depth-model.mjs';
 
 const R = 1.4;
 // Atlas state follows the Cellular Atlas pattern: selection, isolation, layer visibility and spacing.
-const atlas = { layer: 'surface', isolate: false, spacing: 0, pace: 1, paused: false, labels: false, tracers: true, relief: true, clouds: true, streamlines:true, texture:true, fieldMode:'speed', cutaway: false, mode:'schematic', terrain:false, velocityReady:false, terrainReady:false };
+const hiddenCurrents = new Set();
+const atlas = { depthZone:'all', exchange:true, layer: 'surface', isolate: false, spacing: 0, pace: 1, paused: false, labels: false, tracers: true, relief: true, clouds: true, streamlines:true, texture:true, fieldMode:'speed', cutaway: false, mode:'schematic', terrain:false, velocityReady:false, terrainReady:false };
 const D = Math.PI / 180;
 const COLORS = { warm: 0xff8a3d, cold: 0x57b3ff, deep: 0xa78bfa };
 // Widths are visual weights, not measured widths.
@@ -136,13 +138,22 @@ function buildChips() {
     sw.setAttribute('aria-hidden', 'true');
     btn.append(sw, document.createTextNode(lesson(id).querySelector('h3').textContent));
     btn.addEventListener('click', () => select(id, { camera: true }));
-    chipsEl.append(btn);
+    const row=document.createElement('div');row.className='ocean-part-row';
+    const check=document.createElement('input');check.type='checkbox';check.checked=true;check.dataset.currentVisibility=id;
+    check.setAttribute('aria-label','Show '+lesson(id).querySelector('h3').textContent);
+    check.addEventListener('change',()=>{
+      if(check.checked)hiddenCurrents.delete(id);else hiddenCurrents.add(id);
+      if(!check.checked&&current===id){atlas.isolate=false;select(null,{camera:false});}
+      else{syncAtlas();sceneApi?.highlight(current);}
+    });
+    row.append(check,btn);chipsEl.append(row);
   }
 }
 
 function select(id, opts = {}) {
   if (id && !ORDER.includes(id)) id = null;
   current = id;
+  if(id) hiddenCurrents.delete(id);
   if(id){atlas.mode='schematic';document.dispatchEvent(new Event('ocean-timeline-pause'))}
   if (id === 'conveyor' && atlas.layer === 'surface') atlas.layer = 'all';
   if (id && id !== 'conveyor' && atlas.layer === 'deep') atlas.layer = 'all';
@@ -192,17 +203,20 @@ function dotTexture() {
 }
 
 let lastProbe=null;
-function showProbe(q){lastProbe=q;$('probe-local').disabled=!q;$('probe-dive').hidden=true;$('probe-coordinate').textContent=q?q.lat.toFixed(3)+'°, '+q.lon.toFixed(3)+'°':'Tap a data-covered ocean point';$('probe-speed').textContent=q?q.speed.toFixed(3)+' m/s':'—';$('probe-vector').textContent=q?q.u.toFixed(3)+' E / '+q.v.toFixed(3)+' N m/s':'—';$('probe-bearing').textContent=q&&q.speed>.001?q.bearing.toFixed(1)+'°':'—';$('probe-vorticity').textContent=q&&q.vorticity!==null?q.vorticity.toExponential(2)+' s⁻¹':'—';}
-function linkProbe(q,s){if(!s.source?.includes('HYCOM')||![.2,.25,.5,1].includes(Math.round(s.dx*100)/100))return;const a=$('probe-dive');a.href='./immersive-ocean.html?'+new URLSearchParams({lat:q.lat.toFixed(5),lon:q.lon.toFixed(5),time:s.time,resolution:String(Math.round(s.dx*100)/100)});a.hidden=false;}
+function showProbe(q){lastProbe=q;$('probe-local').disabled=!q;$('probe-dive').hidden=true;$('probe-coordinate').textContent=q?q.lat.toFixed(3)+'°, '+q.lon.toFixed(3)+'°':'Tap a data-covered ocean point';$('probe-speed').textContent=q?q.speed.toFixed(3)+' m/s':'—';$('probe-vector').textContent=q?q.u.toFixed(3)+' E / '+q.v.toFixed(3)+' N m/s':'—';$('probe-bearing').textContent=q&&q.speed>.001?q.bearing.toFixed(1)+'°':'—';$('probe-vorticity').textContent=q&&q.vorticity!==null?q.vorticity.toExponential(2)+' s⁻¹':'—';const rot=q?.rotation;for(const [id,key,unit] of [['probe-strain','strain','s⁻¹'],['probe-divergence','divergence','s⁻¹'],['probe-ow','ow','s⁻²'],['probe-swirl','swirl','s⁻¹']]){const el=$(id);if(el)el.textContent=rot?rot[key].toExponential(2)+' '+unit:'—'}const regime=$('probe-regime');if(regime)regime.textContent=rot?(rot.ow<0?'Rotation dominated':rot.ow>0?'Strain dominated':'Balanced'):'—';const trace=$('probe-trace');if(trace)trace.textContent=q?(q.pathSamples>=2?Math.round(q.pathKm)+' km · '+q.pathSamples+' samples':'No resolvable streamline'):'—';}
+function linkProbe(q,s){const res=Math.round(s.dx*100)/100;if(!s.source?.includes('HYCOM')||![.2,.25,.5,1].includes(res)||Math.abs(q.lat)>80)return;const t=Date.parse(s.time),start=Date.UTC(2015,0,2);if(!Number.isFinite(t)||t<start||t>start+172800000||(res!==1&&t!==start))return;const a=$('probe-dive');a.href='./immersive-ocean.html?'+new URLSearchParams({lat:String(q.lat),lon:String(q.lon),time:new Date(t).toISOString(),resolution:String(res)});a.hidden=false;}
 function syncAtlas() {
+  document.querySelectorAll('[data-current-visibility]').forEach(c=>{c.checked=!hiddenCurrents.has(c.dataset.currentVisibility);c.disabled=atlas.mode==='velocity';});
+  $('atlas-cutaway').setAttribute('aria-pressed',String(atlas.cutaway));
   document.querySelectorAll('[data-ocean-layer]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.oceanLayer === atlas.layer)));
   $('atlas-isolate').setAttribute('aria-pressed', String(atlas.isolate));
   $('atlas-isolate').disabled = !current;
   $('atlas-spacing').disabled = atlas.layer === 'surface';
   $('atlas-spacing').value = String(atlas.spacing);
   $('atlas-spacing-out').textContent = atlas.spacing + '%';
+  const depthTools=$('depth-inspection');if(depthTools){depthTools.hidden=atlas.mode==='velocity'||atlas.layer==='surface';const selected=atlas.depthZone==='all'?null:zones[Number(atlas.depthZone)];$('depth-zone-select').value=atlas.depthZone;$('depth-zone-readout').textContent=selected?selected.name+' · '+selected.a.toLocaleString()+'–'+selected.b.toLocaleString()+' m · '+pressure(selected.a).toFixed(1)+'–'+pressure(selected.b).toFixed(1)+' MPa (reference)':'All five reference ocean zones · 0–11,000 m';$('depth-exchange').setAttribute('aria-pressed',String(atlas.exchange));}
   const data=atlas.mode==='velocity';
-  $('flow-inspector').hidden=!data;$('atlas-streamlines').disabled=!data;$('atlas-texture').disabled=!data;$('atlas-focus-field').disabled=!data;$('atlas-field').disabled=!data;$('vorticity-legend').hidden=!data||atlas.fieldMode!=='vorticity';
+  $('flow-inspector').hidden=!data;$('atlas-streamlines').disabled=!data;$('atlas-texture').disabled=!data;$('atlas-focus-field').disabled=!data;$('atlas-field').disabled=!data;$('vorticity-legend').hidden=!data||atlas.fieldMode!=='vorticity';const owLegend=$('ow-legend');if(owLegend)owLegend.hidden=!data||atlas.fieldMode!=='ow'||atlas.terrain;
   $('data-mode').setAttribute('aria-pressed',String(data));
   $('data-mode').disabled=!atlas.velocityReady;
   $('schematic-mode').setAttribute('aria-pressed',String(!data));
@@ -284,18 +298,26 @@ function init3D() {
     new THREE.MeshBasicMaterial({color:0x587eaa,wireframe:true,transparent:true,opacity:.075,depthWrite:false}));
   depthShell.visible = false;
   scene.add(depthShell);
-  const depthScale = () => .88 - .18 * atlas.spacing / 100;
+  // Ocean depth is exaggerated nonlinearly so thin upper layers remain legible.
+  // This cross-section is a reference ruler, not a bathymetric section or global water shell.
+  const radiusAtDepth=z=>1-(.23+.29*atlas.spacing/100)*Math.sqrt(z/11000);
+  const depthScale=()=>radiusAtDepth(3000);
   const zoneGroup=new THREE.Group();scene.add(zoneGroup);
-  const zoneColors=[0x297eb1,0x254b85,0x382b68,0x211c42];
-  const zoneMeshes=zoneColors.map((color,i)=>{
-    const mesh=new THREE.Mesh(new THREE.SphereGeometry(R,48,32,0,Math.PI*2,0,Math.PI),
-      new THREE.MeshBasicMaterial({color,transparent:true,opacity:.12,depthWrite:false,wireframe:true}));
+  const axisZ=new THREE.Vector3(0,0,1);
+  const zoneMeshes=zones.map(z=>{
+    const geo=new THREE.RingGeometry(.5,1,128,1);
+    const mesh=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({color:z.color,transparent:true,opacity:.26,depthWrite:false,side:THREE.DoubleSide}));
     mesh.renderOrder=1;zoneGroup.add(mesh);return mesh;
   });
   function updateZones(){
-    zoneGroup.visible=atlas.cutaway && atlas.layer!=='surface';
-    const gap=1-depthScale();
-    zoneMeshes.forEach((mesh,i)=>mesh.scale.setScalar(1-gap*(i+1)/4));
+    zoneGroup.visible=atlas.mode==='schematic'&&atlas.cutaway&&atlas.layer!=='surface';
+    for(let i=0;i<zones.length;i++){
+      const mesh=zoneMeshes[i],z=zones[i],outer=R*radiusAtDepth(z.a),inner=R*radiusAtDepth(z.b);
+      // Rebuild only when the depth spacing changes, never per frame.
+      if(mesh.userData.spacing!==atlas.spacing){mesh.geometry.dispose();mesh.geometry=new THREE.RingGeometry(inner,outer,128,1);mesh.userData.spacing=atlas.spacing}
+      mesh.visible=atlas.depthZone==='all'||atlas.depthZone===String(i);
+      mesh.material.opacity=atlas.depthZone==='all'?.29:.65;
+    }
   }
   // Schematic vertical exchange markers, not actual localized upwelling measurements.
   const exchange = new THREE.Group();scene.add(exchange);
@@ -306,12 +328,12 @@ function init3D() {
     const arrow=new THREE.Mesh(new THREE.ConeGeometry(.021,.06,8),new THREE.MeshBasicMaterial({color:d.color,transparent:true,opacity:.9,depthWrite:false}));
     arrow.renderOrder=4;exchange.add(arrow);return {...d,line,arrow};
   });
-  function updateExchange(){
+  function updateExchange(t=0){
     for(const d of links){
       const inner=ll(d.lat,d.lon,(R+.02)*depthScale()),outer=ll(d.lat,d.lon,R+.02);
       const a=d.rising?inner:outer,b=d.rising?outer:inner;
       const attr=d.line.geometry.attributes.position;attr.setXYZ(0,a.x,a.y,a.z);attr.setXYZ(1,b.x,b.y,b.z);attr.needsUpdate=true;
-      d.arrow.position.copy(a).lerp(b,.68);d.arrow.quaternion.setFromUnitVectors(up,b.clone().sub(a).normalize());
+      d.arrow.position.copy(a).lerp(b,.12+.76*((t*.35)%1));d.arrow.quaternion.setFromUnitVectors(up,b.clone().sub(a).normalize());
     }
   }
 
@@ -337,23 +359,35 @@ function init3D() {
       // Animated stream ribbons use longitudinal and cross-stream UV.
       // Direction only; the phase rate is intentionally not a measured velocity.
       const streamMat = new THREE.ShaderMaterial({
-        uniforms: { tint: {value:new THREE.Color(color)}, phase:{value:0}, alpha:{value:.65} },
+        uniforms: { tint: {value:new THREE.Color(color)}, phase:{value:0}, alpha:{value:.65}, closed:{value:part.closed?1:0} },
         transparent:true, depthWrite:false, side:THREE.DoubleSide, blending:THREE.NormalBlending,
         vertexShader:'varying vec2 flowUV; void main(){flowUV=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
         fragmentShader:`
-          varying vec2 flowUV; uniform vec3 tint; uniform float phase; uniform float alpha;
+          varying vec2 flowUV;
+          uniform vec3 tint;
+          uniform float phase,alpha,closed;
+          const float TAU=6.28318530718;
+          // Illustrative, periodic advected texture, not a hydrodynamic solution.
           void main(){
             float u=flowUV.x,v=flowUV.y;
-            float edge=pow(max(0.,1.-pow(abs(v-.5)*2.,1.5)),1.7);
-            float lane=v*10.+.24*sin(u*32.+.75*sin(u*13.))+.12*sin(u*77.+v*9.);
-            float thread=pow(.5+.5*cos(6.2831853*lane),3.);
-            float a=fract(u*14.-phase+floor(lane+.5)*.193);
-            float streak=smoothstep(.02,.19,a)*(1.-smoothstep(.46,.96,a));
-            float filament=thread*(.28+.72*streak);
-            float core=exp(-pow((v-.5)*3.4,2.));
-            float fine=pow(.5+.5*cos(6.2831853*(u*29.-phase*1.9+v*2.1)),7.)*thread;
-            vec3 c=mix(tint,vec3(1.),.32*filament+.18*fine);
-            gl_FragColor=vec4(c,alpha*edge*(.29+.44*filament+.17*core+.10*fine));
+            float y=2.*v-1.;
+            float edge=pow(max(0.,1.-y*y),1.6);
+            float ends=mix(smoothstep(0.,.045,u)*smoothstep(0.,.045,1.-u),1.,closed);
+            // The lane profile matches the classroom tracer's faster central flow.
+            float speed=1.-.28*y*y;
+            float x=u-phase/12.*speed;
+            // Integer longitudinal harmonics avoid a seam in closed currents.
+            float bend=.055*sin(TAU*(3.*x+.7*v))+.023*sin(TAU*(7.*x-1.3*v));
+            float w=v+bend;
+            float broad=.5+.5*sin(TAU*(2.*x+2.3*w)+.8*sin(TAU*(5.*x-w)));
+            float filament=pow(.5+.5*cos(TAU*(9.*w+.18*sin(TAU*4.*x))),4.);
+            float streak=.5+.5*sin(TAU*(11.*x+3.*w)+1.1*sin(TAU*(3.*x-2.*w)));
+            float detail=pow(.5+.5*cos(TAU*(23.*x+7.*w)),5.);
+            float flowPattern=.38*broad+.38*filament*(.35+.65*streak)+.10*detail;
+            float core=exp(-3.5*y*y);
+            vec3 color=mix(tint*.65,tint,.35+.65*broad);
+            color=mix(color,vec3(1.),.24*filament*streak+.11*detail);
+            gl_FragColor=vec4(color,alpha*edge*ends*(.26+.30*core+.65*flowPattern));
             #include <colorspace_fragment>
           }`
       });
@@ -427,6 +461,7 @@ function init3D() {
     out.copy(f.lookup[i]).lerp(f.lookup[j],q-i).addScaledVector(sampleSide,lane*f.width*taper*variation).setLength(R+.027);
   }
   function placeFlows(t) {
+    if(exchange.visible)updateExchange(t);
     for (const f of flows) {
       if (!f.group.visible || !f.layerGroup.visible) continue;
       f.streamMat.uniforms.phase.value = t * f.speed * 12;
@@ -450,6 +485,7 @@ function init3D() {
     camera.up.set(0, 1, 0);
     camera.lookAt(0, 0, 0);
     cutPlane.normal.copy(camera.position).normalize().negate();
+    zoneGroup.quaternion.setFromUnitVectors(axisZ,cutPlane.normal);
     sun.position.copy(camera.position).normalize().multiplyScalar(3).add(new THREE.Vector3(-2.2, 2.6, 1));earthVisual.updateLight(sun.position);
   }
   function placeLabel() {
@@ -469,7 +505,7 @@ function init3D() {
     }
   }
   function render() {
-    if(atlas.mode!=='velocity'||atlas.terrain)probeMarker.visible=false;
+    probeMarker.visible=Boolean(atlas.mode==='velocity'&&!atlas.terrain&&lastProbe);
     applyCamera();
     renderer.render(scene, camera);
     placeLabel();
@@ -523,11 +559,11 @@ function init3D() {
       depthShell.visible = xray&&!atlas.cutaway;
       updateZones();
       depthShell.scale.setScalar(depthScale() / .88);
-      exchange.visible=!data&&atlas.layer==='all' && (!atlas.isolate || !id || id==='conveyor');
+      exchange.visible=atlas.exchange&&!data&&atlas.layer==='all' && !hiddenCurrents.has('conveyor') && (!atlas.isolate || !id || id==='conveyor');
       updateExchange();
       for (const cur of CURRENTS) {
         const layerOK = atlas.layer === 'surface' ? cur.id !== 'conveyor' : atlas.layer === 'deep' ? cur.id === 'conveyor' : true;
-        cur.group.visible = !data && layerOK && (!atlas.isolate || !id || cur.id === id);
+        cur.group.visible = !data && !hiddenCurrents.has(cur.id) && layerOK && (!atlas.isolate || !id || cur.id === id);
       }
       for (const f of flows) {
         const deep = f.layerGroup.userData.deep;
@@ -535,10 +571,10 @@ function init3D() {
         f.layerGroup.scale.setScalar(deep ? depthScale() : 1);
         const dim = !!id && f.id !== id;
         f.streamMat.uniforms.alpha.value = dim ? .09 : .92;
-        f.tubeMat.opacity = dim ? .025 : id ? .30 : .15;
-        f.coneMat.opacity = dim ? 0.12 : 0.88;
+        f.tubeMat.opacity = dim ? .015 : id ? .16 : .07;
+        f.coneMat.opacity = dim ? 0.08 : id ? .80 : .56;
         f.dotMat.opacity = dim ? .045 : .72;
-        f.trailMat.opacity=dim?.035:.67;f.pts.visible=atlas.tracers;f.trails.visible=atlas.tracers;
+        f.trailMat.opacity=dim?.025:.46;f.pts.visible=atlas.tracers;f.trails.visible=atlas.tracers;
       }
       poke();
     },
@@ -549,7 +585,8 @@ function init3D() {
     },
     installTimeline(series,origin){return this.installVelocity(series.frame(0),origin,'world',series)},
     seekTimeline(seconds,transport){if(!atlas.timeline)throw Error('Historical timeline not loaded');const state=dataGlobe.seekTimeline(seconds,transport);probeMarker.visible=false;showProbe(null);atlas.mode='velocity';atlas.layer='surface';atlas.terrain=false;atlas.cutaway=false;atlas.isolate=false;syncAtlas();this.highlight(null);poke();return state},
-    localDetail(){if(!lastProbe)return;const q=lastProbe,g=dataGlobe.windowAt(q.lat,q.lon),old=dataGlobe.state();this.installVelocity(g,old.origin+' · native geographic window',true);const p=dataGlobe.probe(q.lat,q.lon);showProbe(p);if(p)linkProbe(p,dataGlobe.state());},
+    restoreStation(lat,lon){const q=dataGlobe.inspect(lat,lon);if(!q)throw Error('Saved station is outside the valid source field');showProbe(q);probeMarker.position.copy(ll(q.lat,q.lon,R+.038));linkProbe(q,dataGlobe.state());target.lat=Math.max(-80,Math.min(80,lat));target.lon=lon;target.radius=2.25;if(reduce)Object.assign(view,target);poke();return q;},
+    localDetail(){if(!lastProbe)return;const q=lastProbe,g=dataGlobe.windowAt(q.lat,q.lon),old=dataGlobe.state();this.installVelocity(g,old.origin+' · native geographic window',true);const p=dataGlobe.inspect(q.lat,q.lon);showProbe(p);probeMarker.visible=!!p;if(p){probeMarker.position.copy(ll(p.lat,p.lon,R+.038));linkProbe(p,dataGlobe.state());}poke();},
     installTerrain(rows,origin){
       const state=dataGlobe.installTerrain(rows,origin);atlas.terrainReady=true;atlas.terrain=true;atlas.layer='surface';atlas.cutaway=false;atlas.isolate=false;select(null,{camera:false});
       $('atlas-cutaway').setAttribute('aria-pressed','false');return state;
@@ -587,7 +624,7 @@ function init3D() {
       ndc.y = -((y - rect.top) / rect.height) * 2 + 1;
       raycaster.setFromCamera(ndc, camera);
       const globeHit = raycaster.intersectObject(globe, false)[0];
-      if(atlas.mode==='velocity'){if(!globeHit||atlas.terrain)return;const p=globeHit.point.clone().normalize();const lat=Math.asin(p.y)/D,lon=Math.atan2(-p.z,p.x)/D,q=dataGlobe.probe(lat,lon);showProbe(q);probeMarker.visible=!!q;if(q){probeMarker.position.copy(ll(lat,lon,R+.038));linkProbe(q,dataGlobe.state());}poke();return;}
+      if(atlas.mode==='velocity'){if(!globeHit||atlas.terrain)return;const p=globeHit.point.clone().normalize();const lat=Math.asin(p.y)/D,lon=Math.atan2(-p.z,p.x)/D,q=dataGlobe.inspect(lat,lon);showProbe(q);probeMarker.visible=!!q;if(q){probeMarker.position.copy(ll(lat,lon,R+.038));linkProbe(q,dataGlobe.state());}poke();return;}
       const maxD = atlas.layer === 'surface' && globeHit ? globeHit.distance + 0.05 : Infinity;
       const hits = raycaster.intersectObjects(hitMeshes.filter((m) => m.parent.visible && m.parent.parent.visible), false).filter((h) => h.distance < maxD && h.point.dot(camera.position) > 0);
       if (hits.length) select(hits[0].object.userData.id, { camera: false });
@@ -636,7 +673,7 @@ function init3D() {
   placeFlows(0);
   sceneApi.highlight(null);
   poke();
-  window.__oceanStats = () => ({ calls: stats.calls, triangles: stats.triangles, current, reduce, layer:atlas.layer, paused:atlas.paused, pace:atlas.pace, labels:atlas.labels, bands:flows.length,clouds:clouds.visible,visual:'cinematic-earth-v1',assetsReady:earthVisual.assetsReady(),camera:{lat:view.lat,lon:view.lon,radius:view.radius},dataMode:atlas.mode,terrainMode:atlas.terrain&&atlas.layer==='surface',data:dataGlobe.state(), tracers:atlas.tracers?flows.filter(f=>f.group.visible&&f.layerGroup.visible).reduce((n,f)=>n+f.n,0):0 });
+  window.__oceanStats = () => ({ calls: stats.calls, triangles: stats.triangles, current, reduce, layer:atlas.layer, depthZone:atlas.depthZone, exchange:atlas.exchange, paused:atlas.paused, pace:atlas.pace, labels:atlas.labels, bands:flows.length,clouds:clouds.visible,visual:'cinematic-earth-v1',assetsReady:earthVisual.assetsReady(),camera:{lat:view.lat,lon:view.lon,radius:view.radius},dataMode:atlas.mode,terrainMode:atlas.terrain&&atlas.layer==='surface',data:dataGlobe.state(), tracers:atlas.tracers?flows.filter(f=>f.group.visible&&f.layerGroup.visible).reduce((n,f)=>n+f.n,0):0 });
 }
 
 function ignoreKey(el) {
@@ -652,8 +689,10 @@ document.querySelectorAll('[data-ocean-layer]').forEach(b => b.addEventListener(
   syncAtlas(); sceneApi?.highlight(current);
 }));
 $('atlas-isolate').addEventListener('click', () => {atlas.isolate = !atlas.isolate;syncAtlas();sceneApi?.highlight(current);});
-$('atlas-all').addEventListener('click', () => {atlas.mode='schematic';atlas.isolate = false;atlas.layer = 'all';atlas.spacing = 0;select(null,{camera:true});});
+$('atlas-all').addEventListener('click', () => {document.dispatchEvent(new Event('ocean-timeline-pause'));hiddenCurrents.clear();atlas.mode='schematic';atlas.isolate = false;atlas.layer = 'all';atlas.spacing = 0;select(null,{camera:true});});
 $('atlas-spacing').addEventListener('input', e => {atlas.spacing = Number(e.target.value);syncAtlas();sceneApi?.highlight(current);});
+$('depth-zone-select')?.addEventListener('change',e=>{atlas.depthZone=e.target.value;atlas.cutaway=true;syncAtlas();sceneApi?.highlight(current)});
+$('depth-exchange')?.addEventListener('click',()=>{atlas.exchange=!atlas.exchange;syncAtlas();sceneApi?.highlight(current)});
 syncAtlas();
 document.addEventListener('ocean-velocity-ready',e=>{
   try{if(!sceneApi)throw Error('WebGL globe unavailable');e.detail.accept(sceneApi.installVelocity(e.detail.grid,e.detail.origin,e.detail.focus))}
@@ -661,6 +700,8 @@ document.addEventListener('ocean-velocity-ready',e=>{
 });
 document.addEventListener('ocean-timeline-ready',e=>{try{if(!sceneApi)throw Error('WebGL globe unavailable');e.detail.accept(sceneApi.installTimeline(e.detail.series,e.detail.origin))}catch(err){e.detail.reject(err)}});
 document.addEventListener('ocean-timeline-seek',e=>{try{if(!sceneApi)throw Error('WebGL globe unavailable');e.detail.accept(sceneApi.seekTimeline(e.detail.seconds,e.detail.transport))}catch(err){e.detail.reject(err)}});
+document.addEventListener('ocean-station-restore',e=>{try{if(!sceneApi)throw Error('WebGL globe unavailable');e.detail.accept(sceneApi.restoreStation(e.detail.lat,e.detail.lon))}catch(err){e.detail.reject(err)}});
+$('probe-dive')?.addEventListener('click',()=>document.dispatchEvent(new Event('ocean-timeline-pause')));
 document.addEventListener('ocean-relief-ready',e=>{
   try{if(!sceneApi)throw Error('WebGL globe unavailable');e.detail.accept(sceneApi.installTerrain(e.detail.rows,e.detail.origin))}
   catch(err){e.detail.reject(err)}
@@ -669,7 +710,7 @@ $('data-mode').addEventListener('click',()=>{if(!atlas.velocityReady)return;atla
 $('schematic-mode').addEventListener('click',()=>{document.dispatchEvent(new Event('ocean-timeline-pause'));atlas.mode='schematic';select(null,{camera:false})});
 $('atlas-terrain').addEventListener('click',()=>{atlas.terrain=!atlas.terrain;syncAtlas();sceneApi?.highlight(current)});
 $('terrain-exaggeration').addEventListener('input',e=>{const v=Number(e.target.value);$('terrain-exaggeration-out').textContent=v+'×';sceneApi?.terrainScale(v)});
-$('atlas-cutaway')?.addEventListener('click',()=>{atlas.mode='schematic';atlas.cutaway=!atlas.cutaway;if(atlas.cutaway&&atlas.layer==='surface')atlas.layer='all';syncAtlas();$('atlas-cutaway').setAttribute('aria-pressed',String(atlas.cutaway));sceneApi?.highlight(current)});
+$('atlas-cutaway')?.addEventListener('click',()=>{document.dispatchEvent(new Event('ocean-timeline-pause'));atlas.mode='schematic';atlas.cutaway=!atlas.cutaway;if(atlas.cutaway&&atlas.layer==='surface')atlas.layer='all';syncAtlas();$('atlas-cutaway').setAttribute('aria-pressed',String(atlas.cutaway));sceneApi?.highlight(current)});
 $('atlas-shine')?.addEventListener('click',()=>{atlas.relief=!atlas.relief;$('atlas-shine').setAttribute('aria-pressed',String(atlas.relief));sceneApi?.highlight(current)});
 $('atlas-clouds')?.addEventListener('click',()=>{atlas.clouds=!atlas.clouds;$('atlas-clouds').setAttribute('aria-pressed',String(atlas.clouds));sceneApi?.highlight(current)});
 $('probe-local')?.addEventListener('click',()=>{try{sceneApi?.localDetail()}catch(e){$('velocity-status').textContent='Regional detail unavailable: '+e.message}});
