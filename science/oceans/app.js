@@ -13,7 +13,7 @@ import {zones,pressure} from './depth-model.mjs';
 const R = 1.4;
 // Atlas state follows the Cellular Atlas pattern: selection, isolation, layer visibility and spacing.
 const hiddenCurrents = new Set();
-const atlas = { depthZone:'all', exchange:true, layer: 'surface', isolate: false, spacing: 0, pace: 1, paused: false, labels: false, tracers: true, relief: true, clouds: true, streamlines:true, texture:true, fieldMode:'speed', cutaway: false, mode:'schematic', terrain:false, velocityReady:false, terrainReady:false };
+const atlas = { depthZone:'all', exchange:true, layer: 'surface', isolate: false, spacing: 0, pace: 1, paused: false, labels: false, tracers: true, relief: true, clouds: true, streamlines:true, texture:true, fieldMode:'speed', cutaway: false, mode:'schematic', terrain:false, velocityReady:false, terrainReady:false, defaultVelocityPending:true };
 const D = Math.PI / 180;
 const COLORS = { warm: 0xff8a3d, cold: 0x57b3ff, deep: 0xa78bfa };
 // Widths are visual weights, not measured widths.
@@ -87,6 +87,9 @@ function persistMotion(on) {
   try { localStorage.setItem('hive-academy-oceans-motion', on ? 'reduce' : 'full'); } catch (e) { /* ignore */ }
 }
 function fail(message) {
+  atlas.defaultVelocityPending=false;
+  atlas.mode='schematic';
+  syncAtlas();
   document.body.classList.remove('has-webgl');
   document.body.classList.add('no-webgl');
   boot.hidden = false;
@@ -154,7 +157,7 @@ function select(id, opts = {}) {
   if (id && !ORDER.includes(id)) id = null;
   current = id;
   if(id) hiddenCurrents.delete(id);
-  if(id){atlas.mode='schematic';document.dispatchEvent(new Event('ocean-timeline-pause'))}
+  if(id){atlas.defaultVelocityPending=false;atlas.mode='schematic';document.dispatchEvent(new Event('ocean-timeline-pause'))}
   if (id === 'conveyor' && atlas.layer === 'surface') atlas.layer = 'all';
   if (id && id !== 'conveyor' && atlas.layer === 'deep') atlas.layer = 'all';
   syncAtlas();
@@ -216,18 +219,19 @@ function syncAtlas() {
   $('atlas-spacing-out').textContent = atlas.spacing + '%';
   const depthTools=$('depth-inspection');if(depthTools){depthTools.hidden=atlas.mode==='velocity'||atlas.layer==='surface';const selected=atlas.depthZone==='all'?null:zones[Number(atlas.depthZone)];$('depth-zone-select').value=atlas.depthZone;$('depth-zone-readout').textContent=selected?selected.name+' · '+selected.a.toLocaleString()+'–'+selected.b.toLocaleString()+' m · '+pressure(selected.a).toFixed(1)+'–'+pressure(selected.b).toFixed(1)+' MPa (reference)':'All five reference ocean zones · 0–11,000 m';$('depth-exchange').setAttribute('aria-pressed',String(atlas.exchange));}
   const data=atlas.mode==='velocity';
+  const velocityChrome=data||atlas.defaultVelocityPending;
   $('flow-inspector').hidden=!data;$('atlas-streamlines').disabled=!data;$('atlas-texture').disabled=!data;$('atlas-focus-field').disabled=!data;$('atlas-field').disabled=!data;$('vorticity-legend').hidden=!data||atlas.fieldMode!=='vorticity';const owLegend=$('ow-legend');if(owLegend)owLegend.hidden=!data||atlas.fieldMode!=='ow'||atlas.terrain;
-  $('data-mode').setAttribute('aria-pressed',String(data));
+  $('data-mode').setAttribute('aria-pressed',String(velocityChrome));
   $('data-mode').disabled=!atlas.velocityReady;
-  $('schematic-mode').setAttribute('aria-pressed',String(!data));
+  $('schematic-mode').setAttribute('aria-pressed',String(!velocityChrome));
   $('atlas-terrain').setAttribute('aria-pressed',String(atlas.terrain&&atlas.layer==='surface'));
   $('atlas-terrain').disabled=!atlas.terrainReady||atlas.layer!=='surface';
   $('terrain-exaggeration').disabled=!atlas.terrainReady;
-  $('data-legend').hidden=!data;
-  $('schematic-legend').hidden=data;
+  $('data-legend').hidden=!velocityChrome;
+  $('schematic-legend').hidden=velocityChrome;
   $('data-clock').hidden=!data;
-  $('globe-scale').textContent=data?(atlas.timeline?'Historical evolving velocity · m/s':'Frozen velocity field · speed in m/s'):atlas.terrain&&atlas.layer==='surface'?'Source relief · exaggerated height':'Schematic paths · direction only';
-  $('atlas-status').textContent = data ? (atlas.timeline?'Historical timeline · time-dependent particle integration':'Frozen velocity snapshot · numerical particle advection') : atlas.layer === 'surface' ? 'Surface circulation · opaque Earth' : atlas.cutaway ? 'Hemisphere cutaway · illustrative radial layers' : 'Subsurface X-ray · radial depth exaggerated';
+  $('globe-scale').textContent=data||atlas.defaultVelocityPending?(atlas.timeline?'Historical evolving velocity · m/s':'Frozen velocity field · speed in m/s'):atlas.terrain&&atlas.layer==='surface'?'Source relief · exaggerated height':'Schematic paths · direction only';
+  $('atlas-status').textContent = data ? (atlas.timeline?'Historical timeline · time-dependent particle integration':'Frozen velocity snapshot · numerical particle advection') : atlas.defaultVelocityPending ? 'Loading historical velocity field…' : atlas.layer === 'surface' ? 'Surface circulation · opaque Earth' : atlas.cutaway ? 'Hemisphere cutaway · illustrative radial layers' : 'Subsurface X-ray · radial depth exaggerated';
 }
 // Feathered surface-following bands instead of floating cylindrical pipes.
 function bandGeometry(curve,width,segments,closed) {
@@ -579,7 +583,7 @@ function init3D() {
       poke();
     },
     installVelocity(grid,origin,focus=false,series=null){
-      const state=series?dataGlobe.installTimeline(series,origin):dataGlobe.installVelocity(grid,origin);atlas.timeline=!!series;document.dispatchEvent(new Event('ocean-timeline-cleared'));atlas.velocityReady=true;probeMarker.visible=false;showProbe(null);
+      const state=series?dataGlobe.installTimeline(series,origin):dataGlobe.installVelocity(grid,origin);atlas.timeline=!!series;document.dispatchEvent(new Event('ocean-timeline-cleared'));atlas.velocityReady=true;atlas.defaultVelocityPending=false;probeMarker.visible=false;showProbe(null);
       atlas.mode='velocity';atlas.layer='surface';atlas.cutaway=false;atlas.isolate=false;atlas.tracers=true;select(null,{camera:false});if(focus){atlas.terrain=false;syncAtlas();this.highlight(null);if(focus==='world')this.region('world');else this.focusField()}
       $('atlas-cutaway').setAttribute('aria-pressed','false');$('atlas-tracers').setAttribute('aria-pressed','true');return state;
     },
@@ -683,13 +687,13 @@ function ignoreKey(el) {
 }
 buildChips();
 document.querySelectorAll('[data-ocean-layer]').forEach(b => b.addEventListener('click', () => {
-  document.dispatchEvent(new Event('ocean-timeline-pause'));atlas.mode='schematic';
+  document.dispatchEvent(new Event('ocean-timeline-pause'));atlas.defaultVelocityPending=false;atlas.mode='schematic';
   atlas.layer = b.dataset.oceanLayer;
   if ((atlas.layer === 'deep' && current !== 'conveyor') || (atlas.layer === 'surface' && current === 'conveyor')) select(null, {camera:false});
   syncAtlas(); sceneApi?.highlight(current);
 }));
 $('atlas-isolate').addEventListener('click', () => {atlas.isolate = !atlas.isolate;syncAtlas();sceneApi?.highlight(current);});
-$('atlas-all').addEventListener('click', () => {document.dispatchEvent(new Event('ocean-timeline-pause'));hiddenCurrents.clear();atlas.mode='schematic';atlas.isolate = false;atlas.layer = 'all';atlas.spacing = 0;select(null,{camera:true});});
+$('atlas-all').addEventListener('click', () => {document.dispatchEvent(new Event('ocean-timeline-pause'));hiddenCurrents.clear();atlas.defaultVelocityPending=false;atlas.mode='schematic';atlas.isolate = false;atlas.layer = 'all';atlas.spacing = 0;select(null,{camera:true});});
 $('atlas-spacing').addEventListener('input', e => {atlas.spacing = Number(e.target.value);syncAtlas();sceneApi?.highlight(current);});
 $('depth-zone-select')?.addEventListener('change',e=>{atlas.depthZone=e.target.value;atlas.cutaway=true;syncAtlas();sceneApi?.highlight(current)});
 $('depth-exchange')?.addEventListener('click',()=>{atlas.exchange=!atlas.exchange;syncAtlas();sceneApi?.highlight(current)});
@@ -702,15 +706,16 @@ document.addEventListener('ocean-timeline-ready',e=>{try{if(!sceneApi)throw Erro
 document.addEventListener('ocean-timeline-seek',e=>{try{if(!sceneApi)throw Error('WebGL globe unavailable');e.detail.accept(sceneApi.seekTimeline(e.detail.seconds,e.detail.transport))}catch(err){e.detail.reject(err)}});
 document.addEventListener('ocean-station-restore',e=>{try{if(!sceneApi)throw Error('WebGL globe unavailable');e.detail.accept(sceneApi.restoreStation(e.detail.lat,e.detail.lon))}catch(err){e.detail.reject(err)}});
 $('probe-dive')?.addEventListener('click',()=>document.dispatchEvent(new Event('ocean-timeline-pause')));
+document.addEventListener('ocean-default-velocity-failed',()=>{atlas.defaultVelocityPending=false;if(!atlas.velocityReady){atlas.mode='schematic';syncAtlas();$('velocity-status').textContent=$('velocity-status').textContent||'Bundled historical snapshot unavailable. Schematic circulation is active.'}});
 document.addEventListener('ocean-relief-ready',e=>{
   try{if(!sceneApi)throw Error('WebGL globe unavailable');e.detail.accept(sceneApi.installTerrain(e.detail.rows,e.detail.origin))}
   catch(err){e.detail.reject(err)}
 });
 $('data-mode').addEventListener('click',()=>{if(!atlas.velocityReady)return;atlas.mode='velocity';atlas.layer='surface';atlas.cutaway=false;atlas.isolate=false;select(null,{camera:false});$('atlas-cutaway').setAttribute('aria-pressed','false')});
-$('schematic-mode').addEventListener('click',()=>{document.dispatchEvent(new Event('ocean-timeline-pause'));atlas.mode='schematic';select(null,{camera:false})});
+$('schematic-mode').addEventListener('click',()=>{document.dispatchEvent(new Event('ocean-timeline-pause'));atlas.defaultVelocityPending=false;atlas.mode='schematic';select(null,{camera:false})});
 $('atlas-terrain').addEventListener('click',()=>{atlas.terrain=!atlas.terrain;syncAtlas();sceneApi?.highlight(current)});
 $('terrain-exaggeration').addEventListener('input',e=>{const v=Number(e.target.value);$('terrain-exaggeration-out').textContent=v+'×';sceneApi?.terrainScale(v)});
-$('atlas-cutaway')?.addEventListener('click',()=>{document.dispatchEvent(new Event('ocean-timeline-pause'));atlas.mode='schematic';atlas.cutaway=!atlas.cutaway;if(atlas.cutaway&&atlas.layer==='surface')atlas.layer='all';syncAtlas();$('atlas-cutaway').setAttribute('aria-pressed',String(atlas.cutaway));sceneApi?.highlight(current)});
+$('atlas-cutaway')?.addEventListener('click',()=>{document.dispatchEvent(new Event('ocean-timeline-pause'));atlas.defaultVelocityPending=false;atlas.mode='schematic';atlas.cutaway=!atlas.cutaway;if(atlas.cutaway&&atlas.layer==='surface')atlas.layer='all';syncAtlas();$('atlas-cutaway').setAttribute('aria-pressed',String(atlas.cutaway));sceneApi?.highlight(current)});
 $('atlas-shine')?.addEventListener('click',()=>{atlas.relief=!atlas.relief;$('atlas-shine').setAttribute('aria-pressed',String(atlas.relief));sceneApi?.highlight(current)});
 $('atlas-clouds')?.addEventListener('click',()=>{atlas.clouds=!atlas.clouds;$('atlas-clouds').setAttribute('aria-pressed',String(atlas.clouds));sceneApi?.highlight(current)});
 $('probe-local')?.addEventListener('click',()=>{try{sceneApi?.localDetail()}catch(e){$('velocity-status').textContent='Regional detail unavailable: '+e.message}});

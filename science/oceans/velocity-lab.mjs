@@ -25,9 +25,9 @@ $('velocity-file').addEventListener('change',async e=>{
 $('velocity-download').href=oscarSource;
 
 async function bundled(button,file,label,focus){
- if(button.disabled)return;button.disabled=true;$('velocity-status').textContent='Loading bundled historical current snapshot…';
- try{const res=await fetch('./data/'+file,{signal:AbortSignal.timeout(15000)});if(!res.ok)throw Error('HTTP '+res.status);const p=await res.json();installGrid(decodeSnapshot(p),p.source+' · '+label,focus);$('velocity-status').textContent+=' Source SHA-256: '+p.sourceSha256.slice(0,12)+'…';}
- catch(e){$('velocity-status').textContent='Bundled historical snapshot unavailable: '+e.message+'. Existing globe retained.'}finally{button.disabled=false}
+ if(button.disabled)return false;button.disabled=true;$('velocity-status').textContent='Loading bundled historical current snapshot…';
+ try{const res=await fetch('./data/'+file,{signal:AbortSignal.timeout(15000)});if(!res.ok)throw Error('HTTP '+res.status);const p=await res.json();installGrid(decodeSnapshot(p),p.source+' · '+label,focus);$('velocity-status').textContent+=' Source SHA-256: '+p.sourceSha256.slice(0,12)+'…';return true}
+ catch(e){$('velocity-status').textContent='Bundled historical snapshot unavailable: '+e.message+'. Existing globe retained.';return false}finally{button.disabled=false}
 }
 const historical=$('velocity-historical'),global=$('velocity-global');
 historical?.addEventListener('click',()=>bundled(historical,'north-atlantic-2015.json','North Atlantic · 0.2° resampling',true));
@@ -81,4 +81,19 @@ async function restoreExpedition(){
   $('velocity-status').textContent+=' · selected station restored; tracer history reset.';
  }catch(e){if(id===loadId)$('velocity-status').textContent='Expedition restoration unavailable: '+e.message}
 }
-restoreExpedition();
+async function loadDefaultVelocity(){
+ const q=new URLSearchParams(location.search);
+ if(q.get('nowebgl')==='1'||document.body.classList.contains('no-webgl')){document.dispatchEvent(new Event('ocean-default-velocity-failed'));return}
+ const startHash=location.hash;
+ if(q.get('return')==='expedition'){
+  await restoreExpedition();
+  if(window.__oceanStats?.().dataMode==='velocity')return;
+ }
+ const ok=await bundled(global,'global-2015.json','Global · 1° resampling · 80°S–80°N','world');
+ if(!ok){document.dispatchEvent(new Event('ocean-default-velocity-failed'));return}
+ if(startHash){
+  history.replaceState(null,'',location.pathname+location.search+startHash);
+  window.dispatchEvent(new HashChangeEvent('hashchange'));
+ }
+}
+loadDefaultVelocity();
