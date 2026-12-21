@@ -14,7 +14,13 @@ import {
   hexVertices,
   packingSites,
   solveMaraldiDrop,
-  rhombicBaseVertices
+  rhombicBaseVertices,
+  visualWallInset,
+  backToBackOffset,
+  honeyFillFraction,
+  shearStrain,
+  morphRadius,
+  heatShade
 } from './honeycomb-core.mjs';
 
 const pack = packingComparison(1);
@@ -65,5 +71,16 @@ assert.equal(FACTS.junctionDeg, 120);
 assert.equal(FACTS.wallThicknessMm, 0.07);
 assert.equal(FACTS.cellLengthMm, 12.5);
 assert.equal(FACTS.waxEnergyHoneyG, 8.4);
+
+assert.ok(visualWallInset(0.07, 1) > visualWallInset(0.04, 1));
+const off = backToBackOffset(2);
+assert.ok(Math.abs(off.x - Math.sqrt(3)) < 1e-12);
+assert.equal(off.y, 1);
+assert.ok(honeyFillFraction(12) > honeyFillFraction(0));
+assert.ok(shearStrain('square', 1, 0.07) > shearStrain('hexagon', 1, 0.07));
+assert.ok(shearStrain('triangle', 1, 0.07) > shearStrain('square', 1, 0.07));
+assert.ok(Math.abs(morphRadius(0, 6, 1, 0) - 1) < 1e-12);
+assert.ok(morphRadius(Math.PI / 6, 6, 1, 1) < 1);
+assert.ok(heatShade(35).plastic > heatShade(30).plastic);
 
 console.log('Honeycomb core checks passed');

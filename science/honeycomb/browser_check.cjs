@@ -34,6 +34,7 @@ fs.mkdirSync(outDir, { recursive: true });
       await page.waitForSelector('#hd-toggle', { timeout: 10000 });
       assert.match(await page.locator('#hive-depth').innerText(), /Choose your learning depth/);
 
+      await page.locator('#tab-1').click();
       await page.locator('#toggle-xray').click();
       assert.equal(await page.locator('#toggle-xray').getAttribute('aria-pressed'), 'true');
       await page.keyboard.press('Enter');
@@ -64,7 +65,7 @@ fs.mkdirSync(outDir, { recursive: true });
       await page.locator('#sim-play').click();
       await page.locator('#sim-temp').fill('36');
       await page.locator('[data-pack="square"]').click();
-      await page.waitForTimeout(200);
+      await page.waitForFunction(() => /packing square/.test(document.getElementById('sim-status').textContent), {}, { timeout: 4000 });
       assert.match(await page.locator('#sim-status').innerText(), /packing square/);
 
       await page.locator('#tab-1').click();

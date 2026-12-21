@@ -76,6 +76,8 @@
           <button type="button" class="hc-btn hc-btn--gold" id="play-form">Play Formation Simulation</button>
           <button type="button" class="hc-btn" id="zoom-base">Zoom to Rhombic Base</button>
           <button type="button" class="hc-btn" id="toggle-xray" aria-pressed="false">Toggle X-ray overlay</button>
+          <button type="button" class="hc-btn" id="toggle-cutaway" aria-pressed="true">Cutaway section</button>
+          <button type="button" class="hc-btn" id="toggle-explode" aria-pressed="true">Exploded cell</button>
           <button type="button" class="hc-btn" id="reset-view">Reset view</button>
         </div>
         <div class="hc-callouts" id="callouts">
@@ -121,8 +123,8 @@
     <div class="hc-panel">
       <h2>BIO-THERMAL FORMATION</h2>
       <p>Worker bees secrete wax scales from abdominal glands. In the warm brood nest, wax becomes plastic near 33°C–35°C. Packed circular tubes can then relax toward hexagonal vertices. Bees also shape wax with their mandibles, so heat and surface tension are part of the story, not the whole of it.</p>
-      <canvas id="bio-canvas" width="720" height="280" aria-label="Animation of circular wax tubes relaxing toward hexagonal cells"></canvas>
-      <p class="hc-note">Teaching animation: circles interpolate toward hexagons. This is not a measured wax-flow solver.</p>
+      <div class="hc-view-host" id="host-2"></div>
+      <p class="hc-note">Teaching animation: 3D circular tubes interpolate toward hexagons. Heat-map shading follows wax plasticity. This is not a measured wax-flow solver.</p>
       <div class="hc-controls">
         <button type="button" class="hc-btn hc-btn--gold" id="bio-play">Play formation</button>
         <label for="bio-temp">Nest temperature <output id="bio-temp-out">34°C</output></label>
@@ -144,6 +146,12 @@
     <div class="hc-panel">
       <h2>PACKING EFFICIENCY · THE HONEYCOMB CONJECTURE</h2>
       <p>For cells of equal area that tile the plane with no gaps, wall length follows the perimeter. A regular hexagon uses less perimeter than an equal-area square or equilateral triangle. Thomas Hales proved that the regular hexagonal honeycomb is the best such partition.</p>
+      <div class="hc-view-host" id="host-3"></div>
+      <div class="hc-controls">
+        <label for="pack-load">Lateral shear load <output id="pack-load-out">0.55</output></label>
+        <input id="pack-load" type="range" min="0" max="1" step="0.05" value="0.55">
+        <p class="hc-note">The square cluster flexes at 90° joints. The hexagon keeps its 120° lock. This shear picture is a teaching exaggeration, not a finite-element wax model.</p>
+      </div>
       <div class="hc-grid-3" id="pack-cards"></div>
       <table class="hc-table" id="pack-table">
         <caption class="hc-note">Equal-area comparison, area = 1. Extra wall is measured against the regular hexagon.</caption>
@@ -192,7 +200,7 @@
     <div class="hc-panel">
       <h2>LIVE SIMULATION</h2>
       <p>Adjust nest temperature, wall thickness, tilt and packing. Soft wax near 33°C–35°C lets circular tubes relax toward the chosen lattice. Hexagonal packing is the only mode that reaches the 120° honeycomb.</p>
-      <canvas class="hc-sim" id="sim-canvas" width="800" height="360" aria-label="Live simulation of wax tubes relaxing under heat and packing"></canvas>
+      <div class="hc-view-host" id="host-5"></div>
       <p class="hc-note" id="sim-status">Simulation ready.</p>
     </div>
     <aside class="hc-panel hc-controls">
@@ -201,8 +209,10 @@
       <input id="sim-temp" type="range" min="30" max="38" step="0.5" value="34">
       <label for="sim-thick">Wall thickness <output id="sim-thick-out">0.07 mm</output></label>
       <input id="sim-thick" type="range" min="0.04" max="0.16" step="0.01" value="0.07">
-      <label for="sim-tilt">Tilt angle <output id="sim-tilt-out">12°</output></label>
-      <input id="sim-tilt" type="range" min="0" max="18" step="1" value="12">
+      <label for="sim-tilt">Upward tilt <output id="sim-tilt-out">12°</output></label>
+      <input id="sim-tilt" type="range" min="0" max="20" step="1" value="12">
+      <label for="sim-load">Structural shear load <output id="sim-load-out">0.35</output></label>
+      <input id="sim-load" type="range" min="0" max="1" step="0.05" value="0.35">
       <p>Cell packing mode</p>
       <div role="group" aria-label="Packing mode">
         <button type="button" class="hc-chip" data-pack="triangle" aria-pressed="false">Triangle</button>

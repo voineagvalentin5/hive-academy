@@ -226,6 +226,47 @@ export function cellVolumeHex(radiusMm, lengthMm) {
   return area * lengthMm;
 }
 
+export function visualWallInset(thicknessMm, radius) {
+  if (!(radius > 0) || !Number.isFinite(thicknessMm)) throw RangeError('Invalid wall');
+  return clamp(radius * (0.045 + (thicknessMm - 0.04) * 0.55), radius * 0.04, radius * 0.16);
+}
+
+export function backToBackOffset(size) {
+  if (!(size > 0)) throw RangeError('Size must be positive');
+  return { x: size * Math.sqrt(3) / 2, y: size * 0.5 };
+}
+
+export function honeyFillFraction(tiltDeg) {
+  return 1 - leakageRisk(tiltDeg) * 0.55;
+}
+
+export function shearStrain(packing, load, thicknessMm) {
+  const force = clamp(load, 0, 1);
+  const thin = clamp(0.12 / Math.max(thicknessMm, 0.04), 0.7, 2.2);
+  if (packing === 'hexagon') return force * 0.035 * thin;
+  if (packing === 'square') return force * 0.22 * thin;
+  return force * 0.31 * thin;
+}
+
+export function morphRadius(angle, sides, radius, t) {
+  const u = clamp(t, 0, 1);
+  const circ = radius;
+  const sector = (Math.PI * 2) / sides;
+  const local = ((angle % sector) + sector) % sector - sector / 2;
+  const poly = radius * Math.cos(Math.PI / sides) / Math.max(0.2, Math.cos(local));
+  return circ + (poly - circ) * u;
+}
+
+export function heatShade(tempC) {
+  const plastic = waxPlasticity(tempC);
+  return {
+    plastic,
+    r: 0.55 + 0.4 * plastic,
+    g: 0.28 + 0.32 * plastic,
+    b: 0.08 + 0.05 * (1 - plastic)
+  };
+}
+
 export const EVIDENCE = Object.freeze({
   schema: 1,
   id: 'honeycomb-exploration',
