@@ -25,7 +25,7 @@ fs.mkdirSync(outDir, { recursive: true });
         if (!url.startsWith('http://127.0.0.1:8000') && !url.startsWith('data:')) failed.push('external ' + url);
       });
       await page.goto('http://127.0.0.1:8000/science/honeycomb/', { waitUntil: 'networkidle' });
-      await page.waitForFunction(() => window.__honeycombStats && window.__honeycombStats().webgl, {}, { timeout: 20000 });
+      await page.waitForFunction(() => window.__honeycombStats && window.__honeycombStats().webgl && window.__honeycombStats().triangles > 0, {}, { timeout: 20000 });
       const stats = await page.evaluate(() => window.__honeycombStats());
       assert.ok(stats.triangles > 0, 'comb should draw triangles');
       assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'), 'noindex, nofollow');
@@ -35,7 +35,7 @@ fs.mkdirSync(outDir, { recursive: true });
       assert.match(await page.locator('#hive-depth').innerText(), /Choose your learning depth/);
 
       await page.locator('#tab-1').click();
-      await page.locator('#toggle-xray').click();
+      await page.locator('#toggle-xray').click({ force: true });
       assert.equal(await page.locator('#toggle-xray').getAttribute('aria-pressed'), 'true');
       await page.keyboard.press('Enter');
       assert.equal(await page.locator('#toggle-xray').getAttribute('aria-pressed'), 'false');

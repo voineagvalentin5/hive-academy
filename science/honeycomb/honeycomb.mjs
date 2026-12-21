@@ -29,7 +29,8 @@ const maraldi = measuredMaraldiAngle(1);
 
 const state = {
   tab: 1,
-  xray: false,
+  xray: true,
+  xrayMode: 'split',
   cutaway: true,
   explode: true,
   playing: false,
@@ -98,46 +99,89 @@ const RADIUS = 0.56;
 const LENGTH = 1.72;
 const DROP = maraldi.drop * RADIUS;
 
-function hexPoint(radius, i, z) {
-  const a = Math.PI / 6 + i * Math.PI / 3;
-  return new THREE.Vector3(radius * Math.cos(a), radius * Math.sin(a), z);
+function ringXZ(radius, y) {
+  const pts = [];
+  for (let i = 0; i < 6; i++) {
+    const a = Math.PI / 6 + i * Math.PI / 3;
+    pts.push(new THREE.Vector3(Math.cos(a) * radius, y, Math.sin(a) * radius));
+  }
+  return pts;
+}
+
+function waxCanvas() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const g = c.getContext('2d');
+  const grd = g.createLinearGradient(0, 0, 256, 256);
+  grd.addColorStop(0, '#f6d78a');
+  grd.addColorStop(1, '#c8821e');
+  g.fillStyle = grd;
+  g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 2800; i++) {
+    const v = 160 + Math.random() * 80;
+    g.fillStyle = `rgba(${v},${(v * 0.72) | 0},40,0.18)`;
+    g.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(2, 2);
+  return tex;
 }
 
 function makeCellGeometry(radius, length, drop, inset) {
-  const outer = radius;
-  const inner = Math.max(radius - inset, radius * 0.78);
-  const mouthO = [], mouthI = [], rimO = [], rimI = [];
-  for (let i = 0; i < 6; i++) {
-    const zRim = i % 2 === 0 ? 0 : -drop;
-    mouthO.push(hexPoint(outer, i, length));
-    mouthI.push(hexPoint(inner, i, length));
-    rimO.push(hexPoint(outer, i, zRim));
-    rimI.push(hexPoint(inner, i, zRim * (inner / outer)));
-  }
-  const apexO = new THREE.Vector3(0, 0, -2 * drop);
-  const apexI = new THREE.Vector3(0, 0, -2 * drop * (inner / outer) + inset * 0.35);
+  const innerR = Math.max(radius - inset, radius * 0.82);
+  const mouthO = ringXZ(radius, length);
+  const mouthI = ringXZ(innerR, length);
+  const rimO = ringXZ(radius, 0).map((p, i) => p.clone().setY(i % 2 === 0 ? 0 : -drop));
+  const rimI = ringXZ(innerR, 0).map((p, i) => p.clone().setY(i % 2 === 0 ? inset * 0.15 : -drop + inset * 0.15));
+  const apexO = new THREE.Vector3(0, -2 * drop, 0);
+  const apexI = new THREE.Vector3(0, -2 * drop + inset, 0);
   const positions = [];
-  const pushTri = (a, b, c) => positions.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
+  const push = (a, b, c) => positions.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
   for (let i = 0; i < 6; i++) {
     const j = (i + 1) % 6;
-    pushTri(mouthO[i], rimO[i], mouthO[j]);
-    pushTri(mouthO[j], rimO[i], rimO[j]);
-    pushTri(mouthI[j], rimI[i], mouthI[i]);
-    pushTri(rimI[j], rimI[i], mouthI[j]);
-    pushTri(mouthO[i], mouthO[j], mouthI[i]);
-    pushTri(mouthO[j], mouthI[j], mouthI[i]);
+    push(mouthO[i], rimO[i], mouthO[j]);
+    push(mouthO[j], rimO[i], rimO[j]);
+    push(mouthI[j], rimI[i], mouthI[i]);
+    push(rimI[j], rimI[i], mouthI[j]);
+    push(mouthO[i], mouthO[j], mouthI[j]);
+    push(mouthI[j], mouthI[i], mouthO[i]);
   }
   for (const i of [0, 2, 4]) {
     const prev = (i + 5) % 6, next = (i + 1) % 6;
-    pushTri(rimO[prev], rimO[i], apexO);
-    pushTri(rimO[i], rimO[next], apexO);
-    pushTri(apexI, rimI[i], rimI[prev]);
-    pushTri(apexI, rimI[next], rimI[i]);
+    push(rimO[prev], rimO[i], apexO);
+    push(rimO[i], rimO[next], apexO);
+    push(apexI, rimI[i], rimI[prev]);
+    push(apexI, rimI[next], rimI[i]);
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geo.computeVertexNormals();
   return geo;
+}
+
+function structuralLines(radius, length, drop, color) {
+  const mouth = ringXZ(radius, length);
+  const rim = ringXZ(radius, 0).map((p, i) => p.clone().setY(i % 2 === 0 ? 0 : -drop));
+  const apex = new THREE.Vector3(0, -2 * drop, 0);
+  const pts = [];
+  const add = (a, b) => pts.push(a.x, a.y, a.z, b.x, b.y, b.z);
+  for (let i = 0; i < 6; i++) {
+    const j = (i + 1) % 6;
+    add(mouth[i], mouth[j]);
+    add(mouth[i], rim[i]);
+  }
+  for (const i of [0, 2, 4]) {
+    const prev = (i + 5) % 6, next = (i + 1) % 6;
+    add(rim[prev], rim[i]);
+    add(rim[i], rim[next]);
+    add(rim[prev], apex);
+    add(rim[next], apex);
+    add(rim[i], apex);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+  return new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.95 }));
 }
 
 function makeHoneyGeometry(radius, length, drop) {
@@ -166,112 +210,141 @@ function makeTubeGeometry(sides, radius, length, morph, segs = 36) {
 }
 
 function makeMaterials() {
+  const waxTex = waxCanvas();
   waxMat = new THREE.MeshPhysicalMaterial({
-    color: 0xe0a24a,
-    roughness: 0.36,
+    map: waxTex,
+    color: 0xf3cf7a,
+    roughness: 0.38,
     metalness: 0.04,
     transmission: mobile ? 0.08 : 0.22,
-    thickness: 0.45,
+    thickness: 0.55,
     ior: 1.46,
-    clearcoat: 0.42,
-    clearcoatRoughness: 0.35,
+    clearcoat: 0.45,
+    clearcoatRoughness: 0.28,
     transparent: true,
-    opacity: 0.96,
+    opacity: 0.97,
     side: THREE.DoubleSide
   });
   honeyMat = new THREE.MeshPhysicalMaterial({
-    color: 0xf0b020,
+    color: 0x8a4510,
     roughness: 0.08,
-    metalness: 0,
-    transmission: mobile ? 0.25 : 0.58,
-    thickness: 0.9,
+    metalness: 0.08,
+    transmission: mobile ? 0.2 : 0.42,
+    thickness: 0.7,
     ior: 1.49,
+    clearcoat: 0.85,
+    clearcoatRoughness: 0.08,
     transparent: true,
-    opacity: 0.92,
+    opacity: 0.94,
     side: THREE.DoubleSide
   });
-  xrayMat = new THREE.MeshBasicMaterial({
-    color: 0x8aeeff,
-    wireframe: true,
+  xrayMat = new THREE.MeshPhysicalMaterial({
+    color: 0x5ce1ff,
+    roughness: 0.06,
+    metalness: 0,
+    transmission: 0.82,
+    thickness: 0.4,
     transparent: true,
-    opacity: 0.9
+    opacity: 0.34,
+    depthWrite: false,
+    side: THREE.DoubleSide
   });
-  edgeMat = new THREE.LineBasicMaterial({ color: 0xf3c56e, transparent: true, opacity: 0.8 });
+  edgeMat = new THREE.LineBasicMaterial({ color: 0xf6d98a, transparent: true, opacity: 0.9 });
   heatMat = waxMat.clone();
 }
 
-function addCell(parent, xrayParent, geo, x, y, z, rotX = 0, honey = false) {
-  const mesh = new THREE.Mesh(geo, waxMat);
+function placeCell(parent, geo, x, y, z, rotX, material, lines) {
+  const mesh = new THREE.Mesh(geo, material);
   mesh.position.set(x, y, z);
   mesh.rotation.x = rotX;
   parent.add(mesh);
-  const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 16), edgeMat);
-  edges.position.copy(mesh.position);
-  edges.rotation.copy(mesh.rotation);
-  parent.add(edges);
-  mesh.userData.edge = edges;
-  if (xrayParent) {
-    const wire = new THREE.Mesh(geo, xrayMat);
-    wire.position.copy(mesh.position);
-    wire.rotation.copy(mesh.rotation);
-    xrayParent.add(wire);
-  }
-  if (honey) {
-    const fill = new THREE.Mesh(makeHoneyGeometry(RADIUS, LENGTH, DROP), honeyMat);
-    fill.position.copy(mesh.position);
-    fill.rotation.copy(mesh.rotation);
-    fill.userData.honey = true;
-    parent.add(fill);
-    honeyMeshes.push(fill);
+  if (lines) {
+    lines.position.copy(mesh.position);
+    lines.rotation.copy(mesh.rotation);
+    parent.add(lines);
+    mesh.userData.lines = lines;
   }
   return mesh;
 }
 
+function slabCells(cols, rows) {
+  const cells = [];
+  for (let r = 0; r < rows; r++) {
+    for (let q = 0; q < cols; q++) cells.push({ q: q - (cols - 1) / 2, r: r - (rows - 1) / 2 });
+  }
+  return cells;
+}
+
 function buildComb() {
   combRoot = new THREE.Group();
-  xrayGroup = new THREE.Group();
   honeyMeshes = [];
-  const inset = visualWallInset(FACTS.wallThicknessMm, RADIUS);
+  const inset = visualWallInset(FACTS.wallThicknessMm, RADIUS) * 1.6;
   const geo = makeCellGeometry(RADIUS, LENGTH, DROP, inset);
-  const rings = mobile ? 1 : 2;
-  const cells = hexCluster(rings);
+  const cols = mobile ? 3 : 5;
+  const rows = mobile ? 3 : 4;
+  const cells = slabCells(cols, rows);
+  const xs = cells.map((cell) => hexAxialToPixel(cell.q, cell.r, RADIUS * 0.98).x);
+  const xCut = Math.max(...xs) * 0.28;
   cells.forEach((cell, idx) => {
-    const p = hexAxialToPixel(cell.q, cell.r, RADIUS);
-    const cut = state.cutaway && cell.q > 0;
-    const mesh = addCell(combRoot, xrayGroup, geo, p.x, p.y, 0, 0, idx % 3 === 0);
-    mesh.userData.cut = cut;
-    if (cut) mesh.visible = false;
+    const p = hexAxialToPixel(cell.q, cell.r, RADIUS * 0.98);
+    const frontCut = p.y < -RADIUS * 0.35;
+    const right = p.x > xCut;
+    const wax = placeCell(combRoot, geo, p.x, 0, p.y, 0, waxMat, null);
+    wax.userData.cut = frontCut;
+    wax.userData.right = right;
+    const glass = placeCell(combRoot, geo, p.x, 0, p.y, 0, xrayMat, structuralLines(RADIUS, LENGTH, DROP, 0x5ce1ff));
+    glass.userData.glass = true;
+    glass.userData.right = right;
+    glass.userData.cut = frontCut;
+    glass.visible = false;
+    if (glass.userData.lines) glass.userData.lines.visible = false;
+    if (idx % 2 === 0 && !frontCut) {
+      const honey = new THREE.Mesh(makeHoneyGeometry(RADIUS * 0.72, LENGTH * 0.42, DROP * 0.4), honeyMat);
+      honey.position.set(p.x, LENGTH * 0.18, p.y);
+      honey.userData.honey = true;
+      honey.userData.right = right;
+      combRoot.add(honey);
+      honeyMeshes.push(honey);
+    }
   });
   const back = backToBackOffset(RADIUS);
-  hexCluster(Math.max(1, rings - 0)).forEach((cell, idx) => {
-    if (mobile && idx > 6) return;
-    const p = hexAxialToPixel(cell.q, cell.r, RADIUS);
-    addCell(combRoot, xrayGroup, geo, p.x + back.x, p.y + back.y, -LENGTH - 2 * DROP, Math.PI, false);
+  cells.forEach((cell) => {
+    const p = hexAxialToPixel(cell.q, cell.r, RADIUS * 0.98);
+    if (p.y < -RADIUS * 0.2) return;
+    const mesh = placeCell(combRoot, geo, p.x + back.x, -LENGTH * 0.55, p.y + back.y, Math.PI, waxMat, null);
+    mesh.userData.back = true;
   });
 
   explodeCell = new THREE.Group();
-  const ex = new THREE.Mesh(geo, waxMat);
-  explodeCell.add(ex);
-  explodeCell.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 16), edgeMat));
-  explodeCell.add(new THREE.Mesh(geo, xrayMat));
-  const honey = new THREE.Mesh(makeHoneyGeometry(RADIUS, LENGTH, DROP), honeyMat);
-  explodeCell.add(honey);
-  honeyMeshes.push(honey);
-  explodeCell.position.set(3.2, -0.15, 0.35);
-  explodeCell.rotation.set(0.35, 0.55, 0.1);
+  const crystal = new THREE.MeshPhysicalMaterial({
+    color: 0xf6d98a,
+    roughness: 0.12,
+    transmission: 0.72,
+    thickness: 0.45,
+    transparent: true,
+    opacity: 0.28,
+    side: THREE.DoubleSide
+  });
+  explodeCell.add(new THREE.Mesh(geo, crystal));
+  explodeCell.add(structuralLines(RADIUS, LENGTH, DROP, 0xf6d98a));
+  explodeCell.position.set(3.15, 0.15, 0.2);
+  explodeCell.rotation.set(0.7, 0.45, 0.1);
   combRoot.add(explodeCell);
+  const dashGeo = new THREE.BufferGeometry().setFromPoints([
+    new THREE.Vector3(1.1, 0.2, 0),
+    new THREE.Vector3(2.4, 0.2, 0.1)
+  ]);
+  const dash = new THREE.Line(dashGeo, new THREE.LineDashedMaterial({ color: 0x9ad7e8, dashSize: 0.12, gapSize: 0.08 }));
+  dash.computeLineDistances();
+  combRoot.add(dash);
 
   anchors.length = combRoot.children[0];
-  anchors.wall = combRoot.children[0];
-  anchors.tilt = combRoot;
+  anchors.wall = combRoot.children[2] || combRoot.children[0];
   anchors.join = explodeCell;
   anchors.base = explodeCell;
-
-  combRoot.rotation.x = THREE.MathUtils.degToRad(state.tilt);
-  xrayGroup.rotation.copy(combRoot.rotation);
+  combRoot.rotation.x = THREE.MathUtils.degToRad(18);
   scene.add(combRoot);
-  scene.add(xrayGroup);
-  xrayGroup.visible = false;
+  applyXray('split');
 }
 
 function buildFormCluster() {
@@ -394,7 +467,6 @@ function buildScene() {
 
   honeyPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.15);
   makeMaterials();
-  honeyMat.clippingPlanes = [honeyPlane];
   buildComb();
   buildFormCluster();
   buildPack();
@@ -425,26 +497,44 @@ function resize() {
   camera.updateProjectionMatrix();
 }
 
-function setXray(on) {
-  state.xray = on;
-  if (xrayGroup) xrayGroup.visible = on && (state.tab === 1 || state.tab === 4);
-  if (waxMat) {
-    waxMat.opacity = on ? 0.34 : 0.96;
-    waxMat.transmission = on ? 0.55 : (mobile ? 0.08 : 0.22);
+function applyXray(mode) {
+  state.xrayMode = mode;
+  state.xray = mode !== 'off';
+  if (combRoot) {
+    combRoot.children.forEach((child) => {
+      if (!child.userData) return;
+      if (child.userData.glass) {
+        const show = !child.userData.cut && (mode === 'full' || (mode === 'split' && child.userData.right));
+        child.visible = false;
+        if (child.userData.lines) child.userData.lines.visible = show;
+      } else if (child.userData.right && !child.userData.honey && !child.userData.back) {
+        child.visible = mode === 'off' || (mode === 'split' && !child.userData.right) ? !child.userData.cut : mode !== 'full' && !child.userData.cut;
+        if (mode === 'split' && child.userData.right) child.visible = false;
+        if (mode === 'full' && !child.userData.back) child.visible = false;
+      }
+    });
   }
-  $('toggle-xray')?.setAttribute('aria-pressed', String(on));
-  $('base-xray')?.setAttribute('aria-pressed', String(on));
+  const label = mode === 'split' ? 'Split X-ray' : mode === 'full' ? 'Full X-ray' : 'Solid wax';
+  $('toggle-xray')?.setAttribute('aria-pressed', String(mode !== 'off'));
+  if ($('toggle-xray')) $('toggle-xray').textContent = label;
+  $('base-xray')?.setAttribute('aria-pressed', String(mode !== 'off'));
+}
+
+function cycleXray() {
+  applyXray(state.xrayMode === 'split' ? 'full' : state.xrayMode === 'full' ? 'off' : 'split');
 }
 
 function setCutaway(on) {
   state.cutaway = on;
-  if (!combRoot) return;
-  combRoot.children.forEach((child) => {
-    if (child.userData && 'cut' in child.userData) {
-      child.visible = !(on && child.userData.cut);
-      if (child.userData.edge) child.userData.edge.visible = child.visible;
-    }
-  });
+  if (combRoot) {
+    combRoot.children.forEach((child) => {
+      if (child.userData && child.userData.cut) {
+        child.visible = !on;
+        if (child.userData.lines) child.userData.lines.visible = !on;
+      }
+    });
+  }
+  if (state.xrayMode) applyXray(state.xrayMode);
   $('toggle-cutaway')?.setAttribute('aria-pressed', String(on));
 }
 
@@ -456,16 +546,17 @@ function setExplode(on) {
 }
 
 function applyTilt() {
-  const rad = THREE.MathUtils.degToRad(state.tilt);
-  if (combRoot) combRoot.rotation.x = rad;
-  if (xrayGroup) xrayGroup.rotation.x = rad;
-  if (simRoot) simRoot.rotation.x = rad;
+  if (simRoot) simRoot.rotation.x = THREE.MathUtils.degToRad(state.tilt);
   const fill = honeyFillFraction(state.tilt);
-  if (honeyPlane) honeyPlane.constant = -0.35 + (1 - fill) * 0.8;
+  honeyMeshes.forEach((mesh) => {
+    mesh.scale.y = 0.45 + fill * 0.7;
+    mesh.position.y = LENGTH * (0.08 + (1 - fill) * 0.35);
+  });
 }
 
 function cameraHome(immediate = false) {
-  tweenTo(new THREE.Vector3(1.3, 2.0, 10.4), new THREE.Vector3(0.45, 0.15, 0.05), immediate);
+  const pos = new THREE.Vector3().setFromSpherical(new THREE.Spherical(8.4, THREE.MathUtils.degToRad(72), THREE.MathUtils.degToRad(42)));
+  tweenTo(pos, new THREE.Vector3(0.15, 0.15, 0), immediate);
 }
 
 function cameraBase(immediate = false) {
@@ -509,9 +600,11 @@ function stepTween() {
 }
 
 function updateReadout() {
-  if (!camera) return;
-  const sph = new THREE.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
-  $('orbit-readout').textContent = `ROTATION: ${THREE.MathUtils.radToDeg(sph.theta).toFixed(0)}° | TILT: ${THREE.MathUtils.radToDeg(Math.PI / 2 - sph.phi).toFixed(0)}°`;
+  if (!camera || !controls) return;
+  const offset = camera.position.clone().sub(controls.target);
+  const yaw = THREE.MathUtils.radToDeg(Math.atan2(offset.x, offset.z));
+  const elev = THREE.MathUtils.radToDeg(Math.asin(THREE.MathUtils.clamp(offset.y / offset.length(), -1, 1)));
+  $('orbit-readout').textContent = `ROTATION: ${yaw.toFixed(0)}° | TILT: ${elev.toFixed(0)}°`;
 }
 
 function projectCallouts() {
@@ -521,6 +614,8 @@ function projectCallouts() {
     return;
   }
   const svg = $('leaders').querySelector('svg');
+  svg.innerHTML = '';
+  return;
   const w = canvas.clientWidth, h = canvas.clientHeight;
   svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
   const pts = [
@@ -565,7 +660,7 @@ function placeView(tab) {
   }
   viewMain.classList.toggle('is-aux', tab !== 1);
   if (combRoot) combRoot.visible = tab === 1 || tab === 4;
-  if (xrayGroup) xrayGroup.visible = state.xray && (tab === 1 || tab === 4);
+  if (xrayGroup) xrayGroup.visible = false;
   if (formRoot) formRoot.visible = tab === 2;
   if (packRoot) packRoot.visible = tab === 3;
   if (simRoot) simRoot.visible = tab === 5;
@@ -597,13 +692,13 @@ $('play-form').addEventListener('click', () => {
   $('play-form').textContent = state.playing ? 'Pause Formation Simulation' : 'Play Formation Simulation';
 });
 $('zoom-base').addEventListener('click', () => cameraBase());
-$('toggle-xray').addEventListener('click', () => setXray(!state.xray));
+$('toggle-xray').addEventListener('click', cycleXray);
 $('toggle-cutaway').addEventListener('click', () => setCutaway(!state.cutaway));
 $('toggle-explode').addEventListener('click', () => setExplode(!state.explode));
 $('reset-view').addEventListener('click', () => cameraHome());
 $('open-proof').addEventListener('click', openProof);
 $('open-proof-2').addEventListener('click', openProof);
-$('base-xray').addEventListener('click', () => setXray(!state.xray));
+$('base-xray').addEventListener('click', cycleXray);
 $('base-explode').addEventListener('click', () => setExplode(!state.explode));
 $('base-flip').addEventListener('click', () => {
   if (combRoot) combRoot.rotation.y += Math.PI;
@@ -671,7 +766,7 @@ window.addEventListener('keydown', (e) => {
     showTab(Number(e.key));
     e.preventDefault();
   } else if (e.key === 'Enter' && tag !== 'BUTTON' && tag !== 'SUMMARY' && tag !== 'A') {
-    setXray(!state.xray);
+    cycleXray();
     e.preventDefault();
   } else if (e.key === 'm' || e.key === 'M') {
     openProof();
@@ -695,21 +790,30 @@ window.addEventListener('keydown', (e) => {
 function drawMini() {
   const c = $('insight-mini');
   if (!c) return;
+  c.width = 148;
+  c.height = 120;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = '#08111c';
-  ctx.fillRect(0, 0, c.width, c.height);
-  ctx.strokeStyle = '#f0c878';
-  for (let i = 0; i < 3; i++) {
+  const g = ctx.createLinearGradient(0, 0, 0, 120);
+  g.addColorStop(0, '#1a2838');
+  g.addColorStop(1, '#0b1522');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 148, 120);
+  function hex(x, y, r, fill, stroke) {
     ctx.beginPath();
     for (let k = 0; k < 6; k++) {
       const a = Math.PI / 6 + k * Math.PI / 3;
-      const x = 28 + i * 32 + Math.cos(a) * 14;
-      const y = 46 + Math.sin(a) * 14;
-      k ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+      const px = x + Math.cos(a) * r, py = y + Math.sin(a) * r;
+      k ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
     }
     ctx.closePath();
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 1.4;
     ctx.stroke();
   }
+  for (let i = 0; i < 3; i++) hex(28 + i * 28, 38, 16, 'rgba(232,176,78,.85)', '#f6d98a');
+  for (let i = 0; i < 2; i++) hex(42 + i * 28, 78, 16, 'rgba(168,104,32,.9)', '#c8821e');
 }
 
 buildScene();

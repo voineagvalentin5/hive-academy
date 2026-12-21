@@ -73,22 +73,25 @@
       <div class="hc-view" id="view-main">
         <canvas id="scene" tabindex="0" aria-label="Interactive 3D honeycomb cutaway. Drag to orbit, scroll or pinch to zoom, arrow keys to rotate."></canvas>
         <div class="hc-view-tools">
-          <button type="button" class="hc-btn hc-btn--gold" id="play-form">Play Formation Simulation</button>
-          <button type="button" class="hc-btn" id="zoom-base">Zoom to Rhombic Base</button>
-          <button type="button" class="hc-btn" id="toggle-xray" aria-pressed="false">Toggle X-ray overlay</button>
-          <button type="button" class="hc-btn" id="toggle-cutaway" aria-pressed="true">Cutaway section</button>
-          <button type="button" class="hc-btn" id="toggle-explode" aria-pressed="true">Exploded cell</button>
-          <button type="button" class="hc-btn" id="reset-view">Reset view</button>
+          <button type="button" class="hc-pill" id="play-form">▶ Play Formation Simulation</button>
+          <button type="button" class="hc-pill" id="zoom-base">⊕ Zoom to Rhombic Base</button>
         </div>
         <div class="hc-callouts" id="callouts">
-          <div class="hc-callout hc-callout--len"><b>Cell Length: 12.5 mm</b>Representative worker-cell depth in this model.</div>
-          <div class="hc-callout hc-callout--wall"><b>Wall Thickness: 0.07 mm</b>Drawn thicker so the wax wall can be seen.</div>
-          <div class="hc-callout hc-callout--tilt"><b>Upward Tilt: 9°–14°</b>The upward slope helps keep honey from running out.</div>
-          <div class="hc-callout hc-callout--join"><b>120° Wall Junction Angle</b>Three walls meet in triple-junction balance.</div>
-          <div class="hc-callout hc-callout--base"><b>Trihedral Rhombic Base</b>3 rhombic faces per cell bottom. Maraldi angle 109° 28′.</div>
+          <p class="hc-callout hc-callout--len"><b>Cell Length: 12.5 mm</b></p>
+          <p class="hc-callout hc-callout--wall"><b>Wall Thickness: 0.07 mm</b></p>
+          <p class="hc-callout hc-callout--tilt"><b>Upward Tilt: 9°–14°</b><span>prevents honey leakage</span></p>
+          <p class="hc-callout hc-callout--join"><b>120° Wall Junction Angle</b><span>Triple-Junction Balance</span></p>
+          <p class="hc-callout hc-callout--angle"><b>109° 28′ Pyramidal Base Angle</b></p>
+          <p class="hc-callout hc-callout--base"><b>Trihedral Rhombic Base</b><span>3 rhombic faces per cell bottom, Maraldi angle 109° 28′</span></p>
         </div>
-        <div class="hc-axis" aria-hidden="true">XYZ</div>
-        <div class="hc-readout" id="orbit-readout">ROTATION · drag or arrow keys</div>
+        <div class="hc-axis" aria-hidden="true"><span class="ax ax-x">X</span><span class="ax ax-y">Y</span><span class="ax ax-z">Z</span></div>
+        <div class="hc-readout" id="orbit-readout">ROTATION: 42° | TILT: 18°</div>
+        <div class="hc-toolbar">
+          <button type="button" class="hc-mini-btn" id="toggle-xray" aria-pressed="true">Split X-ray</button>
+          <button type="button" class="hc-mini-btn" id="toggle-cutaway" aria-pressed="true">Cutaway</button>
+          <button type="button" class="hc-mini-btn" id="toggle-explode" aria-pressed="true">Exploded cell</button>
+          <button type="button" class="hc-mini-btn" id="reset-view">Reset</button>
+        </div>
         <p class="hc-boot" id="boot">Loading the 3D comb. If WebGL is unavailable, the text lesson below lists every measurement.</p>
       </div>
     </div>
@@ -96,9 +99,9 @@
       <section class="hc-panel" aria-labelledby="pack-title">
         <h2 id="pack-title">THE HONEYCOMB CONJECTURE // EFFICIENCY COMPARISON</h2>
         <div class="hc-shapes">
-          <div class="hc-shape"><svg viewBox="0 0 80 70" aria-hidden="true"><polygon points="40,8 72,62 8,62" fill="none" stroke="#e0b15a" stroke-width="2"/></svg><strong>Equilateral Triangle</strong><span id="tri-waste">+22.5% wall vs hexagon</span><span>lowest area-to-wall of the three</span></div>
-          <div class="hc-shape"><svg viewBox="0 0 80 70" aria-hidden="true"><rect x="16" y="12" width="48" height="48" fill="none" stroke="#e0b15a" stroke-width="2"/></svg><strong>Square / Cube</strong><span id="sq-waste">+7.5% wall vs hexagon</span><span>90° joints weaker to shear</span></div>
-          <div class="hc-shape"><svg viewBox="0 0 80 70" aria-hidden="true"><polygon points="40,6 68,22 68,50 40,66 12,50 12,22" fill="none" stroke="#7ee7ff" stroke-width="2"/></svg><strong>100% MAX EFFICIENCY</strong><span>Minimum perimeter, zero gaps, 120° structural lock</span></div>
+          <div class="hc-shape"><svg viewBox="0 0 80 70" aria-hidden="true"><polygon points="40,8 68,58 12,58" fill="none" stroke="#f0c36a" stroke-width="1.6"/><polygon points="40,8 54,34 26,34" fill="none" stroke="#ffe7a8" stroke-width="1.2"/><line x1="26" y1="34" x2="12" y2="58" stroke="#c8821e"/><line x1="54" y1="34" x2="68" y2="58" stroke="#c8821e"/></svg><strong>Equilateral Triangle</strong><span id="tri-waste">+22.5% wall vs hexagon</span><span>lowest area-to-wall of the three</span></div>
+          <div class="hc-shape"><svg viewBox="0 0 80 70" aria-hidden="true"><polygon points="22,22 58,22 68,40 32,40" fill="none" stroke="#f0c36a"/><polygon points="22,22 32,40 32,62 22,44" fill="none" stroke="#ffe7a8"/><polygon points="32,40 68,40 68,62 32,62" fill="none" stroke="#c8821e"/></svg><strong>Square / Cube</strong><span id="sq-waste">+7.5% wall vs hexagon</span><span>90° joints weaker to shear</span></div>
+          <div class="hc-shape"><svg viewBox="0 0 80 70" aria-hidden="true"><polygon points="40,6 66,20 66,48 40,64 14,48 14,20" fill="none" stroke="#7ee7ff" stroke-width="1.8"/><polygon points="40,16 56,24 56,42 40,52 24,42 24,24" fill="none" stroke="#f0c36a"/></svg><strong>100% MAX EFFICIENCY</strong><span>Minimum perimeter, zero gaps, 120° structural lock</span></div>
         </div>
         <p class="hc-note">Wax Energy Cost: 8.4 g honey per 1 g wax <span class="hc-note">(approximate published figure)</span></p>
         <div class="hc-gauge" role="img" aria-label="Wax energy cost gauge, 8.4 grams of honey per gram of wax"><i></i></div>
