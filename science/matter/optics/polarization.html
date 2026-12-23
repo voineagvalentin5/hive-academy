@@ -231,7 +231,7 @@
                             <span class="text-lab-gold">gold:</span> B-field oscillation &middot;
                             <span class="text-slate-300">dashed:</span> transmission axis
                         </p>
-                        <p id="benchInteractionHint" class="font-mono text-[10px] tracking-[0.12em] uppercase text-slate-500">DRAG TO ORBIT &middot; SCROLL TO ZOOM</p>
+                        <p id="benchInteractionHint" class="font-mono text-[10px] tracking-[0.12em] uppercase text-slate-500">Drag to orbit &middot; Click, then scroll to zoom</p>
                     </div>
                 </section>
 
@@ -1454,7 +1454,7 @@
         threeMount.classList.remove('hidden');
         hudLayer.classList.remove('hidden');
         orthoCanvas.classList.add('hidden');
-        hint.textContent = EMBED ? 'DRAG TO ORBIT · OPEN FULL-SCREEN TO ZOOM' : 'DRAG TO ORBIT · SCROLL TO ZOOM';
+        hint.textContent = EMBED ? 'Drag to orbit · Open full-screen to zoom' : 'Drag to orbit · Click, then scroll to zoom';
         handleResize();
       } else {
         setToggle(btn2D, btn3D);

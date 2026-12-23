@@ -11,6 +11,9 @@ const REGIONS = [
   ['World', 20, -30, 3.2], ['Pacific Ring of Fire', 10, -170, 3.4], ['Himalaya', 30, 84, 1.7], ['Mid-Atlantic Ridge', 20, -35, 2.4], ['Iceland', 64.9, -18.5, 1.45],
   ['East African Rift', 0, 36, 1.75], ['Andes', -22, -68, 1.9], ['Japan', 37, 140, 1.6], ['Amazon', -4, -60, 1.75], ['Nile', 20, 32, 1.9], ['San Andreas Fault', 36, -120, 1.45],
 ];
+// Where the page opens: of these well-known sides of the Earth, the one closest to where the Sun stands overhead, so it never opens on the night side.
+const SIDES = [[24, -95], [2, -60], [14, 16], [22, 78], [2, 128]];
+const sunnySide = (lon) => SIDES.reduce((best, s) => { const off = (v) => Math.abs((v[1] - lon + 540) % 360 - 180); return off(s) < off(best) ? s : best; });
 function boot() {
   const canvas = $('ea-canvas');
   const timeArg = params.get('time') || hash.get('time');
@@ -73,13 +76,14 @@ function boot() {
   $('ea-now').addEventListener('click', () => core.clock.set(Date.now())); syncTime();
   // ---------------------------------------------------------------- regions, zoom, VR
   const reg = $('ea-regions'); for (const [name, la, lo, d] of REGIONS) { const b = document.createElement('button'); b.type = 'button'; b.className = 'ea-chip'; b.textContent = name; b.addEventListener('click', () => core.flyTo(la, lo, d)); reg.append(b); }
-  $('ea-zin').addEventListener('click', () => core.orbit.zoom(0.8)); $('ea-zout').addEventListener('click', () => core.orbit.zoom(1.25)); $('ea-reset').addEventListener('click', () => core.flyTo(20, -30, 3.2));
+  $('ea-zin').addEventListener('click', () => core.orbit.zoom(0.8)); $('ea-zout').addEventListener('click', () => core.orbit.zoom(1.25)); $('ea-reset').addEventListener('click', () => core.flyTo(...sunnySide(core.subsolar.lon), 3.2));
   const vrBtn = $('ea-vr'); xr.addEventListener('support', () => { vrBtn.hidden = !xr.supported; }); xr.addEventListener('change', () => { vrBtn.textContent = xr.session ? 'Exit VR' : 'Enter VR'; });
   vrBtn.addEventListener('click', () => xr.toggle().catch((err) => { console.warn('xr', err); vrBtn.textContent = 'VR unavailable'; }));
   // ---------------------------------------------------------------- initial state
   const want = (params.get('layers') || hash.get('layers'))?.split(',').filter(Boolean) ?? MANIFEST.filter((m) => m.defaultOn).map((m) => m.id);
   const view = (params.get('view') || hash.get('view'))?.split(',').map(Number);
   if (view && view.length === 3 && view.every(Number.isFinite)) core.flyTo(view[0], view[1], view[2], 0);
+  else core.flyTo(...sunnySide(core.subsolar.lon), 3.2, 0);
   function saveHash() { if (params.has('test')) return; const o = core.orbit; const h = new URLSearchParams({ layers: lm.enabledIds().join(','), view: [o.t.lat.toFixed(1), (((o.t.lon + 540) % 360) - 180).toFixed(1), o.t.d.toFixed(2)].join(','), time: new Date(core.clock.ms).toISOString().slice(0, 16) + 'Z' }); history.replaceState(history.state, '', location.pathname + location.search + '#' + h.toString()); }
   core.orbit.onChange = () => { core.requestRender(); clearTimeout(hashTimer); hashTimer = setTimeout(saveHash, 600); };
   const ready = Promise.all(want.map((id) => lm.setEnabled(id, true)));
