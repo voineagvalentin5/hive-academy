@@ -63,6 +63,9 @@ h3{font-size:20px;font-weight:650}
 .cta{display:flex;flex-wrap:wrap;gap:14px}
 .hero__mark{justify-self:center;width:min(440px,100%);filter:drop-shadow(0 20px 50px rgba(0,0,0,.6)) drop-shadow(0 0 40px rgba(201,154,75,.18))}
 .hero--lesson .hero__mark{width:min(280px,68vw)}
+.hero--lesson .hero__inner{padding-top:56px;padding-bottom:92px}
+/* the planet's edge keeps one height, so it never runs behind the text */
+.hero--lesson .hero__bg::after{top:calc(100% - 64px);bottom:auto;height:clamp(300px,36vw,560px)}
 
 /* sections */
 section{scroll-margin-top:64px}
@@ -190,6 +193,17 @@ picture.astra__emblem img,picture.card__badge img,picture.hero__badge img{width:
   .follow__box{flex-direction:column;align-items:flex-start}
   .follow__box .btn{margin-left:0}
   .foot__inner{flex-direction:column;align-items:flex-start}
+}
+/* phones: the badge sits beside the title, so the first screen shows the page */
+@media (max-width:640px){
+  .hero--lesson .hero__inner{grid-template-columns:minmax(0,1fr) 98px;gap:0 14px;padding-top:26px;padding-bottom:84px}
+  .hero--lesson .hero__inner:not(:has(.hero__mark)){grid-template-columns:minmax(0,1fr)}
+  .hero--lesson .hero__copy{display:contents}
+  .hero--lesson .hero__copy>*{grid-column:1/-1}
+  .hero--lesson .hero__copy>.eyebrow{grid-area:1/1}
+  .hero--lesson .hero__copy>h1{grid-area:2/1;font-size:clamp(27px,7.8vw,36px)}
+  .hero--lesson .hero__mark{grid-area:1/2/3/3;order:0;width:98px;align-self:center}
+  .hero--lesson .lede{margin-bottom:18px}
 }
 @media (max-width:480px){
   .stage__devices{left:8px;bottom:8px;gap:6px}
