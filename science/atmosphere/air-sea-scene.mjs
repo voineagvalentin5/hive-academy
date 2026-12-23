@@ -2,19 +2,14 @@
 // The model decides which way the arrows point, how long they are, how much mist and cloud there is and how rough the
 // water looks. The shapes themselves are drawings: the model has one air layer and one water layer and no waves.
 import { createClock, clamp } from '../lab-core/runtime.mjs';
+import { WATER } from '../lab-core/water.mjs';
 
 const BOX = `const vec3 LO=vec3(-1.5,-1.05,-1.25),HI=vec3(1.5,2.1,1.25);`;
 const FRAGMENT = (steps) => `
 varying vec3 vAt;uniform vec3 uEye,uSun;uniform float uTime,uRough,uDamp,uCloud,uWarm;${BOX}
-float h31(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
-float n3(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec2 e=vec2(1.,0.);return mix(mix(mix(h31(i),h31(i+e.xyy),f.x),mix(h31(i+e.yxy),h31(i+e.xxy),f.x),f.y),mix(mix(h31(i+e.yyx),h31(i+e.xyx),f.x),mix(h31(i+e.yxx),h31(i+e.xxx),f.x),f.y),f.z);}
-float lumps(vec3 p){return n3(p)*.55+n3(p*2.1+4.)*.28+n3(p*4.4+9.)*.17;}
+${WATER}float lumps(vec3 p){return n3(p)*.55+n3(p*2.1+4.)*.28+n3(p*4.4+9.)*.17;}
 float sea(vec2 p){float t=uTime;return uRough*(.46*sin(p.x*3.6+p.y*.8-t*1.5)+.27*sin(p.x*5.9-p.y*3.1-t*2.0+1.3)+.18*sin(p.x*8.3+p.y*6.2-t*2.6+.4)+.12*sin(p.x*14.-p.y*9.-t*3.4)+.08*sin(p.x*21.+p.y*17.-t*4.3));}
 vec3 seaUp(vec2 p){const vec2 e=vec2(.012,0.);return normalize(vec3(sea(p-e)-sea(p+e),.024,sea(p-e.yx)-sea(p+e.yx)));}
-vec3 room(vec3 d){float s=max(dot(d,uSun),0.);return mix(vec3(.060,.105,.150),vec3(.32,.50,.66),pow(clamp(d.y,0.,1.),.8))+vec3(1.,.84,.62)*(pow(s,320.)*7.+pow(s,14.)*.42);}
-vec3 water(vec3 p){float d=clamp(-p.y/1.05,0.,1.);vec3 c=mix(mix(vec3(.040,.300,.430),vec3(.050,.390,.400),uWarm),mix(vec3(.002,.030,.085),vec3(.003,.050,.090),uWarm),pow(d,.62));
-vec2 q=p.xz-uSun.xz/uSun.y*p.y;float net=n3(vec3(q*4.2,uTime*.35))+.5*n3(vec3(q*9.,uTime*.5+3.));net=pow(1.-abs(net-.75)/.75,9.);return c+vec3(.13,.36,.40)*net*exp(-d*2.2);}
-vec3 through(vec3 p,vec3 d){vec3 inv=1./d,far=max((LO-p)*inv,(HI-p)*inv);float end=min(far.x,min(far.y,far.z));return water(p+d*end*.06)*.46+water(p+d*end*.34)*.30+water(p+d*end*.72)*.24;}
 float cloud(vec3 p){float y=(p.y-1.10)/.72;if(uCloud<.004||y<=0.||y>=1.)return 0.;vec3 q=vec3(p.x/1.34,(p.y-1.36)/.44,p.z/1.10);float body=1.-dot(q,q);return clamp((body*.62+(lumps(p*2.7+vec3(-uTime*.05,0.,0.))-.5)*1.85-.42+uCloud*.62)*4.2,0.,1.)*smoothstep(0.,.16,y);}
 void main(){
 vec3 d=normalize(vAt-uEye),inv=1./d,a=(LO-uEye)*inv,b=(HI-uEye)*inv,n0=min(a,b),f0=max(a,b);float t=max(0.,max(n0.x,max(n0.y,n0.z))),end=min(f0.x,min(f0.y,f0.z));if(end<=t)discard;

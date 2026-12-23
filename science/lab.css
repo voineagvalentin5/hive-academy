@@ -66,6 +66,7 @@ main input[type=range]{accent-color:var(--lab-gold);min-height:28px}
 main input[type=checkbox]{accent-color:var(--lab-gold);width:18px;height:18px;flex:none}
 main :is(input[type=file],input[type=datetime-local],input[type=number]){max-width:100%;min-height:40px;color:var(--lab-soft);font:500 13px/1.3 Inter,system-ui,sans-serif}
 main input[type=file]::file-selector-button{min-height:36px;margin-right:10px;padding:0 12px;border:1px solid rgba(255,255,255,.15);border-radius:8px;background:var(--lab-raise);color:var(--lab-ink);font:600 13px/1 Inter,system-ui,sans-serif;cursor:pointer}
+main select{padding-inline:12px}
 main summary{min-height:36px;color:var(--lab-gold);cursor:pointer;font-size:14px;font-weight:600}
 main .layer-row{min-height:34px;border-width:0 0 1px;border-color:var(--lab-hair);border-radius:0;background:none;font-weight:500}
 main .layer-row[aria-pressed=true]{background:#2a2519}
