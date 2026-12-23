@@ -50,11 +50,12 @@ export function createView({ canvas, tags, note, blocks, state, LOOK, names, get
     const tag = document.createElement('span'); tag.append(SHAPES[k].name, document.createElement('small')); tags.append(tag);
     return { k, g, mesh, mat, top, base, tag, b: blocks[k], tint: new THREE.Color() };
   });
-  const home = { yaw: -0.2, pitch: 0.13 }; let orbit = { ...home }, zoom = 1, queued = false, lost = false;
+  const home = { yaw: -0.26, pitch: 0.16 }; let orbit = { ...home }, zoom = 1, queued = false, lost = false;
   const tubes = () => state.load === 'tubes';
 
   function build() {
     const [color, metal, rough, coat] = LOOK[state.material];
+    scene.environmentIntensity = tubes() ? 0.2 : 0.55; // less light from all round, so that the tubes look deep
     // One enlargement for all three sheets, so their movements can be compared.
     zoom = 0.13 / Math.max(...names.map((k) => get()[k].limit / get()[k].modulus));
     note.textContent = `Movement drawn ${zoom >= 10 ? Math.round(zoom) : zoom.toFixed(1)} times larger than life. Redder walls are nearer their limit.`;
@@ -97,15 +98,28 @@ export function createView({ canvas, tags, note, blocks, state, LOOK, names, get
     draw();
   }
   function draw() { if (!queued) { queued = true; requestAnimationFrame(render); } }
+  // The nearest camera that still shows every plate, with room above for the note and below for the names.
+  function frame(pitch, w, h) {
+    const tan = Math.tan(cam.fov * Math.PI / 360), sideRoom = 1 - 36 / w, topRoom = 1 - (w < 520 ? 104 : 76) / h, lowRoom = 1 - 116 / h;
+    const [sy, cy, sp, cp] = [Math.sin(orbit.yaw), Math.cos(orbit.yaw), Math.sin(pitch), Math.cos(pitch)], points = [];
+    for (const u of units) { const W = (u.b.width + 1) / 2, D = tubes() ? (u.b.height + 1) / 2 : (DEPTH + 0.9) / 2, top = tubes() ? TALL + 0.8 : u.b.height + 0.8; for (const x of [-W, W]) for (const z of [-D, D]) for (const y of [0, top]) points.push([u.g.position.x + x, y, z]); }
+    let low = -2, up = 12, dist = 0, mid = 0;
+    for (let i = 0; i < 24; i++) {
+      mid = (low + up) / 2; let above = 0, below = 0, side = 0;
+      for (const [x, y, z] of points) { const near = (x * sy + z * cy) * cp + (y - mid) * sp, right = x * cy - z * sy, rise = (y - mid) * cp - (x * sy + z * cy) * sp; side = Math.max(side, near + Math.abs(right) / (tan * cam.aspect * sideRoom)); if (rise > 0) above = Math.max(above, near + rise / (tan * topRoom)); else below = Math.max(below, near - rise / (tan * lowRoom)); }
+      dist = Math.max(side, above, below); if (above > below) low = mid; else up = mid;
+    }
+    return { dist, mid };
+  }
   function render() {
     queued = false; const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h || lost) return;
     const size = gl.getSize(new THREE.Vector2()); if (size.x !== w || size.y !== h) gl.setSize(w, h, false);
     cam.aspect = w / h; cam.updateProjectionMatrix();
-    const tan = Math.tan(cam.fov * Math.PI / 360), across = GAP * 1.5 + 0.2, high = tubes() ? 6.4 : 6.9, dist = Math.max(across / (tan * cam.aspect), high / tan) + 5, pitch = orbit.pitch + (tubes() ? 0.5 : 0), mid = tubes() ? 1.1 : 3.9;
+    const pitch = orbit.pitch + (tubes() ? 0.5 : 0), { dist, mid } = frame(pitch, w, h);
     cam.position.set(Math.sin(orbit.yaw) * Math.cos(pitch) * dist, mid + Math.sin(pitch) * dist, Math.cos(orbit.yaw) * Math.cos(pitch) * dist); cam.lookAt(0, mid, 0);
     scene.fog.near = dist + 8; scene.fog.far = dist + 95;
     gl.render(scene, cam);
-    for (const u of units) { const v = new THREE.Vector3(u.g.position.x, -0.5, tubes() ? u.b.height / 2 + 1 : DEPTH / 2 + 0.7).project(cam); u.tag.style.left = `${clamp((v.x + 1) / 2 * w, 44, w - 44)}px`; u.tag.style.top = `${Math.min(h - 46, (1 - v.y) / 2 * h + 4)}px`; }
+    for (const u of units) { const v = new THREE.Vector3(u.g.position.x, -0.5, tubes() ? u.b.height / 2 + 1 : DEPTH / 2 + 0.7).project(cam); u.tag.style.left = `${clamp((v.x + 1) / 2 * w, 44, w - 44)}px`; u.tag.style.top = `${Math.min(h - 46, (1 - v.y) / 2 * h + 6)}px`; }
   }
   bindOrbit(canvas, { move: (dx, dy) => { orbit = { yaw: clamp(orbit.yaw - dx * 0.008, -1.1, 1.1), pitch: clamp(orbit.pitch + dy * 0.006, 0.03, 0.8) }; draw(); }, reset: () => { orbit = { ...home }; draw(); } });
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; }); canvas.addEventListener('webglcontextrestored', () => { lost = false; studio(); draw(); });

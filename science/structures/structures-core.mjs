@@ -15,7 +15,7 @@ export const SHAPES = {
 export const MATERIALS = {
   wax:       { name: 'Beeswax',         E: 50,     yield: 1.5, density: 960,  nu: 0.4 },
   pla:       { name: 'PLA plastic',     E: 3500,   yield: 55,  density: 1240, nu: 0.36 },
-  aluminium: { name: 'Aluminium 5052',  E: 70000,  yield: 255, density: 2680, nu: 0.33 },
+  aluminum: { name: 'Aluminum 5052',  E: 70000,  yield: 255, density: 2680, nu: 0.33 },
   steel:     { name: 'Mild steel',      E: 200000, yield: 275, density: 7850, nu: 0.29 },
   titanium:  { name: 'Titanium 6Al-4V', E: 114000, yield: 880, density: 4430, nu: 0.34 },
 };

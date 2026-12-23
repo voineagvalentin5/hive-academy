@@ -86,6 +86,25 @@ picture.astra__emblem img,picture.card__badge img,picture.hero__badge img{width:
 .card__badge{width:112px;margin:0 0 16px;filter:drop-shadow(0 8px 22px rgba(0,0,0,.45))}
 @media (max-width:480px){.card__badge{width:96px}}
 
+/* Lesson header: small line, title, one sentence, and the subject's badge beside them. Phones keep the badge next to the title. */
+.pagehead{padding-top:28px;padding-bottom:8px}
+.pagehead__intro{display:flex;align-items:center;gap:28px;margin-bottom:12px}
+.pagehead__copy{flex:1;min-width:0}
+.pagehead__badge{display:block;width:148px;flex:none;filter:drop-shadow(0 10px 24px rgba(0,0,0,.5))}
+.pagehead__badge img{width:100%;height:auto;display:block}
+.pagehead h1{font-size:clamp(32px,4vw,48px);margin:0 0 10px}
+.pagehead .lede{margin:0;font-size:17px}
+.pagehead .note{margin:0;max-width:68em}
+@media (max-width:800px){.pagehead{padding-top:18px}.pagehead h1{font-size:32px}}
+@media (max-width:700px){
+  .pagehead__intro{display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:0 14px;margin-bottom:0}
+  .pagehead__copy{display:contents}
+  .pagehead__copy>*{grid-column:1/-1}
+  .pagehead__copy>.eyebrow,.pagehead__copy>h1{grid-column:1}
+  .pagehead__badge{grid-column:2;grid-row:1/span 2;width:84px}
+  .pagehead .note{margin-top:12px}
+}
+
 .pilot{background:linear-gradient(180deg,#14151a,#101115);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .pilot__inner{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:40px;align-items:center;padding-top:88px;padding-bottom:88px}
 .pilot__copy p{color:#d0cbc2}

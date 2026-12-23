@@ -63,12 +63,12 @@ const coefficient = (ratio) => {
 near(coefficient(-1), CRINKLE.hexagon, 1e-3, 'walls that take turns'); near(coefficient(-0.5), CRINKLE.triangle, 1e-3, 'walls around a triangle');
 for (const k of names) { const { turn } = crinkledShape(blocks[k]); for (const [a, b] of blocks[k].walls) assert.ok(k === 'triangle' ? turn[a] + turn[b] === 0.5 || turn[a] + turn[b] === -1 : turn[a] + turn[b] === 0, `${k} corners`); }
 
-// 6. A real product. Hexcel CR III 1/8-5052-.002 aluminium core, 8.1 lb/ft3: typical stabilized compressive strength 1560 psi,
+// 6. A real product. Hexcel CR III 1/8-5052-.002 aluminum core, 8.1 lb/ft3: typical stabilized compressive strength 1560 psi,
 //    plate shear moduli 135 ksi (L) and 54 ksi (W). Perfect walls should come out a little strong, not weak.
 {
-  const rho = 8.1 * 16.0185 / MATERIALS.aluminium.density, lab = alongTubes('hexagon', rho, 'aluminium').limit, real = 1560 * 0.00689476;
+  const rho = 8.1 * 16.0185 / MATERIALS.aluminum.density, lab = alongTubes('hexagon', rho, 'aluminum').limit, real = 1560 * 0.00689476;
   assert.ok(lab / real > 1 && lab / real < 1.2, `along the tubes: lab ${lab.toFixed(1)} MPa, listed ${real.toFixed(1)} MPa`);
-  near(MATERIALS.aluminium.E / (2 * (1 + MATERIALS.aluminium.nu)) * rho / 2, (135 + 54) / 2 * 6.89476, 0.05, 'core shear modulus used by the sandwich panel');
+  near(MATERIALS.aluminum.E / (2 * (1 + MATERIALS.aluminum.nu)) * rho / 2, (135 + 54) / 2 * 6.89476, 0.05, 'core shear modulus used by the sandwich panel');
 }
 
 // 7. Every claim the page and its learning guide make in words.
@@ -83,18 +83,18 @@ for (const material of Object.keys(MATERIALS)) for (const rho of [0.02, 0.05, 0.
   if (rho === 0.02) { near(tubes.hexagon.limit / tubes.square.limit, 3, 1e-9, `${at}: 3 times the square`); assert.equal(tubes.hexagon.mode, 'walls crinkle'); }
 }
 { // Which sheet gives way first depends on the walls: thick ones bend and yield, thin ones buckle.
-  const { press, slide } = compare(0.1, 'aluminium'), thin = compare(0.03, 'wax');
-  assert.ok(press.hexagon.limit < press.square.limit && press.square.limit < press.triangle.limit, 'aluminium 10%, squeezed: the hexagon goes first, the triangle last');
-  assert.ok(slide.square.limit < slide.hexagon.limit && slide.hexagon.limit < slide.triangle.limit, 'aluminium 10%, slid: the square goes first, the triangle last');
+  const { press, slide } = compare(0.1, 'aluminum'), thin = compare(0.03, 'wax');
+  assert.ok(press.hexagon.limit < press.square.limit && press.square.limit < press.triangle.limit, 'aluminum 10%, squeezed: the hexagon goes first, the triangle last');
+  assert.ok(slide.square.limit < slide.hexagon.limit && slide.hexagon.limit < slide.triangle.limit, 'aluminum 10%, slid: the square goes first, the triangle last');
   for (const [load, r] of Object.entries(thin)) assert.ok(r.hexagon.limit > r.square.limit && r.hexagon.limit > r.triangle.limit && /buckle|crinkle/.test(r.square.mode + r.triangle.mode), `beeswax 3%, ${load}: the hexagon holds longest`);
 }
-assert.equal(alongTubes('hexagon', 0.2, 'aluminium').mode, 'material crushes');
+assert.equal(alongTubes('hexagon', 0.2, 'aluminum').mode, 'material crushes');
 { const [a, b] = [0.05, 0.1].map((r) => ['triangle', 'hexagon'].map((k) => run(k, r, 'press').modulus)); near(b[0] / a[0], 2, 0.02, 'triangle 5% to 10%'); near(b[1] / a[1], 8, 0.05, 'hexagon 5% to 10%'); }
 near(endlessSheet('triangle', 0.01).E / endlessSheet('hexagon', 0.01).E, 2200, 0.02, 'triangle about 2,200 times stiffer at 1%');
 
 // 8. Sandwich panel: a solid sheet split by a weightless core of 1x and 3x its thickness is 7x and 37x stiffer in bending.
-{ const f = (core) => { const r = sandwich({ material: 'aluminium', skin: 0.5, core, rho: 1e-9, load: 1 }); return r.solidDeflection / r.bend; }; near(f(1), 7, 1e-6, '7x'); near(f(3), 37, 1e-6, '37x'); }
+{ const f = (core) => { const r = sandwich({ material: 'aluminum', skin: 0.5, core, rho: 1e-9, load: 1 }); return r.solidDeflection / r.bend; }; near(f(1), 7, 1e-6, '7x'); near(f(3), 37, 1e-6, '37x'); }
 assert.throws(() => wall('hexagon', 0.6)); assert.throws(() => fill(blocks.square, 0)); assert.throws(() => testBlock(blocks.square, 0.05, 'twist'));
 
-for (const k of names) console.log(k.padEnd(9), ['press', 'slide'].map((load) => { const r = rate(blocks[k], run(k, 0.1, load), 'aluminium'); return `${load}: E ${r.modulus.toFixed(1)} MPa, holds ${r.limit.toFixed(2)} MPa, ${r.mode}`; }).join(' | '), `| off endless ${(gap[k][0] * 100).toFixed(0)}% -> ${(gap[k][1] * 100).toFixed(0)}%`);
+for (const k of names) console.log(k.padEnd(9), ['press', 'slide'].map((load) => { const r = rate(blocks[k], run(k, 0.1, load), 'aluminum'); return `${load}: E ${r.modulus.toFixed(1)} MPa, holds ${r.limit.toFixed(2)} MPa, ${r.mode}`; }).join(' | '), `| off endless ${(gap[k][0] * 100).toFixed(0)}% -> ${(gap[k][1] * 100).toFixed(0)}%`);
 const t0 = performance.now(); run('hexagon', 0.05, 'press'); console.log(`one solve ${(performance.now() - t0).toFixed(0)} ms\nstructures-core: all checks passed`);

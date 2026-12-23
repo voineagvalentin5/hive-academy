@@ -3,8 +3,8 @@ import { bindOrbit, createClock, pixelRatio, clamp } from '/science/lab-core/run
 
 const $ = (id) => document.getElementById(id), names = Object.keys(SHAPES), calm = matchMedia('(prefers-reduced-motion: reduce)');
 // Colour, metalness, roughness, clear coat: how each material looks, not how it behaves.
-const LOOK = { wax: [0xe39a34, 0, 0.42, 0.35], pla: [0x159db6, 0, 0.38, 0.5], aluminium: [0xd4d9df, 0.9, 0.3], steel: [0x7b8188, 0.95, 0.32], titanium: [0xa99a8c, 0.92, 0.36] };
-const state = { load: 'press', material: 'aluminium', rho: 0.1, push: 0 };
+const LOOK = { wax: [0xe39a34, 0, 0.42, 0.35], pla: [0x159db6, 0, 0.38, 0.5], aluminum: [0xd4d9df, 0.9, 0.3], steel: [0x7b8188, 0.95, 0.32], titanium: [0xa99a8c, 0.92, 0.36] };
+const state = { load: 'press', material: 'aluminum', rho: 0.1, push: 0 };
 const blocks = Object.fromEntries(names.map((k) => [k, lattice(k)])), solved = new Map();
 let results = {}, peak = 1, view = null, running = false, soon = 0, shown = null;
 const put = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
@@ -63,7 +63,7 @@ $('go').addEventListener('click', () => {
 
 // Sandwich panel against a solid sheet of the same mass.
 function panel() {
-  const core = +$('core').value, r = sandwich({ material: 'aluminium', skin: 1, core, rho: 0.04, load: 98.0665 }), px = 0.5; // drawing is 1 px = 2 mm in both directions
+  const core = +$('core').value, r = sandwich({ material: 'aluminum', skin: 1, core, rho: 0.04, load: 98.0665 }), px = 0.5; // drawing is 1 px = 2 mm in both directions
   const beam = (y, h, d, cls) => { const p = []; for (let i = 0; i <= 40; i++) { const x = i / 40, q = Math.min(x, 1 - x); p.push([50 + 500 * x, y + d * px * (3 * q - 4 * q ** 3)]); } const w = Math.max(1.5, h * px); return `<path d="M${p.map((q) => q.map((v) => v.toFixed(1)).join(' ')).join('L')}" fill="none" stroke="${cls}" stroke-width="${w}"/>`; };
   $('coreOut').textContent = `${core} mm`;
   $('bend').innerHTML = `<text x="50" y="22">Honeycomb panel sags ${r.deflection.toFixed(1)} mm</text>${beam(44, r.total, r.deflection, '#e0b56a')}<text x="50" y="92">Solid sheet, same weight, sags ${r.solidDeflection.toFixed(0)} mm</text>${beam(104, r.solid, r.solidDeflection, '#9fb4c4')}`;

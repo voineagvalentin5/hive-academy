@@ -871,12 +871,12 @@
       "what something looks like around its edge"
      ]
     ],
-    "quest": "Press the button. Which shape squashes first?",
+    "quest": "Press the gold button before you change anything. Which shape squashes first?",
     "answer": "The hexagon, the shape with six sides."
    },
    {
     "title": "The same stuff in a new shape",
-    "explanation": "All three sheets use the same amount of material. Only the shape is different. Squeezed from the side, the hexagon squashes first and the triangle holds best.",
+    "explanation": "All three sheets use the same amount of material. Only the shape is different. With the settings the page opens on, squeezed from the side, the hexagon squashes first and the triangle holds best.",
     "example": "A flat piece of paper flops. Fold it into a zigzag and it can hold a cup.",
     "words": [
      [
@@ -888,7 +888,7 @@
       "what something is made of"
      ]
     ],
-    "quest": "Choose Slide the top and press. Which shape holds the most?",
+    "quest": "Keep the walls at 10%, choose Slide the top and press. Which shape holds the most?",
     "answer": "The triangle."
    },
    {
@@ -922,7 +922,7 @@
       "the one thing you change in a test"
      ]
     ],
-    "quest": "At 4% walls, how many times more does the hexagon hold down the tubes than the square?",
+    "quest": "At 2% walls, how many times more does the hexagon hold down the tubes than the square?",
     "answer": "3 times, because its walls are thicker for their width."
    },
    {
@@ -945,7 +945,7 @@
    {
     "title": "What the model leaves out",
     "explanation": "The lab solves a frame of elastic beams, then takes the lower of first yield and linear buckling. It ignores flaws, glue, cracks, shear in thick walls and everything after the first failure. The blocks are finite, so edges shift the result from the endless-sheet value.",
-    "example": "Real comb is not plain wax. Silk cocoons left by young bees turn old comb into a layered composite, and the wax values used here are only rough estimates.",
+    "example": "Real comb is not plain wax. Silk cocoons left by young bees turn old comb into a layered composite, and the wax stiffness used here is only a rough choice.",
     "words": [
      [
       "finite-element model",
