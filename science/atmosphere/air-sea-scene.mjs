@@ -85,15 +85,25 @@ export function createAirSeaScene(THREE, canvas, host, labels, { small = false }
     });
     put(labels.air, 0, 2.36, 0, true); put(labels.sea, 0, -0.60, 1.5, false); renderer.render(scene, camera);
   }
+  // The cloud is costly to draw. After each change the first pictures are timed, by waiting for one pixel to come back; where they take too long
+  // the scene is drawn with fewer pixels, down to a third of the usual width. The wait also lets the clock see the true cost and rest in between.
+  const gl = renderer.getContext(), pixel = new Uint8Array(4); let left = 24, slow = 0;
+  function weigh() {
+    if (left <= 0) return; left--;
+    const from = performance.now(); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, pixel);
+    if (performance.now() - from < 45) { slow = 0; return; }
+    left = Math.max(left, 6); slow++;
+    if (slow >= 2 && renderer.getPixelRatio() > 0.5) { renderer.setPixelRatio(Math.max(0.5, renderer.getPixelRatio() * 0.7)); slow = 0; }
+  }
   function advance(dt) {
     time.value += dt; wind.uTravel.value += dt * (0.05 + now.wind / 9) * (now.wind > 0 ? 1 : 0); flows.forEach(({ uniforms }, i) => { uniforms.uMove.value += dt * 0.34 * Math.sign(i ? now.vapor : now.heat); });
-    const ease = 1 - Math.exp(-dt * 7); for (const k in target) now[k] += (target[k] - now[k]) * ease; render();
+    const ease = 1 - Math.exp(-dt * 7); for (const k in target) now[k] += (target[k] - now[k]) * ease; render(); weigh();
   }
   const clock = createClock({ step: advance, enabled: () => seen && !still.matches && now !== null, minInterval: 1 / 34, maxStep: 0.1 });
   new IntersectionObserver((e) => { seen = e.at(-1).isIntersecting; clock.sync(); }).observe(host); new ResizeObserver(render).observe(host); document.addEventListener('visibilitychange', () => clock.sync()); still.addEventListener('change', () => { if (target) now = { ...target }; clock.sync(); render(); });
   return {
     renderer,
-    set(next, jump = false) { target = next; const first = now === null; if (first || jump || still.matches) now = { ...next }; render(); if (first) clock.sync(); },
+    set(next, jump = false) { target = next; left = 24; const first = now === null; if (first || jump || still.matches) now = { ...next }; render(); if (first) clock.sync(); },
     turn(y, p) { yaw = y; pitch = p; render(); },
   };
 }
