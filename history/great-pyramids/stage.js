@@ -74,6 +74,7 @@ function place(d) {
   layer.hidden = false;
 }
 document.addEventListener('pdg:view', (e) => place(e.detail));
+document.dispatchEvent(new CustomEvent('pdg:where')); // the picture may have been drawn before this script ran: ask for its view again
 new ResizeObserver(() => { if (last) place(last); }).observe(pano);
 
 // --- the Labels switch ------------------------------------------------------------------------
