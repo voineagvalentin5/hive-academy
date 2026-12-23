@@ -167,3 +167,13 @@ body.no-webgl #scene,body.no-webgl .labels{display:none}
 .observatory-feature{padding:16px;margin:0 0 18px;border:1px solid #526e86;border-radius:12px;background:linear-gradient(145deg,#172e43,#101b29)}.observatory-feature h3{margin:8px 0;color:#f2e3c4}.observatory-feature p{font-size:12px;line-height:1.55}.observatory-feature button{width:100%;background:#d0aa6c;color:#142030;border-color:#e4bf83;font-weight:700;margin:6px 0}.flow-inspector{padding:12px;margin:14px 0;border:1px solid #41546c;border-radius:10px;background:#0e1c2b}.flow-inspector[hidden]{display:none}.flow-inspector dl{margin:8px 0;display:grid;gap:7px}.flow-inspector dl div{border-bottom:1px solid #304357;padding:5px 0;display:flex;gap:8px;justify-content:space-between}.flow-inspector dt{font-size:11px;color:#b0c8dd}.flow-inspector dd{margin:0;font-size:12px;color:#f3e3c7;text-align:right;overflow-wrap:anywhere}.data-gradient{background:linear-gradient(90deg,#237dba,#64cdd7 38%,#ffc76e)}
 
 .timeline-controls{margin:14px 0;padding:12px;border:1px solid #47596c;border-radius:10px;background:linear-gradient(145deg,#15283a,#0a1825)}.timeline-controls[hidden]{display:none}.timeline-heading,.timeline-ticks,.timeline-actions{display:flex;justify-content:space-between;align-items:center;gap:8px}.timeline-heading output{font-size:.78rem;color:#e4c690;font-variant-numeric:tabular-nums}.timeline-controls input{width:100%;accent-color:#d4b273;margin:12px 0 4px}.timeline-ticks{font-size:.7rem;color:#a8bfd0}.timeline-actions{margin-top:10px;flex-wrap:wrap}.timeline-actions button{flex:1 1 110px}.timeline-controls .atlas-note{margin-top:8px}
+
+/* Cellular Atlas inspection: independent visibility and selection. */
+#chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:6px}
+.ocean-part-row{display:flex;align-items:center;gap:8px;min-width:0;padding:5px 8px;border:1px solid var(--line);border-radius:10px;background:#101a29}
+.ocean-part-row input{width:20px;height:20px;flex:none;accent-color:#d4b273;cursor:pointer}
+.ocean-part-row .chip{flex:1;min-width:0;border:0;border-radius:6px;text-align:left;line-height:1.35;white-space:normal;background:transparent;min-height:36px}
+.ocean-part-row .chip[aria-pressed=true]{background:#d8b575;color:#101720}
+.ocean-part-row:has(input:not(:checked)) .chip:not([aria-pressed=true]){opacity:.55}
+.ocean-part-row:focus-within{outline:1px solid #7795af}
+@media(min-width:801px){.studio .scene-col{position:sticky;top:12px}.studio .globe{height:clamp(420px,62vh,740px)}}

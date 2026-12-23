@@ -4,7 +4,7 @@ on:
   pull_request:
     paths: ['science/atmosphere/app.js','science/atmosphere/app.css','science/atmosphere/index.html','science/atmosphere/globe-render-budget.mjs','science/atmosphere/*observatory.mjs','science/atmosphere/coupled-sphere-lab.mjs','science/atmosphere/mobile-render-browser.cjs','.github/workflows/atmosphere-mobile-rendering.yml']
   push:
-    branches: [academy-atmosphere-mobile-rendering]
+    branches: [academy-atmosphere-mobile-rendering, academy-atmosphere-sectional-view]
 permissions:
   contents: read
 jobs:

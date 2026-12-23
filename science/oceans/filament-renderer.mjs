@@ -38,6 +38,6 @@ export function filamentMesh(paths,ll,R,colorFor,{width=1.15,opacity=1}={}){
  #include <colorspace_fragment>
  }`});
  const mesh=new THREE.Mesh(geo,mat);mesh.frustumCulled=false;mesh.renderOrder=3;
- mesh.onBeforeRender=(renderer)=>{const s=renderer.getSize(new THREE.Vector2());mat.uniforms.viewport.value.copy(s)};
+ mesh.onBeforeRender=(renderer)=>{renderer.getSize(mat.uniforms.viewport.value)};
  return mesh;
 }
