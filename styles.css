@@ -27,7 +27,7 @@ h3{font-size:20px;font-weight:650}
 .btn{display:inline-flex;align-items:center;gap:10px;font-family:var(--head);font-weight:650;font-size:15px;text-decoration:none;padding:13px 22px;border-radius:8px;transition:.2s}
 .btn--gold{background:linear-gradient(180deg,#e2b768,#c99a4b);color:#16130d;box-shadow:0 6px 24px rgba(201,154,75,.25)}
 .btn--gold:hover{filter:brightness(1.08);transform:translateY(-1px)}
-.btn--ghost{border:1px solid rgba(236,232,225,.35);color:var(--text)}
+.btn--ghost{background:transparent;border:1px solid rgba(236,232,225,.35);color:var(--text)}
 .btn--ghost:hover{border-color:var(--gold);color:var(--goldhi)}
 .btn--sm{padding:10px 16px;font-size:14px}
 :focus-visible{outline:2px solid var(--goldhi);outline-offset:3px}
