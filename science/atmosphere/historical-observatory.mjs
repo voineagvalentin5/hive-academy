@@ -15,6 +15,7 @@ import {atmosphere} from './standard-atmosphere.mjs';
 import {LOW_HIGH,TWO_SIDED,rampColor,rampCss,rampGLSL} from '../lab-core/ramp.mjs';
 import {sci,signed} from '../lab-core/format.mjs';
 import {clamp} from '../lab-core/runtime.mjs';
+import {latName,lonName,placeName as place,whole,towards,metrics,saveCsv as save} from './globe-text.mjs';
 
 const $=id=>document.getElementById(id),host=$('view'),canvas=$('globe'),scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(36,1,.01,100),group=new THREE.Group();scene.add(group);
 const FAST=80,DEG=180/Math.PI,still=matchMedia('(prefers-reduced-motion: reduce)');
@@ -25,15 +26,11 @@ $('view-load').onclick=()=>$('load').click();
 // ---------------------------------------------------------------- words and numbers
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const when=t=>{const d=new Date(t);return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}, ${d.toISOString().slice(11,16)} UTC`};
-const side=(v,plus,minus,d)=>{const n=Math.abs(v).toFixed(d);return Number(n)===0?'0°':`${n}° ${v<0?minus:plus}`},latName=(v,d=0)=>side(v,'N','S',d),lonName=(v,d=0)=>side(v,'E','W',d),place=(lat,lon,d=0)=>`${latName(lat,d)}, ${lonName(lon,d)}`;
-const whole=v=>Math.round(v).toLocaleString('en-US'),meters=v=>v===null||!Number.isFinite(v)?'No data':whole(v)+' m',num=(v,d,unit='')=>v===null||v===undefined||!Number.isFinite(v)?'No data':signed(v,d)+unit,tiny=(v,unit='')=>v===null||!Number.isFinite(v)?'No data':sci(v)+unit;
-const COMPASS=['the north','the northeast','the east','the southeast','the south','the southwest','the west','the northwest'];
+const meters=v=>v===null||!Number.isFinite(v)?'No data':whole(v)+' m',num=(v,d,unit='')=>v===null||v===undefined||!Number.isFinite(v)?'No data':signed(v,d)+unit,tiny=(v,unit='')=>v===null||!Number.isFinite(v)?'No data':sci(v)+unit;
 /** where this pressure usually is, from the US Standard Atmosphere; the real height changes from day to day */
 function usualHeight(p){let a=0,b=86000;for(let i=0;i<50;i++){const m=(a+b)/2;if(atmosphere(m).p>p*100)a=m;else b=m}return a/1000}
 const heightName=p=>`${p} hPa, about ${usualHeight(p).toFixed(1)} km up`;
-function metrics(box,rows){box.replaceChildren(...rows.map(([name,value])=>{const d=document.createElement('div'),a=document.createElement('small'),b=document.createElement('strong');d.className='metric';a.textContent=name;b.textContent=value;d.append(a,b);return d}))}
 function svgEl(name,attrs,content){const e=document.createElementNS('http://www.w3.org/2000/svg',name);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(content!==undefined)e.textContent=content;return e}
-function save(name,rows){const u=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'})),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 
 // ---------------------------------------------------------------- the wind of one moment and one height, on the archive's grid
 function windGrid(archive,t,level){
@@ -64,7 +61,7 @@ function pause(){clearInterval(timer);timer=null;$('play').textContent='Play';$(
 // ---------------------------------------------------------------- the place that was clicked
 function inspect(){
  if(!archive||!selection)return;const [lat,lon]=selection,q=archive.sample(t,level,lat,lon),h=thermo?.sample(t,level,lat,lon);
- metrics($('sample'),[['Where you clicked',place(lat,lon,1)],['Wind speed',q?`${q.speed.toFixed(1)} m/s, ${whole(q.speed*3.6)} km/h`:'No data'],['Blows toward',!q?'No data':q.heading===null?'Calm air':COMPASS[Math.round(q.heading/45)%8]]]);
+ metrics($('sample'),[['Where you clicked',place(lat,lon,1)],['Wind speed',q?`${q.speed.toFixed(1)} m/s, ${whole(q.speed*3.6)} km/h`:'No data'],['Blows toward',!q?'No data':towards(q.heading)]]);
  metrics($('thermo-sample'),h?[['Temperature',h.temperature===null?'No data':signed(h.temperature-273.15,1)+' °C'],['Geopotential height',h.height===null?'No data':whole(h.height)+' m'],['Dry potential temperature',num(h.potentialTemperature,1,' K')],['Dry density',num(h.density,3,' kg/m³')]]:[]);
 }
 
