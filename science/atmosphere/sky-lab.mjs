@@ -3,7 +3,9 @@ import {skyReference} from './sky-reference.mjs';
 import {pixelRatio,fitViewport,bindOrbit,orbitStep,createClock} from '../lab-core/runtime.mjs';
 import {lineChart} from '../lab-core/line-chart.mjs';
 import {mountEvidence} from '../lab-core/evidence.mjs';
-const $=id=>document.getElementById(id),canvas=$('sky-view'),renderer=new THREE.WebGLRenderer({canvas,antialias:false});renderer.setPixelRatio(pixelRatio(devicePixelRatio||1,{cap:1.5}));renderer.outputColorSpace=THREE.SRGBColorSpace;
+const $=id=>document.getElementById(id),canvas=$('sky-view');let renderer=null;
+try{renderer=new THREE.WebGLRenderer({canvas,antialias:false});renderer.setPixelRatio(pixelRatio(devicePixelRatio||1,{cap:1.5}));renderer.outputColorSpace=THREE.SRGBColorSpace}
+catch{canvas.style.display='none';const note=document.querySelector('.overlay');note.style.position='static';note.textContent='3D view unavailable. The explanation and charts still work.'}
 // The calculated sky: brightness at 650, 550 and 450 nm. Rows crowd toward the horizon, where the color changes fastest,
 // and only one side of the Sun is worked out because the other side is its mirror image.
 const W=96,H=36,light=new Uint16Array(W*H*4),tex=new THREE.DataTexture(light,W,H,THREE.RGBAFormat,THREE.HalfFloatType),half=THREE.DataUtils.toHalfFloat;tex.wrapS=THREE.RepeatWrapping;tex.minFilter=tex.magFilter=THREE.LinearFilter;tex.colorSpace=THREE.NoColorSpace;
@@ -24,7 +26,7 @@ vec3 col=1.-exp(-8.*(c+shine));float disc=(1.-smoothstep(.0052,.0052+uPixel*1.6,
 gl_FragColor.rgb+=(h(gl_FragCoord.xy)-.5)/255.;}`});scene.add(new THREE.Mesh(new THREE.SphereGeometry(10,64,32),mat));
 const RED='#e06a55',GREEN='#1f9e78',BLUE='#6f86f5',through=lineChart($('through-plot')),fade=lineChart($('fade-plot'));
 let yaw=0,pitch=.22,stats=null,timer=null,seen=true,time=0;const still=matchMedia('(prefers-reduced-motion:reduce)');
-function draw(){if(!fitViewport(renderer,canvas,camera))return;camera.updateProjectionMatrix();uniforms.uPixel.value=camera.fov*Math.PI/180/canvas.height;uniforms.uTime.value=time;camera.lookAt(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));renderer.render(scene,camera)}
+function draw(){if(!renderer||!fitViewport(renderer,canvas,camera))return;camera.updateProjectionMatrix();uniforms.uPixel.value=camera.fov*Math.PI/180/canvas.height;uniforms.uTime.value=time;camera.lookAt(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));renderer.render(scene,camera)}
 const clock=createClock({enabled:()=>seen&&!still.matches&&uniforms.uSea.value>0,minInterval:.045,step:dt=>{time+=dt*.7;draw()}});new IntersectionObserver(([e])=>{seen=e.isIntersecting;clock.sync()}).observe(canvas);still.addEventListener('change',()=>clock.sync());
 function reset(){yaw=0;pitch=Math.max(.22,Number($('sun').value)*Math.PI/180-.42);draw()}
 const percent=v=>v>=.995&&v<1?(100*v).toFixed(1)+'%':v>=.0995?(100*v).toFixed(0)+'%':v>=.00095?(100*v).toFixed(1)+'%':'less than 0.1%';
@@ -40,7 +42,7 @@ function update(){const z=Number($('altitude').value)*1000,sun=Number($('sun').v
  through.draw({title:'Sunlight that comes straight through',unit:'%',digits:1,now:sun,x:{min:0,max:90,step:15,format:(v,here)=>here?'Sun '+v+'° up':v+'°'},y:{min:0,max:100},series:[['Red, 650 nm',RED,0,'Red'],['Green, 550 nm',GREEN,1,'Green'],['Blue, 450 nm',BLUE,2,'Blue']].map(([label,color,k,end])=>({label,color,end,points:lines.map(([s,t])=>[s,100*t[k]])}))});
  const climb=[0,2,4,6,8,10,12,15,18,21,24,27,30,35,40,45,50],here=Math.min(50,z/1000);if(!climb.includes(here))climb.push(here);climb.sort((a,b)=>a-b);const bright=climb.map(k=>[k,skyReference({z:k*1000,sun,aod,n:32}).sample(90,0)[1]]);
  fade.draw({title:'How bright the sky is straight up',unit:'%',digits:1,now:here,x:{min:0,max:50,step:10,format:(v,on)=>on?v+' km up':v+' km'},y:{min:0,max:100},series:[{label:'Compared with sea level',color:'#cf8f33',points:bright.map(([k,v])=>[k,100*v/bright[0][1]])}]});
- stats={z,sun,aod,transmission:m.transmission,peak,triangles:0};draw();stats.triangles=renderer.info.render.triangles;clock.sync()}
+ stats={z,sun,aod,transmission:m.transmission,peak,triangles:0};draw();stats.triangles=renderer?.info.render.triangles??0;clock.sync()}
 for(const id of ['altitude','sun'])$(id).addEventListener('input',()=>{clearTimeout(timer);$(id+'-out').textContent=$(id).value+(id==='sun'?'°':' km');timer=setTimeout(update,120)});$('aerosol').addEventListener('change',()=>{clearTimeout(timer);update()});$('reset').onclick=reset;
 for(const b of document.querySelectorAll('[data-sky]'))b.onclick=()=>{const [z,sun,aod]=b.dataset.sky.split(',');$('altitude').value=z;$('sun').value=sun;$('aerosol').value=[...$('aerosol').options].find(o=>+o.value===+aod).value;clearTimeout(timer);update();reset()};
 bindOrbit(canvas,{move:(dx,dy)=>{({yaw,pitch}=orbitStep({yaw,pitch},dx,dy,{minPitch:0,maxPitch:1.48}));draw()},reset});new ResizeObserver(draw).observe(canvas);
