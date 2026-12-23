@@ -1,6 +1,6 @@
 {
  "source": "CombOS",
- "commit": "138d859cde687df436ccbd389a09d21c7cb1bd31",
+ "commit": "be1dd845a748aaa679a35fc80e03e44fec28b8e7",
  "files": {
   "index.html": "bd416a8c5aed98262d95477ef19d10fcfce54ff94a5b5a30cfbe673b91f7401d",
   "js/academy/content.js": "afc66a7b52f5e8a33ff370f79650132bb76480b66a137e53f5fa8fa619b8c7cc",
@@ -14,12 +14,13 @@
   "js/academy/pages/adapters.js": "d532a96fcd034fe393a9c590b780c6f66e8a4d532cbe378437410480bd3bc263",
   "js/academy/pages/adapters/ai-noise-to-picture.js": "9f806ea3a2b6a7f342c790dccda3077912a9b92debe069c3feb74e848498aea8",
   "js/academy/pages/adapters/ai-story-machine.js": "0af923daca325d86a84fc5d0767664e12a9e88a3fa909530e6ab22c9812e59e1",
-  "js/academy/pages/adapters/ai-teach-a-machine.js": "b3341297348a58ad187377a535fe6725dad2d5f1d14787ddfe80b83aea30a909",
+  "js/academy/pages/adapters/ai-teach-a-machine.js": "e194c0424cef8cb6d2566c992de7d4e4e89ce6f358acb1c76001984b5b39ad5b",
   "js/academy/pages/adapters/math-balance.js": "e0b57eef09ce0ed322d39b8041596d0bc76fae3fd64ec8ca41bac845d45e3116",
   "js/academy/pages/adapters/math-graphs.js": "63f3ef9d16f65d432a5712218b35c5a630ebc03cdc8da60bda415a481d596f45",
   "js/academy/pages/adapters/math-ratios.js": "ac5b9d9311c9c9e6d6824cf77ee6af74c93a6f9fff031588385afaacf2095e58",
   "js/academy/pages/adapters/math-times-tables.js": "c97c8cf6627a67c5d4414291e9d37333a5f545d7c7726eb5c1ec9db96708de3e",
   "js/academy/pages/blocks.js": "01fbb3bf4b61dc7d24ba1444eb50cd10ead39f575ef47874a3ad674793c11197",
+  "js/academy/pages/known-sample.js": "8a6756e8d45f48eec6864f10c6d87863f70d262c29a570f063e8e73617d14314",
   "js/academy/pages/labshell.js": "87706721e23cb98d213f52f86909a5200cf7173a1e9548fc860e5a4c0fb72af9",
   "js/academy/pages/layout.js": "73d2eff3ee817fca1d70f391120f77706ab8aaf9908f9eecf351aa2c3afc4655",
   "js/academy/pages/pages.js": "056e4b08e730c60f270323dfb99d4372ecf334738b6889fe1161ba72b8ebf30b",
