@@ -114,9 +114,9 @@ function paintShells(){
 }
 function tellStory(mode){
  const peak=frame.wind.peak,times=Math.round(HEAD_SPEED*6371/FAST)*1000;if(!peak){$('story').textContent='The archive has no wind for this height and time.';return}
- $('story').textContent=mode==='stack'||mode==='cutaway'?'The lowest height is closest to the Earth and the highest is outside. The gaps are far larger than in real life.':`The fastest wind here blows at ${peak.speed.toFixed(0)} m/s (${whole(peak.speed*3.6)} km/h), near ${place(peak.lat,peak.lon)}.`+(!lines.visible||!stats.segments?'':still.matches?' The lines follow the way the air was moving.':` The bright heads run the way the air was moving, about ${whole(times)} times faster than the real wind.`);
+ $('story').textContent=mode==='stack'||mode==='cutaway'?(mode==='cutaway'?'Each gold edge is where one layer is cut back. ':'')+'The lowest height is closest to the Earth and the highest is outside. The gaps are far larger than in real life.':`The fastest wind here blows at ${peak.speed.toFixed(0)} m/s (${whole(peak.speed*3.6)} km/h), near ${place(peak.lat,peak.lon)}.`+(!lines.visible||!stats.segments?'':still.matches?' The lines follow the way the air was moving.':` The bright heads run the way the air was moving, about ${whole(times)} times faster than the real wind.`);
 }
-$('shell-mode').onchange=()=>{paintShells();if($('shell-mode').value==='cutaway')$('shell-cut-focus').click()};$('shell-spacing').oninput=paintShells;$('shell-opacity').oninput=paintShells;$('shell-cut-focus').onclick=()=>{yaw=-Math.PI/2;pitch=.12;zoom=1;render()};
+$('shell-mode').onchange=()=>{paintShells();if($('shell-mode').value==='cutaway')$('shell-cut-focus').click()};$('shell-spacing').oninput=paintShells;$('shell-opacity').oninput=paintShells;$('shell-cut-focus').onclick=()=>{yaw=-Math.PI/2-1.2;pitch=.3;zoom=1;render()};
 for(const id of ['shell-field','shell-geometry'])$(id).onchange=()=>{if($('shell-mode').value==='surface')$('shell-mode').value='isolate';paintShells()};
 
 // ---------------------------------------------------------------- thickness of the layers
