@@ -801,5 +801,6 @@ function start() {
   canvas.addEventListener('webglcontextrestored', () => invalidate()); // three.js sets itself up again; this draws the picture again
   new ResizeObserver(() => { aspect = size(); invalidate(); }).observe(stage);
   window.addEventListener('orientationchange', () => { aspect = size(); invalidate(); });
+  document.addEventListener('pdg:where', () => invalidate()); // a page script that started after the first picture asks where the view points
   show(light, light);
 }
