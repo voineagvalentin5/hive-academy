@@ -1,11 +1,13 @@
-import { SHAPES, MATERIALS, wall, lattice, testBlock, alongTubes, rate, sandwich } from './structures-core.mjs';
-import { bindOrbit, pixelRatio, clamp } from '/science/lab-core/runtime.mjs';
+import { SHAPES, MATERIALS, fill, lattice, testBlock, alongTubes, rate, sandwich } from './structures-core.mjs';
+import { bindOrbit, createClock, pixelRatio, clamp } from '/science/lab-core/runtime.mjs';
 
 const $ = (id) => document.getElementById(id), names = Object.keys(SHAPES), calm = matchMedia('(prefers-reduced-motion: reduce)');
-const LOOK = { wax: [0xe0932f, 0, 0.5], pla: [0x1f9fb4, 0, 0.45], aluminium: [0xcfd4da, 0.85, 0.34], steel: [0x7d8288, 0.9, 0.36], titanium: [0xa39488, 0.85, 0.42] };
+// Colour, metalness, roughness, clear coat: how each material looks, not how it behaves.
+const LOOK = { wax: [0xe39a34, 0, 0.42, 0.35], pla: [0x159db6, 0, 0.38, 0.5], aluminium: [0xd4d9df, 0.9, 0.3], steel: [0x7b8188, 0.95, 0.32], titanium: [0xa99a8c, 0.92, 0.36] };
 const state = { load: 'press', material: 'aluminium', rho: 0.1, push: 0 };
 const blocks = Object.fromEntries(names.map((k) => [k, lattice(k)])), solved = new Map();
-let results = {}, peak = 1, view = null, timer = 0;
+let results = {}, peak = 1, view = null, running = false, soon = 0, shown = null;
+const put = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
 
 // Force on a 10 cm x 10 cm sample, as the mass whose weight gives it.
 const mass = (kg) => { const d = kg < 100 ? 1 : kg < 1000 ? 5 : kg < 10000 ? 50 : 500; if (kg < 10) return `${kg.toFixed(1)} kg`; const r = Math.round(kg / d) * d; return r < 1000 ? `${r} kg` : `${(r / 1000).toLocaleString('en', { maximumFractionDigits: r < 1e4 ? 2 : 1 })} tonnes`; };
@@ -14,11 +16,11 @@ const stiff = (mpa) => (mpa >= 1000 ? `${(mpa / 1000).toPrecision(3)} GPa` : `${
 const row = (cells, cls) => { const tr = document.createElement('tr'); if (cls) tr.className = cls; cells.forEach((c, i) => { const d = document.createElement(i ? 'td' : 'th'); if (!i) d.scope = 'row'; d.textContent = c; tr.append(d); }); return tr; };
 
 function solve() {
-  results = {};
+  clearTimeout(soon); results = {}; shown = null;
   for (const k of names) {
     if (state.load === 'tubes') { results[k] = alongTubes(k, state.rho, state.material); continue; }
     const id = `${k}${state.load}${state.rho}`;
-    if (!solved.has(id)) solved.set(id, testBlock(blocks[k], wall(k, state.rho).t, state.load));
+    if (!solved.has(id)) solved.set(id, testBlock(blocks[k], fill(blocks[k], state.rho), state.load));
     results[k] = { ...rate(blocks[k], solved.get(id), state.material), raw: solved.get(id) };
   }
   peak = 1.08 * Math.max(...names.map((k) => results[k].limit));
@@ -28,13 +30,14 @@ function solve() {
 const stressNow = () => peak * (state.push / 100) ** 2;
 function show() {
   const s = stressNow(), broke = names.filter((k) => s >= results[k].limit), left = names.filter((k) => s < results[k].limit);
-  $('pushOut').textContent = load(s); $('push').setAttribute('aria-valuetext', load(s)); $('push').value = state.push;
+  put('pushOut', load(s)); $('push').setAttribute('aria-valuetext', load(s)); $('push').value = state.push;
   const order = [...names].sort((a, b) => results[b].limit - results[a].limit), n = (k) => SHAPES[k].name, times = (a, b) => { const q = a / b; return q < 1.05 ? 'about as much as' : `${q < 3 ? q.toFixed(1) : Math.round(q)} times as much as`; };
   const top = results[order[0]].limit, tie = order.filter((k) => top / results[k].limit < 1.02);
-  $('say').textContent = !state.push ? 'Nothing is pushing yet.' : !broke.length ? 'All three are holding.'
+  put('say', !state.push ? 'Nothing is pushing yet.' : !broke.length ? 'All three are holding.'
     : left.length ? `${broke.map(n).join(' and ')} gave way. ${left.map(n).join(' and ')} still holding.`
     : tie.length === 3 ? 'All three gave way together, because here the material itself is the limit.' : tie.length === 2 ? `All gave way. ${tie.map(n).join(' and ')} tied, holding ${times(top, results[order[2]].limit)} the ${n(order[2]).toLowerCase()}.`
-    : `All gave way. The ${n(order[0]).toLowerCase()} held ${times(top, results[order[2]].limit)} the ${n(order[2]).toLowerCase()}.`;
+    : `All gave way. The ${n(order[0]).toLowerCase()} held ${times(top, results[order[2]].limit)} the ${n(order[2]).toLowerCase()}.`);
+  const now = broke.join(); if (now === shown) return view?.update(s); shown = now;
   $('rows').replaceChildren(...names.map((k) => row([n(k), stiff(results[k].modulus), load(results[k].limit), results[k].mode], s >= results[k].limit ? 'broke' : '')));
   $('cap').textContent = `${MATERIALS[state.material].name}, ${Math.round(state.rho * 100)}% wall and ${Math.round(100 - state.rho * 100)}% air. The push is spread over a patch 10 cm by 10 cm.`;
   view?.update(s);
@@ -43,20 +46,19 @@ function tables() {
   $('matRows').replaceChildren(...Object.entries(MATERIALS).map(([k, m]) => { const r = alongTubes('hexagon', state.rho, k), kg = state.rho * m.density / 1000, hold = r.limit * 1e4 / 9.80665; return row([m.name, kg < 1 ? `${Math.round(kg * 1000)} g` : `${kg.toFixed(2)} kg`, mass(hold), r.mode, Math.round(hold / kg / 100) * 100 >= 1000 ? (Math.round(hold / kg / 100) * 100).toLocaleString('en') : Math.round(hold / kg)]); }));
 }
 function pick(group, attr, value) { for (const b of $(group).children) b.setAttribute('aria-pressed', b.dataset[attr] === value); }
-function stop() { cancelAnimationFrame(timer); timer = 0; $('go').textContent = state.push >= 100 ? 'Let go' : 'Press until they give way'; }
+function stop() { running = false; clock.sync(); put('go', state.push >= 100 ? 'Let go' : 'Press until they give way'); }
+const clock = createClock({ minInterval: 0.015, enabled: () => running, step: (dt) => { state.push = Math.min(100, state.push + dt * 17); show(); if (state.push >= 100) stop(); } });
+document.addEventListener('visibilitychange', () => clock.sync());
 
 $('materials').append(...Object.entries(MATERIALS).map(([k, m]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.material = k; b.textContent = m.name; return b; }));
 $('matData').append(...Object.values(MATERIALS).map((m) => row([m.name, m.E.toLocaleString('en'), m.yield, m.density.toLocaleString('en')])));
 for (const [group, attr] of [['loads', 'load'], ['materials', 'material']]) $(group).addEventListener('click', (e) => { const v = e.target.closest('button')?.dataset[attr]; if (!v) return; state[attr] = v; state.push = 0; pick(group, attr, v); stop(); solve(); });
-$('rho').addEventListener('input', (e) => { state.rho = e.target.value / 100; $('rhoOut').textContent = `${e.target.value}%`; stop(); solve(); });
+$('rho').addEventListener('input', (e) => { state.rho = e.target.value / 100; put('rhoOut', `${e.target.value}%`); stop(); clearTimeout(soon); soon = setTimeout(solve, 70); }); // solving takes a moment, so wait for the slider to settle
 $('push').addEventListener('input', (e) => { state.push = +e.target.value; stop(); show(); });
 $('go').addEventListener('click', () => {
-  if (timer) return stop();
-  if (state.push >= 100) { state.push = 0; show(); return stop(); }
-  if (calm.matches) { state.push = 100; show(); return stop(); }
-  const from = state.push, t0 = performance.now(); $('go').textContent = 'Pause';
-  const tick = (now) => { state.push = Math.min(100, from + Math.max(0, now - t0) / 60); show(); if (state.push >= 100) stop(); else timer = requestAnimationFrame(tick); };
-  timer = requestAnimationFrame(tick);
+  if (running) return stop();
+  if (state.push >= 100 || calm.matches) { state.push = state.push >= 100 ? 0 : 100; show(); return stop(); }
+  running = true; put('go', 'Pause'); clock.sync();
 });
 
 // Sandwich panel against a solid sheet of the same mass.

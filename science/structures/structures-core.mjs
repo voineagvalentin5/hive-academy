@@ -2,7 +2,7 @@
 //
 // Model: a sheet of cells is a 2D frame. Every wall is one Euler-Bernoulli beam-column of unit depth, rigidly joined
 // to its neighbours, linear and small-deflection. Cells have area 1 and shapes are compared at the same relative
-// density, which means the same mass of the same wall material per unit area of sheet.
+// density: the same mass of the same wall material for the same size of sheet.
 // Units: lengths in cell units, stress and modulus in MPa (N/mm2), density in kg/m3.
 
 export const SHAPES = {
@@ -10,15 +10,16 @@ export const SHAPES = {
   square:   { name: 'Square',   k: 2,                l: 1 },
   triangle: { name: 'Triangle', k: 2 * Math.sqrt(3), l: Math.sqrt(4 / Math.sqrt(3)) },
 };
-// Representative room-temperature textbook values. Real grades, prints and hives vary; wax is an order-of-magnitude value.
+// Rounded, typical room-temperature values; real grades, prints and hives vary. Wax yield is near the 1.5 MPa published for
+// Apis mellifera at 23 C. Published wax stiffness runs from tens to a few hundred MPa, so E here is a rough choice.
 export const MATERIALS = {
-  wax:       { name: 'Beeswax',         E: 50,     yield: 1,   density: 960,  nu: 0.4 },
+  wax:       { name: 'Beeswax',         E: 50,     yield: 1.5, density: 960,  nu: 0.4 },
   pla:       { name: 'PLA plastic',     E: 3500,   yield: 55,  density: 1240, nu: 0.36 },
   aluminium: { name: 'Aluminium 5052',  E: 70000,  yield: 255, density: 2680, nu: 0.33 },
   steel:     { name: 'Mild steel',      E: 200000, yield: 275, density: 7850, nu: 0.29 },
   titanium:  { name: 'Titanium 6Al-4V', E: 114000, yield: 880, density: 4430, nu: 0.34 },
 };
-/** Relative density rho = k t/l for thin walls. */
+/** Wall length and thickness in an endless thin-walled sheet, where relative density rho = k t/l. */
 export function wall(shape, rho) {
   const s = SHAPES[shape];
   if (!s) throw new RangeError('Unknown shape');
@@ -56,6 +57,12 @@ export function lattice(shape, size = 9) {
   const x0 = Math.min(...P.map((p) => p[1][0])), y0 = P[0][1][1], id = new Map(P.map(([k], i) => [k, i]));
   const nodes = P.map(([, [x, y]]) => [x - x0, y - y0]);
   return { shape, nodes, walls: [...walls.values()].map(([p, q]) => [id.get(p), id.get(q)]), width: Math.max(...nodes.map((p) => p[0])), height: nodes.at(-1)[1] };
+}
+
+/** Wall thickness that makes a finite block weigh exactly rho times a solid one. Its edge walls are not shared, so it is a little thinner than in an endless sheet. */
+export function fill(block, rho) {
+  if (!(rho > 0 && rho <= 0.3)) throw new RangeError('Relative density must be in (0, 0.3]');
+  return rho * block.width * block.height / (block.walls.length * SHAPES[block.shape].l);
 }
 
 /** Local stiffness (unit modulus, unit depth) and local geometric stiffness (per unit axial tension), both rotated to global axes. */
@@ -129,14 +136,22 @@ export function testBlock(block, t, load) {
     stress[e.w] = Math.max(stress[e.w], Math.abs(e.N) / t + 6 * Math.max(Math.abs(q[2]), Math.abs(q[5])) / t ** 2); axial[e.w] = e.N;
     for (const [end, o] of [[e.a, 0], [e.b, 3]]) if (isTop.has(end)) force += load === 'press' ? -g[o + 1] : g[o];
   }
-  // Linear buckling: smallest |lambda| with (K + lambda Kg) singular, by inverse iteration on the squared operator.
-  const geo = (z) => { const o = new Float64Array(n); for (const e of els) { const v = e.dof.map((d) => (free[d] < 0 ? 0 : z[free[d]])); for (let i = 0; i < 6; i++) { const r = free[e.dof[i]]; if (r >= 0) for (let j = 0; j < 6; j++) o[r] += e.N * e.G[i][j] * v[j]; } } return o; };
+  // Linear buckling: the smallest factor with (K + factor Kg) x = 0. Inverse iteration on the squared operator, because a
+  // symmetric sheet can buckle at the same load pushed either way; the last step keeps the shape that belongs to this push.
+  const at6 = (e, v) => e.dof.map((d) => (free[d] < 0 ? 0 : v[free[d]])), size = (v) => Math.sqrt(v.reduce((q, y) => q + y * y, 0));
+  const pull = (v) => { const o = new Float64Array(n); for (const e of els) { const g = mul(e.G, at6(e, v)); for (let i = 0; i < 6; i++) if (free[e.dof[i]] >= 0) o[free[e.dof[i]]] += e.N * g[i]; } return solve(o); };
   let z = Float64Array.from({ length: n }, (_, i) => Math.sin(1 + i * 1.7) + 0.3), mu = 0;
-  const norm = (v) => Math.sqrt(v.reduce((q, y) => q + y * y, 0));
-  for (let i = 0; i < 60; i++) { const s = norm(z); z = z.map((v) => v / s); z = solve(geo(solve(geo(z)))); const m = Math.sqrt(norm(z)); if (Math.abs(m - mu) < 1e-5 * m) { mu = m; break; } mu = m; }
-  return { load, t, force, energy, modulus: (force / block.width) * block.height, maxStress: Math.max(...stress), stress, axial, buckle: 1 / mu,
-    // For drawing: every half wall with its end positions and [u, v, rotation] at each end.
-    pieces: els.map((e) => ({ w: e.w, p: all[e.a].p, q: all[e.b].p, d: [...u.slice(3 * e.a, 3 * e.a + 3), ...u.slice(3 * e.b, 3 * e.b + 3)] })) };
+  for (let i = 0; i < 150; i++) { const s = size(z); z = pull(pull(z.map((v) => v / s))); const m = Math.sqrt(size(z)), done = Math.abs(m - mu) < 1e-7 * m; mu = m; if (done) break; }
+  const other = pull(z), mode = z.map((v, i) => v - other[i] / mu);
+  let bend = 0, geo = 0; for (const e of els) { const v = at6(e, mode), k = mul(e.K, v), g = mul(e.G, v); for (let i = 0; i < 6; i++) { bend += v[i] * k[i]; geo += e.N * v[i] * g[i]; } }
+  const buckle = mu > 1e-9 ? -bend / geo : Infinity; // nothing is squeezed, so nothing can buckle
+  if (!(buckle > 0)) throw new Error('No buckling load found for this push');
+  let far = 1e-30; for (let i = 0; i < 3 * N; i += 3) far = Math.max(far, Math.hypot(free[i] < 0 ? 0 : mode[free[i]], free[i + 1] < 0 ? 0 : mode[free[i + 1]]));
+  const ends = (v, e) => [...v.slice(3 * e.a, 3 * e.a + 3), ...v.slice(3 * e.b, 3 * e.b + 3)], shape = Float64Array.from({ length: 3 * N }, (_, i) => (free[i] < 0 ? 0 : mode[free[i]] / far));
+  return { load, t, force, energy, modulus: (force / block.width) * block.height, maxStress: Math.max(...stress), stress, axial, buckle,
+    // For drawing, every half wall: end positions, then [u, v, rotation] at each end for the movement and for the buckled shape
+    // (scaled so that its largest movement is 1; linear theory gives the shape but not the size).
+    pieces: els.map((e) => ({ w: e.w, p: all[e.a].p, q: all[e.b].p, move: ends(u, e), buckled: ends(shape, e) })) };
 }
 
 /** In-plane moduli of an endless sheet, from one repeating cell with periodic boundaries (unit wall modulus). */
@@ -164,13 +179,24 @@ export function endlessSheet(shape, rho) {
   return { E: det / C[0][0], G: C[2][2], poisson: C[0][1] / C[0][0] };
 }
 
-/** Pressing along the tubes: walls carry the load directly. Crinkling uses the long simply supported plate, coefficient 4. */
+// Plate-buckling coefficient for long walls joined at their corners. Around a square or a hexagon neighbouring walls can bulge
+// in and out by turns, so each acts as a simply supported plate: 4. Three walls around a triangle cannot take turns: 4.708.
+export const CRINKLE = { hexagon: 4, square: 4, triangle: 4.708 };
+/** Pressing along the tubes: the walls carry the load directly, until they crinkle (thin plates) or the material yields. */
 export function alongTubes(shape, rho, material) {
   const m = MATERIALS[material], { slender } = wall(shape, rho);
-  const crinkle = rho * 4 * Math.PI ** 2 * m.E / (12 * (1 - m.nu ** 2)) * slender ** 2, crush = rho * m.yield;
+  const crinkle = rho * CRINKLE[shape] * Math.PI ** 2 * m.E / (12 * (1 - m.nu ** 2)) * slender ** 2, crush = rho * m.yield;
   return { modulus: rho * m.E, crinkle, crush, limit: Math.min(crinkle, crush), mode: crinkle < crush ? 'walls crinkle' : 'material crushes' };
 }
-/** Block result in real units for a material: stiffness and the first stress at which something gives way. */
+/** For drawing: how far each corner turns in the crinkled shape (+1/-1 by turns, or 1, -1/2, -1/2 for triangles) and its half wavelength. */
+export function crinkledShape(block) {
+  const { l } = SHAPES[block.shape], turn = new Array(block.nodes.length);
+  if (block.shape === 'triangle') { const h = l * Math.sqrt(3) / 2; block.nodes.forEach(([x, y], i) => { const r = Math.round(y / h), a = Math.round(x / l - r / 2); turn[i] = (((a - r) % 3) + 3) % 3 ? -0.5 : 1; }); return { turn, half: 0.885 * l }; }
+  const near = block.nodes.map(() => []); for (const [a, b] of block.walls) { near[a].push(b); near[b].push(a); }
+  turn[0] = 1; for (const queue = [0]; queue.length;) { const i = queue.pop(); for (const j of near[i]) if (turn[j] === undefined) { turn[j] = -turn[i]; queue.push(j); } }
+  return { turn, half: l };
+}
+/** Block result in real units for a material: stiffness, and the plate stress at which the first thing gives way. */
 export function rate(block, result, material) {
   const m = MATERIALS[material], perUnit = result.force * m.E / block.width; // MPa of plate stress for unit movement
   const yieldAt = perUnit * m.yield / (result.maxStress * m.E), buckleAt = perUnit * result.buckle;

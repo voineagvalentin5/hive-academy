@@ -49,7 +49,7 @@ def camera(loc, target, lens, fstop=None):
     c = bpy.data.cameras.new('c'); c.lens = lens; o = bpy.data.objects.new('c', c); S.collection.objects.link(o)
     o.location = loc; o.rotation_euler = (Vector(target) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); S.camera = o
     if fstop: c.dof.use_dof = True; c.dof.focus_distance = (Vector(target) - Vector(loc)).length; c.dof.aperture_fstop = fstop
-def obj(name, verts, faces, m, smooth=False, bevel=0, slots=None):
+def obj(name, verts, faces, m, smooth=False, bevel=0):
     me = bpy.data.meshes.new(name); me.from_pydata(verts, [], faces); me.validate()
     o = bpy.data.objects.new(name, me); S.collection.objects.link(o); me.materials.append(m)
     bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
@@ -62,7 +62,7 @@ def floor(z, color=(.03, .032, .038), rough=.38):
     obj('floor', [(-60, -60, z), (60, -60, z), (60, 60, z), (-60, 60, z)], [(0, 1, 2, 3)], mat('floor', color, 0, rough, .05, 3))
 def corner(cx, cy, r, i): a = math.radians(60 * i + 30); return (cx + r * math.cos(a), cy + r * math.sin(a))
 
-def core(cols, rows, l, t, h, m, origin=(0, 0, 0), keep=lambda x, y: True, jitter=0):
+def core(cols, rows, l, t, h, m, origin=(0, 0, 0), keep=lambda x, y: True):
     """Hexagon tubes along Z: every wall is a closed thin box, so cut edges show the true wall thickness."""
     ox, oy, oz = origin; walls = {}; w = math.sqrt(3) * l
     for r in range(rows):
@@ -82,9 +82,9 @@ def core(cols, rows, l, t, h, m, origin=(0, 0, 0), keep=lambda x, y: True, jitte
     return o
 
 if which == 'comb':
-    wax = mat('wax', (.95, .62, .20), 0, .42, .28, 7, Subsurface_Weight=.55, Subsurface_Scale=.12, Coat_Weight=.15)
+    wax = mat('wax', (.93, .56, .15), 0, .40, .30, 7, Subsurface_Weight=.55, Subsurface_Scale=.12, Coat_Weight=.15)
     cap = mat('cap', (.80, .52, .20), 0, .55, .6, 9, Subsurface_Weight=.5, Subsurface_Scale=.1)
-    honey = mat('honey', (1, .55, .07), 0, .03, 0, 1, Transmission_Weight=.92, IOR=1.49, Coat_Weight=.4)
+    honey = mat('honey', (.78, .23, .012), 0, .05, .05, 2, Subsurface_Weight=.35, Subsurface_Scale=.25, Coat_Weight=1, Coat_Roughness=.02)
     R, COLS, ROWS, D = 1, 19, 15, 3.4
     jit = {}
     def J(p):
@@ -117,7 +117,7 @@ if which == 'comb':
             P = [J(corner(cx, cy, R, i)) for i in range(6)]; C = Vector((sum(p[0] for p in P) / 6, sum(p[1] for p in P) / 6))
             bump = .05 + random.random() * .04
             z = lambda pts, h: [(p.x, p.y, h) for p in pts]
-            rings = [z(ring(P, C, 0, 0), bump * .2), z(ring(P, C, .03, .12), bump), z(ring(P, C, .075, .3), bump * .9), z(ring(P, C, .10, .36), -.06),
+            rings = [z(ring(P, C, 0, 0), 0), z(ring(P, C, .022, .10), bump), z(ring(P, C, .062, .28), bump * .9), z(ring(P, C, .085, .34), -.06),
                      z(ring(P, C, .07, .22), -.35), z(ring(P, C, .055, .14), -1.4), z(ring(P, C, .055, .1), -D)]
             last = loft(v, f, rings); n = 6 * N; apex = len(v); v.append((C.x, C.y, -D - .35))
             f += [(last + i, last + (i + 1) % n, apex) for i in range(n)]
@@ -129,12 +129,11 @@ if which == 'comb':
                 h = -.22 - random.random() * .5 if u > -1 else -1.1 - random.random()
                 rr = [z(ring(P, C, .05, .3), h + .05)] + [[(C.x + (p.x - C.x) * s, C.y + (p.y - C.y) * s, h + .05 * s ** 6) for p in ring(P, C, .05, .3)] for s in (.93, .8, .5, .1)]
                 q = loft(hv, hf, rr); hf.append(tuple(q + i for i in range(n)))
-                low = loft(hv, hf, [z(ring(P, C, .05, .3), h + .05), z(ring(P, C, .06, .15), -D + .05)]); hf.append(tuple(low + i for i in range(n)))
     comb = obj('wax', v, f, wax, True); comb.modifiers.new('s', 'SUBSURF').render_levels = 1
     obj('honey', hv, hf, honey, True); obj('cap', cv, cf, cap, True)
     obj('spine', [(-40, -40, -D - .4), (40, -40, -D - .4), (40, 40, -D - .4), (-40, 40, -D - .4)], [(0, 1, 2, 3)], wax)
     area((-9, 9, 9), (0, 0, 0), 6, 2300, (1, .93, .82)); area((11, -3, 6), (0, 0, 0), 5, 520, (.75, .85, 1)); area((0, 0, -3.65), (0, 0, 5), 24, 1500, (1, .62, .22))
-    studio((.75, .68, .55), (.3, .16, .05)); camera((-3.2, -10.5, 9.8), (.2, -.5, 0), 48, 1.1)
+    studio((.50, .45, .38), (.22, .11, .03)); camera((-3.2, -10.5, 9.8), (.2, -.5, 0), 48, 1.1)
 
 elif which == 'sandwich':
     alu = mat('foil', (.80, .82, .85), 1, .24, .12, 5, 14); skin = mat('skin', (.70, .72, .75), 1, .3, .10, 3, 40)
