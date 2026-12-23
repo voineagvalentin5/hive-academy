@@ -7,7 +7,7 @@
 .skip{position:absolute;left:-999px;top:8px;z-index:80;background:#111216;color:#ffd36b;padding:10px 14px;border-radius:8px}
 .skip:focus{left:12px}
 
-.lab-shell{max-width:1120px;margin:0 auto;padding:8px 20px 72px}
+.lab-shell{max-width:var(--page);margin:0 auto;padding:8px var(--gutter) 72px}
 .lab-head{padding:28px 0 6px}
 .lab-head .eyebrow{margin-bottom:10px}
 .lab-head h1{font-size:clamp(30px,5vw,50px);margin-bottom:.25em}
@@ -117,7 +117,7 @@
 .foot a{text-decoration:underline;text-underline-offset:3px}
 
 @media (max-width:560px){
-  .lab-shell{padding:4px 14px 56px}
+  .lab-shell{padding-block:4px 56px}
   .lcard{padding:14px;border-radius:14px}
   .gradepill{display:table;margin:10px 0 0}
   .field > label,.field > .field__name{min-width:100%}

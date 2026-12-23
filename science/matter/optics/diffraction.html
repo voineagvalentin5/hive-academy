@@ -21,7 +21,7 @@
     <!-- Tailwind utilities pre-compiled to diffraction.css (no remote runtime code) -->
     <link rel="stylesheet" href="diffraction.css" />
     <!-- Breadcrumb styles shared with the rest of Hive Academy -->
-    <link rel="stylesheet" href="prism-bc.css" />
+    <link rel="stylesheet" href="/frame.css" /><link rel="stylesheet" href="bench.css" /><script src="/frame.js" defer></script>
 
     <!-- ES module import map: Three.js r160 and OrbitControls, self-hosted and pinned -->
     <script type="importmap">
@@ -257,79 +257,15 @@
   </div>
 </nav>
 <!-- /chl-bc -->
+<nav class="subnav" aria-label="Optics experiments"><div class="subnav__in"><a href="./">Overview</a><a href="interface.html">Reflection and refraction</a><a href="prism.html">Spectral prism</a><a href="lens.html">Lenses</a><a href="diffraction.html" aria-current="page">Interference</a><a href="polarization.html">Polarization</a></div></nav>
 
-    <!-- Main Container -->
-    <div class="diff-wrap w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 flex-1 flex flex-col">
-        <a class="diff-back" href="./">&larr; Back to Optics &amp; Light</a>
-
-        <!-- Header -->
-        <header class="diff-head mb-5">
-            <div class="flex items-center justify-between gap-4 mb-2">
-                <div class="flex items-center gap-2 text-[#C9A84C]">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
-                        <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
-                    </svg>
-                    <span class="text-[11px] sm:text-xs font-semibold tracking-[0.18em] uppercase font-mono-tech">
-                        Hive Academy / Optics
-                    </span>
-                </div>
-                <span class="text-[11px] font-mono-tech uppercase tracking-[0.14em] text-[#94A3B8] hidden sm:inline">
-                    Codex Hive Labs
-                </span>
-            </div>
-
-            <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-[-0.025em] text-[#F1F5F9] leading-tight">
-                Optics
-            </h1>
-            <p class="text-sm sm:text-[15px] text-[#94A3B8] mt-1.5 max-w-3xl leading-relaxed">
-                An illuminated optical bench. Bend a beam, split white light into its spectrum, focus an image and reveal the wave nature of light.
-            </p>
+    <div class="diff-wrap">
+        <header class="bench-head bench-head--keep">
+            <p class="bench-kicker">Wave optics</p>
+            <h1 id="experiment-title">Double-slit interference</h1>
+            <p>Fraunhofer intensity of a scalar wave. The spacing of the apparatus is not to scale.</p>
         </header>
 
-        <!-- 5-Pill Experiment Selector Bar -->
-        <nav aria-label="Optics experiments" class="diff-pills grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 mb-6">
-            <a href="./#interface" data-exp="01" class="exp-pill rounded-xl px-3.5 py-2.5 text-left cursor-pointer">
-                <div class="text-[10px] font-mono-tech uppercase tracking-[0.14em] text-[#C9A84C]">01 &middot; Snell</div>
-                <div class="text-xs sm:text-[13px] font-semibold text-[#F1F5F9] mt-0.5 leading-snug">Reflection &amp; refraction</div>
-            </a>
-
-            <a href="./#prism" data-exp="02" class="exp-pill rounded-xl px-3.5 py-2.5 text-left cursor-pointer">
-                <div class="text-[10px] font-mono-tech uppercase tracking-[0.14em] text-[#94A3B8]">02 &middot; Dispersion</div>
-                <div class="text-xs sm:text-[13px] font-semibold text-[#F1F5F9] mt-0.5 leading-snug">Spectral prism</div>
-            </a>
-
-            <a href="./#lens" data-exp="03" class="exp-pill rounded-xl px-3.5 py-2.5 text-left cursor-pointer">
-                <div class="text-[10px] font-mono-tech uppercase tracking-[0.14em] text-[#22D3EE]">03 &middot; Imaging</div>
-                <div class="text-xs sm:text-[13px] font-semibold text-[#F1F5F9] mt-0.5 leading-snug">Optical lenses</div>
-            </a>
-
-            <a href="diffraction.html" aria-current="page" data-exp="04" class="exp-pill active rounded-xl px-3.5 py-2.5 text-left cursor-pointer">
-                <div class="text-[10px] font-mono-tech uppercase tracking-[0.14em] text-[#22D3EE]">04 &middot; Wave Optics</div>
-                <div class="text-xs sm:text-[13px] font-semibold text-[#F1F5F9] mt-0.5 leading-snug">Interference &amp; diffraction</div>
-            </a>
-
-            <a href="./#wave" data-exp="05" class="exp-pill col-span-2 sm:col-span-1 rounded-xl px-3.5 py-2.5 text-left cursor-pointer">
-                <div class="text-[10px] font-mono-tech uppercase tracking-[0.14em] text-[#14B8A6]">05 &middot; Maxwell</div>
-                <div class="text-xs sm:text-[13px] font-semibold text-[#F1F5F9] mt-0.5 leading-snug">Light &amp; polarization</div>
-            </a>
-        </nav>
-
-        <!-- Experiment Heading -->
-        <div class="mb-5">
-            <div class="diff-eyebrow text-[11px] font-mono-tech font-semibold uppercase tracking-[0.18em] text-[#C9A84C]">
-                Experiment 04 &middot; Wave optics
-            </div>
-            <div class="flex flex-wrap items-baseline justify-between gap-2 mt-1">
-                <h2 id="experiment-title" class="text-2xl sm:text-3xl font-bold text-[#F1F5F9] tracking-[-0.02em]">
-                    Double-slit interference
-                </h2>
-                <span class="text-xs sm:text-[13px] text-[#94A3B8]">
-                    Fraunhofer scalar intensity &middot; apparatus spacing not to scale
-                </span>
-            </div>
-        </div>
-
-        <!-- Main Two-Column Observatory Layout -->
         <main class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
             <!-- LEFT COLUMN: 3D Darkroom Bench + Fraunhofer Plot -->

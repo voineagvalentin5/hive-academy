@@ -55,7 +55,7 @@ async def run_device(p, name, opts):
     rep['first_load_requests'] = len(requests)
     rep['first_load_kb'] = await pg.evaluate("Math.round(performance.getEntriesByType('resource').reduce((a,e)=>a+(e.transferSize||e.encodedBodySize||0),0)/1024)")
     rep['checks']['noindex'] = await pg.evaluate("document.querySelector('meta[name=robots]').content.includes('noindex') && document.querySelector('meta[name=googlebot]').content.includes('noindex')")
-    rep['checks']['depth_banner_compact_with_expand'] = await pg.evaluate("(()=>{const h=document.getElementById('hive-depth');const t=h&&h.querySelector('#hd-toggle');return !!(h&&h.classList.contains('hd-is-collapsed')&&t&&/Expand/.test(t.textContent))})()")
+    rep['checks']['depth_banner_compact_with_expand'] = await pg.evaluate("(()=>{const h=document.getElementById('hive-depth');const t=h&&h.querySelector('#hd-toggle');return !!(h&&h.classList.contains('hd-is-collapsed')&&t&&/Open guide/.test(t.textContent))})()")
     coords = {}
     for city, (la, lo) in CITIES.items():
         await pg.evaluate(f'__earth.flyTo({la},{lo},2.2,0)'); await asyncio.sleep(0.15)

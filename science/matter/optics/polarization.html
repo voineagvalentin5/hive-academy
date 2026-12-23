@@ -21,7 +21,7 @@
     <!-- Tailwind utilities pre-compiled to polarization.css (no remote runtime code) -->
     <link rel="stylesheet" href="polarization.css" />
     <!-- Breadcrumb styles shared with the rest of Hive Academy -->
-    <link rel="stylesheet" href="prism-bc.css" />
+    <link rel="stylesheet" href="/frame.css" /><link rel="stylesheet" href="bench.css" /><script src="/frame.js" defer></script>
 
     <!-- ES module import map: Three.js r160 and OrbitControls, self-hosted and pinned -->
     <script type="importmap">
@@ -161,14 +161,13 @@
   </div>
 </nav>
 <!-- /chl-bc -->
+<nav class="subnav" aria-label="Optics experiments"><div class="subnav__in"><a href="./">Overview</a><a href="interface.html">Reflection and refraction</a><a href="prism.html">Spectral prism</a><a href="lens.html">Lenses</a><a href="diffraction.html">Interference</a><a href="polarization.html" aria-current="page">Polarization</a></div></nav>
 
-    <div class="pol-wrap w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 flex-1 flex flex-col">
-        <a class="pol-back" href="./">&larr; Back to Optics &amp; Light</a>
-
-        <header class="pol-head mb-5">
-            <div class="font-mono text-[11px] sm:text-xs font-semibold tracking-[0.18em] uppercase text-lab-gold">Experiment 05 &middot; Maxwell</div>
-            <h1 class="mt-1 text-3xl sm:text-4xl font-bold tracking-tight text-slate-50">Light &amp; polarization</h1>
-            <p class="mt-1.5 text-sm sm:text-[15px] text-lab-muted max-w-3xl leading-relaxed">Transverse electromagnetic waves &amp; Malus's law</p>
+    <div class="pol-wrap">
+        <header class="bench-head">
+            <p class="bench-kicker">Maxwell</p>
+            <h1 id="experiment-title">Light &amp; polarization</h1>
+            <p>Light as a transverse electromagnetic wave, and Malus's law for a polarizer and an analyzer.</p>
         </header>
 
         <main class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">

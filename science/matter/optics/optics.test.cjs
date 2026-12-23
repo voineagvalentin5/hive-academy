@@ -33,7 +33,7 @@ assert.ok(h.includes('href="interface.css"')&&fs.existsSync(path.join(__dirname,
 assert.ok(h.includes('./vendor/three-0.160.0/three.module.min.js')&&h.includes("from './photonics-darkroom.js'")&&h.includes('O.fresnel('));
 assert.ok(h.includes("isSessionSupported('immersive-vr')")&&h.includes("requestSession('immersive-vr'")&&h.includes("'local-floor', 'bounded-floor', 'hand-tracking'")&&h.includes('Enter VR (Quest 3S)')&&h.includes('VR Unavailable'));
 assert.ok(h.includes("type: 'hive-interface-height'")&&h.includes('controls.enableZoom = false')&&h.includes('touch-action: pan-y'));
-assert.ok(h.includes('&larr; Back to Optics &amp; Light')&&h.includes('Hive Academy'));
+assert.ok(/<li class="bc__item[^>]*><a href="\.\/">Optics &amp; Light<\/a>/.test(h)&&h.includes('Hive Academy')&&h.includes('aria-label="Optics experiments"'),'the header leads back to Optics & Light');
 assert.ok(i.includes('id="interface3d"')&&i.includes('id="interface3dFrame"')&&i.includes('data-src="interface.html?embed=1"')&&i.includes('href="interface.html"'));
 assert.ok((i.match(/allow="xr-spatial-tracking; fullscreen"/g)||[]).length===5);
 assert.ok(j.includes("['interface','interface3d','interface3dFrame']")&&j.includes("'hive-interface-height':'interface3dFrame'")&&c.includes('.interface3d__frame'));});

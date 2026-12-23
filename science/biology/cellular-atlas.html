@@ -21,7 +21,7 @@
   <!-- Tailwind utilities pre-compiled to cellular-atlas.css (no remote runtime code) -->
   <link rel="stylesheet" href="cellular-atlas.css" />
   <!-- Breadcrumb styles shared with the rest of Hive Academy -->
-  <link rel="stylesheet" href="cellular-atlas-bc.css" />
+  <link rel="stylesheet" href="/frame.css"><style>.cell3d-page{--page:1480px;--gutter:clamp(16px,2.6vw,36px);background:#111216;font-family:Inter,system-ui,sans-serif}html:not(.embed) .cell3d-page main{max-width:var(--page);padding-inline:var(--gutter)}@media(max-width:640px){.cell3d-page{--gutter:16px}}</style>
 
   <!-- Import map: Three.js r160 and OrbitControls, self-hosted and pinned (shared with Optics & Light) -->
   <script type="importmap">
@@ -220,7 +220,7 @@
     html.xr-active #labels-layer, html.xr-active #leader-svg { display: none !important; }
     /* ---- Embed mode (inside Life Atlas, 01 Cellular atlas) ---- */
     html.embed, html.embed body { overflow: hidden !important; min-height: 0 !important; height: auto !important; background: transparent; }
-    html.embed .atlas-bc, html.embed .atlas-modules { display: none !important; }
+    html.embed .bc, html.embed .subnav { display: none !important; }
     html.embed main { padding: 0 !important; max-width: none !important; }
     html.embed .atlas-card { border: 0 !important; box-shadow: none !important; padding: 0 !important; background: transparent !important; }
     html.embed .atlas-scope { display: none !important; }
@@ -231,7 +231,7 @@
 <body class="cell3d-page min-h-screen flex flex-col antialiased selection:bg-[#C9A84C]/30 selection:text-[#FEF3C7]">
 
 <!-- chl-bc -->
-<nav class="atlas-bc bc bc--deep bc--deeper" aria-label="Breadcrumb">
+<nav class="bc bc--deep bc--deeper" aria-label="Breadcrumb">
   <div class="bc__in">
     <ol class="bc__list" id="bc">
       <li class="bc__item bc__item--home"><a href="https://codex-hive.com" aria-label="Codex Hive Labs, codex-hive.com"><picture><source type="image/webp" srcset="/chl-assets/codex-hive-mark-1x.webp 1x, /chl-assets/codex-hive-mark-2x.webp 2x, /chl-assets/codex-hive-mark-3x.webp 3x"><img src="/chl-assets/codex-hive-mark-1x.png" srcset="/chl-assets/codex-hive-mark-1x.png 1x, /chl-assets/codex-hive-mark-2x.png 2x, /chl-assets/codex-hive-mark-3x.png 3x" width="26" height="32" alt="" decoding="async"></picture><span class="bc__t">Codex Hive <span class="bc__labs">Labs</span></span></a></li>
@@ -244,15 +244,7 @@
 </nav>
 <!-- /chl-bc -->
 
-  <!-- Life Atlas module links (02 and 03 open the existing Life Atlas experiments) -->
-  <div class="atlas-modules max-w-6xl w-full mx-auto px-4 sm:px-6 pt-4">
-    <nav aria-label="Life Atlas modules" class="flex flex-wrap items-center gap-2.5">
-      <span aria-current="page" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-[#E5B96F] text-[#0A0F1A] shadow-[0_0_20px_rgba(229,185,111,0.22)] border border-[#F3D598]">01 &middot; Cellular atlas</span>
-      <a href="./#diffusion" class="px-4 py-2.5 rounded-xl text-sm font-medium transition-all bg-[#101927] text-slate-200 border border-[#2c3a4f] hover:border-[#E5B96F]/60 hover:text-white">02 &middot; Membrane transport</a>
-      <a href="./#enzyme" class="px-4 py-2.5 rounded-xl text-sm font-medium transition-all bg-[#101927] text-slate-200 border border-[#2c3a4f] hover:border-[#E5B96F]/60 hover:text-white">03 &middot; Enzyme kinetics</a>
-      <a href="./" class="px-4 py-2.5 rounded-xl text-sm font-medium transition-all bg-[#101927] text-slate-200 border border-[#2c3a4f] hover:border-[#E5B96F]/60 hover:text-white">&larr; Back to Life Atlas</a>
-    </nav>
-  </div>
+  <nav class="subnav" aria-label="Life Atlas lessons"><div class="subnav__in"><a href="/science/biology/">Cellular Atlas</a><a href="/science/biology/genetics/">Genetics</a><a href="/science/biology/genetics/dna/">DNA double helix</a><a href="/science/biology/proteins/">Proteins</a><a href="/science/biology/metabolism/">Metabolism and ATP</a><a href="/science/biology/development/">Cell development</a></div></nav>
 
   <!-- Main Content -->
   <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 space-y-4">

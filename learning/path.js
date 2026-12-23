@@ -68,6 +68,6 @@ if(idx>0)bar.append(card(L[idx-1],'hp-prev','\u2190 Previous'));else{var sp=el('
 var mid=el('div','hp-mid');mid.append(el('span','hp-tag',tagText));if(cur[2]&&cur[2]!=='Oldest first')mid.append(el('span','hp-unit',cur[2]+' \u00b7 '+unitPos+' of '+unitCount));else if(cur[2])mid.append(el('span','hp-unit','In time order, oldest first'));var hub=el('a','hp-hub','All '+S.label+' lessons');hub.href=S.hub;mid.append(hub);bar.append(mid);
 if(idx<n-1)bar.append(card(L[idx+1],'hp-next','Next lesson \u2192'));else{var done=el('a','hp-next');done.href=S.hub;done.append(el('small',null,'Path complete'),el('span',null,'Back to '+S.label+' \u2192'));bar.append(done)}
 var foot=document.querySelector('footer');if(foot&&foot.parentNode)foot.parentNode.insertBefore(bar,foot);else document.body.append(bar);
-var depthBox=document.getElementById('hive-depth');if(depthBox&&depthBox.parentNode){var top=el('div','hp-top');top.append(el('span','hp-tag',tagText));if(cur[2]&&cur[2]!=='Oldest first')top.append(el('span',null,cur[2]));depthBox.parentNode.insertBefore(top,depthBox)}
+var depthBox=document.getElementById('hive-depth');if(depthBox&&depthBox.parentNode){var row=el('div','hp-frame'),top=el('div','hp-top');top.append(el('span','hp-tag','Lesson '+(idx+1)+' of '+n));if(cur[2]&&cur[2]!=='Oldest first')top.append(el('span','hp-unit',cur[2]));depthBox.parentNode.insertBefore(row,depthBox);row.append(top,depthBox)}
 try{localStorage.setItem('hive-academy-continue-v1',JSON.stringify({u:cur[0],t:cur[1],s:S.label,i:idx+1,n:n}))}catch(e){}
 })();

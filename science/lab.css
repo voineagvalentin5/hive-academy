@@ -1,0 +1,71 @@
+/* One look for the research laboratories of the Atmosphere and Oceans lessons. Load it after a laboratory's own styles.
+   Presentation only: it never sets the size or colours of a canvas, a scale or a plotted value.
+   Gold marks structure and what you choose; cyan marks a number the model worked out. */
+:root{
+  color-scheme:dark;--page:1480px;--gutter:clamp(16px,2.6vw,36px);
+  --lab-ink:#ece8e1;--lab-soft:#b9b4ab;--lab-quiet:#9d988f;--lab-gold:#e0b56a;--lab-cyan:#a5e2ef;
+  --lab-face:#16171c;--lab-raise:#1f2026;--lab-well:#0e0f13;--lab-hair:rgba(255,255,255,.1);
+  --bg:#111216;--panel:#16171c;--line:rgba(255,255,255,.1);--text:#ece8e1;--muted:#b9b4ab;--gold:#e0b56a;
+}
+@media(max-width:640px){:root{--gutter:16px}}
+body{margin:0;background:#111216;color:var(--lab-ink);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main,main.dive-shell,main.expedition{box-sizing:border-box;max-width:var(--page);margin:0 auto;padding:30px var(--gutter) 52px}
+main a{color:var(--lab-gold);text-decoration:none;text-underline-offset:3px}
+main a:hover{text-decoration:underline}
+h1,.dive-header h1,.expedition-intro h1{margin:0 0 12px;font:700 clamp(30px,3.7vw,48px)/1.1 Montserrat,Inter,system-ui,sans-serif;letter-spacing:-.022em;color:#f3f0ea;text-wrap:balance}
+h2,.stage-head h2,.viewbar h2{font:600 19px/1.3 Montserrat,Inter,system-ui,sans-serif;letter-spacing:-.01em;color:#f3f0ea}
+main p{color:var(--lab-soft);line-height:1.6;text-wrap:pretty}
+h1+p,.dive-header h1+p,.intro h1+p,.expedition-intro h1+p{margin:0 0 24px;max-width:76ch;font-size:17px;color:var(--lab-soft)}
+.intro h1+p,.expedition-intro h1+p,.dive-header h1+p{margin-bottom:0}
+main p.tag,main p.kicker,main .eyebrow,main .dive-kicker,.panel>span.tag{display:block;margin:0 0 8px;padding:0;border:0;color:var(--lab-gold);font:600 14px/1.4 Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none}
+:is(.panel,.pad)>:is(.tag,.kicker):not(:first-child){margin-top:24px!important}
+.intro>.tag,.expedition-intro>.tag{border:1px solid var(--lab-hair);border-radius:99px;padding:8px 14px;color:var(--lab-soft);font:500 13px/1 Inter,system-ui,sans-serif;letter-spacing:0;white-space:nowrap}
+.intro,.expedition-intro,.dive-header{padding:0;margin:0 0 26px;gap:24px}
+.expedition-return{margin:0 0 12px;font-size:14px}
+
+/* surfaces */
+.panel,.stage,.workspace,.method>div,.dive-panel,.expedition-stage,.digital-detail>div{border:1px solid var(--lab-hair);border-radius:16px;background:var(--lab-face);box-shadow:none}
+.view,#dive-stage,#digital-scene-wrap,.canvas-wrap,.depth-map,#expedition-view,#depth-section{border-color:var(--lab-hair)}
+.instruments>div,.digital-instruments div,.dive-readings div,.profile-wrap,.plot-box{border:1px solid var(--lab-hair);border-radius:12px;background:var(--lab-well)}
+.layout,.dive-layout,.digital-layout,.expedition-layout{gap:18px}
+.fine,.caption,.help,.small,.lab-evidence,.lab-evidence p,details,.dive-panel p:not(.dive-kicker),.dive-panel details,.method p:not(.eyebrow),#status,#digital-status,#digital-source,#digital-geometry,#dive-status,.digital-detail p{font-size:13.5px;line-height:1.6;color:var(--lab-soft)}
+.legend-labels,.legend-label,.labels,.scale{font-size:13px;color:var(--lab-soft)}
+.divider{background:var(--lab-hair)}
+
+/* words laid over a scene */
+.overlay,.hud,.dive-overlay{letter-spacing:0;font-size:12.5px;line-height:1.45}
+.view>.overlay,.stage>.overlay,.view>.hud:not(:has(.hud-item)),.dive-overlay{padding:8px 12px;border:0;border-radius:9px;background:rgba(13,14,18,.78);color:var(--lab-ink)}
+.stage-head span,.panel dl,.panel label,.layer-row,.instruments span,.digital-instruments span,.dive-readings dt,.metric small,.metric{font-size:13px}
+.canvas-wrap .overlay,.north,.view-hud,.view-bottom{font-size:12px;letter-spacing:0}
+
+/* controls */
+main label:not(.dive-check):not(.check){color:var(--lab-ink);font-size:14px;font-weight:500}
+main output{color:var(--lab-gold);font-variant-numeric:tabular-nums;font-weight:600}
+main :is(button,select),.dive-buttons button,.dive-panel select{
+  min-height:44px;border:1px solid rgba(255,255,255,.15);border-radius:10px;background:var(--lab-raise);color:var(--lab-ink);
+  font:600 14px/1.25 Inter,system-ui,sans-serif;letter-spacing:0;cursor:pointer;transition:border-color .15s,background .15s,color .15s;
+}
+main select{font-weight:500}
+main button:disabled{opacity:.45;cursor:default}
+main button[aria-pressed=true]{border-color:var(--lab-gold);background:#2a2519;color:#ffe2a6}
+main button.primary{border-color:transparent;background:linear-gradient(180deg,#e2b768,#c99a4b);color:#16130d}
+main input[type=range]{accent-color:var(--lab-gold);min-height:28px}
+main input[type=checkbox]{accent-color:var(--lab-gold);width:18px;height:18px;flex:none}
+main :is(input[type=file],input[type=datetime-local],input[type=number]){max-width:100%;min-height:40px;color:var(--lab-soft);font:500 13px/1.3 Inter,system-ui,sans-serif}
+main input[type=file]::file-selector-button{min-height:36px;margin-right:10px;padding:0 12px;border:1px solid rgba(255,255,255,.15);border-radius:8px;background:var(--lab-raise);color:var(--lab-ink);font:600 13px/1 Inter,system-ui,sans-serif;cursor:pointer}
+main summary{min-height:36px;color:var(--lab-gold);cursor:pointer;font-size:14px;font-weight:600}
+main .layer-row{min-height:34px;border-width:0 0 1px;border-color:var(--lab-hair);border-radius:0;background:none;font-weight:500}
+main .layer-row[aria-pressed=true]{background:#2a2519}
+@media(hover:hover) and (pointer:fine){
+  main :is(button,select):hover:not(:disabled){border-color:rgba(224,181,106,.6);background:#282930}
+  main button.primary:hover:not(:disabled){background:linear-gradient(180deg,#edc67c,#d3a657)}
+  main button[aria-pressed=true]:hover:not(:disabled){background:#332c1c}
+}
+main :is(button,select,input,a,summary,canvas):focus-visible{outline:2px solid #8fdcec;outline-offset:2px}
+
+/* numbers the model works out */
+.metric{color:var(--lab-soft);border-color:var(--lab-hair)}
+.metric :is(strong,b),strong.metric,p.metric,.instruments strong,.digital-instruments strong,.dive-readings dd,.panel dd,.hud-item strong{color:var(--lab-cyan);font-variant-numeric:tabular-nums}
+.panel dl div,.digital-detail :is(td,th){border-color:var(--lab-hair)}
+footer{max-width:var(--page);margin:0 auto;padding:0 var(--gutter) 30px;font-size:13px;letter-spacing:0;color:var(--lab-quiet)}
+@media(prefers-reduced-motion:reduce){main *{transition:none!important}}
