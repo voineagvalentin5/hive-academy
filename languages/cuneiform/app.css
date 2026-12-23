@@ -8,6 +8,8 @@
 @media (min-width:901px){.cu-view{position:sticky;top:68px}}
 /* On a phone the hint wraps onto two lines: give them room, and keep the pill inside the picture. */
 .cu-view .s3-pill{line-height:1.35;max-width:calc(100% - 24px)}
+/* On a wide screen the lamp hangs at the top left, so the hint goes to the bottom. */
+@media (min-width:640px){.cu-view .s3-pill{top:auto;bottom:10px}}
 .cu-view canvas{cursor:crosshair}
 .cu-view canvas:focus-visible{outline:2px solid var(--honey);outline-offset:-4px}
 .cu-side{display:flex;flex-direction:column;gap:10px}

@@ -43,5 +43,6 @@
   {"file": "science/matter/previews/card-em.webp", "page": "/science/matter/electromagnetism/", "guide": "electromagnetism", "scene": ".thermal-scene", "width": 720},
   {"file": "science/matter/previews/card-optics.webp", "page": "/science/matter/optics/prism.html?embed=1", "guide": "optics", "scene": "#viewport-container", "wait": 5000, "run": "await card.set('#spread-slider',11);await card.set('#accent-slider',100);await card.set('#screen-dist-slider',4.6)"},
   {"file": "science/matter/previews/card-qf.webp", "page": "/science/matter/quantum-fields/", "guide": "fields", "scene": ".field-scene", "show": "svg", "width": 760},
-  {"file": "science/matter/previews/card-hl3.webp", "page": "/science/matter/research/HL3_Explorer.html", "guide": "hl3", "scene": ".canvas", "width": 760}
+  {"file": "science/matter/previews/card-hl3.webp", "page": "/science/matter/research/HL3_Explorer.html", "guide": "hl3", "scene": ".canvas", "width": 760},
+  { "file": "assets/cards/languages-cuneiform.webp", "page": "/languages/cuneiform/?debug", "scene": "#view", "wait": 4000, "run": "const { desk, camera, controls } = window.__cu; desk.setModel([['vertical',2.2,2.6],['corner',4.6,2.6],['corner',5.5,2.6],['vertical',7,2.6],['vertical',7.9,2.6],['vertical',8.8,2.6],['horizontal',2.4,5.4],['diagonal',5.2,5.2],['vertical',7.4,5.4],['corner',9,5.4]].map(([kind,x,y])=>({kind,x,y}))); camera.position.set(.05,.4,.36); controls.target.set(0,.05,-.01);", "settle": 2500 }
 ]

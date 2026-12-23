@@ -1,6 +1,6 @@
 /* Math concept labs · 3D pages (standalone, ?embed=1 iframe inside a lesson, and Quest 3S WebXR).
-   Dark carbon, white text, Honey #F2A900, Amber #C87600. Used by /math/ratios/recipe3d.html and /math/graphs/story3d.html. */
-:root{--honey:#F2A900;--amber:#C87600;--carbon:#0f1013;--panel3:#16171c;--line3:rgba(242,169,0,.32);--level:#7ee2a8;--off:#ffb3a5;--qa:#ffd36b;--qb:#5ec8e5}
+   Dark carbon, white text and the Academy gold. Used by /math/ratios/recipe3d.html and /math/graphs/story3d.html. */
+:root{--honey:#e0b56a;--amber:#c99a4b;--carbon:#0f1013;--panel3:#16171c;--line3:rgba(242,169,0,.32);--level:#7ee2a8;--off:#ffb3a5;--qa:#ffd36b;--qb:#5ec8e5}
 html,body{margin:0}
 body.s3{background:var(--carbon);color:#fff}
 .s3-shell{max-width:var(--page,1240px);margin:0 auto;padding:18px var(--gutter,20px) 56px}
@@ -35,7 +35,7 @@ body.s3{background:var(--carbon);color:#fff}
 .s3 .s3-gold,.s3-vr{background:linear-gradient(180deg,var(--honey),var(--amber));color:#16130d;border-color:transparent}
 .s3-vr{width:100%;margin:4px 0 8px}
 .s3-range{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;margin:0 0 10px}
-.s3-range input{width:100%;accent-color:#F2A900;min-height:44px}
+.s3-range input{width:100%;accent-color:var(--honey);min-height:44px}
 .s3-range output{font:700 15px/1 var(--head,"Montserrat",system-ui,sans-serif);min-width:3.5em;text-align:right}
 .s3-help{margin:8px 0 0;font-size:13px;line-height:1.5;color:#bdb8ad}
 .s3-back{margin:12px 0 0}
