@@ -1,22 +1,60 @@
 import * as THREE from '/tour/vendor/build/three.module.js';
-import {airSeaColumn} from './air-sea-column.mjs';
-const $=id=>document.getElementById(id),host=$('view'),canvas=$('globe'),scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(36,1,.01,100),group=new THREE.Group();scene.add(group);let renderer;
-try{renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping}catch(e){$('status').textContent='WebGL unavailable; numerical instruments remain active.'}
-const sun=new THREE.DirectionalLight(0xffecd1,2.3);sun.position.set(3,5,4);scene.add(new THREE.AmbientLight(0xb3d8ef,.75),sun);
-const box=(w,h,d,color,opacity,y)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshPhongMaterial({color,transparent:opacity<1,opacity,shininess:45,depthWrite:opacity===1}));m.position.y=y;group.add(m);return m};
-const ocean=box(3,1,2.5,0x146b99,.88,-.5),surface=box(3,.035,2.5,0x72c9df,.95,0),air=box(3,2.1,2.5,0x9ebfda,.12,1.05);
-const edges=new THREE.LineSegments(new THREE.EdgesGeometry(air.geometry),new THREE.LineBasicMaterial({color:0x9cb9d1,transparent:true,opacity:.38}));edges.position.copy(air.position);group.add(edges);
-const arrows=[new THREE.ArrowHelper(new THREE.Vector3(0,1,0),new THREE.Vector3(-.65,.1,0),1,0xe8ba7a,.18,.12),new THREE.ArrowHelper(new THREE.Vector3(0,1,0),new THREE.Vector3(.65,.1,0),1,0x55d7e4,.18,.12)];arrows.forEach(a=>group.add(a));
-const cloud=new THREE.Group();group.add(cloud);for(let i=0;i<9;i++){const a=i*2.3999632297,r=.15+.15*(i%3),m=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),new THREE.MeshPhongMaterial({color:0xe4edf4,transparent:true,opacity:.35,depthWrite:false}));m.position.set(Math.cos(a)*.65,1.5+.12*Math.sin(i),Math.sin(a)*.4);cloud.add(m)}
-let yaw=.55,pitch=.18,drag=null,model,history=[],timer=null,stats={};
-function render(){if(!renderer)return;const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.position.set(0,1.5,Math.max(7.8,6.6/Math.min(1,camera.aspect)));camera.lookAt(0,.55,0);camera.updateProjectionMatrix();group.rotation.set(pitch,yaw,0);renderer.render(scene,camera)}
-canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)};canvas.onpointermove=e=>{if(!drag)return;yaw+=(e.clientX-drag[0])*.008;pitch=Math.max(-.6,Math.min(.7,pitch+(e.clientY-drag[1])*.008));drag=[e.clientX,e.clientY];render()};canvas.onpointerup=canvas.onpointercancel=()=>{drag=null};canvas.onkeydown=e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;e.preventDefault();yaw+=e.key==='ArrowRight'?.12:e.key==='ArrowLeft'?-.12:0;pitch=Math.max(-.6,Math.min(.7,pitch+(e.key==='ArrowDown'?.12:e.key==='ArrowUp'?-.12:0)));render()};$('fit').onclick=()=>{yaw=.55;pitch=.18;render()};new ResizeObserver(render).observe(host);
-const controls=['air','ocean','vapor','wind','depth'],units=[' K',' K',' g/kg dry air',' m/s',' m'];
-const svg=(name,attrs,text)=>{const o=document.createElementNS('http://www.w3.org/2000/svg',name);for(const [k,v] of Object.entries(attrs))o.setAttribute(k,v);if(text!==undefined)o.textContent=text;return o};
-function plot(id,title,series,unit){const o=$(id),all=history.flatMap(d=>series.map(s=>s.value(d))),lo=Math.min(...all),hi=Math.max(...all),pad=Math.max(.1,(hi-lo)*.1),min=lo-pad,max=hi+pad,L=48,R=382,T=35,B=178;o.replaceChildren(svg('text',{x:12,y:19,fill:'#d7b77b','font-size':11},title));for(let j=0;j<=4;j++){const y=T+(B-T)*j/4;o.append(svg('line',{x1:L,x2:R,y1:y,y2:y,stroke:'#314858'}),svg('text',{x:L-5,y:y+4,fill:'#adc3d5','font-size':10,'text-anchor':'end'},(max-(max-min)*j/4).toFixed(1)))}for(let j=0;j<=4;j++){const x=L+(R-L)*j/4;o.append(svg('text',{x,y:193,fill:'#adc3d5','font-size':10,'text-anchor':'middle'},j*6+' h'))}for(const [i,s] of series.entries()){const points=history.map(d=>(L+(R-L)*d.time/86400)+','+(B-(B-T)*(s.value(d)-min)/(max-min))).join(' ');o.append(svg('polyline',{points,fill:'none',stroke:s.color,'stroke-width':2}),svg('text',{x:12+i*170,y:211,fill:s.color,'font-size':10},s.label+' · '+unit));const d=history.at(-1);o.append(svg('circle',{cx:L+(R-L)*d.time/86400,cy:B-(B-T)*(s.value(d)-min)/(max-min),r:3,fill:s.color}));}}
-function paint(q){stats=q;const metrics=[['Elapsed time',(q.time/3600).toFixed(1)+' h'],['Air temperature',q.airTemperature.toFixed(2)+' K'],['Ocean temperature',q.oceanTemperature.toFixed(2)+' K'],['Vapor mixing ratio',(1000*q.vapor).toFixed(3)+' g/kg'],['Cloud liquid',(1000*q.liquid).toFixed(3)+' g/kg'],['Relative humidity',(100*q.relativeHumidity).toFixed(1)+'%'],['Sensible flux',q.sensibleFlux.toFixed(2)+' W/m²'],['Latent flux',q.latentFlux.toFixed(2)+' W/m²'],['Energy residual',q.energyBudget.toExponential(2)+' J/m²'],['Water residual',q.waterBudget.toExponential(2)+' kg/m²']];$('metrics').replaceChildren(...metrics.map(([k,v])=>{const d=document.createElement('div'),a=document.createElement('small'),b=document.createElement('strong');d.className='metric';a.textContent=k;b.textContent=v;d.append(a,b);return d}));$('hud').textContent=(q.time/3600).toFixed(1)+' H · '+q.airTemperature.toFixed(1)+' K AIR / '+q.oceanTemperature.toFixed(1)+' K SEA';for(const [i,v] of [q.sensibleFlux,q.latentFlux].entries()){const a=arrows[i];a.visible=Math.abs(v)>.001;a.position.y=v>=0?.08:1.6;a.setDirection(new THREE.Vector3(0,v>=0?1:-1,0));a.setLength(.2+1.25*Math.min(1,Math.abs(v)/300),.18,.12)}cloud.visible=q.liquid>1e-8;cloud.scale.setScalar(Math.min(1.2,.45+Math.sqrt(q.liquid*1000)));ocean.material.color.setHSL(.57-.10*Math.min(1,Math.max(0,(q.oceanTemperature-275)/35)),.75,.35);plot('temperature-plot','TEMPERATURE HISTORY',[{label:'Air',color:'#e8ba7a',value:d=>d.airTemperature},{label:'Ocean',color:'#55d7e4',value:d=>d.oceanTemperature}],'K');plot('water-plot','ATMOSPHERIC WATER',[{label:'Vapor',color:'#55d7e4',value:d=>1000*d.vapor},{label:'Liquid',color:'#dfeaf4',value:d=>1000*d.liquid}],'g/kg');$('step').disabled=$('play').disabled=$('run').disabled=q.time>=86400;render()}
-function pause(){clearInterval(timer);timer=null;$('play').textContent='Play'}
-function reset(){pause();controls.forEach((id,i)=>$(id+'-value').textContent=$(id).value+units[i]);try{model=airSeaColumn({airTemperature:+$('air').value,oceanTemperature:+$('ocean').value,vapor:+$('vapor').value/1000,wind:+$('wind').value,oceanDepth:+$('depth').value});history=[model.diagnostics()];$('status').textContent=renderer?'Closed-budget experiment ready.':'WebGL unavailable; numerical instruments ready.';paint(history[0])}catch(e){$('status').textContent=e.message}}
-function step(){if(stats.time>=86400){pause();return}try{const q=model.advance(Math.min(3600,86400-stats.time));history.push(q);paint(q);if(q.time>=86400)pause()}catch(e){pause();$('status').textContent=e.message;$('step').disabled=$('play').disabled=$('run').disabled=true}}
-for(const id of controls)$(id).oninput=reset;$('step').onclick=step;$('reset').onclick=reset;$('play').onclick=()=>{if(timer){pause();return}$('play').textContent='Pause';timer=setInterval(step,400)};$('run').onclick=()=>{pause();for(let i=0;i<24&&stats.time<86400&&!$('step').disabled;i++)step()};$('export').onclick=()=>{const fields=['time','airTemperature','oceanTemperature','vapor','liquid','relativeHumidity','sensibleFlux','latentFlux','evaporationFlux','energyBudget','waterBudget'];const u=URL.createObjectURL(new Blob([[fields.join(','),...history.map(d=>fields.map(k=>d[k]).join(','))].join('\n')],{type:'text/csv'})),a=document.createElement('a');a.href=u;a.download='hive-air-sea-column.csv';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
-window.__airSeaStats=()=>({...stats,historyLength:history.length,webgl:!!renderer});reset();
+import { airSeaColumn } from './air-sea-column.mjs';
+import { createAirSeaScene } from './air-sea-scene.mjs';
+import { lineChart, SERIES } from '../lab-core/line-chart.mjs';
+import { bindOrbit, orbitStep } from '../lab-core/runtime.mjs';
+
+const $ = (id) => document.getElementById(id), DAY = 86400, HOME = { yaw: 0.55, pitch: 0.18 };
+const celsius = (kelvin) => `${(kelvin - 273.15).toFixed(1).replace('-', '−')} °C`, signed = (v, digits) => v.toFixed(digits).replace('-', '−');
+const controls = { air: (v) => `${v} K · ${celsius(v)}`, ocean: (v) => `${v} K · ${celsius(v)}`, vapor: (v) => `${v} g/kg dry air`, wind: (v) => `${v} m/s`, depth: (v) => `${v} m` };
+const charts = { temperature: lineChart($('temperature-plot')), water: lineChart($('water-plot')) };
+const labels = { air: $('tag-air'), sea: $('tag-sea'), heat: $('tag-heat'), vapor: $('tag-vapor') };
+const starts = [...document.querySelectorAll('[data-start]')], ids = Object.keys(controls);
+let view = { ...HOME }, scene = null, model, history = [], stats = {}, timer = null;
+
+try { scene = createAirSeaScene(THREE, $('globe'), $('view'), labels, { small: matchMedia('(max-width:700px)').matches }); }
+catch (e) { for (const k in labels) labels[k].hidden = true; }
+const turn = (next) => { view = next; scene?.turn(view.yaw, view.pitch); };
+bindOrbit($('globe'), { move: (dx, dy) => turn(orbitStep(view, -dx, dy, { minPitch: -0.1, maxPitch: 0.75 })), reset: () => turn({ ...HOME }) });
+$('fit').onclick = () => turn({ ...HOME });
+
+const HOURS = { min: 0, max: DAY, step: DAY / 4, format: (v, here) => `${here ? (v / 3600).toFixed(0) : v / 3600} h` };
+function drawCharts() {
+  const line = (label, color, value) => ({ label, color, points: history.map((d) => [d.time, value(d)]) });
+  charts.temperature.draw({ title: 'Temperature', unit: 'K', x: HOURS, series: [line('Air', SERIES.gold, (d) => d.airTemperature), line('Sea', SERIES.cyan, (d) => d.oceanTemperature)] });
+  charts.water.draw({ title: 'Water in the air', unit: 'g/kg', x: HOURS, y: { min: 0, max: 1 }, digits: 2, series: [line('Vapor', SERIES.cyan, (d) => 1000 * d.vapor), line('Cloud droplets', SERIES.pale, (d) => 1000 * d.liquid)] });
+}
+function tag(el, name, value) { const b = document.createElement('b'); b.textContent = value; el.replaceChildren(name, b); }
+function paint(q, jump = false) {
+  stats = q;
+  const metrics = [['Air temperature', `${q.airTemperature.toFixed(2)} K`], ['Ocean temperature', `${q.oceanTemperature.toFixed(2)} K`], ['Vapor mixing ratio', `${(1000 * q.vapor).toFixed(3)} g/kg`], ['Cloud liquid', `${(1000 * q.liquid).toFixed(3)} g/kg`], ['Relative humidity', `${(100 * q.relativeHumidity).toFixed(1)}%`], ['Sensible heat flux', `${signed(q.sensibleFlux, 2)} W/m²`], ['Latent heat flux', `${signed(q.latentFlux, 2)} W/m²`], ['Energy residual', `${signed(q.energyBudget, 4)} J/m²`], ['Water residual', `${q.waterBudget.toExponential(1).replace(/-/g, '−')} kg/m²`]];
+  $('metrics').replaceChildren(...metrics.map(([name, value]) => { const d = document.createElement('div'), a = document.createElement('small'), b = document.createElement('strong'); d.className = 'metric'; a.textContent = name; b.textContent = value; d.append(a, b); return d; }));
+  $('hud').textContent = q.time ? `After ${(q.time / 3600).toFixed(0)} h` : 'Start';
+  tag(labels.air, 'Air', `${q.airTemperature.toFixed(1)} K · ${celsius(q.airTemperature)}`); tag(labels.sea, 'Sea', `${q.oceanTemperature.toFixed(1)} K · ${celsius(q.oceanTemperature)}`);
+  tag(labels.heat, 'Heat', `${signed(Math.abs(q.sensibleFlux), 0)} W/m²`); tag(labels.vapor, 'Vapor', `${signed(Math.abs(q.latentFlux), 0)} W/m²`);
+  scene?.set({ air: q.airTemperature, sea: q.oceanTemperature, heat: q.sensibleFlux, vapor: q.latentFlux, liquid: 1000 * q.liquid, humidity: q.relativeHumidity, wind: +$('wind').value }, jump);
+  drawCharts(); $('step').disabled = $('play').disabled = $('run').disabled = q.time >= DAY;
+}
+function pause() { clearInterval(timer); timer = null; $('play').textContent = 'Play 24 hours'; }
+function reset() {
+  pause(); for (const b of starts) b.setAttribute('aria-pressed', String(b.dataset.start === ids.map((id) => +$(id).value).join(',')));
+  for (const id in controls) $(`${id}-value`).textContent = controls[id](+$(id).value);
+  try { model = airSeaColumn({ airTemperature: +$('air').value, oceanTemperature: +$('ocean').value, vapor: +$('vapor').value / 1000, wind: +$('wind').value, oceanDepth: +$('depth').value }); history = [model.diagnostics()]; $('status').textContent = scene ? 'Ready. Nothing enters or leaves the block, so energy and water must add up.' : '3D view unavailable; the numbers and charts still work.'; paint(history[0], true); }
+  catch (e) { $('status').textContent = e.message; }
+}
+function step() {
+  if (stats.time >= DAY) { pause(); return; }
+  try { const q = model.advance(Math.min(3600, DAY - stats.time)); history.push(q); paint(q); if (q.time >= DAY) pause(); }
+  catch (e) { pause(); $('status').textContent = e.message; $('step').disabled = $('play').disabled = $('run').disabled = true; }
+}
+for (const id in controls) $(id).oninput = reset;
+for (const b of starts) b.onclick = () => { b.dataset.start.split(',').forEach((v, i) => { $(ids[i]).value = v; }); reset(); };
+$('step').onclick = step; $('reset').onclick = reset;
+$('play').onclick = () => { if (timer) { pause(); return; } $('play').textContent = 'Pause'; timer = setInterval(step, 400); };
+$('run').onclick = () => { pause(); for (let i = 0; i < 24 && stats.time < DAY && !$('step').disabled; i++) step(); };
+$('export').onclick = () => {
+  const fields = ['time', 'airTemperature', 'oceanTemperature', 'vapor', 'liquid', 'relativeHumidity', 'sensibleFlux', 'latentFlux', 'evaporationFlux', 'energyBudget', 'waterBudget'];
+  const url = URL.createObjectURL(new Blob([[fields.join(','), ...history.map((d) => fields.map((k) => d[k]).join(','))].join('\n')], { type: 'text/csv' })), a = document.createElement('a'); a.href = url; a.download = 'hive-air-sea-column.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+window.__airSeaStats = () => ({ ...stats, historyLength: history.length, webgl: !!scene });
+reset();

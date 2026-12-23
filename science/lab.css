@@ -102,3 +102,9 @@ footer{max-width:var(--page);margin:0 auto;padding:0 var(--gutter) 30px;font-siz
 .readouts .metric :is(strong,b){text-align:left;font-size:17px;font-weight:600}
 @media(min-width:641px){.readouts:has(.metric:nth-child(7)){grid-template-columns:repeat(3,1fr)}.readouts:has(.metric:nth-child(7)) .metric{flex-direction:row;justify-content:space-between;align-items:baseline;gap:12px}.readouts:has(.metric:nth-child(7)) :is(strong,b){font-size:15px}}
 @media(max-width:640px){.readouts{grid-template-columns:1fr 1fr}.readouts .metric{padding:11px 14px}.readouts .metric:last-child:nth-child(odd){grid-column:1/-1}}
+
+/* a name and a number pinned to a place in a 3D scene */
+.scene-tag{position:absolute;left:0;top:0;display:grid;gap:3px;padding:6px 10px;border-radius:9px;background:rgba(9,12,18,.52);text-align:center;white-space:nowrap;pointer-events:none;color:#d5dbe2;font:500 12.5px/1.15 Inter,system-ui,sans-serif}
+.scene-tag b{color:#fff;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.scene-tag[hidden]{display:none}
+@media(max-width:640px){.scene-tag b{font-size:14px}}
