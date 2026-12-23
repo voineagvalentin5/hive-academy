@@ -91,9 +91,9 @@
     "answer": "11 and 17 respectively.",
     "image": {
      "src": "/learning/img/periodic/L2.webp",
-     "w": 292,
-     "h": 230,
-     "alt": "The Hive Academy periodic table lesson",
+     "w": 720,
+     "h": 450,
+     "alt": "The periodic table with copper highlighted",
      "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
      "license": "© Codex Hive Labs",
      "link": "/science/matter/periodic/"
@@ -298,8 +298,8 @@
     "image": {
      "src": "/learning/img/materials/L2.webp",
      "w": 720,
-     "h": 445,
-     "alt": "The Hive Academy Materials Atlas crystal view",
+     "h": 450,
+     "alt": "The crystal lattice of diamond",
      "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
      "license": "© Codex Hive Labs",
      "link": "/science/matter/materials/"
@@ -504,8 +504,8 @@
     "image": {
      "src": "/learning/img/thermodynamics/L2.webp",
      "w": 720,
-     "h": 364,
-     "alt": "The Hive Academy thermodynamics lab",
+     "h": 450,
+     "alt": "Gas particles in a cylinder under a piston, with a pressure of 99.8 kPa",
      "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
      "license": "© Codex Hive Labs",
      "link": "/science/matter/thermodynamics/"
@@ -710,8 +710,8 @@
     "image": {
      "src": "/learning/img/electromagnetism/L2.webp",
      "w": 720,
-     "h": 364,
-     "alt": "The Hive Academy electromagnetism lab",
+     "h": 450,
+     "alt": "Arrows showing the electric field around a positive and a negative charge",
      "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
      "license": "© Codex Hive Labs",
      "link": "/science/matter/electromagnetism/"
@@ -916,8 +916,8 @@
     "image": {
      "src": "/learning/img/optics/L2.webp",
      "w": 720,
-     "h": 414,
-     "alt": "The Hive Academy optics lab",
+     "h": 450,
+     "alt": "A glass prism spreading a beam of light into a small rainbow on a screen",
      "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
      "license": "© Codex Hive Labs",
      "link": "/science/matter/optics/"
@@ -1122,8 +1122,8 @@
     "image": {
      "src": "/learning/img/fields/L2.webp",
      "w": 720,
-     "h": 425,
-     "alt": "The Hive Academy Quantum Field Atlas view",
+     "h": 450,
+     "alt": "A wave packet on a quantum field, drawn as a blue ribbon",
      "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
      "license": "© Codex Hive Labs",
      "link": "/science/matter/quantum-fields/"
@@ -1328,8 +1328,8 @@
     "image": {
      "src": "/learning/img/mechanics/L2.webp",
      "w": 720,
-     "h": 425,
-     "alt": "The Hive Academy mechanics and relativity lab",
+     "h": 450,
+     "alt": "The path of a ball thrown under uniform gravity, with a range of 63.7 metres",
      "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
      "license": "© Codex Hive Labs",
      "link": "/science/matter/mechanics/"
@@ -1534,8 +1534,8 @@
     "image": {
      "src": "/learning/img/molecular/L2.webp",
      "w": 720,
-     "h": 514,
-     "alt": "The Hive Academy Molecular Atlas view",
+     "h": 450,
+     "alt": "A ball-and-stick model of benzene: a ring of six carbon atoms, each with a hydrogen atom",
      "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
      "license": "© Codex Hive Labs",
      "link": "/science/matter/molecular/Molecular_Atlas.html"
@@ -1744,8 +1744,8 @@
     "image": {
      "src": "/learning/img/atomic/L2.webp",
      "w": 720,
-     "h": 480,
-     "alt": "The Hive Academy Quantum Atomic Explorer view",
+     "h": 450,
+     "alt": "The electron cloud of a hydrogen 3d orbital, with blue and orange for the two signs of the wave",
      "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
      "license": "© Codex Hive Labs",
      "link": "/science/matter/atomic/Quantum_Atomic_Explorer.html"
@@ -1954,8 +1954,8 @@
     "image": {
      "src": "/learning/img/nuclear/L2.webp",
      "w": 720,
-     "h": 454,
-     "alt": "The Hive Academy Nuclear Atlas view",
+     "h": 450,
+     "alt": "A carbon-12 nucleus drawn as 6 red protons and 6 blue neutrons",
      "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
      "license": "© Codex Hive Labs",
      "link": "/science/matter/nuclear/Nuclear_Atlas.html"
@@ -2160,8 +2160,8 @@
     "image": {
      "src": "/learning/img/particle/L2.webp",
      "w": 720,
-     "h": 390,
-     "alt": "The Hive Academy Particle Atlas view",
+     "h": 450,
+     "alt": "A proton drawn as three quarks: two up quarks and one down quark",
      "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
      "license": "© Codex Hive Labs",
      "link": "/science/matter/particle/Particle_Atlas.html"
@@ -2366,8 +2366,8 @@
     "image": {
      "src": "/learning/img/hl3/L2.webp",
      "w": 720,
-     "h": 390,
-     "alt": "The Hive Academy HL-3 Fusion Laboratory view",
+     "h": 450,
+     "alt": "A cross-section of the plasma in the HL-3 tokamak, with nested magnetic surfaces",
      "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
      "license": "© Codex Hive Labs",
      "link": "/science/matter/research/HL3_Explorer.html"

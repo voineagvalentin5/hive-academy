@@ -1,5 +1,5 @@
 /* Responsive, diagram-first math lab; shared Academy tokens and controls. */
-.math-canvas{display:block;width:100%;height:auto;aspect-ratio:640/380;background:#101d2a;border:1px solid #43566a;border-radius:12px}
+.math-canvas{display:block;width:100%;height:auto;aspect-ratio:640/380;background:#14151a;border:1px solid var(--line);border-radius:12px}
 .math-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin:12px 0}
 .math-stat{display:flex;flex-direction:column;gap:4px;padding:10px;border:1px solid var(--line);background:var(--bg2);border-radius:9px;min-width:0}
 .math-stat span{font-size:12px;color:var(--muted);line-height:1.3}

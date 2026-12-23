@@ -92,8 +92,8 @@
     "image": {
      "src": "/learning/img/atmosphere/L2.webp",
      "w": 720,
-     "h": 410,
-     "alt": "The Hive Academy atmosphere globe with stretched layers and labels for the tropopause, ozone, stratopause, mesopause and the Kármán line",
+     "h": 450,
+     "alt": "Earth's edge from space, with the layers of the atmosphere drawn above it as glowing bands and an aurora on the right",
      "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
      "license": "© Codex Hive Labs",
      "link": "/science/atmosphere/"
@@ -306,8 +306,8 @@
     "image": {
      "src": "/learning/img/geology/L2.webp",
      "w": 720,
-     "h": 389,
-     "alt": "The Hive Academy cutaway Earth showing crust, mantle, outer core and inner core",
+     "h": 450,
+     "alt": "Earth with a wedge cut out: a thin crust, a thick orange mantle and a glowing core",
      "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
      "license": "© Codex Hive Labs",
      "link": "/science/geology/"
@@ -516,8 +516,8 @@
     "image": {
      "src": "/learning/img/oceans/L2.webp",
      "w": 720,
-     "h": 389,
-     "alt": "The Hive Academy ocean globe showing the historical velocity field",
+     "h": 450,
+     "alt": "Earth’s oceans with fine flowing lines that follow the currents at the surface",
      "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
      "license": "© Codex Hive Labs",
      "link": "/science/oceans/"
@@ -726,8 +726,8 @@
     "image": {
      "src": "/learning/img/aqueduct/L2.webp",
      "w": 720,
-     "h": 404,
-     "alt": "The Hive Academy 360° render of the Pont du Gard",
+     "h": 450,
+     "alt": "A blue hologram of the Pont du Gard with its lowest row of arches lit up",
      "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
      "license": "© Codex Hive Labs",
      "link": "/science/aqueduct/"
@@ -1064,8 +1064,8 @@
     "image": {
      "src": "/learning/img/pont/L2.webp",
      "w": 720,
-     "h": 404,
-     "alt": "The Hive Academy Pont du Gard walk",
+     "h": 450,
+     "alt": "The arches of the Pont du Gard in the lesson’s 3D model, close up at sunset",
      "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
      "license": "© Codex Hive Labs",
      "link": "/history/pont-du-gard/"
@@ -1270,8 +1270,8 @@
     "image": {
      "src": "/learning/img/pyramids/L2.webp",
      "w": 720,
-     "h": 404,
-     "alt": "The Hive Academy Great Pyramids walk",
+     "h": 450,
+     "alt": "Two of the great pyramids of Giza in the lesson’s 3D model at sunset",
      "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
      "license": "© Codex Hive Labs",
      "link": "/history/great-pyramids/"
@@ -1476,8 +1476,8 @@
     "image": {
      "src": "/learning/img/tabernacle/L2.webp",
      "w": 720,
-     "h": 404,
-     "alt": "The Hive Academy Tabernacle walk",
+     "h": 450,
+     "alt": "The entrance curtain of the Tabernacle in blue, purple, red and white, with the bronze basin in front, in the lesson’s 3D model",
      "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
      "license": "© Codex Hive Labs",
      "link": "/history/tabernacle/"
@@ -1682,8 +1682,8 @@
     "image": {
      "src": "/learning/img/temple/L2.webp",
      "w": 720,
-     "h": 404,
-     "alt": "The Hive Academy Solomon's Temple walk",
+     "h": 450,
+     "alt": "Solomon’s Temple in the lesson’s 3D model, with two bronze pillars at the porch and hills behind",
      "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
      "license": "© Codex Hive Labs",
      "link": "/history/solomons-temple/"
@@ -1889,7 +1889,7 @@
      "src": "/learning/img/ratios/L2.webp",
      "w": 720,
      "h": 450,
-     "alt": "The Hive Academy ratios lab",
+     "alt": "Two batches of a pancake recipe beside two measuring tubes: 4 cups of flour and 6 servings",
      "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
      "license": "© Codex Hive Labs",
      "link": "/math/ratios/"
@@ -2093,9 +2093,9 @@
     "answer": "x = 5.",
     "image": {
      "src": "/learning/img/balance/L2.webp",
-     "w": 520,
-     "h": 371,
-     "alt": "The Hive Academy balance-the-scale lab",
+     "w": 720,
+     "h": 450,
+     "alt": "A level balance scale with 12 weights on one pan, and a bag and 5 weights on the other",
      "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
      "license": "© Codex Hive Labs",
      "link": "/math/balance/"
@@ -2299,9 +2299,9 @@
     "answer": "The one with the larger slope on the same axes.",
     "image": {
      "src": "/learning/img/graphs/L2.webp",
-     "w": 560,
-     "h": 399,
-     "alt": "The Hive Academy graph stories lab",
+     "w": 720,
+     "h": 450,
+     "alt": "A figure walks over a hill from home to the park while a graph behind it draws the distance walked",
      "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
      "license": "© Codex Hive Labs",
      "link": "/math/graphs/"
@@ -2507,7 +2507,7 @@
      "src": "/learning/img/times/L2.webp",
      "w": 720,
      "h": 450,
-     "alt": "The Hive Academy multiplication trainer grid",
+     "alt": "A multiplication chart from 1 × 1 to 12 × 12, colored from low products to high ones",
      "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
      "license": "© Codex Hive Labs",
      "link": "/math/times-tables/"
@@ -2804,8 +2804,8 @@
     "image": {
      "src": "/learning/img/machu-picchu/L2.webp",
      "w": 720,
-     "h": 404,
-     "alt": "The Hive Academy Machu Picchu walk",
+     "h": 450,
+     "alt": "Machu Picchu in the lesson’s 3D model at sunset: terraces, stone houses, llamas and a green peak",
      "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
      "license": "© Codex Hive Labs",
      "link": "/history/machu-picchu/"
@@ -3010,8 +3010,8 @@
     "image": {
      "src": "/learning/img/cellular-atlas/L2.webp",
      "w": 720,
-     "h": 486,
-     "alt": "The Hive Academy Cellular Atlas view",
+     "h": 450,
+     "alt": "A cut-open animal cell with a purple nucleus in the middle and other organelles around it",
      "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
      "license": "© Codex Hive Labs",
      "link": "/science/biology/"
@@ -3216,8 +3216,8 @@
     "image": {
      "src": "/learning/img/genetics-atlas/L2.webp",
      "w": 720,
-     "h": 449,
-     "alt": "The Hive Academy DNA and Genetics Laboratory view",
+     "h": 450,
+     "alt": "A Punnett square for two Aa parents: one AA, two Aa and one aa",
      "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
      "license": "© Codex Hive Labs",
      "link": "/science/biology/genetics/"
@@ -3422,8 +3422,8 @@
     "image": {
      "src": "/learning/img/dna-double-helix/L2.webp",
      "w": 720,
-     "h": 423,
-     "alt": "The Hive Academy DNA double helix view",
+     "h": 450,
+     "alt": "A model of the DNA double helix with its base pairs marked A, T, G and C",
      "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
      "license": "© Codex Hive Labs",
      "link": "/science/biology/genetics/dna/"
@@ -3633,8 +3633,8 @@
     "image": {
      "src": "/learning/img/protein-architecture/L2.webp",
      "w": 720,
-     "h": 423,
-     "alt": "The Hive Academy Protein Architecture view",
+     "h": 450,
+     "alt": "A folded protein drawn as ribbons, with blue helices and gold sheets",
      "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
      "license": "© Codex Hive Labs",
      "link": "/science/biology/proteins/"
@@ -3845,8 +3845,8 @@
     "image": {
      "src": "/learning/img/cellular-metabolism/L2.webp",
      "w": 720,
-     "h": 423,
-     "alt": "The Hive Academy Cellular Metabolism view",
+     "h": 450,
+     "alt": "A strip of the inner mitochondrial membrane with proteins set into it, gold protons above and ATP synthase below",
      "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
      "license": "© Codex Hive Labs",
      "link": "/science/biology/metabolism/"
@@ -4053,8 +4053,8 @@
     "image": {
      "src": "/learning/img/cellular-development/L2.webp",
      "w": 720,
-     "h": 423,
-     "alt": "The Hive Academy Cellular Development view",
+     "h": 450,
+     "alt": "A dividing cell with its copied chromosomes moving to opposite sides",
      "credit": "Codex Hive Labs (capture of this lesson's own 3D view)",
      "license": "© Codex Hive Labs",
      "link": "/science/biology/development/"
