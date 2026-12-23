@@ -82,3 +82,23 @@ main :is(button,select,input,a,summary,canvas):focus-visible{outline:2px solid #
 .panel dl div,.digital-detail :is(td,th){border-color:var(--lab-hair)}
 footer{max-width:var(--page);margin:0 auto;padding:0 var(--gutter) 30px;font-size:13px;letter-spacing:0;color:var(--lab-quiet)}
 @media(prefers-reduced-motion:reduce){main *{transition:none!important}}
+
+/* a calculated field twice: a surface to turn, and the map from above */
+.field-pair{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr);gap:20px;align-items:center;margin-bottom:12px}
+.field-pair.is-flat{grid-template-columns:minmax(0,660px);justify-content:center}
+.field-pair .plot{width:100%;max-width:none}
+.field-3d{position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:12px;background:radial-gradient(ellipse at 50% 44%,#151b26 0,#0b0d12 74%)}
+.is-flat .field-3d{display:none}
+.field-3d canvas{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;touch-action:pan-y;cursor:grab}
+.field-3d canvas:active{cursor:grabbing}
+.field-north{position:absolute;left:0;top:0;color:var(--lab-ink);font:700 14px/1 Montserrat,Inter,sans-serif;pointer-events:none}
+.stage .field-note{position:absolute;left:14px;right:14px;bottom:11px;margin:0;color:var(--lab-soft);font-size:13px;line-height:1.4;pointer-events:none}
+@media(max-width:900px){.field-pair{grid-template-columns:1fr}.field-3d{aspect-ratio:1.12}}
+
+/* the model's numbers in a row under the picture */
+.readouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));overflow:hidden;border-top:1px solid var(--lab-hair)}
+.stage:not(:has(>canvas)) .readouts{border:1px solid var(--lab-hair);border-radius:12px;background:var(--lab-well)}
+.readouts .metric{display:flex;flex-direction:column;justify-content:flex-start;gap:3px;padding:12px 16px 13px;border:0;box-shadow:1px 1px 0 var(--lab-hair)}
+.readouts .metric :is(strong,b){text-align:left;font-size:17px;font-weight:600}
+@media(min-width:641px){.readouts:has(.metric:nth-child(7)){grid-template-columns:repeat(3,1fr)}.readouts:has(.metric:nth-child(7)) .metric{flex-direction:row;justify-content:space-between;align-items:baseline;gap:12px}.readouts:has(.metric:nth-child(7)) :is(strong,b){font-size:15px}}
+@media(max-width:640px){.readouts{grid-template-columns:1fr 1fr}.readouts .metric{padding:11px 14px}.readouts .metric:last-child:nth-child(odd){grid-column:1/-1}}
