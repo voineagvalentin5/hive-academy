@@ -8,7 +8,7 @@ button,a{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation}but
 button:hover,button:focus-visible,button[aria-pressed=true]{background:#294059;border-color:var(--gold)}button:focus-visible{outline:3px solid white}
 i,svg{display:block;width:20px;height:20px}header button{background:transparent;padding:0 12px}#vr{color:var(--gold);border-color:#ffda8977}#book b{font-size:12px;color:var(--gold)}
 #intro{position:fixed;bottom:7.5vh;left:5vw;max-width:480px;pointer-events:none;text-shadow:0 2px 12px #0009}
-em{display:inline-block;width:26px;height:1px;background:currentColor;vertical-align:middle;margin:0 8px}h1,h2{font-family:Georgia,serif;font-weight:400;margin:0;line-height:1.05}h1{font-size:clamp(78px,8vw,132px);letter-spacing:-.05em}
+em{display:inline-block;width:26px;height:1px;background:currentColor;vertical-align:middle;margin:0 8px}h1,h2{font-family:Mont,Georgia,serif;font-weight:600;margin:0;line-height:1.05}h1{font-size:clamp(78px,8vw,132px);letter-spacing:-.05em}
 #intro p{font-size:18px;max-width:405px;margin:10px 0 24px;text-wrap:balance}
 .actions{display:flex;gap:12px;pointer-events:auto}.actions button,.primary{min-height:52px;padding:0 21px}.primary{background:linear-gradient(120deg,#ffe3a3,#edb95f);color:#132031;border-color:#ffe5ac;box-shadow:0 4px 18px #130e0722}.primary:hover,.primary:focus-visible{background:#ffebbc}
 #tools{position:fixed;right:3vw;bottom:7.5vh;display:grid;gap:7px}#tools button,.close{width:44px;font:400 23px Arial;padding:0}#hint{position:fixed;right:3vw;bottom:2vh;color:#ffffffc9;font-size:12px;text-shadow:0 1px 3px #000}

@@ -80,6 +80,7 @@
   .hive-depth .hd-levels-basic button{padding:4px 6px}
 }
 @media(max-width:400px){.hive-depth .hd-levels-basic button{font-size:12.5px;gap:6px}}
+@media(max-width:360px){.hive-depth .hd-levels-basic button{font-size:12px;gap:4px;padding:4px 3px}}
 
 /* ---------- 2. The guide ---------- */
 .hive-depth:not(.hd-is-collapsed){margin-block:14px 28px;padding:clamp(16px,2.6vw,28px);border:1px solid var(--hd-line);border-radius:18px;background:linear-gradient(180deg,#1b1c22,#15161a)}

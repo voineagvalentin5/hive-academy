@@ -43,9 +43,11 @@ var P={
   ['/math/trigonometry/','Triangle & Trig Lab','Concept labs']]},
  history:{label:'History',hub:'/history/',lessons:[
   ['/history/uruk/','Uruk','Oldest first'],
-['/history/great-pyramids/','The Great Pyramids','Oldest first'],
+  ['/history/great-pyramids/','The Great Pyramids','Oldest first'],
   ['/history/tabernacle/','The Tabernacle','Oldest first'],
+  ['/history/jerusalem/','Jerusalem Through Time','Oldest first'],
   ['/history/solomons-temple/','Solomon\u2019s Temple','Oldest first'],
+  ['/history/daniel/','Daniel in Babylon','Oldest first'],
   ['/history/pont-du-gard/','The Pont du Gard','Oldest first'],
   ['/history/machu-picchu/','Machu Picchu','Oldest first']]},
  ai:{label:'AI & Creativity',hub:'/ai/',lessons:[

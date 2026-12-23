@@ -1,12 +1,12 @@
 /* The Great Pyramids stage: the 360° view as a full-height scene with gold pins, a field-notes panel beside it and the
-   tour stops under it, in the navy, gold and Georgia of the Jerusalem Through Time lesson. The hologram keeps its cyan.
+   tour stops under it, in the graphite, gold and headings of the other 360° lessons. The hologram keeps its cyan.
    Used with /lesson.css and /lesson3d/lesson3d.css. No scripts here track anyone. */
 .gz-page{
-  --gz-bg:#061320;--gz-panel:#091927;--gz-panel2:#0c2133;--gz-line:#bbad8338;--gz-gold:#f5c77a;--gz-goldhi:#ffd779;
-  --gz-text:#fcf3dc;--gz-body:#ccd6dc;--gz-dim:#a1b5c4;--gz-serif:Georgia,"Times New Roman",serif;
-  background:#061320;
+  --gz-bg:#111216;--gz-panel:#16171c;--gz-panel2:#1f2026;--gz-line:#bbad8338;--gz-gold:#f5c77a;--gz-goldhi:#ffd779;
+  --gz-text:#fcf3dc;--gz-body:#d6d1c8;--gz-dim:#aaa59c;--gz-serif:var(--head);
+  background:#111216;
 }
-.gz-page main{background:linear-gradient(#061320,#07182a 40%,#061320)}
+.gz-page main{background:linear-gradient(#111216,#15161a 40%,#111216)}
 
 /* --- the stage ------------------------------------------------------------------------------------------------- */
 .gz{
@@ -21,15 +21,15 @@
 }
 .gz-back,.gz-jump a,.gz-btn{
   display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;
-  font:600 13px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--gz-text);text-decoration:none;
-  background:#091b2be8;border:1px solid #dbbd8170;border-radius:8px;cursor:pointer;white-space:nowrap;
+  font:600 13px/1 var(--head);color:var(--gz-text);text-decoration:none;
+  background:#17181de8;border:1px solid #dbbd8170;border-radius:8px;cursor:pointer;white-space:nowrap;
 }
-.gz-back:hover,.gz-jump a:hover,.gz-btn:hover,.gz-btn[aria-pressed="true"]{background:#f6cd86;color:#0b1826;border-color:#f6cd86}
+.gz-back:hover,.gz-jump a:hover,.gz-btn:hover,.gz-btn[aria-pressed="true"]{background:#f6cd86;color:#16130d;border-color:#f6cd86}
 .gz-back:focus-visible,.gz-jump a:focus-visible,.gz-btn:focus-visible,.gz-pin:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .gz-back span[aria-hidden]{font-size:18px}
 .gz-heading{flex:1;min-width:0}
-.gz-kicker{margin:0;color:var(--gz-gold);font:600 11px/1.4 system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.gz-heading h1{margin:0;font:400 26px/1.15 var(--gz-serif);letter-spacing:.02em;color:var(--gz-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gz-kicker{margin:0;color:var(--gz-gold);font:600 11px/1.4 var(--head);letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gz-heading h1{margin:0;font:700 21px/1.2 var(--gz-serif);letter-spacing:.02em;color:var(--gz-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gz-jump{display:flex;gap:6px}
 
 /* the 360° view, the notes beside it and the stops under it */
@@ -38,7 +38,7 @@
   grid-template-rows:minmax(0,1fr) auto;gap:0;padding:0;min-height:0;
 }
 .gz .pano{
-  aspect-ratio:auto;height:100%;min-height:0;border:0;border-radius:0;background:#122434;
+  aspect-ratio:auto;height:100%;min-height:0;border:0;border-radius:0;background:#15171c;
 }
 .gz .pano.is-walk{height:100%}
 .gz .studio > .glass,.gz .studio > .holo{
@@ -49,12 +49,12 @@
 /* a cinema shade over the picture, as on the Jerusalem stage */
 .gz-shade{
   position:absolute;inset:0;z-index:1;pointer-events:none;
-  background:radial-gradient(ellipse at center,transparent 48%,#05142255 80%,#051422bb),
-             linear-gradient(#00152b70,transparent 22%,transparent 78%,#00122699);
+  background:radial-gradient(ellipse at center,transparent 48%,#0b0c1055 80%,#0b0c10bb),
+             linear-gradient(#0b0c1070,transparent 22%,transparent 78%,#0b0c1099);
 }
 .pano.is-walk > .gz-shade,.pano.is-walk > .gz-pins,.pano.is-walk > .gz-nav{display:none}
 .no-webgl .gz-shade{opacity:.6}
-.pano > .pano__tag{left:auto;right:14px;top:auto;bottom:14px;z-index:3;background:#091b2bd9;border-color:#dbbd8166;color:#f3e6c8;font:600 11px/1.3 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.pano > .pano__tag{left:auto;right:14px;top:auto;bottom:14px;z-index:3;background:#17181dd9;border-color:#dbbd8166;color:#f3e6c8;font:600 11px/1.3 var(--head);letter-spacing:.08em;text-transform:uppercase}
 .pano.is-walk > .pano__tag{text-transform:none;letter-spacing:0}
 
 /* the gold pins */
@@ -64,9 +64,9 @@
   --lift:0px;--dx:0px;position:absolute;left:0;top:0;pointer-events:auto;
   translate:calc(-50% + var(--dx)) calc(-100% - 22px - var(--lift));
   margin:0;padding:6px 10px;min-height:30px;white-space:nowrap;
-  font:600 12px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--gz-text);
-  background:#091b2be8;border:1px solid #dbbd8180;border-radius:7px;cursor:pointer;
-  box-shadow:0 2px 10px #08152666;transition:background .2s ease,color .2s ease;
+  font:600 12px/1.2 var(--head);color:var(--gz-text);
+  background:#17181de8;border:1px solid #dbbd8180;border-radius:7px;cursor:pointer;
+  box-shadow:0 2px 10px #0b0c1066;transition:background .2s ease,color .2s ease;
 }
 .gz-pin[hidden]{display:none}
 .gz-pin::after{content:"";position:absolute;left:calc(50% - 1px - var(--dx));top:100%;width:2px;height:calc(18px + var(--lift));background:var(--gz-goldhi)}
@@ -74,7 +74,7 @@
   content:"";position:absolute;left:calc(50% - 4px - var(--dx));top:calc(100% + 18px + var(--lift));width:8px;height:8px;border-radius:50%;
   background:#ffdd85;box-shadow:0 0 0 4px #ffca5966,0 0 10px #ffae49;animation:gz-glow 2.4s ease-in-out infinite;
 }
-.gz-pin:hover,.gz-pin.is-on{background:#f6cd86;color:#0b1826;border-color:#f6cd86}
+.gz-pin:hover,.gz-pin.is-on{background:#f6cd86;color:#16130d;border-color:#f6cd86}
 .gz-pin.is-on::before{background:#8ceeff;box-shadow:0 0 0 4px #5de6ff55,0 0 12px #3fcdec}
 .gz-pin.is-on::after{background:#8ceeff}
 @keyframes gz-glow{50%{box-shadow:0 0 0 6px #ffca5933,0 0 16px #ffae49}}
@@ -87,47 +87,48 @@
 .gz .glass{
   padding:26px 26px 30px;background:var(--gz-panel);box-shadow:none;backdrop-filter:none;color:var(--gz-body);
 }
-.gz .glass .eyebrow{color:var(--gz-gold);font:600 11px/1.5 system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;margin:0}
+.gz .glass .eyebrow{color:var(--gz-gold);font:600 11px/1.5 var(--head);letter-spacing:.18em;text-transform:uppercase;margin:0}
 .gz .glass .eyebrow .dot{display:none}
-.gz .glass h2{margin:10px 0 12px;font:400 32px/1.1 var(--gz-serif);color:var(--gz-text)}
+.gz .glass h2{margin:10px 0 12px;font:700 25px/1.2 var(--gz-serif);color:var(--gz-text)}
 .gz-lede{margin:0 0 16px;color:var(--gz-body);font-size:15px;line-height:1.55}
 .gz .glass hr{border:0;border-top:1px solid #ffffff22;margin:18px 0}
 .gz .glass .glance{margin:0;padding:0;list-style:none}
 .gz .glass .glance li{margin:0;padding:10px 0;border-bottom:1px solid #ffffff1a;font-size:14px;line-height:1.5;color:var(--gz-body)}
 .gz .glass .glance li:last-child{border-bottom:0}
-.gz .glass .glance strong{display:block;color:#cbab74;font:600 11px/1.4 system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;margin-bottom:2px}
+.gz .glass .glance li::before{content:none}
+.gz .glass .glance strong{display:block;color:#cbab74;font:600 11px/1.4 var(--head);letter-spacing:.14em;text-transform:uppercase;margin-bottom:2px}
 .gz .glass .glance__cue{margin:16px 0 0;border-radius:8px}
-.gz-quote{margin:18px 0 0;padding-left:15px;border-left:2px solid #eec377;font:18px/1.45 var(--gz-serif);color:var(--gz-text)}
+.gz-quote{margin:18px 0 0;padding-left:15px;border-left:2px solid #eec377;font:500 17px/1.5 var(--body);color:var(--gz-text)}
 .gz .glass .note{margin:16px 0 0;font-size:12.5px;line-height:1.5;color:var(--gz-dim)}
 
-/* the hologram keeps its cyan, on the navy panel */
-.gz .studio > .holo{padding:20px 22px 24px;background:linear-gradient(180deg,#071c2b,#061826)}
-.gz .holo h2{font:400 26px/1.15 var(--gz-serif);color:#e9fbff}
+/* the hologram keeps its cyan, on the dark panel */
+.gz .studio > .holo{padding:20px 22px 24px;background:linear-gradient(180deg,#12161a,#0f1215)}
+.gz .holo h2{font:700 21px/1.2 var(--gz-serif);color:#e9fbff}
 
 /* --- the tour stops under the view: the stops, the step buttons and the light on one line, the hint under them ------ */
 .gz .studio > .gz-rail{
   padding:10px max(14px,2vw) 10px;background:var(--gz-panel);border-top:1px solid var(--gz-line);
   display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px 18px;
 }
-.gz-rail .tools__label{color:var(--gz-gold);font:600 11px/1.4 system-ui,sans-serif;letter-spacing:.18em}
+.gz-rail .tools__label{color:var(--gz-gold);font:600 11px/1.4 var(--head);letter-spacing:.18em}
 .gz-stops{flex-wrap:nowrap;min-width:0}
 .gz-stops .chips{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;scrollbar-width:thin;padding:2px 2px 4px;scroll-snap-type:x proximity}
-.gz-stops .chip{flex:none;scroll-snap-align:start;min-height:44px;background:#091b2be8;border-color:#dbbd8166;color:var(--gz-text)}
-.gz-n{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:7px;border-radius:50%;font:700 11px/1 system-ui,sans-serif;background:#f5c77a26;color:var(--gz-gold);border:1px solid #f5c77a66}
+.gz-stops .chip{flex:none;scroll-snap-align:start;min-height:44px;background:#17181de8;border-color:#dbbd8166;color:var(--gz-text)}
+.gz-n{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:7px;border-radius:50%;font:700 11px/1 var(--head);background:#f5c77a26;color:var(--gz-gold);border:1px solid #f5c77a66}
 .gz-stops .chip[aria-pressed="true"] .gz-n{background:#04222b;color:#8ceeff;border-color:#04222b}
 .gz-steps{display:flex;align-items:center;gap:6px}
-.gz-now{min-width:6.5em;text-align:center;font:600 12px/1.2 system-ui,sans-serif;color:var(--gz-dim)}
+.gz-now{min-width:6.5em;text-align:center;font:600 12px/1.2 var(--head);color:var(--gz-dim)}
 .gz-rail .gz-light{display:contents}
 .gz-rail .gz-light > .tools__row{grid-column:3;grid-row:1;flex-wrap:nowrap}
 .gz-rail .gz-light .chip{min-height:44px}
-.gz-rail .gz-light .chip[aria-pressed="true"]{background:#f6cd86;color:#0b1826;border-color:#f6cd86}
+.gz-rail .gz-light .chip[aria-pressed="true"]{background:#f6cd86;color:#16130d;border-color:#f6cd86}
 .gz-rail .hint{grid-column:1 / -1;grid-row:3;margin:0;color:var(--gz-dim);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gz-rail #arch-step{grid-column:1 / -1;grid-row:2}
 .walking .gz-rail .hint{display:none}
 
 /* --- the lesson under the stage ---------------------------------------------------------------------------------- */
-.gz-page .prose h2,.gz-page .check h2,.gz-page .sources h2{font:400 34px/1.12 var(--gz-serif);color:var(--gz-text)}
-.gz-page .prose h3{font:400 23px/1.2 var(--gz-serif);color:var(--gz-gold)}
+.gz-page .prose h2,.gz-page .check h2,.gz-page .sources h2{font:700 clamp(24px,2.6vw,30px)/1.2 var(--gz-serif);color:var(--gz-text)}
+.gz-page .prose h3{font:700 19px/1.3 var(--gz-serif);color:var(--gz-gold)}
 .gz-page .prose p,.gz-page .prose li{color:var(--gz-body)}
 .gz-page .lesson{border-color:var(--gz-line)}
 .gz-page .prose,.gz-page .check,.gz-page .sources{scroll-margin-top:16px}
