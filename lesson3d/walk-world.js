@@ -12,6 +12,9 @@
 //   W.hitAt(origin, direction)                 // the part a ray hits and how far (W.partAt: the part alone), then W.selFor(part, here) the selection it belongs to
 //   W.update(seconds, reduceMotion)            // every frame: the scan lines and the sweeping beam
 //
+// A host that hands over its renderer also gets the scenery a lesson builds round its model (walk-config.js `environment`: a river
+// valley, hills, the sun's shadows, the light in a tent). That scenery changes the renderer; W.dispose() puts it back as it was.
+//
 // All positions are in the model's own metres and axes (the lesson's model/*.json, its walk-config.js). Three.js is the copy the
 // page's import map names. Nothing is sent anywhere.
 import * as THREE from 'three';
@@ -19,6 +22,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { createSolid } from './walk-solid.js';
 
 const CLEAR = { solid: 0x9fb3c8, holo: 0x0b0c0f };
+const SQUARE = 90; // metres: the squares a wood is cut into, so that only the trees in view are drawn
 
 /**
  * @param {object} o
@@ -27,8 +31,9 @@ const CLEAR = { solid: 0x9fb3c8, holo: 0x0b0c0f };
  * @param {string} o.glbUrl      where the model is (absolute), so that a host can take it from the lesson's own site
  * @param {string[]} [o.candidates]  the selections the lesson offers (the data-part of its buttons), each a text parts.parse() reads
  * @param {THREE.Vector3} o.pos  the walker's feet: the host owns it, floor and wall queries read it, move() and place() set it
+ * @param {THREE.WebGLRenderer} [o.renderer]  the host's renderer, for the lesson's scenery; without it the model stands on its own ground
  */
-export async function createWalkWorld({ world, config, glbUrl, candidates = [], pos }) {
+export async function createWalkWorld({ world, config, glbUrl, candidates = [], pos, renderer = null }) {
   const P = world.parts;
   const stationOf = P.stationOf || (() => null);
   const group = new THREE.Group();
@@ -95,6 +100,35 @@ export async function createWalkWorld({ world, config, glbUrl, candidates = [], 
 
   // the Solid look, and the switch between it and the Hologram
   const solid = createSolid({ parts, config, scene: sceneLike, camera: null });
+  // The scenery belongs to the Solid look (it is added to the same group, so it comes and goes with it). It turns on shadows and clipping
+  // on the renderer and may listen to its page: a page keeps both for good, a host that comes and goes gets them back in dispose().
+  const rendererWas = renderer && { shadows: renderer.shadowMap.enabled, shadowType: renderer.shadowMap.type, clipping: renderer.localClippingEnabled };
+  const gone = new AbortController();
+  if (renderer) config.environment?.({ parts, scene: sceneLike, renderer, signal: gone.signal });
+  // A wood of thousands of trees is one mesh with one bound: all of it is drawn whenever any of it is in view. Cut into squares of the
+  // ground it looks the same, and what is behind the walker is not drawn. A headset draws everything twice, so it needs this most.
+  for (const wood of (parts.find((p) => p.solid)?.solid.parent.children ?? []).filter((o) => o.isInstancedMesh && o.count > 1000)) {
+    const squares = new Map(); // "x,z" of a square -> which of the wood's instances stand in it
+    const m = new THREE.Matrix4();
+    const c = new THREE.Color();
+    for (let i = 0; i < wood.count; i++) {
+      wood.getMatrixAt(i, m);
+      const k = `${Math.floor(m.elements[12] / SQUARE)},${Math.floor(m.elements[14] / SQUARE)}`;
+      if (!squares.has(k)) squares.set(k, []);
+      squares.get(k).push(i);
+    }
+    for (const list of squares.values()) {
+      const some = new THREE.InstancedMesh(wood.geometry, wood.material, list.length);
+      list.forEach((i, n) => {
+        wood.getMatrixAt(i, m); some.setMatrixAt(n, m);
+        if (wood.instanceColor) { wood.getColorAt(i, c); some.setColorAt(n, c); }
+      });
+      Object.assign(some, { name: wood.name, castShadow: wood.castShadow, receiveShadow: wood.receiveShadow, raycast: wood.raycast });
+      wood.parent.add(some);
+    }
+    wood.removeFromParent();
+    wood.dispose(); // its own list of places only: the squares share its shape and its material
+  }
   let look = 'solid';
   // a fine floor grid round the walker, for a sense of the floor and of moving over it (worlds whose floor is flat)
   let grid = null;
@@ -315,14 +349,23 @@ export async function createWalkWorld({ world, config, glbUrl, candidates = [], 
       shared.uTime.value = seconds;
       shared.uBeamY.value = reduceMotion ? -999 : ((seconds % 9) / 9) * 14 - 2;
     },
-    /** Let go of everything it holds on the GPU. */
+    /** Let go of everything it holds on the GPU and on the page, and leave the renderer as it was found. */
     dispose() {
+      gone.abort();
       group.removeFromParent();
       group.traverse((o) => {
         o.geometry?.dispose();
-        const m = o.material;
-        if (Array.isArray(m)) m.forEach((x) => x.dispose()); else m?.dispose();
+        for (const m of [o.material ?? []].flat()) {
+          for (const v of Object.values(m)) if (v?.isTexture) v.dispose(); // a weave drawn for a curtain
+          m.dispose();
+        }
+        if (o.isInstancedMesh || o.isLight) o.dispose(); // trees and stones; a light lets go of its shadow map
       });
+      if (rendererWas) {
+        renderer.shadowMap.enabled = rendererWas.shadows;
+        renderer.shadowMap.type = rendererWas.shadowType;
+        renderer.localClippingEnabled = rendererWas.clipping;
+      }
       cellCache.clear();
     },
   };
