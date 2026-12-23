@@ -14,8 +14,8 @@ const inView=[
  'Sunbeams, and a school of small fish. Look up to see the bright circle through which all daylight arrives.',
  'Lanternfish. Rows of <a href="https://www.whoi.edu/ocean-learning-hub/ocean-facts/lanternfishes/">light organs</a> shine along their bellies.',
  'No sunlight at all. A jelly and a chain of small animals make their own light.',
- 'A sea cucumber and brittle stars on mud scattered with metal nodules, much as <a href="https://www.gu.se/en/research/deepccz-biodiversity-of-poorly-known-deep-sea-areas-targeted-for-seafloor-mining">photographed at 4,000 m</a> in the Pacific.',
- 'Snailfish and amphipods. The <a href="https://www.nhm.ac.uk/discover/news/2023/april/deepest-ever-fish-filmed-depth-8336-metres.html">deepest fish ever filmed</a> was a snailfish, at 8,336 m near Japan.'
+ 'A sea cucumber on mud scattered with metal nodules, much as <a href="https://www.gu.se/en/research/deepccz-biodiversity-of-poorly-known-deep-sea-areas-targeted-for-seafloor-mining">photographed at 4,000 m</a> in the Pacific. The thin-armed animals are brittle stars.',
+ 'Snailfish, and small crustaceans called amphipods. The <a href="https://www.nhm.ac.uk/discover/news/2023/april/deepest-ever-fish-filmed-depth-8336-metres.html">deepest fish ever filmed</a> was a snailfish, at 8,336 m near Japan.'
 ];
 function updateHUD(){
  const p=stationPhysics(station,$('dive-profile').value),ctx=hudCanvas.getContext('2d');ctx.clearRect(0,0,768,384);ctx.fillStyle='rgba(5,15,27,.95)';ctx.fillRect(0,0,768,384);ctx.strokeStyle='#d3ab67';ctx.lineWidth=5;ctx.strokeRect(8,8,752,368);

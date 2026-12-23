@@ -50,7 +50,7 @@
             width: 100%;
             height: 6px;
             border-radius: 999px;
-            background: linear-gradient(to right, #d4b483 0%, #d4b483 50%, #24364f 50%, #24364f 100%);
+            background: linear-gradient(to right, #d4b483 0%, #d4b483 50%, #34353c 50%, #34353c 100%);
             outline: none;
             cursor: pointer;
             transition: background 0.1s ease;
@@ -197,6 +197,9 @@
         .light-lab .light-note, .light-lab #clarity-badge, .light-lab .vp-hint-live { font-size: 13px; color: var(--lab-soft); }
         .light-lab main > :is(section, aside) { border-color: var(--lab-hair); border-radius: 16px; box-shadow: none; }
         .light-lab main > aside { background: var(--lab-face); }
+        .light-lab main > section { background: radial-gradient(ellipse at 50% 42%, #14202c, var(--lab-well) 72%); }
+        .light-lab .font-mono-tech { font-family: inherit; font-variant-numeric: tabular-nums; }
+        .light-lab .telemetry-card .font-mono-tech { color: var(--lab-ink); }
         .light-lab .telemetry-card { background: var(--lab-well); border-color: var(--lab-hair); }
         .light-lab .progress-track { background-color: #2a2b31; }
         .light-lab select.clarity-select { background-color: var(--lab-raise); border-color: rgba(255, 255, 255, .15); color: var(--lab-ink); }
@@ -227,7 +230,7 @@
                 Light beneath the surface.
             </h1>
             <p>
-                Explore a real 3D water column driven by the expedition's spectral surface and RGB extinction model. Drag or use the arrow keys to orbit; use the depth slider to measure transmission.
+                Water swallows light, and it takes the red first. Move the depth to see how much of each color is left. Drag the block of water, or use the arrow keys, to look around it.
             </p>
         </header>
         <!-- Main Two-Column Grid (~72% Left 3D Viewport, ~28% Right Optical Instrument) -->
@@ -237,7 +240,7 @@
                 <!-- Top-left Overlay Label -->
                 <div class="absolute top-4 left-5 z-10 pointer-events-none flex items-center gap-2">
                     <span class="light-note">
-                        Spectral Surface &middot; 120 m Column
+                        A block of sea water, 120 m deep
                     </span>
                 </div>
                 <!-- Interactive 3D Canvas Container -->
@@ -250,8 +253,8 @@
                 <p id="viewport-note" class="vp-note" role="status">Showing the still view (30 m, clear ocean). The live 3D view needs WebGL, which is not available here. The depth and clarity controls still update the transmission readouts.</p>
                 <!-- Subtle bottom hint -->
                 <div class="absolute bottom-3.5 left-5 right-5 z-10 pointer-events-none flex items-center justify-between text-[11px] text-[#556c8c]">
-                    <span class="vp-hint-live"><span class="hidden sm:inline">Drag or arrow keys to orbit &middot; Scroll / pinch to zoom</span><span class="sm:hidden">Drag to orbit &middot; Pinch to zoom</span></span>
-                    <span id="clarity-badge" class="font-mono-tech text-[#7f97b8]">COASTAL OPTICS</span>
+                    <span class="vp-hint-live"><span class="hidden sm:inline">Drag to turn it. Click, then scroll or pinch, to zoom</span><span class="sm:hidden">Drag to turn it. Pinch to zoom</span></span>
+                    <span id="clarity-badge" class="font-mono-tech text-[#7f97b8]">Near the coast</span>
                 </div>
             </section>
             <!-- Right Card: Optical Instrument Control Panel -->
@@ -259,13 +262,13 @@
                 <div class="space-y-5">
                     <!-- Section Title -->
                     <div class="kicker">
-                        Optical Instrument
+                        Choose the depth and the water
                     </div>
                     <!-- Observation Depth Control -->
                     <div>
                         <div class="flex items-baseline justify-between mb-2.5">
                             <label for="depth-slider" class="text-sm font-medium text-[#d8e3f2]">
-                                Observation depth
+                                Depth
                             </label>
                             <span id="depth-value" class="text-sm font-mono-tech font-medium text-[#d4b483]">
                                 60 m
@@ -285,12 +288,12 @@
                     <!-- Water Clarity Dropdown -->
                     <div>
                         <label for="clarity-select" class="block text-sm font-medium text-[#d8e3f2] mb-2">
-                            Water clarity
+                            How clear the water is
                         </label>
                         <select id="clarity-select" class="clarity-select w-full rounded-lg px-3.5 py-2.5 text-sm font-medium">
-                            <option value="open">Open Ocean</option>
-                            <option value="coastal" selected>Coastal</option>
-                            <option value="turbid">Turbid</option>
+                            <option value="open">Open ocean, very clear</option>
+                            <option value="coastal" selected>Near the coast</option>
+                            <option value="turbid">Murky, near a river mouth</option>
                         </select>
                     </div>
                     <!-- Live RGB Telemetry Cards -->
@@ -301,7 +304,7 @@
                                 Red light that gets through
                             </div>
                             <div id="red-val" class="text-2xl font-semibold tracking-tight text-[#f05a5b] font-mono-tech leading-tight">
-                                3.69e-8%
+                                3.69 × 10⁻⁸%
                             </div>
                             <div class="progress-track w-full h-1.5 rounded-full mt-2.5">
                                 <div id="red-bar" class="progress-fill h-full rounded-full bg-[#f05a5b]" style="width: 0.4%"></div>
@@ -343,7 +346,7 @@
                 </div>
                 <!-- Footer Caption -->
                 <p class="text-[11px] leading-relaxed text-[#6f85a6] mt-5 pt-3 border-t border-[#15243a]">
-                    RGB beam brightness follows Beer&ndash;Lambert transmission. The volume is an illustrative optical teaching view, not calibrated radiance. Depth is compressed geometrically; beam colors are independent test channels.
+                    How fast each beam fades follows the Beer&ndash;Lambert law. The three kinds of water use set values for this lesson, not measurements from one place. The block is drawn shorter than 120 m would look, and its brightness is not a measured one.
                 </p>
             </aside>
         </main>
@@ -358,7 +361,7 @@
             // =========================================================================
             const CLARITY_PRESETS = {
                 open: {
-                    name: 'OPEN OCEAN OPTICS',
+                    name: 'Open ocean',
                     // Clear pelagic water: Blue penetrates very deep, Red still absorbed near surface
                     kR: 0.280,
                     kG: 0.048,
@@ -374,7 +377,7 @@
                     causticStrength: 1.25
                 },
                 coastal: {
-                    name: 'COASTAL OPTICS',
+                    name: 'Near the coast',
                     // Calibrated so at z = 60m:
                     // Red: exp(-0.362 * 60)*100 = 3.66e-8%
                     // Green: exp(-0.1007 * 60)*100 = 0.237%
@@ -392,7 +395,7 @@
                     causticStrength: 1.0
                 },
                 turbid: {
-                    name: 'TURBID / ESTUARINE OPTICS',
+                    name: 'Murky water',
                     // High particulate & CDOM load: Blue attenuated faster than Green
                     kR: 0.520,
                     kG: 0.185,
@@ -449,11 +452,11 @@
                 if (percent >= 0.01) return percent.toPrecision(3) + '%';
                 if (percent === 0) return '0%';
                 const expStr = percent.toExponential(2); // e.g., "3.66e-8"
-                return expStr.replace('e+', 'e') + '%';
+                return expStr.replace(/e-(\d+)/, (_, n) => ' × 10⁻' + [...n].map((d) => '⁰¹²³⁴⁵⁶⁷⁸⁹'[d]).join('')) + '%';
             }
             function updateSliderTrack(val) {
                 const pct = (val / 120) * 100;
-                depthSlider.style.background = `linear-gradient(to right, #d4b483 0%, #d4b483 ${pct}%, #24364f ${pct}%, #24364f 100%)`;
+                depthSlider.style.background = `linear-gradient(to right, #d4b483 0%, #d4b483 ${pct}%, #34353c ${pct}%, #34353c 100%)`;
             }
             function updateTelemetry() {
                 const z = state.targetDepth;
@@ -848,7 +851,7 @@
                     new THREE.Color(0x3fd97f), // Green
                     new THREE.Color(0x4da6ff)  // Blue
                 ];
-                const beamLabels = ['RED', 'GREEN', 'BLUE'];
+                const beamLabels = ['Red', 'Green', 'Blue'];
                 const beamMaterials = [];
                 function createBeamMaterial(color, channelIndex) {
                     return new THREE.ShaderMaterial({

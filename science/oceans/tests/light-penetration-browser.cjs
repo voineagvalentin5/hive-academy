@@ -21,12 +21,12 @@ const readout=p=>p.evaluate(()=>({depth:document.getElementById('depth-value').t
    await p.waitForFunction(()=>document.getElementById('viewport-container').dataset.mode==='live',null,{timeout:60000});
    await p.waitForTimeout(900);const s0=await still(p);assert.equal(s0.visibility,'hidden');assert.equal(s0.opacity,0);
    assert.match(s0.src,/optical-volume-still-(wide|tall)\.webp$/);assert.equal(/tall/.test(s0.src),w0<=760);
-   let r=await readout(p);assert.deepEqual([r.depth,r.red,r.green,r.blue,r.badge],['60 m','3.69e-8%','0.238%','1.44%','COASTAL OPTICS']);
+   let r=await readout(p);assert.deepEqual([r.depth,r.red,r.green,r.blue,r.badge],['60 m','3.69 × 10⁻⁸%','0.238%','1.44%','Near the coast']);
    await p.screenshot({path:shot('live-initial-'+w0),fullPage:true});
    // depth slider 0..120
    const sl=p.locator('#depth-slider');assert.equal(await sl.getAttribute('min'),'0');assert.equal(await sl.getAttribute('max'),'120');
    await sl.evaluate(e=>{e.value='0';e.dispatchEvent(new Event('input',{bubbles:true}))});r=await readout(p);assert.deepEqual([r.depth,r.red,r.green,r.blue],['0 m','100%','100%','100%']);
-   await sl.evaluate(e=>{e.value='120';e.dispatchEvent(new Event('input',{bubbles:true}))});r=await readout(p);assert.equal(r.depth,'120 m');assert(parseFloat(r.red)<parseFloat(r.blue)||/e-/.test(r.red));
+   await sl.evaluate(e=>{e.value='120';e.dispatchEvent(new Event('input',{bubbles:true}))});r=await readout(p);assert.equal(r.depth,'120 m');assert(parseFloat(r.red)<parseFloat(r.blue)||/10⁻/.test(r.red));
    await sl.evaluate(e=>{e.value='30';e.dispatchEvent(new Event('input',{bubbles:true}))});
    await p.waitForFunction(()=>Math.abs(window.__opticalVolume.three().sliceDepth-30)<0.2,null,{timeout:15000});
    const d30=await p.evaluate(()=>window.__opticalVolume.three());assert(Math.abs(d30.sliceDepth-30)<0.2);assert(Math.abs(d30.sliceY-(2.6-30/120*5.2))<0.02);
@@ -34,7 +34,7 @@ const readout=p=>p.evaluate(()=>({depth:document.getElementById('depth-value').t
    const K={open:[0.28,0.048,0.019],coastal:[0.362,0.1007,0.0707],turbid:[0.52,0.185,0.24]},tr={};
    for(const key of ['open','turbid','coastal']){await p.locator('#clarity-select').selectOption(key);await p.waitForFunction(([k])=>{const u=window.__opticalVolume.three().uK;return u.every((v,i)=>Math.abs(v-k[i])<0.003)},[K[key]],{timeout:15000});
     r=await readout(p);tr[key]=r;const z=30;const exp=K[key].map(k=>Math.exp(-k*z)*100);assert(Math.abs(parseFloat(r.blue)-exp[2])/exp[2]<0.01,key+' blue '+r.blue+' vs '+exp[2]);assert(Math.abs(parseFloat(r.green)-exp[1])/exp[1]<0.01);}
-   assert.notEqual(tr.open.blue,tr.turbid.blue);assert.equal(tr.turbid.badge,'TURBID / ESTUARINE OPTICS');assert.equal(tr.open.badge,'OPEN OCEAN OPTICS');
+   assert.notEqual(tr.open.blue,tr.turbid.blue);assert.equal(tr.turbid.badge,'Murky water');assert.equal(tr.open.badge,'Open ocean');
    // orbit, zoom, keyboard, reset
    const box=await p.locator('#viewport-container').boundingBox();const o0=await p.evaluate(()=>window.__opticalVolume.three());
    await p.mouse.move(box.x+box.width*.5,box.y+box.height*.5);await p.mouse.down();await p.mouse.move(box.x+box.width*.65,box.y+box.height*.6,{steps:5});await p.mouse.up();
@@ -53,7 +53,7 @@ const readout=p=>p.evaluate(()=>({depth:document.getElementById('depth-value').t
    const s=await still(p);assert.equal(s.opacity,1);assert.equal(s.visibility,'visible');assert(s.loaded);assert.equal(await p.locator('#viewport-container canvas').count(),0);
    assert(await p.locator('#viewport-note').isVisible());
    await p.locator('#depth-slider').evaluate(e=>{e.value='90';e.dispatchEvent(new Event('input',{bubbles:true}))});await p.locator('#clarity-select').selectOption('open');
-   const r=await readout(p);assert.equal(r.depth,'90 m');assert.equal(r.badge,'OPEN OCEAN OPTICS');assert.equal(r.blue,(Math.exp(-0.019*90)*100).toFixed(1)+'%');
+   const r=await readout(p);assert.equal(r.depth,'90 m');assert.equal(r.badge,'Open ocean');assert.equal(r.blue,(Math.exp(-0.019*90)*100).toFixed(1)+'%');
    const ov=await noOverflow(p);assert(ov.h<=1);assert.deepEqual(ov.bad,[]);await p.screenshot({path:shot('fallback-still-'+w0),fullPage:true});
    assert.deepEqual(w.errors,[]);assert.deepEqual(w.external,[]);console.log('no-webgl',w0,'passed');await p.close()}
  }
