@@ -169,8 +169,9 @@ test('dna.js: sequence agrees, six-question quiz matches parts.js, hooks for the
     assert.equal(q, P.QUIZ[i].q); assert.deepEqual(opts, P.QUIZ[i].options); assert.equal(ans, P.QUIZ[i].answer); assert.equal(why, P.QUIZ[i].why);
   });
   for (const hook of ['window.__dnaShow=', 'window.__dnaBases=', 'window.__dnaView=', "new CustomEvent('dna:part'", "new CustomEvent('dna:bases'", 'uniform int uBase0', 'uniform int uBase1', "'uBase0','uBase1'", 'window.DNA_BACKDROP']) assert.ok(dnaJs.includes(hook), hook);
-  // the software fallback highlights bases too
-  assert.ok(/else if\(baseSel\.size\)\{let lit=role===3/.test(dnaJs));
+  // the software fallback highlights bases too (selected letter, its partner, and their hydrogen bonds)
+  assert.ok(dnaJs.includes('HIVE_HIGHLIGHT_V2') || dnaJs.includes('pairHit=p>0&&(baseSel.has(SEQ[p-1])||baseSel.has(COMP[SEQ[p-1]]))'));
+  assert.ok(dnaJs.includes('baseSel.size&&(role===3||role===4)&&pairHit'));
 });
 
 test('Labels can show the five callouts on a phone-width stage', () => {
