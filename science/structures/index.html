@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="googlebot" content="noindex, nofollow">
+<title>Strong shapes · Science · Hive Academy</title>
+<meta name="description" content="An engineering lab that starts in a beehive. Press hexagons, squares and triangles made from the same amount of wax, plastic, aluminium, steel or titanium, and see which one holds.">
+<meta name="theme-color" content="#111216">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/montserrat-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="structures.css">
+<link rel="stylesheet" href="/learning/depth.css"><script src="/learning/depth.js" defer></script>
+<script type="importmap">{"imports":{"three":"/tour/vendor/build/three.module.js","three/addons/":"/tour/vendor/jsm/"}}</script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the strong shapes lab</a>
+<!-- chl-bc -->
+<nav class="bc bc--deep" aria-label="Breadcrumb">
+  <div class="bc__in">
+    <ol class="bc__list" id="bc">
+      <li class="bc__item bc__item--home"><a href="https://codex-hive.com" aria-label="Codex Hive Labs, codex-hive.com"><picture><source type="image/webp" srcset="/chl-assets/codex-hive-mark-1x.webp 1x, /chl-assets/codex-hive-mark-2x.webp 2x, /chl-assets/codex-hive-mark-3x.webp 3x"><img src="/chl-assets/codex-hive-mark-1x.png" srcset="/chl-assets/codex-hive-mark-1x.png 1x, /chl-assets/codex-hive-mark-2x.png 2x, /chl-assets/codex-hive-mark-3x.png 3x" width="26" height="32" alt="" decoding="async"></picture><span class="bc__t">Codex Hive <span class="bc__labs">Labs</span></span></a></li>
+      <li class="bc__item bc__item--academy"><a href="/" aria-label="Hive Academy"><span class="bc__t">Hive Academy</span><span class="bc__dots" aria-hidden="true">…</span></a></li>
+      <li class="bc__item bc__item--module"><a href="/science/">Science</a></li>
+      <li class="bc__item bc__item--extra"><span class="cur" aria-current="page">Strong shapes</span></li>
+    </ol>
+    <span class="bc__badge">Preview</span>
+  </div>
+</nav>
+<!-- /chl-bc -->
+
+<section class="hive-depth" id="hive-depth" data-lesson="structures" aria-label="Learning depth"><p class="hd-kicker">HIVE ACADEMY · UNIVERSAL LEARNING</p><p>Loading six learning depths. <a href="/learning/">Explore all guides.</a></p></section><div id="hive-original-lesson"></div>
+<main id="content" class="ss">
+  <header class="wrap ss-top">
+    <h1>Strong shapes</h1>
+    <p class="lede">Three sheets, the same weight of material in each. Which shape holds the biggest push? Pick one, then press.</p>
+  </header>
+
+  <section class="wrap ss-lab" aria-label="Press the shapes">
+    <div class="ss-view" id="view">
+      <canvas id="scene" tabindex="0" role="img" aria-label="Three sheets of cells between two plates. Drag or use the arrow keys to turn the view, Home to reset it. The results are in the table below."></canvas>
+      <img id="fallback" src="img/materials-960.webp" width="960" height="420" alt="Honeycomb blocks in wax, plastic, aluminium, steel and titanium" hidden>
+      <div class="ss-tags" id="tags" aria-hidden="true"></div>
+      <p class="ss-note" id="note"></p>
+    </div>
+    <div class="ss-controls">
+      <fieldset><legend>How to push</legend><div class="ss-seg" id="loads">
+        <button type="button" data-load="press" aria-pressed="true">Squeeze the side</button><button type="button" data-load="slide" aria-pressed="false">Slide the top</button><button type="button" data-load="tubes" aria-pressed="false">Press down the tubes</button></div></fieldset>
+      <fieldset><legend>Made of</legend><div class="ss-seg ss-seg--wrap" id="materials"></div></fieldset>
+      <label class="ss-range" for="rho"><span>Wall thickness <output id="rhoOut"></output></span><input id="rho" type="range" min="2" max="20" step="1" value="10"></label>
+      <label class="ss-range" for="push"><span>Push <output id="pushOut"></output></span><input id="push" type="range" min="0" max="100" step="1" value="0"></label>
+      <button type="button" class="btn btn--gold ss-go" id="go">Press until they give way</button>
+    </div>
+    <div class="ss-results">
+      <p class="ss-say" id="say" role="status"></p>
+      <div class="ss-scroll"><table><caption class="ss-cap" id="cap"></caption><thead><tr><th scope="col">Shape</th><th scope="col">Stiffness</th><th scope="col">Holds up to</th><th scope="col">Then</th></tr></thead><tbody id="rows"></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="wrap ss-two">
+    <div><h2>The bee’s hexagon is not the strongest shape</h2>
+      <p>Squeeze a hexagon sheet from the side and its walls bend like springs. Triangles hardly move, because their walls can only be squashed or stretched, and that is much harder than bending. That is why cranes and bridges are full of triangles.</p>
+      <p>So why do bees build hexagons? Of all the ways to split a flat sheet into equal rooms, hexagons need the least wall. Less wall means less wax. Now try <b>Press down the tubes</b>: that way the hexagon does very well. For the same weight its walls are the thickest compared with their width, so they are the last to crinkle.</p></div>
+    <figure><img src="img/comb-960.webp" srcset="img/comb-960.webp 960w, img/comb-1440.webp 1440w" sizes="(max-width:800px) 100vw, 560px" width="1440" height="900" loading="lazy" decoding="async" alt="Close view of wax honeycomb cells, some holding honey and some sealed with wax caps"><figcaption>Honeycomb. A Blender model, not a photograph.</figcaption></figure>
+  </section>
+
+  <section class="wrap ss-two ss-two--flip">
+    <div><h2>What engineers do with it</h2>
+      <p>Glue a thin skin to each side of a honeycomb and you have a sandwich panel. Aircraft floors and satellite walls use them. The honeycomb weighs very little. Its job is to hold the two skins apart, and that is what makes the panel hard to bend.</p>
+      <div class="ss-panel">
+        <label class="ss-range" for="core"><span>Honeycomb between the skins <output id="coreOut"></output></span><input id="core" type="range" min="2" max="40" step="1" value="10"></label>
+        <svg id="bend" viewBox="0 0 600 190" role="img" aria-labelledby="bendSay"></svg>
+        <p id="bendSay" class="ss-say"></p>
+        <p class="ss-small">Aluminium, 1 metre long and 20 cm wide, resting on its ends with a 10 kg weight in the middle. Two 1 mm skins; the core is 4% metal and 96% air. Drawn to scale.</p>
+      </div></div>
+    <figure><img src="img/sandwich-960.webp" srcset="img/sandwich-960.webp 960w, img/sandwich-1440.webp 1440w" sizes="(max-width:800px) 100vw, 560px" width="1440" height="900" loading="lazy" decoding="async" alt="Cutaway of an aluminium honeycomb core glued between two flat metal skins"><figcaption>A honeycomb sandwich panel with half its top skin removed. A Blender model.</figcaption></figure>
+  </section>
+
+  <section class="wrap">
+    <h2>Same shape, different material</h2>
+    <figure class="ss-wide"><img src="img/materials-1440.webp" srcset="img/materials-960.webp 960w, img/materials-1440.webp 1440w" sizes="(max-width:1180px) 100vw, 1130px" width="1440" height="630" loading="lazy" decoding="async" alt="Five honeycomb blocks in a row: wax, plastic, aluminium, steel and titanium"><figcaption>Beeswax, plastic, aluminium, steel, titanium. A Blender model.</figcaption></figure>
+    <p>These are hexagon blocks 10 cm on each side, pressed down the tubes, with the wall thickness you chose above. The last column divides strength by weight, the number that matters for anything that flies.</p>
+    <div class="ss-scroll"><table><thead><tr><th scope="col">Material</th><th scope="col">Block weighs</th><th scope="col">Holds up to</th><th scope="col">Then</th><th scope="col">Times its own weight</th></tr></thead><tbody id="matRows"></tbody></table></div>
+  </section>
+
+  <section class="wrap ss-two">
+    <div><h2>What scientists have found in real hives</h2>
+      <ul class="ss-list">
+        <li><b>How the hexagons form is still argued about.</b> One team watched cells start round and turn hexagonal, and explained it by warm wax flowing where walls meet (<a href="https://consensus.app/papers/details/w:f5f1be30-d40f-4d0f-a67a-8d3c1c71cd92/">Karihaloo and others, 2013</a>). Others found no sign of flowing wax and say the bees shape it themselves (<a href="https://consensus.app/papers/details/w:7fd051ff-6df0-48ff-bb35-86d2a957ae9f/">Oeder and others, 2017</a>; <a href="https://consensus.app/papers/details/w:47092f78-7023-4a8f-94f1-de17a9f5efdf/">Nazzi, 2016</a>).</li>
+        <li><b>Old comb is a composite.</b> Young bees leave silk cocoons in the cells. Comb with layers of silk is stiffer and stronger than new wax, much as fibres strengthen plastic (<a href="https://consensus.app/papers/details/w:a003f049-736c-4e1d-ad3c-2ae322bd482f/">Zhang and others, 2010</a>).</li>
+        <li><b>Wax softens in the heat, silk does not.</b> Between 25 and 45 °C wax weakens while the silk stays steady (<a href="https://consensus.app/papers/details/w:9386ab58-a358-40ce-9a41-c7ddd44e10c9/">Hepburn and others, 1988</a>).</li>
+        <li><b>Engineers have printed and crushed these shapes too.</b> One study tested hexagons, triangles, squares and two others (<a href="https://consensus.app/papers/details/w:b2712e54-bf7f-46b6-a9d9-23c72be935d0/">Clarke and others, 2023</a>).</li>
+      </ul></div>
+    <div><h2>Try this</h2>
+      <ol class="ss-list">
+        <li>Set <b>Slide the top</b> and press. Which shape falls behind now, and why do builders nail a diagonal across a square frame?</li>
+        <li>Double the wall thickness from 5% to 10%. The triangle gets about 2 times stiffer. What happens to the hexagon?</li>
+        <li>Press down the tubes with 2% walls, then 20%. When do the walls crinkle, and when does the material itself crush?</li>
+      </ol>
+      <p>Next: <a href="/science/aqueduct/">how a Roman arch carries its weight</a>, or <a href="/science/matter/materials/">look inside the materials</a>.</p></div>
+  </section>
+
+  <section class="wrap ss-method"><details><summary>How the lab works, and where it stops being true</summary>
+    <p><b>Squeeze and slide</b> are solved live. Each wall is an elastic beam joined rigidly to its neighbours (a 2D frame finite-element model, two elements per wall). The plates move, the solver finds the forces, and the drawing uses those movements, enlarged by the factor shown. A sheet gives way when the highest wall stress reaches the material’s yield strength or the walls buckle, whichever comes first (linear buckling).</p>
+    <p><b>Press down the tubes</b> uses formulas: stiffness is the material’s stiffness times the solid fraction, and thin walls crinkle at the plate-buckling stress with coefficient 4.</p>
+    <p><b>Wall thickness</b> is the solid fraction: 10% means 10% wall and 90% air. All shapes have cells of the same area, so the same percentage means the same weight.</p>
+    <p><b>Checks.</b> The solver matches the thin-wall formulas for endless sheets (hexagon E = 1.5ρ³, square ρ/2, triangle ρ/3) within 1%, and an exact buckling case within 2%. The sheets here are about 9 cells wide, so their edges matter: at 10% walls they come out up to about 17% away from an endless sheet.</p>
+    <p><b>Limits.</b> Small movements only, perfect walls, no glue, no cracks. It does not show what happens after the first wall gives way. Real sheets have flaws and usually fail sooner. Do not use it to design anything that has to hold.</p>
+    <p><b>Material values</b> are rounded, typical room-temperature figures:</p><div class="ss-scroll"><table><thead><tr><th scope="col">Material</th><th scope="col">Stiffness E (MPa)</th><th scope="col">Yield (MPa)</th><th scope="col">Density (kg/m³)</th></tr></thead><tbody id="matData"></tbody></table></div>
+    <p>The beeswax numbers are rough estimates, not taken from a measured table; wax changes a lot with temperature and age.</p>
+    <p><b>Sources.</b> <a href="https://ocw.mit.edu/courses/3-054-cellular-solids-structure-properties-and-applications-spring-2015/179b3dcc703bb34a34e4490c29c97f35_MIT3_054S15_L4_honey_trans.pdf">MIT cellular solids notes on honeycombs</a>; <a href="https://consensus.app/papers/details/w:c7a213a9-b9a8-4b27-b13c-04e8833d3877/">Malek and others, 2015</a>, on hexagon stiffness; <a href="https://cdm.ing.unimore.it/dokuwiki/_media/wikitelaio2015/honeycomb_sandwich_design_technology.pdf">Hexcel’s sandwich panel guide</a>; <a href="https://www.azom.com/article.aspx?ArticleID=6626">AZoM on aluminium 5052</a>; <a href="https://wiki.opensourceecology.org/wiki/Material_properties">Open Source Ecology material table</a> for PLA and titanium. Findings above come from the papers’ abstracts.</p>
+  </details></section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__inner">
+    <div class="foot__brand">
+      <img src="/assets/brand/academy-wordmark-dark-360.webp" width="240" height="35" alt="Hive Academy, a Codex Hive division" loading="eager">
+    </div>
+    <p>© 2026 Codex Hive Labs LLC · <a href="https://codex-hive.com">codex-hive.com</a></p>
+  </div>
+</footer>
+<script type="module" src="structures.js"></script>
+<script src="/feedback.js" defer></script>
+</body>
+</html>

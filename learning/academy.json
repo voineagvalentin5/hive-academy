@@ -844,6 +844,134 @@
   ]
  },
  {
+  "id": "structures",
+  "title": "Strong shapes",
+  "url": "/science/structures/",
+  "subject": "Science",
+  "vocabulary": [
+   "shape",
+   "push",
+   "bend",
+   "stiffness",
+   "yield",
+   "buckling"
+  ],
+  "levels": [
+   {
+    "title": "Shapes that hold",
+    "explanation": "Bees build little rooms with six sides. People build with squares and triangles too. Some shapes squash easily. Some stay still when you push.",
+    "example": "A square made of straws leans over. A triangle made of straws stays put.",
+    "words": [
+     [
+      "push",
+      "to press on something"
+     ],
+     [
+      "shape",
+      "what something looks like around its edge"
+     ]
+    ],
+    "quest": "Press the button. Which shape squashes first?",
+    "answer": "The hexagon, the shape with six sides."
+   },
+   {
+    "title": "The same stuff in a new shape",
+    "explanation": "All three sheets use the same amount of material. Only the shape is different. Squeezed from the side, the hexagon squashes first and the triangle holds best.",
+    "example": "A flat piece of paper flops. Fold it into a zigzag and it can hold a cup.",
+    "words": [
+     [
+      "hexagon",
+      "a shape with six straight sides"
+     ],
+     [
+      "material",
+      "what something is made of"
+     ]
+    ],
+    "quest": "Choose Slide the top and press. Which shape holds the most?",
+    "answer": "The triangle."
+   },
+   {
+    "title": "Bending is easier than squashing",
+    "explanation": "It is easy to bend a ruler and very hard to make it shorter by pushing on its ends. In a hexagon sheet the walls bend. In a triangle sheet they can only be squashed or stretched. That is why triangles are stiffer from the side.",
+    "example": "Builders nail a diagonal board across a square gate so it cannot lean. The diagonal makes triangles.",
+    "words": [
+     [
+      "stiff",
+      "hard to bend or squash"
+     ],
+     [
+      "diagonal",
+      "a line from corner to corner"
+     ]
+    ],
+    "quest": "Why do bees use hexagons if triangles are stiffer?",
+    "answer": "Hexagons need the least wall to make equal rooms, so they use the least wax."
+   },
+   {
+    "title": "Test one thing at a time",
+    "explanation": "Keep the material and the wall thickness the same and change only the push. Pressed down the tubes, every shape is equally stiff, but thin walls crinkle at different loads. Hexagon walls are the thickest for their width, so they crinkle last.",
+    "example": "A sandwich panel uses honeycomb between two thin skins, pressed the way honeycomb is strongest.",
+    "words": [
+     [
+      "buckling",
+      "suddenly bending sideways when pushed from the ends"
+     ],
+     [
+      "variable",
+      "the one thing you change in a test"
+     ]
+    ],
+    "quest": "At 4% walls, how many times more does the hexagon hold down the tubes than the square?",
+    "answer": "3 times, because its walls are thicker for their width."
+   },
+   {
+    "title": "Two scaling laws",
+    "explanation": "Let the solid fraction be ρ. For thin walls, a hexagon sheet has in-plane stiffness E = 1.5 ρ³ Es, and a triangle sheet has E = ρ Es / 3. The hexagon bends, so its walls act through the cube of their thickness. The triangle stretches, so stiffness grows in step with ρ.",
+    "example": "At ρ = 0.01 the triangle sheet is about 2,200 times stiffer than the hexagon sheet: 0.01/3 against 1.5 × 0.000001.",
+    "words": [
+     [
+      "relative density",
+      "the fraction of the sheet that is solid wall"
+     ],
+     [
+      "yield strength",
+      "the stress at which a material stops springing back"
+     ]
+    ],
+    "quest": "By what factor does each sheet stiffen when ρ doubles?",
+    "answer": "The triangle by 2, the hexagon by 8."
+   },
+   {
+    "title": "What the model leaves out",
+    "explanation": "The lab solves a frame of elastic beams, then takes the lower of first yield and linear buckling. It ignores flaws, glue, cracks, shear in thick walls and everything after the first failure. The blocks are finite, so edges shift the result from the endless-sheet value.",
+    "example": "Real comb is not plain wax. Silk cocoons left by young bees turn old comb into a layered composite, and the wax values used here are only rough estimates.",
+    "words": [
+     [
+      "finite-element model",
+      "a structure split into small pieces that a computer solves together"
+     ],
+     [
+      "knockdown factor",
+      "an allowance for real parts being weaker than perfect ones"
+     ]
+    ],
+    "quest": "Why would a real thin-walled block probably fail below the buckling load shown?",
+    "answer": "Small dents and uneven walls start the bending early, so perfect-wall buckling is an upper estimate."
+   }
+  ],
+  "sources": [
+   {
+    "label": "MIT cellular solids notes: honeycombs",
+    "url": "https://ocw.mit.edu/courses/3-054-cellular-solids-structure-properties-and-applications-spring-2015/179b3dcc703bb34a34e4490c29c97f35_MIT3_054S15_L4_honey_trans.pdf"
+   },
+   {
+    "label": "Zhang and others 2010, silk-reinforced comb",
+    "url": "https://consensus.app/papers/details/w:a003f049-736c-4e1d-ad3c-2ae322bd482f/"
+   }
+  ]
+ },
+ {
   "id": "pont",
   "title": "The Pont du Gard",
   "url": "/history/pont-du-gard/",
