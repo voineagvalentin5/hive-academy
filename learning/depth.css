@@ -78,6 +78,8 @@
   .hive-depth.hd-is-collapsed .hd-banner{flex-wrap:wrap}
   .hive-depth.hd-is-collapsed .hd-levels{order:3;flex:1 1 100%}
   .hive-depth .hd-levels-basic button{padding:4px 6px}
+  /* A fourth basic button appears when an advanced depth is chosen; let it take a second row instead of pushing the page sideways. */
+  .hive-depth .hd-levels-basic{flex-wrap:wrap}
 }
 @media(max-width:400px){.hive-depth .hd-levels-basic button{font-size:12.5px;gap:6px}}
 @media(max-width:360px){.hive-depth .hd-levels-basic button{font-size:12px;gap:4px;padding:4px 3px}}
