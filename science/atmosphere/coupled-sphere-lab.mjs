@@ -1,12 +1,12 @@
 import * as THREE from '/tour/vendor/build/three.module.js';
-import {handheld,globeSegments,imageQuality,sizeGlobe,queuedDraw} from './globe-render-budget.mjs';
+import {handheld,researchEarth,sizeGlobe,queuedDraw} from './globe-render-budget.mjs';
 import {sphericalMesh} from './spherical-mesh.mjs';
 import {sphericalTwoLayer} from './two-layer-spherical.mjs';
 import {flowSampler} from './flow-inspector.mjs';
 import {streamlineField} from './streamline-field.mjs';
 const $=id=>document.getElementById(id),host=$('view'),canvas=$('globe'),scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(36,1,.01,100),group=new THREE.Group();scene.add(group);let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:!handheld});renderer.setPixelRatio(Math.min(1.5,devicePixelRatio||1));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping}catch(e){$('status').textContent='WebGL unavailable; numerical instruments remain available.'}
-const earth=new THREE.Mesh(new THREE.SphereGeometry(1,...globeSegments),new THREE.MeshPhongMaterial({color:0x7697ad,shininess:18}));group.add(earth);const tex=new THREE.TextureLoader().load(`./textures/earth-day-${imageQuality}.jpg`,()=>{earth.material.color.set(0xffffff);earth.material.map=tex;earth.material.needsUpdate=true;render()});tex.colorSpace=THREE.SRGBColorSpace;const sun=new THREE.DirectionalLight(0xffecd1,2.4);sun.position.set(-3,4,6);scene.add(new THREE.AmbientLight(0xaac9ee,.65),sun);
+const earth=researchEarth(THREE,group,()=>drawNext()).surface;
 const H=4000,pos=(r,k=1)=>[k*r[0],k*r[2],-k*r[1]],unit=r=>r.map(x=>x/Math.hypot(...r)),marker=new THREE.Mesh(new THREE.SphereGeometry(.016,12,8),new THREE.MeshBasicMaterial({color:0xffdf8a}));marker.visible=false;group.add(marker);let mesh,solver,frame,engine,sampler,layers=[],lines=[],samples,adj,selection=null,stats={},timer=null,yaw=-Math.PI/2,pitch=.1,zoom=1;
 function render(){if(!renderer)return;const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;sizeGlobe(renderer,canvas,w,h);camera.aspect=w/h;const half=Math.atan(Math.tan(Math.PI/10)*Math.min(1,camera.aspect));camera.position.set(0,0,1.52/Math.sin(half)*zoom);camera.updateProjectionMatrix();group.rotation.set(pitch,yaw,0);renderer.render(scene,camera)}
 const drawNext=queuedDraw(render);

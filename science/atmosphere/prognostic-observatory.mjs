@@ -1,5 +1,5 @@
 import * as THREE from '/tour/vendor/build/three.module.js';
-import {handheld,globeSegments,imageQuality,sizeGlobe,queuedDraw} from './globe-render-budget.mjs';
+import {handheld,globeSegments,researchEarth,sizeGlobe,queuedDraw} from './globe-render-budget.mjs';
 import {sphericalMesh} from './spherical-mesh.mjs';
 import {sphericalMomentum} from './spherical-momentum.mjs';
 import {sphericalReference} from './spherical-reference.mjs';
@@ -9,9 +9,7 @@ import {jetDiagnostics} from './jet-diagnostics.mjs';
 import {sphericalLIC} from './spherical-lic.mjs';
 const $=id=>document.getElementById(id),canvas=$('globe'),host=$('view'),scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(36,1,.01,100),group=new THREE.Group();scene.add(group);
 let renderer;try{renderer=new THREE.WebGLRenderer({canvas,antialias:!handheld,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setClearColor(0,0);renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05}catch(e){$('status').textContent='WebGL unavailable. Numerical controls and CSV remain available.'}
-const earth=new THREE.Mesh(new THREE.SphereGeometry(1,...globeSegments),new THREE.MeshPhongMaterial({color:0x7697ad,shininess:18}));group.add(earth);const texture=new THREE.TextureLoader().load(`./textures/earth-day-${imageQuality}.jpg`,()=>{earth.material.color.set(0xffffff);earth.material.map=texture;earth.material.needsUpdate=true;render()},undefined,()=>{$('status').textContent='Earth imagery unavailable; neutral globe remains.'});texture.colorSpace=THREE.SRGBColorSpace;if(renderer)texture.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
-const ambient=new THREE.AmbientLight(0xaac9ee,.65),sun=new THREE.DirectionalLight(0xffecd1,2.4);sun.position.set(-3,4,6);scene.add(ambient,sun);
-const limb=new THREE.Mesh(new THREE.SphereGeometry(1.035,64,40),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.BackSide,blending:THREE.AdditiveBlending,vertexShader:'varying vec3 n; varying vec3 p; void main(){n=normalize(normalMatrix*normal);vec4 v=modelViewMatrix*vec4(position,1.);p=v.xyz;gl_Position=projectionMatrix*v;}',fragmentShader:'varying vec3 n; varying vec3 p; void main(){float a=pow(1.-abs(dot(normalize(n),normalize(-p))),3.);gl_FragColor=vec4(.12,.46,.85,a*.38);}'}));group.add(limb);
+const earth=researchEarth(THREE,group,()=>drawNext(),()=>{$('status').textContent='Earth imagery unavailable; neutral globe remains.'}).surface;
 let mesh,solver,ref,frame,field,wire,arrows,playing=false,timer=null,yaw=-Math.PI/2,pitch=.08,zoom=1,stats;
 const G=9.80616,R=6371220,OMEGA=7.292e-5;let config,adj,renderSamples,sampler,particles=[],trails,selection,marker,streamlines,streamEngine,diagEngine,derived,licEngine,licLayer,licTexture,licFrame=null,licActive=0;
 function position(r,rad){return [rad*r[0],rad*r[2],-rad*r[1]]}

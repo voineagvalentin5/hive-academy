@@ -32,11 +32,24 @@ main p.tag,main p.kicker,main .eyebrow,main .dive-kicker,.panel>span.tag{display
 .legend-labels,.legend-label,.labels,.scale{font-size:13px;color:var(--lab-soft)}
 .divider{background:var(--lab-hair)}
 
+/* globes: the same night-black stage as the lesson pages */
+.view:has(>#globe){background:radial-gradient(ellipse at 50% 46%,#10151f 0,#07090f 72%)}
+.view-cta{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);padding:0 22px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.view-cta[hidden]{display:none}
+
 /* words laid over a scene */
 .overlay,.hud,.dive-overlay{letter-spacing:0;font-size:12.5px;line-height:1.45}
 .view>.overlay,.stage>.overlay,.view>.hud:not(:has(.hud-item)),.dive-overlay{padding:8px 12px;border:0;border-radius:9px;background:rgba(13,14,18,.78);color:var(--lab-ink)}
 .stage-head span,.panel dl,.panel label,.layer-row,.instruments span,.digital-instruments span,.dive-readings dt,.metric small,.metric{font-size:13px}
 .canvas-wrap .overlay,.north,.view-hud,.view-bottom{font-size:12px;letter-spacing:0}
+
+.view .hud-item{padding:8px 12px;border:1px solid var(--lab-hair);border-radius:10px;background:rgba(13,14,18,.8)}
+.view .hud-item small{font-size:12px;letter-spacing:0;text-transform:none;color:var(--lab-soft)}
+
+/* readouts and plots set into a panel */
+.instrument,.shell-controls,.field-inspector{border-color:var(--lab-hair);border-radius:12px;background:var(--lab-well)}
+.shell-controls :is(p,small,span,label),.field-inspector p,.instrument p,.stage .caption p,.stage p{font-size:13.5px;line-height:1.6}
+#section-plot,#hydro-plot,#temperature-plot,#water-plot{border-radius:10px;background:var(--lab-well)}
 
 /* controls */
 main label:not(.dive-check):not(.check){color:var(--lab-ink);font-size:14px;font-weight:500}
