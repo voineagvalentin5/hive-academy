@@ -6,7 +6,7 @@ import * as THREE from 'three';
 
 const IMG = '/languages/cuneiform/img/';
 
-/** Returns a function to call before each frame. */
+/** Returns { shadows, lighter }: call shadows() before each frame, and lighter() once on a device that draws too slowly. */
 export function dressDesk({ renderer, desk }) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.25;
@@ -26,6 +26,7 @@ export function dressDesk({ renderer, desk }) {
   sky.intensity = 1.05;
   sky.groundColor.set(0x3a2a1e);
 
+  let light = false; // the lighter look, for slow devices
   const { face, body } = desk.tablet;
   const table = desk.group.getObjectByName('table');
   face.material.color.set(0xb99a78);
@@ -39,8 +40,9 @@ export function dressDesk({ renderer, desk }) {
 
   const load = (name, done) => new THREE.TextureLoader().load(IMG + name, done, undefined, () => {});
   load('clay.webp', (t) => {
+    if (light) return;
     t.wrapS = t.wrapT = THREE.RepeatWrapping;
-    t.anisotropy = 8;
+    t.anisotropy = 4;
     const grain = (material, scale, bump) => {
       material.onBeforeCompile = (s) => {
         s.uniforms.grain = { value: t };
@@ -57,16 +59,26 @@ export function dressDesk({ renderer, desk }) {
   load('wood.webp', (t) => {
     t.wrapS = THREE.RepeatWrapping;
     t.colorSpace = THREE.SRGBColorSpace;
-    t.anisotropy = 8;
-    Object.assign(table.material, { map: t, bumpMap: t, bumpScale: 1.2, roughness: 0.68 });
+    t.anisotropy = 4;
+    Object.assign(table.material, { map: t, roughness: 0.68 });
     table.material.color.set(0x8d8f8c);
     table.material.needsUpdate = true;
   });
 
   const last = new THREE.Vector3(Infinity, 0, 0);
-  return () => {
+  const shadows = () => {
     if (desk.lamp.position.equals(last)) return;
     last.copy(desk.lamp.position);
     renderer.shadowMap.needsUpdate = true;
   };
+  const lighter = () => {
+    light = true;
+    desk.light.castShadow = false;
+    renderer.setPixelRatio(1);
+    for (const o of [face, body]) { o.material.onBeforeCompile = () => {}; o.material.customProgramCacheKey = () => 'plain'; o.material.needsUpdate = true; }
+    face.material.color.multiplyScalar(0.78);
+    body.material.color.multiplyScalar(0.78);
+    table.material.needsUpdate = true;
+  };
+  return { shadows, lighter };
 }
