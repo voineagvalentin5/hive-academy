@@ -1,6 +1,24 @@
 /* Original illustrated well. Used when WebGL is missing, and as the first paint. */
 
-const STONE = ['#8a7358', '#9c8466', '#7a654c', '#b19572', '#6e5a44'];
+const STONE = ['#cbb892', '#b7a27e', '#d4c4a0', '#a89070', '#c2ae88', '#9c8668', '#d0bc98'];
+
+function ringCourse(cy, rx, ry, count, seed, thick) {
+  let out = '';
+  for (let i = 0; i < count; i++) {
+    const a0 = (i / count) * Math.PI * 2 + (seed % 2) * 0.16;
+    const a1 = a0 + (Math.PI * 2) / count - 0.05;
+    const x0 = 200 + Math.cos(a0) * rx;
+    const y0 = cy + Math.sin(a0) * ry;
+    const x1 = 200 + Math.cos(a1) * rx;
+    const y1 = cy + Math.sin(a1) * ry;
+    const ix0 = 200 + Math.cos(a0) * (rx - thick);
+    const iy0 = cy + Math.sin(a0) * (ry - thick * 0.28);
+    const ix1 = 200 + Math.cos(a1) * (rx - thick);
+    const iy1 = cy + Math.sin(a1) * (ry - thick * 0.28);
+    out += `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)} A${rx} ${ry} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)} L${ix1.toFixed(1)} ${iy1.toFixed(1)} A${(rx - thick).toFixed(1)} ${(ry - thick * 0.28).toFixed(1)} 0 0 0 ${ix0.toFixed(1)} ${iy0.toFixed(1)} Z" fill="${STONE[(i + seed) % STONE.length]}" stroke="#4a3b2c" stroke-width="0.7"/>`;
+  }
+  return out;
+}
 
 export function wellSvg(scene = {}) {
   const light = scene.light || 'day';
@@ -12,12 +30,12 @@ export function wellSvg(scene = {}) {
     dusk: ['#141820', '#3a3048', '#8a6a48']
   }[light] || ['#6ea0c4', '#d7c39a', '#efe0b8'];
 
-  const lid = scene.lid
-    ? '<ellipse cx="200" cy="168" rx="62" ry="16" fill="#6d5a45" stroke="#3d3228" stroke-width="2"/>'
-    : '<ellipse cx="200" cy="168" rx="48" ry="14" fill="#1b3a48"/><ellipse cx="200" cy="166" rx="40" ry="10" fill="#2f6d82" opacity=".9"/>';
+  const water = scene.lid
+    ? '<ellipse cx="200" cy="148" rx="46" ry="12" fill="#6d5a45" stroke="#3d3228" stroke-width="2"/>'
+    : '<ellipse cx="200" cy="158" rx="38" ry="10" fill="#1a3d4a"/><ellipse cx="200" cy="156" rx="30" ry="7" fill="#2f7f9a"/><ellipse cx="188" cy="154" rx="9" ry="2.5" fill="#e7f7ff" opacity=".4"/>';
 
   const trough = scene.trough
-    ? '<path d="M268 214 h78 a8 8 0 0 1 8 8 v16 a8 8 0 0 1 -8 8 h-78 a8 8 0 0 1 -8 -8 v-16 a8 8 0 0 1 8 -8z" fill="#7d6a52" stroke="#3d3228"/><ellipse cx="307" cy="222" rx="34" ry="6" fill="#2f6d82"/>'
+    ? '<g transform="translate(268 214)"><path d="M4 10 h78 a5 5 0 0 1 5 5 v16 a5 5 0 0 1 -5 5 h-78 a5 5 0 0 1 -5 -5 v-16 a5 5 0 0 1 5 -5z" fill="#b09a76" stroke="#5a4630"/><ellipse cx="43" cy="18" rx="28" ry="5" fill="#2f7f9a"/></g>'
     : '';
 
   const pitcher = scene.pitcher
@@ -41,20 +59,11 @@ export function wellSvg(scene = {}) {
     : '';
 
   const glow = scene.living
-    ? '<ellipse cx="200" cy="168" rx="70" ry="22" fill="#7fd4ea" opacity=".28"/>'
+    ? '<ellipse cx="200" cy="154" rx="58" ry="16" fill="#7fd4ea" opacity=".28"/>'
     : '';
 
-  let stones = '';
-  for (let row = 0; row < 4; row++) {
-    for (let i = 0; i < 7; i++) {
-      const x = 128 + i * 22 + (row % 2) * 8;
-      const y = 176 + row * 16;
-      stones += `<rect x="${x}" y="${y}" width="20" height="14" rx="2" fill="${STONE[(i + row) % STONE.length]}" stroke="#3d3228" stroke-width=".6"/>`;
-    }
-  }
-
   return `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="An illustrated stone well. No people are shown.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid meet" role="img" aria-label="An illustrated stone well. No people are shown.">
   <defs>
     <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="${sky[0]}"/>
@@ -64,18 +73,23 @@ export function wellSvg(scene = {}) {
   </defs>
   <rect width="400" height="300" fill="url(#sky)"/>
   <ellipse cx="200" cy="268" rx="190" ry="28" fill="#6b5a3e"/>
-  <ellipse cx="200" cy="250" rx="150" ry="18" fill="#7a6848"/>
+  <ellipse cx="200" cy="248" rx="128" ry="16" fill="#5a4a34" opacity=".45"/>
   ${garden}
   ${glow}
-  <rect x="132" y="168" width="136" height="78" rx="8" fill="#8a7358"/>
-  ${stones}
-  <ellipse cx="200" cy="168" rx="70" ry="20" fill="#9c8466" stroke="#3d3228"/>
-  ${lid}
-  <rect x="148" y="78" width="8" height="92" fill="#5a4630"/>
-  <rect x="244" y="78" width="8" height="92" fill="#5a4630"/>
-  <rect x="142" y="72" width="116" height="10" rx="3" fill="#6b5340"/>
-  <path d="M200 82 v70" stroke="#d8c39a" stroke-width="2"/>
-  <rect x="190" y="148" width="20" height="16" rx="2" fill="#6d5a45" stroke="#3d3228"/>
+  <ellipse cx="200" cy="220" rx="86" ry="18" fill="#6a5840"/>
+  <path d="M124 164 v50 a76 20 0 0 0 152 0 v-50" fill="#3a3128"/>
+  ${ringCourse(176, 78, 20, 11, 1, 12)}
+  ${ringCourse(190, 78, 20, 11, 2, 12)}
+  ${ringCourse(204, 78, 20, 11, 3, 12)}
+  ${ringCourse(216, 78, 20, 11, 4, 12)}
+  <ellipse cx="200" cy="150" rx="88" ry="22" fill="#cbb892" stroke="#5a4630"/>
+  <ellipse cx="200" cy="150" rx="46" ry="12" fill="#241e18"/>
+  ${water}
+  <rect x="146" y="60" width="8" height="96" fill="#5a4630"/>
+  <rect x="246" y="60" width="8" height="96" fill="#5a4630"/>
+  <rect x="140" y="54" width="120" height="10" rx="3" fill="#6b5340"/>
+  <path d="M200 64 v64" stroke="#d8c39a" stroke-width="2"/>
+  <rect x="190" y="126" width="20" height="16" rx="2" fill="#6d5a45" stroke="#3d3228"/>
   ${trough}${pitcher}${waterpot}${bottle}${vessels}
 </svg>`;
 }

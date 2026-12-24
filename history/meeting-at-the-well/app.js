@@ -402,11 +402,29 @@ function render() {
   history.replaceState(null, '', '#' + state.id);
 }
 
+function landOffset() {
+  const header = document.querySelector('.bc');
+  const headerH = header ? header.getBoundingClientRect().height : 52;
+  const mobile = window.matchMedia('(max-width:800px)').matches;
+  if (!mobile) return Math.ceil(headerH + 12);
+  const stage = document.querySelector('.well-stage');
+  const stageH = stage ? stage.getBoundingClientRect().height : 260;
+  return Math.ceil(headerH + stageH + 10);
+}
+
+function landOnPanel() {
+  const land = $('#stage-panel .kicker') || $('#stage-panel');
+  if (!land) return;
+  const top = land.getBoundingClientRect().top + window.scrollY - landOffset();
+  window.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
+}
+
 function go(id) {
   state.compare = false;
   state.id = id;
   render();
-  $('#stage-panel').focus?.();
+  landOnPanel();
+  $('#stage-panel').focus?.({ preventScroll: true });
 }
 
 function readHash() {
@@ -460,6 +478,7 @@ $('#compare-toggle').addEventListener('click', () => {
     state.right = state.left === 'rebekah' ? 'samaritan' : 'rebekah';
   }
   render();
+  landOnPanel();
 });
 $('#passage-close').addEventListener('click', () => $('#passage-sheet').close());
 $('#passage-sheet').addEventListener('click', (e) => {
@@ -487,9 +506,12 @@ document.addEventListener('keydown', (e) => {
 window.addEventListener('hashchange', () => {
   readHash();
   render();
+  if (state.id !== 'opening' || state.compare) landOnPanel();
 });
 
 readHash();
 setWell(sceneFor(state.id));
 render();
-startWell();
+startWell().then(() => {
+  if (state.id !== 'opening' || state.compare) landOnPanel();
+});
