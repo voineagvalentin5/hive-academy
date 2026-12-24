@@ -1,5 +1,39 @@
-import {waveFeedback} from './wave-feedback.mjs';
-const $=id=>document.getElementById(id),c=$('feedback-view'),ctx=c.getContext('2d');let a,b,stats;
-function draw(){const w=c.clientWidth,h=c.clientHeight,r=Math.min(devicePixelRatio||1,2);c.width=w*r;c.height=h*r;ctx.setTransform(r,0,0,r,0,0);ctx.fillStyle='#081522';ctx.fillRect(0,0,w,h);const A=a.diagnostics(),B=b.diagnostics(),rows=[['Current (m/s)','current'],['Wave height (m)','height'],['Mean surface (m)','surface']];rows.forEach(([title,key],j)=>{const top=j*h/3+22,bottom=(j+1)*h/3-24,left=52,right=w-14,lo=Math.min(...A[key],...B[key]),hi=Math.max(...A[key],...B[key]),pad=Math.max(.0001,(hi-lo)*.1),y=v=>bottom-(v-lo+pad)/(hi-lo+2*pad)*(bottom-top);ctx.fillStyle='#b6c9d8';ctx.font='12px system-ui';ctx.fillText(title,left,top-7);ctx.strokeStyle='#263d50';for(let k=0;k<4;k++){const yy=top+k*(bottom-top)/3;ctx.beginPath();ctx.moveTo(left,yy);ctx.lineTo(right,yy);ctx.stroke();ctx.fillStyle='#8da5b7';ctx.fillText((hi+pad-k*(hi-lo+2*pad)/3).toFixed(3),3,yy+4)}for(const [q,color] of [[B,'#60a8e2'],[A,'#e3bd77']]){ctx.strokeStyle=color;ctx.lineWidth=1.6;ctx.beginPath();q[key].forEach((v,i)=>{const x=left+i/(q[key].length-1)*(right-left);if(i)ctx.lineTo(x,y(v));else ctx.moveTo(x,y(v))});ctx.stroke()}ctx.fillStyle='#8da5b7';ctx.fillText('0 km',left,bottom+16);ctx.fillText('4 km',right-27,bottom+16)});stats={time:A.time,difference:Math.max(...A.current.map((v,i)=>Math.abs(v-B.current[i]))),residual:Math.max(...A.residual.map(Math.abs),...B.residual.map(Math.abs))};$('time').textContent=stats.time.toFixed(0)+' s';$('difference').textContent=stats.difference.toExponential(3)+' m/s';$('residual').textContent=stats.residual.toExponential(2);window.__waveFeedbackStats=()=>stats}
-function reset(){const opts={height:Number($('height').value),depth:Number($('depth').value)};a=waveFeedback(opts);b=waveFeedback({...opts,feedback:false});$('height-out').textContent=opts.height.toFixed(1)+' m';$('status').textContent='Ready · common initial state';$('run').disabled=false;draw()}
-$('height').oninput=reset;$('depth').onchange=reset;$('reset').onclick=reset;$('run').onclick=()=>{try{a.advance(30);b.advance(30);draw();$('status').textContent='Both models advanced 30 s with conservative fluxes.'}catch(e){$('status').textContent=e.message+' · reset required';$('run').disabled=true}};new ResizeObserver(()=>a&&draw()).observe(c);reset();
+import * as THREE from '/tour/vendor/build/three.module.js';
+import { waveFeedback } from './wave-feedback.mjs';
+import { createSeaSlab } from './sea-slab.mjs';
+import { lineChart, SERIES } from '../lab-core/line-chart.mjs';
+import { bindOrbit } from '../lab-core/runtime.mjs';
+
+const $ = (id) => document.getElementById(id), LENGTH = 4000, charts = {}; let two, one, stats, slab = null, timer = null;
+for (const id of ['current', 'height', 'surface', 'change']) charts[id] = lineChart($(`${id}-plot`), { height: 214 });
+try { slab = createSeaSlab(THREE, $('feedback-view'), $('slab'), { current: $('tag-current'), push: $('tag-push'), west: $('tag-west'), east: $('tag-east') }, { small: matchMedia('(max-width:700px)').matches }); bindOrbit($('feedback-view'), { move: (dx, dy) => slab.move(dx, dy), reset: () => slab.reset() }); }
+catch (e) { $('slab').hidden = true; }
+
+const KM = { min: 0, max: LENGTH, step: 1000, format: (v, here) => `${here ? (v / 1000).toFixed(2) : v / 1000} km` };
+const largest = (a, b) => Math.max(...a.map((v, i) => Math.abs(v - b[i]))), tag = (el, name, value) => { const b = document.createElement('b'); b.textContent = value; el.replaceChildren(name, b); };
+tag($('tag-west'), '0 km', ''); tag($('tag-east'), '4 km', '');
+function draw() {
+  const A = two.diagnostics(), B = one.diagnostics(), n = A.x.length, dx = LENGTH / n;
+  const push = A.stress.map((_, i) => -(A.stress[(i + 1) % n] - A.stress[(i + n - 1) % n]) / (2 * dx)); // N/m², the force of the waves on each square meter of water column
+  const line = (label, color, values) => ({ label, color, points: values.map((v, i) => [A.x[i], v]) }), pair = (key, scale = 1) => [line('One-way', SERIES.cyan, B[key].map((v) => v * scale)), line('Two-way', SERIES.gold, A[key].map((v) => v * scale))];
+  charts.current.draw({ title: 'Current', unit: 'm/s', digits: 3, ends: false, x: KM, y: { min: 0, max: 0.5 }, series: pair('current') });
+  charts.height.draw({ title: 'Wave height', unit: 'm', digits: 2, ends: false, x: KM, y: { min: 0, max: 1 }, series: pair('height') });
+  charts.surface.draw({ title: 'Mean sea level', unit: 'cm', digits: 1, ends: false, x: KM, y: { min: -5, max: 5 }, series: pair('surface', 100) });
+  charts.change.draw({ title: 'Current added by the waves', unit: 'mm/s', digits: 2, ends: false, x: KM, y: { min: -2, max: 2 }, series: [line('Two-way − one-way', SERIES.violet, A.current.map((v, i) => (v - B.current[i]) * 1000))] });
+  stats = { time: A.time, difference: largest(A.current, B.current), residual: Math.max(...A.residual.map(Math.abs), ...B.residual.map(Math.abs)) };
+  $('time').textContent = A.time < 120 ? `${A.time.toFixed(0)} s` : `${(A.time / 60).toFixed(1)} min`; $('difference').textContent = `${(1000 * stats.difference).toFixed(2)} mm/s`; $('level').textContent = `${(1000 * largest(A.surface, B.surface)).toFixed(1)} mm`; $('residual').textContent = stats.residual ? stats.residual.toExponential(1).replace(/-/g, '−') : '0';
+  tag($('tag-current'), 'Current', `${Math.min(...A.current).toFixed(2)} to ${Math.max(...A.current).toFixed(2)} m/s`); tag($('tag-push'), 'Push from the waves', `up to ${Math.max(...push.map(Math.abs)).toFixed(1)} N/m²`);
+  slab?.set({ ...A, push }); window.__waveFeedbackStats = () => stats;
+}
+function pause() { clearInterval(timer); timer = null; $('play').textContent = 'Play'; }
+function reset() {
+  pause(); const opts = { height: Number($('height').value), depth: Number($('depth').value) };
+  two = waveFeedback(opts); one = waveFeedback({ ...opts, feedback: false }); $('height-out').textContent = `${opts.height.toFixed(1)} m`; $('exaggeration').textContent = String(Math.round(LENGTH / 8 / opts.depth)); $('status').textContent = 'Both models start from the same sea.'; $('run').disabled = $('play').disabled = false; draw();
+}
+function advance(seconds) {
+  try { two.advance(seconds); one.advance(seconds); draw(); $('status').textContent = 'Same start, same waves: only the two-way model lets the waves push the water.'; if (stats.time >= 1800) pause(); }
+  catch (e) { pause(); $('status').textContent = `${e.message}. Start again to continue.`; $('run').disabled = $('play').disabled = true; }
+}
+$('height').oninput = reset; $('depth').onchange = reset; $('reset').onclick = reset; $('run').onclick = () => { pause(); advance(30); };
+$('play').onclick = () => { if (timer) { pause(); return; } $('play').textContent = 'Pause'; timer = setInterval(() => advance(5), 120); };
+reset();

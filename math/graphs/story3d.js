@@ -64,7 +64,7 @@ function tree(text) {
 }
 function road(len, width, z) {
   const g = new THREE.Group();
-  const r = new THREE.Mesh(new THREE.BoxGeometry(len, 0.02, width), new THREE.MeshStandardMaterial({ color: 0x23252c, roughness: 0.85 })); r.receiveShadow = true; r.position.y = 0.01; g.add(r);
+  const r = new THREE.Mesh(new THREE.BoxGeometry(len, 0.02, width), new THREE.MeshStandardMaterial({ color: 0x3a3d47, roughness: 0.85 })); r.receiveShadow = true; r.position.y = 0.01; g.add(r);
   const dashMat = new THREE.MeshBasicMaterial({ color: HONEY });
   for (let x = -len / 2 + 0.15; x < len / 2; x += 0.4) { const d = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.004, 0.025), dashMat); d.position.set(x + 0.09, 0.022, 0); g.add(d); }
   g.position.z = z;
@@ -143,7 +143,7 @@ for (const k of ['hill', 'track', 'race', 'taxi']) { roots[k] = new THREE.Group(
   M.HILL.forEach((p) => s.lineTo(p[0], p[1]));
   s.lineTo(M.HILL[3][0] + 0.25, -0.001); s.lineTo(M.HILL[0][0] - 0.25, -0.001);
   const geo = new THREE.ExtrudeGeometry(s, { depth: 0.9, bevelEnabled: false }); geo.translate(0, 0, -0.45);
-  const hill = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x2a3a30, roughness: 0.85 })); hill.castShadow = hill.receiveShadow = true; roots.hill.add(hill);
+  const hill = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: 0x3c6147, roughness: 0.9 })); hill.castShadow = hill.receiveShadow = true; roots.hill.add(hill);
   const pathPts = M.HILL.map((p) => new THREE.Vector3(p[0], p[1] + 0.006, 0));
   const pathGeo = new THREE.BufferGeometry().setFromPoints(pathPts);
   roots.hill.add(new THREE.Line(pathGeo, new THREE.LineBasicMaterial({ color: HONEY })));

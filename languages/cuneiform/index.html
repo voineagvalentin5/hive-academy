@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="googlebot" content="noindex, nofollow">
+<title>Press a tablet · Cuneiform · Hive Academy</title>
+<meta name="description" content="A Hive Academy language lab: press cuneiform wedges into a clay tablet, count in base 60 the way scribes did, and swing a lamp to see why tablets are read by their shadows.">
+<meta name="theme-color" content="#111216">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png">
+<link rel="preload" href="/assets/fonts/montserrat-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/math/labs/lab3d.css">
+<link rel="stylesheet" href="/languages/cuneiform/app.css">
+<script type="importmap">{"imports":{"three":"/science/matter/optics/vendor/three-0.160.0/three.module.min.js","three/addons/":"/science/matter/optics/vendor/three-0.160.0/addons/"}}</script>
+<script type="module" src="/languages/cuneiform/app.js"></script>
+</head>
+<body class="s3 cu">
+<a class="skip" href="#content">Skip to the lab</a>
+<!-- chl-bc -->
+<nav class="bc" aria-label="Breadcrumb">
+  <div class="bc__in">
+    <ol class="bc__list" id="bc">
+      <li class="bc__item bc__item--home"><a href="https://codex-hive.com" aria-label="Codex Hive Labs, codex-hive.com"><picture><source type="image/webp" srcset="/chl-assets/codex-hive-mark-1x.webp 1x, /chl-assets/codex-hive-mark-2x.webp 2x, /chl-assets/codex-hive-mark-3x.webp 3x"><img src="/chl-assets/codex-hive-mark-1x.png" srcset="/chl-assets/codex-hive-mark-1x.png 1x, /chl-assets/codex-hive-mark-2x.png 2x, /chl-assets/codex-hive-mark-3x.png 3x" width="26" height="32" alt="" decoding="async"></picture><span class="bc__t">Codex Hive <span class="bc__labs">Labs</span></span></a></li>
+      <li class="bc__item bc__item--academy"><a href="/" aria-label="Hive Academy"><span class="bc__t">Hive Academy</span><span class="bc__dots" aria-hidden="true">…</span></a></li>
+      <li class="bc__item bc__item--module"><a href="/languages/">Languages</a></li>
+      <li class="bc__item bc__item--extra"><span class="cur" aria-current="page">Cuneiform</span></li>
+    </ol>
+    <span class="bc__badge">Preview</span>
+  </div>
+</nav><nav class="subnav" aria-label="Languages labs"><div class="subnav__in"><a href="/languages/">Overview</a><a href="/languages/cuneiform/" aria-current="page">Press a tablet</a></div></nav>
+<main class="s3-shell" id="content">
+  <header class="s3-head">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Languages · Cuneiform</p>
+    <h1>Press a <span class="gold">tablet.</span></h1>
+    <p class="s3-lede">Scribes in Sumer wrote by pressing a reed into wet clay. Press the wedges yourself, count in base 60 the way they did, and swing the lamp to see why a tablet is read by its shadows.</p>
+  </header>
+  <div class="s3-grid">
+    <div class="s3-view cu-view" id="view" role="group" aria-label="The clay tablet. Click or tap the clay to press the chosen wedge. With the keyboard: arrow keys move the stylus, Enter presses.">
+      <p class="s3-nogl" id="nogl" hidden>This 3D view needs WebGL. Every task here is a picture of clay, so without it there is nothing to press.</p>
+      <p class="s3-pill" aria-hidden="true">Click the clay to press · drag to look · drag the lamp to move the light</p>
+    </div>
+    <aside class="s3-side cu-side" aria-label="The lab">
+      <p class="s3-k" id="cu-step"></p>
+      <p class="s3-big cu-prompt" id="cu-prompt" aria-live="polite"></p>
+      <p class="cu-feedback" id="cu-feedback" role="status" aria-live="polite"></p>
+      <p class="cu-hint" id="cu-hint" hidden></p>
+      <fieldset class="cu-tools" id="cu-tools">
+        <legend class="s3-k">Press with</legend>
+        <div class="cu-tool-row" role="group" aria-label="The wedge to press"></div>
+      </fieldset>
+      <div class="cu-answers" id="cu-answers" role="group" aria-label="Choose the number" hidden></div>
+      <div class="s3-btns cu-actions" id="cu-actions">
+        <button type="button" class="s3-gold" id="cu-check">Check</button>
+        <button type="button" id="cu-next" hidden>Next</button>
+        <button type="button" id="cu-undo">Undo</button>
+        <button type="button" id="cu-smooth">Smooth the clay</button>
+      </div>
+      <p class="cu-count" id="cu-count" aria-live="polite"></p>
+      <fieldset class="cu-light">
+        <legend class="s3-k">Light</legend>
+        <label class="s3-range" for="cu-az"><span>Swing</span><input type="range" id="cu-az" min="-180" max="180" step="1"><output id="cu-az-out"></output></label>
+        <label class="s3-range" for="cu-el"><span>Height</span><input type="range" id="cu-el" min="4" max="88" step="1"><output id="cu-el-out"></output></label>
+        <p class="cu-lamp" id="cu-lamp" aria-live="polite"></p>
+        <button type="button" id="cu-reset">Reset the light</button>
+      </fieldset>
+      <button type="button" class="cu-skip" id="cu-skip">Skip this one</button>
+      <p class="s3-help">Keys: 1 to 4 choose a wedge · arrows move the stylus (Shift for bigger steps) · Enter presses · Backspace undoes · A D W S move the lamp.</p>
+      <p class="s3-back"><a href="/languages/">← Languages</a> · In a headset: Hive Academy in VR → Archives → Writing begins in Sumer → Press a tablet.</p>
+    </aside>
+  </div>
+  <section class="cu-more" aria-labelledby="how-title">
+    <h2 id="how-title">How it works</h2>
+    <ol class="cu-steps">
+      <li><strong>Press</strong><span>A scribe pressed the corner of a reed stylus into soft clay and lifted it. Each press is one wedge. Do not drag.</span></li>
+      <li><strong>Count</strong><span>A vertical wedge is 1. A corner wedge is 10. A group makes 1 to 59, and the next group counts sixties, so 83 is 1 sixty and 23.</span></li>
+      <li><strong>Light</strong><span>Wedges are dents, so a light from the side makes one face bright and the other dark. Scholars still light tablets this way to read them.</span></li>
+    </ol>
+    <details class="cu-grownups">
+      <summary>For grown-ups</summary>
+      <div>
+        <h3>What this is</h3>
+        <p>The first lab of a Languages section: how cuneiform is made, and how numbers were written with it. It does not teach sign values or a language yet. The wedges here are simplified: a vertical, a horizontal and a diagonal wedge, and the corner wedge (the <em>Winkelhaken</em>), which is pressed with the point of the stylus and has no tail. Sign lists also count a second diagonal that leans the other way.</p>
+        <h3>The numbers</h3>
+        <p>Babylonian numbers are base 60: a vertical wedge is 1 and a corner wedge is 10. How the wedges of one digit were laid out (2 to 9, 20 to 50) varied by time and place, so the checker counts wedges and reads the groups, and accepts any tidy layout. An empty place (60, 120) is left out: no tablet here needs a zero.</p>
+        <h3>The copy task</h3>
+        <p>At Nippur, school tablets show a model that a teacher wrote and a copy that a student made under it. The copy tasks follow that way of learning. We do not claim that every model was written by a teacher.</p>
+        <h3>What has not been done</h3>
+        <ul>
+          <li>An Assyriologist has not yet checked the lab’s wedges and numbers.</li>
+          <li>It has not been tried with learners, and nobody has measured whether pressing wedges this way teaches cuneiform better than a page does.</li>
+          <li>Clay does not push back here, and a mouse is not a stylus. In a headset a controller only buzzes.</li>
+        </ul>
+        <p class="cu-note">No account, no tracking, and nothing leaves this page. The same lab runs in the Hive Academy HUD, in VR, from the same files.</p>
+      </div>
+    </details>
+  </section>
+</main>
+<footer class="foot">
+  <div class="wrap foot__inner">
+    <div class="foot__brand">
+      <img src="/assets/brand/academy-wordmark-dark-360.webp" width="240" height="35" alt="Hive Academy, a Codex Hive division" loading="eager">
+    </div>
+    <p>© 2026 Codex Hive Labs LLC · <a href="https://codex-hive.com">codex-hive.com</a></p>
+  </div>
+</footer>
+<script src="/languages/offline.js" defer></script>
+<script src="/frame.js" defer></script>
+<script src="/feedback.js" defer></script>
+</body>
+</html>

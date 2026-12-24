@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="googlebot" content="noindex, nofollow">
+<title>Strong shapes · Science · Hive Academy</title>
+<meta name="description" content="An engineering lab that starts in a beehive. Press hexagons, squares and triangles made from the same amount of wax, plastic, aluminum, steel or titanium, and see which one holds.">
+<meta name="theme-color" content="#111216">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/montserrat-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="structures.css">
+<link rel="stylesheet" href="/learning/depth.css"><script src="/learning/depth.js" defer></script>
+<script type="importmap">{"imports":{"three":"/tour/vendor/build/three.module.js","three/addons/":"/tour/vendor/jsm/"}}</script>
+<script src="/frame.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the strong shapes lab</a>
+<!-- chl-bc -->
+<nav class="bc bc--deep" aria-label="Breadcrumb">
+  <div class="bc__in">
+    <ol class="bc__list" id="bc">
+      <li class="bc__item bc__item--home"><a href="https://codex-hive.com" aria-label="Codex Hive Labs, codex-hive.com"><picture><source type="image/webp" srcset="/chl-assets/codex-hive-mark-1x.webp 1x, /chl-assets/codex-hive-mark-2x.webp 2x, /chl-assets/codex-hive-mark-3x.webp 3x"><img src="/chl-assets/codex-hive-mark-1x.png" srcset="/chl-assets/codex-hive-mark-1x.png 1x, /chl-assets/codex-hive-mark-2x.png 2x, /chl-assets/codex-hive-mark-3x.png 3x" width="26" height="32" alt="" decoding="async"></picture><span class="bc__t">Codex Hive <span class="bc__labs">Labs</span></span></a></li>
+      <li class="bc__item bc__item--academy"><a href="/" aria-label="Hive Academy"><span class="bc__t">Hive Academy</span><span class="bc__dots" aria-hidden="true">…</span></a></li>
+      <li class="bc__item bc__item--module"><a href="/science/">Science</a></li>
+      <li class="bc__item bc__item--extra"><span class="cur" aria-current="page">Strong shapes</span></li>
+    </ol>
+    <span class="bc__badge">Preview</span>
+  </div>
+</nav>
+<!-- /chl-bc --><nav class="subnav" aria-label="Science subjects"><div class="subnav__in"><a href="/science/">Overview</a><a href="/science/earth/">Earth Atlas</a><a href="/science/atmosphere/">Atmosphere</a><a href="/science/oceans/">Oceans</a><a href="/science/geology/">Geology</a><a href="/science/biology/">Life Atlas</a><a href="/science/matter/">Matter Explorer</a><a href="/science/aqueduct/">Roman aqueduct</a><a href="/science/structures/" aria-current="page">Strong shapes</a></div></nav>
+
+<section class="hive-depth" id="hive-depth" data-lesson="structures" aria-label="Learning depth"><p class="hd-kicker">HIVE ACADEMY · UNIVERSAL LEARNING</p><p>Loading six learning depths. <a href="/learning/">Explore all guides.</a></p></section><div id="hive-original-lesson"></div>
+<main id="content" class="ss">
+  <header class="pagehead wrap ss-top">
+    <div class="pagehead__intro">
+      <div class="pagehead__copy">
+        <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Science · Engineering</p>
+        <h1>Strong <span class="gold">shapes.</span></h1>
+        <p class="lede">Four sheets, equally heavy for their size. Which shape holds the biggest push? Guess first, then press.</p>
+      </div>
+      <picture class="pagehead__badge"><source type="image/webp" srcset="/assets/badges/engineering-256.webp 1x, /assets/badges/engineering-512.webp 2x"><img src="/assets/badges/engineering-256.png" srcset="/assets/badges/engineering-256.png 1x, /assets/badges/engineering-512.png 2x" width="256" height="256" alt="Hive Academy Engineering badge" decoding="async"></picture>
+    </div>
+  </header>
+
+  <section class="wrap ss-lab" aria-label="Press the shapes">
+    <div class="ss-view" id="view">
+      <canvas id="scene" tabindex="0" role="img" aria-label="Four sheets of cells between two plates. Drag or use the arrow keys to turn the view, Home to reset it. The results are in the table below."></canvas>
+      <img id="fallback" src="img/materials-960.webp" width="960" height="293" alt="Honeycomb blocks in wax, plastic, aluminum, steel and titanium" hidden>
+      <div class="ss-tags" id="tags" aria-hidden="true"></div>
+      <p class="ss-note" id="note"></p>
+      <p class="ss-turn" aria-hidden="true">Drag to turn</p>
+    </div>
+    <div class="ss-controls">
+      <fieldset><legend>How to push</legend><div class="ss-seg" id="loads">
+        <button type="button" data-load="press" aria-pressed="true">Squeeze the side</button><button type="button" data-load="slide" aria-pressed="false">Slide the top</button><button type="button" data-load="tubes" aria-pressed="false">Press down the tubes</button></div></fieldset>
+      <fieldset><legend>Made of</legend><div class="ss-seg ss-seg--wrap" id="materials"></div></fieldset>
+      <label class="ss-range" for="rho"><span>Wall thickness <output id="rhoOut"></output></span><input id="rho" type="range" min="2" max="20" step="1" value="10"></label>
+      <label class="ss-range" for="push"><span>Push <output id="pushOut"></output></span><input id="push" type="range" min="0" max="100" step="1" value="0"></label>
+      <button type="button" class="btn btn--gold ss-go" id="go">Press until they give way</button>
+    </div>
+    <div class="ss-results">
+      <p class="ss-say" id="say" role="status"></p>
+      <div class="ss-scroll"><table><caption class="ss-cap" id="cap"></caption><thead><tr><th scope="col">Shape</th><th scope="col">Stiffness</th><th scope="col">Holds up to</th><th scope="col">Then</th></tr></thead><tbody id="rows"></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="wrap ss-two">
+    <div><h2>No shape wins every test</h2>
+      <p>Squeeze an aluminum hexagon sheet from the side and its walls bend like springs. In a triangle sheet the walls can hardly bend. They have to be squashed or stretched, which is much harder. That is why cranes and bridges are full of triangles.</p>
+      <p>Now choose <b>Beeswax</b> and set the walls to 3%, about as thin as new comb. This time the hexagon holds longest, whichever way you push. Thin walls fail by buckling, and at the same weight a hexagon’s walls are the thickest for their length.</p>
+      <p>Bees gain something else too. Of all the ways to split a flat sheet into equal rooms, hexagons need the least wall, so they use the least wax. Mathematicians suspected that for two thousand years and proved it in 1999.</p></div>
+    <figure><img src="img/comb-960.webp" srcset="img/comb-960.webp 960w, img/comb-1440.webp 1440w" sizes="(max-width:800px) 100vw, 560px" width="1440" height="900" loading="lazy" decoding="async" alt="Close view of wax honeycomb cells, some holding honey and some sealed with wax caps"><figcaption>Honeycomb. A Blender model, not a photograph.</figcaption></figure>
+  </section>
+
+  <section class="wrap" id="tri-comb">
+    <h2>Can hexagons and triangles work together?</h2>
+    <p>Hexagons are light on material but bend. Triangles are stiff, but their walls are thin for their length and buckle. So we tried mixing them: five kinds of mix, all at the same weight, all through the same solver. Here is what happened in aluminum with 10% walls.</p>
+    <ul class="ss-tries">
+      <li><svg viewBox="-1 -1 89 102" aria-hidden="true"><path d="M21.7 81.3L18.4 79.4M14.1 76.9L10.8 75.0M18.4 79.4L14.1 76.9M0.0 81.3L3.2 79.4M7.6 76.9L10.8 75.0M3.2 79.4L7.6 76.9M0.0 93.8L0.0 90.0M0.0 85.0L0.0 81.3M0.0 90.0L0.0 85.0M0.0 93.8L3.2 95.6M7.6 98.1L10.8 100.0M3.2 95.6L7.6 98.1M21.7 93.8L18.4 95.6M14.1 98.1L10.8 100.0M18.4 95.6L14.1 98.1M21.7 93.8L21.7 90.0M21.7 85.0L21.7 81.3M21.7 90.0L21.7 85.0M32.5 75.0L35.7 76.9M40.1 79.4L43.3 81.3M35.7 76.9L40.1 79.4M21.7 81.3L24.9 79.4M29.2 76.9L32.5 75.0M24.9 79.4L29.2 76.9M21.7 93.8L24.9 95.6M29.2 98.1L32.5 100.0M24.9 95.6L29.2 98.1M32.5 100.0L35.7 98.1M40.1 95.6L43.3 93.8M35.7 98.1L40.1 95.6M43.3 93.8L43.3 90.0M43.3 85.0L43.3 81.3M43.3 90.0L43.3 85.0M54.1 75.0L57.4 76.9M61.7 79.4L65.0 81.3M57.4 76.9L61.7 79.4M43.3 81.3L46.5 79.4M50.9 76.9L54.1 75.0M46.5 79.4L50.9 76.9M43.3 93.8L46.5 95.6M50.9 98.1L54.1 100.0M46.5 95.6L50.9 98.1M54.1 100.0L57.4 98.1M61.7 95.6L65.0 93.8M57.4 98.1L61.7 95.6M65.0 93.8L65.0 90.0M65.0 85.0L65.0 81.3M65.0 90.0L65.0 85.0M75.8 75.0L79.0 76.9M83.4 79.4L86.6 81.3M79.0 76.9L83.4 79.4M65.0 81.3L68.2 79.4M72.5 76.9L75.8 75.0M68.2 79.4L72.5 76.9M65.0 93.8L68.2 95.6M72.5 98.1L75.8 100.0M68.2 95.6L72.5 98.1M75.8 100.0L79.0 98.1M83.4 95.6L86.6 93.8M79.0 98.1L83.4 95.6M86.6 93.8L86.6 90.0M86.6 85.0L86.6 81.3M86.6 90.0L86.6 85.0M21.7 56.3L24.9 58.1M29.2 60.6L32.5 62.5M24.9 58.1L29.2 60.6M21.7 56.3L18.4 58.1M14.1 60.6L10.8 62.5M18.4 58.1L14.1 60.6M10.8 62.5L10.8 66.3M10.8 71.3L10.8 75.0M10.8 66.3L10.8 71.3M32.5 62.5L32.5 66.3M32.5 71.3L32.5 75.0M32.5 66.3L32.5 71.3M43.3 56.3L46.5 58.1M50.9 60.6L54.1 62.5M46.5 58.1L50.9 60.6M32.5 62.5L35.7 60.6M40.1 58.1L43.3 56.3M35.7 60.6L40.1 58.1M54.1 62.5L54.1 66.3M54.1 71.3L54.1 75.0M54.1 66.3L54.1 71.3M65.0 56.3L68.2 58.1M72.5 60.6L75.8 62.5M68.2 58.1L72.5 60.6M54.1 62.5L57.4 60.6M61.7 58.1L65.0 56.3M57.4 60.6L61.7 58.1M75.8 62.5L75.8 66.3M75.8 71.3L75.8 75.0M75.8 66.3L75.8 71.3M21.7 43.8L18.4 41.9M14.1 39.4L10.8 37.5M18.4 41.9L14.1 39.4M0.0 43.7L3.2 41.9M7.6 39.4L10.8 37.5M3.2 41.9L7.6 39.4M0.0 56.3L0.0 52.5M0.0 47.5L0.0 43.7M0.0 52.5L0.0 47.5M0.0 56.3L3.2 58.1M7.6 60.6L10.8 62.5M3.2 58.1L7.6 60.6M21.7 56.3L21.7 52.5M21.7 47.5L21.7 43.8M21.7 52.5L21.7 47.5M32.5 37.5L35.7 39.4M40.1 41.9L43.3 43.8M35.7 39.4L40.1 41.9M21.7 43.8L24.9 41.9M29.2 39.4L32.5 37.5M24.9 41.9L29.2 39.4M43.3 56.3L43.3 52.5M43.3 47.5L43.3 43.8M43.3 52.5L43.3 47.5M54.1 37.5L57.4 39.4M61.7 41.9L65.0 43.8M57.4 39.4L61.7 41.9M43.3 43.8L46.5 41.9M50.9 39.4L54.1 37.5M46.5 41.9L50.9 39.4M65.0 56.3L65.0 52.5M65.0 47.5L65.0 43.8M65.0 52.5L65.0 47.5M75.8 37.5L79.0 39.4M83.4 41.9L86.6 43.8M79.0 39.4L83.4 41.9M65.0 43.8L68.2 41.9M72.5 39.4L75.8 37.5M68.2 41.9L72.5 39.4M75.8 62.5L79.0 60.6M83.4 58.1L86.6 56.2M79.0 60.6L83.4 58.1M86.6 56.2L86.6 52.5M86.6 47.5L86.6 43.8M86.6 52.5L86.6 47.5M21.7 18.7L24.9 20.6M29.2 23.1L32.5 25.0M24.9 20.6L29.2 23.1M21.7 18.7L18.4 20.6M14.1 23.1L10.8 25.0M18.4 20.6L14.1 23.1M10.8 37.5L10.8 33.8M10.8 28.7L10.8 25.0M10.8 33.8L10.8 28.7M32.5 37.5L32.5 33.8M32.5 28.7L32.5 25.0M32.5 33.8L32.5 28.7M43.3 18.7L46.5 20.6M50.9 23.1L54.1 25.0M46.5 20.6L50.9 23.1M32.5 25.0L35.7 23.1M40.1 20.6L43.3 18.7M35.7 23.1L40.1 20.6M54.1 37.5L54.1 33.8M54.1 28.7L54.1 25.0M54.1 33.8L54.1 28.7M65.0 18.7L68.2 20.6M72.5 23.1L75.8 25.0M68.2 20.6L72.5 23.1M54.1 25.0L57.4 23.1M61.7 20.6L65.0 18.7M57.4 23.1L61.7 20.6M75.8 37.5L75.8 33.8M75.8 28.7L75.8 25.0M75.8 33.8L75.8 28.7M21.7 6.2L18.4 4.4M14.1 1.9L10.8 0.0M18.4 4.4L14.1 1.9M0.0 6.2L3.2 4.4M7.6 1.9L10.8 0.0M3.2 4.4L7.6 1.9M0.0 18.7L0.0 15.0M0.0 10.0L0.0 6.2M0.0 15.0L0.0 10.0M0.0 18.7L3.2 20.6M7.6 23.1L10.8 25.0M3.2 20.6L7.6 23.1M21.7 18.7L21.7 15.0M21.7 10.0L21.7 6.2M21.7 15.0L21.7 10.0M32.5 0.0L35.7 1.9M40.1 4.4L43.3 6.2M35.7 1.9L40.1 4.4M21.7 6.2L24.9 4.4M29.2 1.9L32.5 0.0M24.9 4.4L29.2 1.9M43.3 18.7L43.3 15.0M43.3 10.0L43.3 6.2M43.3 15.0L43.3 10.0M54.1 0.0L57.4 1.9M61.7 4.4L65.0 6.2M57.4 1.9L61.7 4.4M43.3 6.2L46.5 4.4M50.9 1.9L54.1 0.0M46.5 4.4L50.9 1.9M65.0 18.7L65.0 15.0M65.0 10.0L65.0 6.2M65.0 15.0L65.0 10.0M75.8 0.0L79.0 1.9M83.4 4.4L86.6 6.2M79.0 1.9L83.4 4.4M65.0 6.2L68.2 4.4M72.5 1.9L75.8 0.0M68.2 4.4L72.5 1.9M75.8 25.0L79.0 23.1M83.4 20.6L86.6 18.7M79.0 23.1L83.4 20.6M86.6 18.7L86.6 15.0M86.6 10.0L86.6 6.2M86.6 15.0L86.6 10.0M7.6 98.1L14.1 98.1M29.2 98.1L35.7 98.1M50.9 98.1L57.4 98.1M72.5 98.1L79.0 98.1M0.0 90.0L3.2 95.6M18.4 95.6L21.7 90.0M18.4 95.6L24.9 95.6M21.7 90.0L24.9 95.6M40.1 95.6L43.3 90.0M40.1 95.6L46.5 95.6M43.3 90.0L46.5 95.6M61.7 95.6L65.0 90.0M61.7 95.6L68.2 95.6M65.0 90.0L68.2 95.6M83.4 95.6L86.6 90.0M83.4 79.4L86.6 85.0M18.4 79.4L21.7 85.0M18.4 79.4L24.9 79.4M21.7 85.0L24.9 79.4M40.1 79.4L43.3 85.0M40.1 79.4L46.5 79.4M43.3 85.0L46.5 79.4M61.7 79.4L65.0 85.0M61.7 79.4L68.2 79.4M65.0 85.0L68.2 79.4M3.2 79.4L0.0 85.0M14.1 76.9L7.6 76.9M14.1 76.9L10.8 71.3M7.6 76.9L10.8 71.3M35.7 76.9L29.2 76.9M35.7 76.9L32.5 71.3M29.2 76.9L32.5 71.3M57.4 76.9L50.9 76.9M57.4 76.9L54.1 71.3M50.9 76.9L54.1 71.3M79.0 76.9L72.5 76.9M79.0 76.9L75.8 71.3M72.5 76.9L75.8 71.3M14.1 60.6L10.8 66.3M14.1 60.6L7.6 60.6M10.8 66.3L7.6 60.6M29.2 60.6L32.5 66.3M29.2 60.6L35.7 60.6M32.5 66.3L35.7 60.6M50.9 60.6L54.1 66.3M50.9 60.6L57.4 60.6M54.1 66.3L57.4 60.6M72.5 60.6L75.8 66.3M72.5 60.6L79.0 60.6M75.8 66.3L79.0 60.6M0.0 52.5L3.2 58.1M24.9 58.1L18.4 58.1M24.9 58.1L21.7 52.5M18.4 58.1L21.7 52.5M46.5 58.1L40.1 58.1M46.5 58.1L43.3 52.5M40.1 58.1L43.3 52.5M68.2 58.1L61.7 58.1M68.2 58.1L65.0 52.5M61.7 58.1L65.0 52.5M83.4 58.1L86.6 52.5M18.4 41.9L21.7 47.5M18.4 41.9L24.9 41.9M21.7 47.5L24.9 41.9M40.1 41.9L43.3 47.5M40.1 41.9L46.5 41.9M43.3 47.5L46.5 41.9M61.7 41.9L65.0 47.5M61.7 41.9L68.2 41.9M65.0 47.5L68.2 41.9M83.4 41.9L86.6 47.5M3.2 41.9L0.0 47.5M14.1 39.4L7.6 39.4M14.1 39.4L10.8 33.8M7.6 39.4L10.8 33.8M35.7 39.4L29.2 39.4M35.7 39.4L32.5 33.8M29.2 39.4L32.5 33.8M57.4 39.4L50.9 39.4M57.4 39.4L54.1 33.8M50.9 39.4L54.1 33.8M79.0 39.4L72.5 39.4M79.0 39.4L75.8 33.8M72.5 39.4L75.8 33.8M14.1 23.1L10.8 28.7M14.1 23.1L7.6 23.1M10.8 28.7L7.6 23.1M29.2 23.1L32.5 28.7M29.2 23.1L35.7 23.1M32.5 28.7L35.7 23.1M50.9 23.1L54.1 28.7M50.9 23.1L57.4 23.1M54.1 28.7L57.4 23.1M72.5 23.1L75.8 28.7M72.5 23.1L79.0 23.1M75.8 28.7L79.0 23.1M0.0 15.0L3.2 20.6M24.9 20.6L18.4 20.6M24.9 20.6L21.7 15.0M18.4 20.6L21.7 15.0M46.5 20.6L40.1 20.6M46.5 20.6L43.3 15.0M40.1 20.6L43.3 15.0M68.2 20.6L61.7 20.6M68.2 20.6L65.0 15.0M61.7 20.6L65.0 15.0M83.4 20.6L86.6 15.0M3.2 4.4L0.0 10.0M18.4 4.4L21.7 10.0M18.4 4.4L24.9 4.4M21.7 10.0L24.9 4.4M40.1 4.4L43.3 10.0M40.1 4.4L46.5 4.4M43.3 10.0L46.5 4.4M61.7 4.4L65.0 10.0M61.7 4.4L68.2 4.4M65.0 10.0L68.2 4.4M83.4 4.4L86.6 10.0M14.1 1.9L7.6 1.9M35.7 1.9L29.2 1.9M57.4 1.9L50.9 1.9M79.0 1.9L72.5 1.9"/></svg><h3>Brace every joint</h3><p>This made it worse. The braces use up metal, so every wall gets thinner. It held little more than half as much as plain hexagons.</p></li>
+      <li><svg viewBox="-1 -1 102 89" aria-hidden="true"><path d="M0.0 86.6L16.7 86.6M0.0 86.6L8.3 72.2M16.7 86.6L33.3 86.6M16.7 86.6L8.3 72.2M33.3 86.6L50.0 86.6M33.3 86.6L41.7 72.2M50.0 86.6L66.7 86.6M41.7 72.2L50.0 86.6M66.7 86.6L83.3 86.6M66.7 86.6L75.0 72.2M83.3 86.6L100.0 86.6M75.0 72.2L83.3 86.6M0.0 57.7L8.3 72.2M16.7 57.7L8.3 72.2M33.3 57.7L41.7 72.2M41.7 72.2L50.0 57.7M66.7 57.7L75.0 72.2M75.0 72.2L83.3 57.7M0.0 57.7L16.7 57.7M16.7 57.7L33.3 57.7M16.7 57.7L25.0 43.3M33.3 57.7L50.0 57.7M25.0 43.3L33.3 57.7M50.0 57.7L66.7 57.7M50.0 57.7L58.3 43.3M66.7 57.7L83.3 57.7M58.3 43.3L66.7 57.7M83.3 57.7L100.0 57.7M83.3 57.7L91.7 43.3M91.7 43.3L100.0 57.7M16.7 28.9L25.0 43.3M25.0 43.3L33.3 28.9M50.0 28.9L58.3 43.3M58.3 43.3L66.7 28.9M83.3 28.9L91.7 43.3M91.7 43.3L100.0 28.9M0.0 28.9L16.7 28.9M0.0 28.9L8.3 14.4M16.7 28.9L33.3 28.9M16.7 28.9L8.3 14.4M33.3 28.9L50.0 28.9M33.3 28.9L41.7 14.4M50.0 28.9L66.7 28.9M41.7 14.4L50.0 28.9M66.7 28.9L83.3 28.9M66.7 28.9L75.0 14.4M83.3 28.9L100.0 28.9M75.0 14.4L83.3 28.9M0.0 0.0L8.3 14.4M16.7 0.0L8.3 14.4M33.3 0.0L41.7 14.4M41.7 14.4L50.0 0.0M66.7 0.0L75.0 14.4M75.0 14.4L83.3 0.0M0.0 0.0L16.7 0.0M16.7 0.0L33.3 0.0M33.3 0.0L50.0 0.0M50.0 0.0L66.7 0.0M66.7 0.0L83.3 0.0M83.3 0.0L100.0 0.0"/></svg><h3>Kagome</h3><p>A basket weave pattern. It was the best of all when the top slides, but when squeezed it held less than plain triangles.</p></li>
+      <li><svg viewBox="-1 -1 102 101" aria-hidden="true"><path d="M0.0 99.0L14.3 99.0M0.0 99.0L7.1 86.6M14.3 99.0L28.6 99.0M14.3 99.0L7.1 86.6M28.6 99.0L42.9 99.0M28.6 99.0L35.7 86.6M42.9 99.0L57.1 99.0M35.7 86.6L42.9 99.0M42.9 99.0L50.0 86.6M57.1 99.0L71.4 99.0M50.0 86.6L57.1 99.0M71.4 99.0L85.7 99.0M71.4 99.0L78.6 86.6M85.7 99.0L100.0 99.0M78.6 86.6L85.7 99.0M85.7 99.0L92.9 86.6M92.9 86.6L100.0 99.0M0.0 74.2L7.1 86.6M14.3 74.2L7.1 86.6M35.7 86.6L50.0 86.6M28.6 74.2L35.7 86.6M35.7 86.6L42.9 74.2M42.9 74.2L50.0 86.6M50.0 86.6L57.1 74.2M78.6 86.6L92.9 86.6M71.4 74.2L78.6 86.6M78.6 86.6L85.7 74.2M85.7 74.2L92.9 86.6M92.9 86.6L100.0 74.2M0.0 74.2L14.3 74.2M0.0 74.2L7.1 61.9M14.3 74.2L28.6 74.2M14.3 74.2L7.1 61.9M14.3 74.2L21.4 61.9M28.6 74.2L42.9 74.2M21.4 61.9L28.6 74.2M28.6 74.2L35.7 61.9M42.9 74.2L57.1 74.2M35.7 61.9L42.9 74.2M42.9 74.2L50.0 61.9M57.1 74.2L71.4 74.2M50.0 61.9L57.1 74.2M57.1 74.2L64.3 61.9M71.4 74.2L85.7 74.2M64.3 61.9L71.4 74.2M71.4 74.2L78.6 61.9M85.7 74.2L100.0 74.2M78.6 61.9L85.7 74.2M85.7 74.2L92.9 61.9M92.9 61.9L100.0 74.2M21.4 61.9L7.1 61.9M14.3 49.5L7.1 61.9M21.4 61.9L35.7 61.9M14.3 49.5L21.4 61.9M21.4 61.9L28.6 49.5M35.7 61.9L50.0 61.9M28.6 49.5L35.7 61.9M50.0 61.9L64.3 61.9M50.0 61.9L57.1 49.5M64.3 61.9L78.6 61.9M57.1 49.5L64.3 61.9M64.3 61.9L71.4 49.5M78.6 61.9L92.9 61.9M71.4 49.5L78.6 61.9M92.9 61.9L100.0 49.5M14.3 49.5L28.6 49.5M14.3 49.5L7.1 37.1M14.3 49.5L21.4 37.1M21.4 37.1L28.6 49.5M28.6 49.5L35.7 37.1M57.1 49.5L71.4 49.5M50.0 37.1L57.1 49.5M57.1 49.5L64.3 37.1M64.3 37.1L71.4 49.5M71.4 49.5L78.6 37.1M92.9 37.1L100.0 49.5M21.4 37.1L7.1 37.1M0.0 24.7L7.1 37.1M14.3 24.7L7.1 37.1M21.4 37.1L35.7 37.1M14.3 24.7L21.4 37.1M21.4 37.1L28.6 24.7M35.7 37.1L50.0 37.1M28.6 24.7L35.7 37.1M35.7 37.1L42.9 24.7M50.0 37.1L64.3 37.1M42.9 24.7L50.0 37.1M50.0 37.1L57.1 24.7M64.3 37.1L78.6 37.1M57.1 24.7L64.3 37.1M64.3 37.1L71.4 24.7M78.6 37.1L92.9 37.1M71.4 24.7L78.6 37.1M78.6 37.1L85.7 24.7M85.7 24.7L92.9 37.1M92.9 37.1L100.0 24.7M0.0 24.7L14.3 24.7M0.0 24.7L7.1 12.4M14.3 24.7L28.6 24.7M14.3 24.7L7.1 12.4M28.6 24.7L42.9 24.7M28.6 24.7L35.7 12.4M42.9 24.7L57.1 24.7M35.7 12.4L42.9 24.7M42.9 24.7L50.0 12.4M57.1 24.7L71.4 24.7M50.0 12.4L57.1 24.7M71.4 24.7L85.7 24.7M71.4 24.7L78.6 12.4M85.7 24.7L100.0 24.7M78.6 12.4L85.7 24.7M85.7 24.7L92.9 12.4M92.9 12.4L100.0 24.7M0.0 0.0L7.1 12.4M14.3 0.0L7.1 12.4M35.7 12.4L50.0 12.4M28.6 0.0L35.7 12.4M35.7 12.4L42.9 0.0M42.9 0.0L50.0 12.4M50.0 12.4L57.1 0.0M78.6 12.4L92.9 12.4M71.4 0.0L78.6 12.4M78.6 12.4L85.7 0.0M85.7 0.0L92.9 12.4M92.9 12.4L100.0 0.0M0.0 0.0L14.3 0.0M14.3 0.0L28.6 0.0M28.6 0.0L42.9 0.0M42.9 0.0L57.1 0.0M57.1 0.0L71.4 0.0M71.4 0.0L85.7 0.0M85.7 0.0L100.0 0.0"/></svg><h3>Tri-comb</h3><p>Triangles with one corner in nine left out, which opens a hexagon room. The best all-rounder, so it is the fourth sheet in the lab.</p></li>
+    </ul>
+    <p>Leaving out some corners frees up metal for thicker walls. The triangles around each room still keep it from bending. In the lab, Tri-comb holds about 15% more than triangles when squeezed and 30% more when slid. It is not a winner everywhere. Thick walls crush before they buckle, so there the triangle or the square passes it, and in thin wax the bee’s hexagon still wins.</p>
+    <p>We picked this pattern by testing, but we were not the first. Engineers have studied and tested triangle and hexagon lattices like it, and one has the same weight formula as ours. Their patterns were 5 to 20% less stiff than triangles and held up to 42% more before buckling (<a href="https://consensus.app/papers/details/w:d031b04e-516a-4508-90a8-3f129e216631/">Markou and others, 2026</a>). Tri-comb is only our nickname for it.</p>
+  </section>
+
+  <section class="wrap ss-two ss-two--flip">
+    <div><h2>What engineers do with it</h2>
+      <p>Glue a thin skin to each side of a honeycomb and you have a sandwich panel. Aircraft floors and satellite walls use them. The honeycomb weighs very little. Its job is to hold the two skins apart, and that is what makes the panel hard to bend.</p>
+      <div class="ss-panel">
+        <label class="ss-range" for="core"><span>Honeycomb between the skins <output id="coreOut"></output></span><input id="core" type="range" min="2" max="40" step="1" value="10"></label>
+        <svg id="bend" viewBox="0 0 600 190" role="img" aria-labelledby="bendSay"></svg>
+        <p id="bendSay" class="ss-say"></p>
+        <p class="ss-small">Aluminum, 1 metre long and 20 cm wide, resting on its ends with a 10 kg weight in the middle. Two 1 mm skins; the core is 4% metal and 96% air; the glue is not counted. Drawn to scale.</p>
+      </div></div>
+    <figure><img src="img/sandwich-960.webp" srcset="img/sandwich-960.webp 960w, img/sandwich-1440.webp 1440w" sizes="(max-width:800px) 100vw, 560px" width="1440" height="900" loading="lazy" decoding="async" alt="Cutaway of an aluminum honeycomb core glued between two flat metal skins"><figcaption>A honeycomb sandwich panel with half its top skin removed. A Blender model.</figcaption></figure>
+  </section>
+
+  <section class="wrap">
+    <h2>Same shape, different material</h2>
+    <figure class="ss-wide"><img src="img/materials-1440.webp" srcset="img/materials-960.webp 960w, img/materials-1440.webp 1440w" sizes="(max-width:1180px) 100vw, 1130px" width="1440" height="440" loading="lazy" decoding="async" alt="Five honeycomb blocks in a row: wax, plastic, aluminum, steel and titanium"><figcaption>Beeswax, plastic, aluminum, steel, titanium. A Blender model.</figcaption></figure>
+    <p>These are hexagon blocks 10 cm on each side, pressed down the tubes, with the wall thickness you chose above. The last column divides strength by weight, the number that matters for anything that flies.</p>
+    <div class="ss-scroll"><table><thead><tr><th scope="col">Material</th><th scope="col">Block weighs</th><th scope="col">Holds up to</th><th scope="col">Then</th><th scope="col">Times its own weight</th></tr></thead><tbody id="matRows"></tbody></table></div>
+  </section>
+
+  <section class="wrap ss-two">
+    <div><h2>What scientists have found in real hives</h2>
+      <ul class="ss-list">
+        <li><b>How the hexagons form is still argued about.</b> One team watched cells start round and turn hexagonal, and explained it by warm wax flowing where walls meet (<a href="https://consensus.app/papers/details/w:f5f1be30-d40f-4d0f-a67a-8d3c1c71cd92/">Karihaloo and others, 2013</a>). Others found no sign of flowing wax and say the bees shape it themselves (<a href="https://consensus.app/papers/details/w:7fd051ff-6df0-48ff-bb35-86d2a957ae9f/">Oeder and others, 2017</a>; <a href="https://consensus.app/papers/details/w:47092f78-7023-4a8f-94f1-de17a9f5efdf/">Nazzi, 2016</a>).</li>
+        <li><b>Old comb is a composite.</b> Young bees leave silk cocoons in the cells. Comb with layers of silk is stiffer and stronger than new wax, much as fibers strengthen plastic (<a href="https://consensus.app/papers/details/w:a003f049-736c-4e1d-ad3c-2ae322bd482f/">Zhang and others, 2010</a>).</li>
+        <li><b>Wax softens in the heat, silk does not.</b> Between 25 and 45 °C wax weakens while the silk stays steady (<a href="https://consensus.app/papers/details/w:9386ab58-a358-40ce-9a41-c7ddd44e10c9/">Hepburn and others, 1988</a>).</li>
+        <li><b>Real tests agree with the lab.</b> When plastic squares, triangles and hexagons were printed and pressed, the square sheet was the stiffest, as it is here (<a href="https://consensus.app/papers/details/w:5f00042b-09c0-4d5a-8973-1f3d55f4b91a/">León-Becerra and others, 2021</a>). In another test, printed honeycomb held 26 times more for its weight along the tubes than across them (<a href="https://consensus.app/papers/details/w:1d413e9d-e0ac-4150-8e1c-95d657b59053/">Wagner and others, 2025</a>).</li>
+      </ul></div>
+    <div><h2>Try this</h2>
+      <ol class="ss-list">
+        <li>Go back to aluminum with 10% walls, choose <b>Slide the top</b> and press. Which shape falls behind now, and why do builders nail a diagonal across a square frame?</li>
+        <li>Stay with aluminum and squeeze the side. Tri-comb wins with 10% walls. Which shapes pass it at 20%, and what does the last column say has changed?</li>
+        <li>Double the wall thickness from 5% to 10%. The triangle gets about 2 times stiffer. What happens to the hexagon?</li>
+        <li>Press down the tubes with 2% walls, then 20%. When do the walls crinkle, and when does the material itself crush?</li>
+      </ol>
+      <p>Next: <a href="/science/aqueduct/">how a Roman arch carries its weight</a>, or <a href="/science/matter/materials/">look inside the materials</a>.</p></div>
+  </section>
+
+  <section class="wrap ss-method"><details><summary>How the lab works, and where it stops being true</summary>
+    <p><b>Squeeze and slide</b> are solved live. Each wall is an elastic beam joined rigidly to its neighbours (a 2D frame finite-element model, two elements per wall). The plates move, the solver finds the forces, and the drawing uses those movements, enlarged by the factor shown. A sheet gives way when the highest wall stress reaches the material’s yield strength or the walls buckle, whichever comes first (linear buckling). When squeezed, the sheet may slip sideways along the plates. When slid, the plates grip it.</p>
+    <p><b>Press down the tubes</b> uses formulas. Stiffness is the material’s stiffness times the solid fraction. Thin walls crinkle at the plate-buckling stress, with coefficient 4 for hexagons and squares. For triangles it is 4.71, because three walls in a ring cannot bulge in and out by turns. Tri-comb comes between, at 4.57, worked out the same way.</p>
+    <p><b>After a sheet buckles or crinkles</b> the drawing shows the shape it gives way into. The model finds that shape, but not how far it goes.</p>
+    <p><b>Wall thickness</b> is the solid fraction: 10% means 10% wall and 90% air. All four sheets are given exactly the same weight for their size.</p>
+    <p><b>Checks.</b> For endless sheets the solver matches the thin-wall formulas (hexagon E = 1.5ρ³, square ρ/2, triangle ρ/3) within 1%. A second solver, written separately with walls divided four times finer, agrees within 0.01% on stiffness and 2% on buckling. Real aluminum honeycomb with 4.8% metal is listed at about 10.8 MPa along the tubes; the lab says 12.3 MPa, which is 15% too strong, as you would expect from perfect walls.</p>
+    <p><b>Limits.</b> Small movements only, perfect walls, no glue, no cracks. It does not show what happens after the first wall gives way. Real sheets have flaws and usually fail sooner. The sheets are about 9 cells wide, so their edges matter: at 10% walls the squeezed hexagon comes out about a quarter softer than an endless sheet, Tri-comb about 13% softer, the others within 4%. Where the plates cut through Tri-comb matters too. Cut in other places, the aluminum sheet with 10% walls held 4.9 to 5.7 MPa squeezed and 1.9 to 2.8 MPa slid, so in some cuts plain triangles win the slide. Do not use it to design anything that has to hold.</p>
+    <p><b>Material values</b> are rounded, typical room-temperature figures:</p><div class="ss-scroll"><table><thead><tr><th scope="col">Material</th><th scope="col">Stiffness E (MPa)</th><th scope="col">Yield (MPa)</th><th scope="col">Density (kg/m³)</th></tr></thead><tbody id="matData"></tbody></table></div>
+    <p>Beeswax yield is close to the 1.5 MPa measured at 23 °C (<a href="https://consensus.app/papers/details/w:dbca60d6-a89d-4517-96d4-35aaf95d0256/">Buchwald and others, 2006</a>). Its stiffness is a rough choice, because published values differ several times over, and wax softens quickly as it warms.</p>
+    <p><b>Sources.</b> <a href="https://ocw.mit.edu/courses/3-054-cellular-solids-structure-properties-and-applications-spring-2015/179b3dcc703bb34a34e4490c29c97f35_MIT3_054S15_L4_honey_trans.pdf">MIT cellular solids notes on honeycombs</a>; <a href="https://consensus.app/papers/details/w:c7a213a9-b9a8-4b27-b13c-04e8833d3877/">Malek and others, 2015</a>, on hexagon stiffness; <a href="https://www.scribd.com/document/878511144/HexWeb-CR3-Aluminum-Honeycomb">Hexcel CR III honeycomb data</a> (core 1/8-5052-.002) and <a href="https://cdm.ing.unimore.it/dokuwiki/_media/wikitelaio2015/honeycomb_sandwich_design_technology.pdf">sandwich panel guide</a>; <a href="https://doi.org/10.1007/s004540010071">Hales, The Honeycomb Conjecture</a>; <a href="https://en.wikipedia.org/wiki/5052_aluminium_alloy">aluminum 5052-H38</a>; <a href="https://wiki.opensourceecology.org/wiki/Material_properties">Open Source Ecology material table</a> for PLA and titanium. The study findings above come from the papers’ abstracts.</p>
+  </details></section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__inner">
+    <div class="foot__brand">
+      <img src="/assets/brand/academy-wordmark-dark-360.webp" width="240" height="35" alt="Hive Academy, a Codex Hive division" loading="eager">
+    </div>
+    <p>© 2026 Codex Hive Labs LLC · <a href="https://codex-hive.com">codex-hive.com</a></p>
+  </div>
+</footer>
+<script type="module" src="structures.js"></script>
+<script src="/feedback.js" defer></script>
+</body>
+</html>

@@ -69,7 +69,8 @@ export default {
   },
 };
 
-function environment({parts, renderer}) {
+// `signal` (optional) is a host's way to take this scenery's page listener away again: the walk page keeps it, a headset scene that ends does not.
+function environment({parts, renderer, signal}) {
   const group = parts.find(p => p.solid).solid.parent;
   const sun = group.children.find(m => m.isDirectionalLight);
   sun.target.position.set(0,0,0);
@@ -151,7 +152,7 @@ function environment({parts, renderer}) {
     sun.shadow.needsUpdate=true;
   }
   updateTime();
-  document.addEventListener('tent-light',updateTime);
+  document.addEventListener('tent-light',updateTime,{signal});
   const previous=dome.onBeforeRender;
   dome.onBeforeRender=function(r,scene,camera){
     previous.call(this,r,scene,camera);

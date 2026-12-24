@@ -15,9 +15,11 @@
 <link rel="modulepreload" href="/tour/vendor/build/three.module.js">
 <link rel="modulepreload" href="/tour/vendor/build/three.core.js">
 <link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="../lab-core/stage.css">
 <link rel="stylesheet" href="app.css">
 <script type="importmap">{"imports":{"three":"/tour/vendor/build/three.module.js"}}</script>
-<link rel="stylesheet" href="/learning/depth.css"><script src="/learning/depth.js" defer></script></head>
+<link rel="stylesheet" href="/learning/depth.css"><script src="/learning/depth.js" defer></script><script src="/frame.js" defer></script>
+</head>
 <body>
 <a class="skip" href="#content">Skip to the Earth model</a>
 <nav class="bc bc--deep" aria-label="Breadcrumb">
@@ -30,7 +32,7 @@
     </ol>
     <span class="bc__badge">Preview</span>
   </div>
-</nav>
+</nav><nav class="subnav" aria-label="Science subjects"><div class="subnav__in"><a href="/science/">Overview</a><a href="/science/earth/">Earth Atlas</a><a href="/science/atmosphere/">Atmosphere</a><a href="/science/oceans/">Oceans</a><a href="/science/geology/" aria-current="page">Geology</a><a href="/science/biology/">Life Atlas</a><a href="/science/matter/">Matter Explorer</a><a href="/science/aqueduct/">Roman aqueduct</a><a href="/science/structures/">Strong shapes</a></div></nav>
 
 <section class="hive-depth" id="hive-depth" data-lesson="geology" aria-label="Learning depth"><p class="hd-kicker">HIVE ACADEMY · UNIVERSAL LEARNING</p><p>Loading six learning depths. <a href="/learning/">Explore all guides.</a></p></section><div id="hive-original-lesson"></div><main id="content">
   <header class="pagehead wrap">
@@ -38,63 +40,76 @@
       <div class="pagehead__copy">
         <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Science · Geology</p>
         <h1>Inside the <span class="gold">Earth.</span></h1>
-        <p class="lede">A Blue Marble globe, cut open so the crust, mantle and core are easy to see. Turn it, and tap a layer.</p>
+        <p class="lede">The Earth, opened over the Atlantic so you can see all the way to the core. Turn it, then tap a layer to read about it.</p>
       </div>
       <picture class="pagehead__badge"><source type="image/webp" srcset="/assets/badges/geology-256.webp 1x, /assets/badges/geology-512.webp 2x"><img src="/assets/badges/geology-256.png" srcset="/assets/badges/geology-256.png 1x, /assets/badges/geology-512.png 2x" width="256" height="256" alt="Hive Academy Geology badge" decoding="async"></picture>
     </div>
-    <p class="note note--full">Layer thicknesses are approximate. The crust and the asthenosphere are drawn much thicker than they really are, so you can see them. Deeper layers are closer to their true share of the Earth. This is a classroom sketch, not a scale model.</p>
-    <p class="note note--short">Depths are approximate. The crust is drawn thicker so you can see it.</p>
   </header>
 
   <div class="studio wrap">
     <div class="scene-col">
       <div class="globe">
         <canvas id="scene" tabindex="0" aria-label="Earth cut open to show the crust, mantle and core. Drag to turn, scroll or pinch to zoom, click or tap a layer."></canvas>
+        <svg class="leaders" id="leaders" aria-hidden="true"></svg>
         <div class="labels" id="labels" aria-hidden="true"></div>
         <div class="plate-labels" id="plate-labels" aria-hidden="true" hidden></div>
         <span id="hover-label" class="hover-label" hidden></span>
-        <p class="scale-badge" id="scale-badge">Crust drawn thicker · depths approximate</p>
+        <div class="modes" role="group" aria-label="What the globe shows">
+          <button type="button" id="inside" aria-pressed="true">Inside</button>
+          <button type="button" id="plates" aria-pressed="false" aria-controls="tectonics">Plates</button>
+        </div>
+        <div class="stagetools" role="group" aria-label="View">
+          <button type="button" id="zoom-in" aria-label="Zoom in"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+          <button type="button" id="zoom-out" aria-label="Zoom out"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+          <button type="button" id="reset" aria-label="Reset view"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9"/><path d="M4 4v4.5h4.5"/></svg></button>
+        </div>
+        <p class="scale-badge" id="scale-badge">Crust drawn five times too thick</p>
         <p class="boot" id="boot">Loading the 3D view. If it does not appear, the text lesson further down lists every layer.</p>
       </div>
+      <div class="chips" id="chips" role="group" aria-label="Interior layers"></div>
+      <div class="chips" id="kinds" role="group" aria-label="Kinds of plate boundary" hidden>
+        <button type="button" class="chip" data-boundary="divergent" aria-pressed="true"><i></i>Moving apart</button>
+        <button type="button" class="chip" data-boundary="convergent" aria-pressed="false"><i></i>Moving together</button>
+        <button type="button" class="chip" data-boundary="transform" aria-pressed="false"><i></i>Sliding past</button>
+      </div>
+      <div class="tools">
+        <button type="button" id="prev" class="btn btn--ghost">Previous layer</button>
+        <button type="button" id="next" class="btn btn--gold">Next layer</button>
+        <span id="step" class="step">Overview</span>
+        <p class="hint" id="view-hint">Drag to turn. Tap a layer, or press 1 to 6.</p>
+        <button type="button" id="motion" class="btn btn--ghost btn--quiet" aria-pressed="false">Reduce motion</button>
+      </div>
+    </div>
+    <div class="side">
       <aside id="card" class="glass" aria-live="polite">
         <p class="eyebrow" data-slot="kicker">Inside the Earth</p>
-        <h2 id="card-title">Turn the Earth.</h2>
-        <p data-slot="blurb">Tap a layer, or press Next layer. The open wedge shows continental crust thicker than oceanic crust.</p>
+        <h2 id="card-title">Six layers, one planet.</h2>
+        <p data-slot="blurb">Tap a layer, or press Next layer. Look at the crust along the cut: it is thin under the sea, thick under land and thickest under the Andes.</p>
         <dl class="facts" data-slot="facts" hidden></dl>
       </aside>
+      <figure class="truescale">
+        <figcaption>True scale: 6,371 km from the surface to the center</figcaption>
+        <div class="truescale__bar" aria-hidden="true">
+          <i data-band="crust" style="flex:35"></i><i data-band="upper" style="flex:65"></i><i data-band="astheno" style="flex:310"></i><i data-band="upper" style="flex:250"></i><i data-band="lower" style="flex:2230"></i><i data-band="outer" style="flex:2260"></i><i data-band="inner" style="flex:1221"></i>
+        </div>
+        <p class="truescale__km" aria-hidden="true"><span>0 km</span><span style="left:45.4%">2,890</span><span style="left:80.8%">5,150</span></p>
+      </figure>
+      <section class="graphpanel" aria-labelledby="wave-title">
+        <h2 id="wave-title">How we know the core is liquid</h2>
+        <p id="seismic">Earthquakes send out waves. S-waves shake rock from side to side, and they cannot travel through liquid. They stop at the outer core, which is one reason scientists say that layer is liquid. P-waves, which push and pull, do pass through, but they bend.</p>
+        <p class="graphpanel__desc">The slow loops in the mantle and the swirls in the core are drawings, sped up a great deal.</p>
+      </section>
     </div>
-    <aside class="graphpanel" aria-labelledby="wave-title">
-      <h2 id="wave-title">A note on earthquake waves</h2>
-      <p id="seismic">S-waves are earthquake waves that shake rock from side to side. They travel through solid rock. They do not pass through liquid. They stop at the outer core, which is one reason scientists say that layer is liquid. P-waves, which push and pull, do pass through, but they bend.</p>
-      <p class="graphpanel__desc">Explore the surface in Plate tectonics mode, then compare three ways plates meet below. The mantle flow and core shimmer are illustrations, sped up for visibility.</p>
-    </aside>
+    <p class="note">A classroom sketch. Both cores are drawn to scale and the lower mantle nearly so. The upper mantle and the asthenosphere are drawn thicker than they are, and the crust five times too thick, so you can see them. Crust thickness along the cuts (76° W and 8° E) is worked out from the height of the land, not measured.</p>
   </div>
-
-  <div class="tools wrap">
-    <p class="hint" id="view-hint">Hover to preview · click or tap to select · drag to turn · scroll or pinch to zoom</p>
-    <div class="tools__nav" role="group" aria-label="Guided layers">
-      <button type="button" id="prev" class="btn btn--ghost">Previous layer</button>
-      <button type="button" id="next" class="btn btn--gold">Next layer</button>
-      <span id="step" class="step">Overview</span>
-    </div>
-    <div class="chips" id="chips" role="group" aria-label="Interior layers"></div>
-    <div class="tools__nav" role="group" aria-label="View">
-      <button type="button" id="plates" class="btn btn--ghost" aria-pressed="false" aria-controls="tectonics">Plate tectonics</button>
-      <button type="button" id="zoom-in" class="btn btn--ghost">Zoom in</button>
-      <button type="button" id="zoom-out" class="btn btn--ghost">Zoom out</button>
-      <button type="button" id="reset" class="btn btn--ghost">Reset view</button>
-      <button type="button" id="motion" class="btn btn--ghost" aria-pressed="false">Reduce motion</button>
-    </div>
-  </div>
-
   <section id="tectonics" class="tectonics wrap" aria-labelledby="tectonics-title">
     <p class="eyebrow">A planet in motion</p>
     <h2 id="tectonics-title" class="section-title"><span class="hex" aria-hidden="true"></span>Where plates meet.</h2>
     <p class="tectonics__intro">Earth’s lithosphere is broken into moving plates: crust plus the stiff uppermost mantle. They creep over softer, mostly solid mantle. Continents travel with their plates.</p>
     <div class="boundary-picker" role="group" aria-label="Compare plate boundaries">
-      <button class="boundary-button" type="button" data-boundary="divergent" aria-pressed="true" aria-controls="boundary-divergent">01 · Divergent</button>
-      <button class="boundary-button" type="button" data-boundary="convergent" aria-pressed="false" aria-controls="boundary-convergent">02 · Convergent</button>
-      <button class="boundary-button" type="button" data-boundary="transform" aria-pressed="false" aria-controls="boundary-transform">03 · Transform</button>
+      <button class="boundary-button" type="button" data-boundary="divergent" aria-pressed="true" aria-controls="boundary-divergent">Divergent</button>
+      <button class="boundary-button" type="button" data-boundary="convergent" aria-pressed="false" aria-controls="boundary-convergent">Convergent</button>
+      <button class="boundary-button" type="button" data-boundary="transform" aria-pressed="false" aria-controls="boundary-transform">Transform</button>
     </div>
     <div class="boundary-cards">
       <article id="boundary-divergent" class="boundary-card" data-kind="divergent">
@@ -110,13 +125,15 @@
         <figure class="boundary-figure"><svg viewBox="0 0 520 230" role="img" aria-labelledby="transform-title transform-desc"><title id="transform-title">Transform boundary, viewed from above</title><desc id="transform-desc">Two plates separated by a fault move in opposite directions parallel to the fault. This diagram is a top view, unlike the side views of the other boundaries.</desc><g class="slide-left"><path class="plate-ocean" d="M30 58H252V203H30Z"/><path class="motion-arrow" d="M170 181V85M170 85L160 99M170 85L180 99"/></g><g class="slide-right"><path class="plate-land" d="M268 58H490V203H268Z"/><path class="motion-arrow" d="M350 85V181M350 181L340 167M350 181L360 167"/></g><path class="fault-line" d="M260 53V210"/><text x="260" y="27" text-anchor="middle">San Andreas Fault · top view</text><text x="74" y="126">Pacific</text><text x="374" y="126">N. America</text></svg><figcaption>Seen from above so the sideways motion is clear. Motion is exaggerated.</figcaption></figure>
       </article>
     </div>
-    <p class="note">Plate edges on the globe are a hand-simplified teaching map based on the <a href="https://www.usgs.gov/media/images/tectonic-plate-boundaries">public-domain USGS plate map</a>. Small plates, short transforms along ridges and broad deformation zones are simplified. The colors show the dominant boundary type; real boundaries can change type along their length. Turn the globe to find the labels.</p>
+    <p class="tectonics__show"><button type="button" class="btn btn--ghost" id="on-globe">See the boundaries on the globe</button></p>
+    <p class="note">The boundaries on the globe are mapped lines (Bird, 2003). The colors show the main kind of boundary; a real boundary can change kind along its length. Wide zones of slow deformation, such as the one between India and Australia, are not drawn.</p>
   </section>
 
   <section class="sources wrap" aria-labelledby="sources-title">
     <h2 id="sources-title" class="section-title"><span class="hex" aria-hidden="true"></span>Sources</h2>
     <p>Depths, states and materials below are approximate textbook values, rounded for a classroom. Temperatures inside the Earth are estimates. They change from place to place, and they are not a forecast.</p>
-    <p>The surface picture is NASA’s public-domain Blue Marble land, ocean and ice mosaic (<a href="https://visibleearth.nasa.gov/collection/1484/blue-marble">NASA Visible Earth</a>). NASA does not endorse this lesson.</p>
+    <p>The surface picture is NASA’s public-domain Blue Marble with land relief and the sea floor (<a href="https://visibleearth.nasa.gov/collection/1484/blue-marble">NASA Visible Earth</a>). NASA does not endorse this lesson. The relief on land and the crust along the cuts come from <a href="https://doi.org/10.25921/fd45-gt74">NOAA’s ETOPO 2022</a> heights: 7 km of crust under deep sea, 35 km under land at sea level, and 6.7 km more for each kilometer of height.</p>
+    <p>The plate boundaries are mapped data: Bird, P. (2003), <a href="https://doi.org/10.1029/2001GC000252">“An updated digital model of plate boundaries”</a> (PB2002), converted by Hugo Ahlenius, Nordpil, under the Open Data Commons Attribution License. Its seven classes are grouped here into the three kinds on this page.</p>
     <ul>
       <li><a href="https://pubs.usgs.gov/gip/interior/">USGS, “The Interior of the Earth.”</a> Crust, mantle and core; oceanic crust thinner than continental crust; outer core liquid iron-nickel; inner core solid iron-nickel; approximate depths.</li>
       <li><a href="https://www.usgs.gov/programs/earthquake-hazards/science/seismic-waves">USGS, “Seismic Waves.”</a> S-waves do not travel through liquid. They do not pass through the outer core.</li>
@@ -127,7 +144,7 @@
   <div class="wrap prose">
     <details id="fallback" open>
       <summary>Read every layer as text</summary>
-      <p class="note">Same lesson without the 3D view. Depths are approximate. In the picture, the crust and asthenosphere are drawn thicker than they are.</p>
+      <p class="note">Same lesson without the 3D view. Depths are approximate. In the picture, the layers near the surface are drawn thicker than they are.</p>
 
       <section class="lesson" data-layer="crust">
         <h3>Crust</h3>
@@ -147,7 +164,7 @@
       </section>
       <section class="lesson" data-layer="upper">
         <h3>Upper mantle</h3>
-        <p class="depth"><span class="approx">Approximate.</span> From the base of the crust to about 660 km. The asthenosphere is its softer upper part. The band drawn under that is the deeper upper mantle.</p>
+        <p class="depth"><span class="approx">Approximate.</span> From the base of the crust to about 660 km. The asthenosphere is its softer upper part. The thin band drawn above that is the stiff rock that moves with the crust; the band under it is the deeper upper mantle.</p>
         <p class="temp">Temperature: hotter than the crust, and hotter as you go down. Roughly 1,000–2,000°C through much of this layer. Approximate.</p>
         <p class="state">State: solid.</p>
         <p class="materials">Materials: silicate rock, much of it the mineral olivine.</p>
@@ -159,7 +176,7 @@
         <p class="temp">Temperature: thousands of degrees Celsius, hotter toward the core. Approximate.</p>
         <p class="state">State: solid.</p>
         <p class="materials">Materials: dense silicate minerals, packed tighter than the rock above.</p>
-        <p class="fact">This is the thickest layer. The rock is solid, but over a very long time it can creep.</p>
+        <p class="fact">More than half of the Earth, by volume, is in this one layer. The rock is solid, but over a very long time it can creep.</p>
       </section>
       <section class="lesson" data-layer="outer">
         <h3>Outer core</h3>

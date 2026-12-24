@@ -45,7 +45,7 @@ a.br-card:hover .br-card__art img{transform:scale(1.05)}
 .lab-card:hover{border-color:rgba(242,169,0,.65);transform:translateY(-3px);box-shadow:0 16px 40px rgba(0,0,0,.45)}
 .lab-card:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .lab-card--xr{border-color:rgba(242,169,0,.5);box-shadow:0 0 0 1px rgba(242,169,0,.16)}
-.lab-card__img{position:relative;display:block;aspect-ratio:16/10;overflow:hidden;background:#0b1118;border-bottom:1px solid var(--line)}
+.lab-card__img{position:relative;display:block;aspect-ratio:16/10;overflow:hidden;background:#0e0f13;border-bottom:1px solid var(--line)}
 .lab-card__img img{width:100%;height:100%;object-fit:cover;transition:transform .35s}
 .lab-card:hover .lab-card__img img{transform:scale(1.04)}
 .lab-card__tags{position:absolute;bottom:10px;left:10px;display:flex;gap:6px;flex-wrap:wrap}
@@ -82,3 +82,40 @@ a.br-card:hover .br-card__art img{transform:scale(1.05)}
   .mx-hero__badge picture,.mx-hero__badge img{width:128px;height:128px}
 }
 @media(prefers-reduced-motion:reduce){.br-card,.lab-card,.br-card__art img,.lab-card__img img{transition:none}a.br-card:hover,.lab-card:hover{transform:none}}
+
+/* a branch without a badge of its own: its lesson picture, in the badge's hexagon */
+.br-card__art .br-card__hex{display:block;width:138px;height:157px;margin:5px 15px 6px;padding:4px;background:linear-gradient(155deg,#f6d592,#a9772a 38%,#6d6f77 58%,#e0b56a);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.br-card__art .br-card__hex img{width:100%;height:100%;object-fit:cover;filter:none;clip-path:inherit}
+
+/* directory pages: four across on a wide screen, compact rows on a phone */
+.lab-grid--4{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.lab-grid--4 .lab-card__body{gap:6px;padding:13px 15px 15px}
+.lab-grid--4 .lab-card h3{font-size:17px}
+.lab-grid--4 .lab-card p{font-size:14px;line-height:1.5}
+.mx-hero--slim{margin:20px 0 0;padding:26px 28px;grid-template-columns:1fr}
+.mx-hero--slim h2{font-size:clamp(22px,2.6vw,30px)}
+.mx-hero--slim .mx-hero__bg img{opacity:.75}
+@media(max-width:1000px){.lab-grid--4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){
+  .br-card__art .br-card__hex{width:86px;height:98px;margin:3px 9px;padding:3px}
+  .lab-grid--4{grid-template-columns:1fr;gap:10px}
+  .lab-grid--4 .lab-card{display:grid;grid-template-columns:118px minmax(0,1fr)}
+  .lab-grid--4 .lab-card__img{aspect-ratio:auto;min-height:112px;border-bottom:0;border-right:1px solid var(--line)}
+  .lab-grid--4 .lab-card__tags{left:6px;right:6px;bottom:6px;gap:4px}
+  .lab-grid--4 .lab-card__tag{padding:5px 7px;letter-spacing:.06em}
+  .lab-grid--4 .lab-card__path,.lab-grid--4 .lab-card__go{display:none}
+  .lab-grid--4 .lab-card__body{justify-content:center;padding:12px 14px}
+  .mx-hero--slim .mx-hero__bg img{opacity:.35}
+}
+
+/* One lab on its own: the picture beside the words, as wide as the page */
+.lab-grid--1{grid-template-columns:minmax(0,1fr)}
+@media (min-width:760px){
+  .lab-grid--1 .lab-card{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:stretch}
+  .lab-grid--1 .lab-card__img{height:100%}
+  .lab-grid--1 .lab-card__body{padding:32px 36px;justify-content:center}
+  .lab-grid--1 .lab-card h3{font-size:26px}
+}
+/* A subject with no badge yet: its lesson picture in a gold-rimmed hexagon */
+.hero__hex{display:block;aspect-ratio:.877;padding:7px;background:linear-gradient(155deg,#f6d592,#a9772a 38%,#6d6f77 58%,#e0b56a);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.hero__hex img{display:block;width:100%;height:100%;object-fit:cover;clip-path:inherit}

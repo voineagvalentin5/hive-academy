@@ -32,6 +32,18 @@ async function hologram(page) {
   await page.waitForTimeout(1200);
 }
 
+// the field notes whose label starts under a drawn bullet (there should be none)
+async function coveredNotes(page) {
+  assert.ok(await page.locator('.studio .glance li strong').count() >= 6, 'the field notes are on the page');
+  return page.evaluate(() => [...document.querySelectorAll('.studio .glance li')].filter((li) => {
+    const bullet = getComputedStyle(li, '::before');
+    if (bullet.content === 'none') return false;
+    const label = document.createRange();
+    label.selectNodeContents(li.querySelector('strong'));
+    return label.getBoundingClientRect().left - li.getBoundingClientRect().left < parseFloat(bullet.left) + parseFloat(bullet.width);
+  }).map((li) => li.querySelector('strong').textContent.trim()));
+}
+
 (async () => {
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   const failures = [];
@@ -69,6 +81,9 @@ async function hologram(page) {
       const notes = await page.locator('.studio > .glass').boundingBox();
       assert.ok(pano.width > 900, `view width ${pano.width}`);
       assert.ok(notes.x >= pano.x + pano.width - 2, 'the notes sit to the right of the view');
+    });
+    await check('desktop: no bullet covers a label in the field notes', async () => {
+      assert.deepStrictEqual(await coveredNotes(page), []);
     });
     await check('desktop: gold pins stand over the picture', async () => {
       await page.waitForSelector('#gz-pins:not([hidden])', { timeout: 10000 });
@@ -143,6 +158,9 @@ async function hologram(page) {
     await check('phone: the page does not scroll sideways', async () => {
       const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       assert.ok(over <= 1, `${over}px too wide`);
+    });
+    await check('phone: no bullet covers a label in the field notes', async () => {
+      assert.deepStrictEqual(await coveredNotes(page), []);
     });
     await check('phone: the view buttons and tour stops are big enough to tap', async () => {
       for (const sel of ['.gz-nav .gz-btn:visible', '.gz-stops .chip', '#gz-prev', '#gz-next']) {

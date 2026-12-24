@@ -1,0 +1,30 @@
+name: Discovery Hub in VR
+on:
+  pull_request:
+    paths:
+      - 'vr/**'
+      - 'index.html'
+      - 'feedback.js'
+      - 'history/*/model/**'
+      - '.github/workflows/vr-hud.yml'
+permissions:
+  contents: read
+jobs:
+  vr-hud:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check that the copy is whole and keeps this site's rules
+        run: node --test vr/vr.test.mjs
+      - name: Install the test browser and the emulated headset outside the site tree
+        run: |
+          npm install --prefix "$RUNNER_TEMP/vr-test" --no-package-lock playwright@1.56.1 iwer@2.10.0
+          "$RUNNER_TEMP/vr-test/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Go in from the home page, by mouse, by finger and with a headset's controller
+        run: VR_PLAYWRIGHT="$RUNNER_TEMP/vr-test/node_modules/playwright" VR_IWER="$RUNNER_TEMP/vr-test/node_modules/iwer" node vr/browser.cjs

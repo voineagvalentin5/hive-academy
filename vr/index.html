@@ -1,0 +1,140 @@
+<!doctype html>
+<!-- Exported from CombOS: see README.md beside this page. An edit made here is lost, and vr.test.mjs fails on it. -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="combcore" content="none" />
+<title>Hive Academy · Codex Hive Labs</title>
+<meta name="description" content="The Discovery Hub: the Hive Academy around you in VR, passthrough, or as a preview on this screen." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpolygon points='50,4 92,27 92,73 50,96 8,73 8,27' fill='%23101e2b' stroke='%23c9a36a' stroke-width='7'/%3E%3Cpath d='M30 38 L50 44 L70 38 L70 66 L50 72 L30 66 Z M50 44 L50 72' fill='none' stroke='%23f9dc9c' stroke-width='5'/%3E%3C/svg%3E" />
+<style>
+  :root {
+    --navy: #101e2b;
+    --deep: #0b1520;
+    --gold: #c9a36a;
+    --bright: #f9dc9c;
+    --white: #e5e9e7;
+    --muted: #8195a4;
+    --active: #354034;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #05090e; color: var(--white); font-family: "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif; overflow: hidden; }
+  canvas { display: block; touch-action: none; }
+  #overlay {
+    position: fixed; inset: 0; display: flex; padding: 20px; overflow-y: auto;
+    background: radial-gradient(ellipse at center, rgba(11,21,32,0.55), rgba(5,9,14,0.92));
+    z-index: 10;
+  }
+  #overlay .card { margin: auto; } /* centred when it fits; on a phone it is taller than the screen, and then it scrolls from its top */
+  #overlay.hidden { display: none; }
+  .card {
+    width: min(620px, 100%); padding: 34px 34px 28px; border-radius: 22px;
+    background: rgba(16,30,43,0.94); border: 2px solid var(--gold);
+    box-shadow: 0 0 0 6px rgba(100,81,57,0.35), 0 30px 80px rgba(0,0,0,0.6);
+  }
+  .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+  .brand svg { flex: none; }
+  .brand b { display: block; color: var(--bright); font-weight: 600; letter-spacing: 1px; font-size: 20px; }
+  .brand span { color: var(--muted); letter-spacing: 6px; font-size: 13px; }
+  h1 { margin: 6px 0 2px; font: 500 40px Georgia, "Noto Serif", serif; letter-spacing: 3px; color: var(--bright); text-align: center; }
+  .sub { margin: 0 0 18px; text-align: center; letter-spacing: 7px; font-size: 13px; color: var(--muted); }
+  p { line-height: 1.5; color: #c8d0d4; }
+  .buttons { display: grid; gap: 10px; margin: 22px 0 12px; }
+  #welcome-back { margin: 4px 0 14px; padding: 10px 14px; border: 1px solid var(--gold); border-radius: 12px; background: rgba(53,64,52,0.55); color: var(--bright); text-align: center; letter-spacing: 0.5px; }
+  #welcome-back[hidden] { display: none; }
+  button, .link-button {
+    font: 600 16px inherit; font-family: inherit; letter-spacing: 1px; padding: 14px 18px; border-radius: 12px; cursor: pointer;
+    background: var(--navy); color: var(--white); border: 2px solid var(--gold); text-decoration: none; text-align: center;
+  }
+  button.primary, .link-button { background: var(--active); color: var(--bright); border-color: var(--bright); }
+  button:disabled { opacity: 0.45; cursor: default; }
+  button:not(:disabled):hover { border-color: var(--bright); color: var(--bright); }
+  .worlds, .lights { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 14px 0 0; flex-wrap: wrap; }
+  .lights { margin-top: 8px; }
+  .lights[hidden] { display: none; }
+  .worlds span, .lights span { color: var(--muted); letter-spacing: 4px; font-size: 12px; margin-right: 6px; }
+  .world, .light { font-size: 14px; padding: 8px 14px; border-radius: 10px; letter-spacing: 0.5px; }
+  .world[aria-pressed="true"], .light[aria-pressed="true"] { background: var(--active); color: var(--bright); border-color: var(--bright); }
+  #status-line { min-height: 1.4em; color: var(--muted); font-size: 14px; text-align: center; }
+  .foot { display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: space-between; margin-top: 14px; font-size: 13px; color: var(--muted); }
+  .foot a { color: var(--gold); }
+  #loading { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); color: var(--muted); font-size: 14px; z-index: 11; letter-spacing: 2px; }
+  #exit-preview { position: fixed; bottom: 10px; left: 50%; transform: translateX(-310px); z-index: 9; display: none; padding: 6px 12px; font-size: 13px; }
+  #app-prompt { position: fixed; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center; background: rgba(5,9,14,0.85); padding: 20px; }
+  #app-prompt .card { text-align: center; }
+  #help { position: fixed; bottom: 12px; left: 50%; transform: translateX(-40%); z-index: 9; display: none; font-size: 13px; color: var(--muted); background: rgba(11,21,32,0.75); padding: 7px 14px; border-radius: 10px; }
+  #help .touch { display: none; }
+  /* A phone or a tablet: no keys to name, and Back sits in the corner, where a narrow screen still has room for it. */
+  @media (pointer: coarse), (max-width: 760px) {
+    #help .keys { display: none; }
+    #help .touch { display: inline; }
+    #exit-preview { left: 12px; transform: none; padding: 12px 18px; font-size: 15px; }
+    #help { left: auto; right: 12px; bottom: 14px; transform: none; max-width: calc(100vw - 150px); }
+  }
+  @media (orientation: landscape) { #help .turn { display: none; } }
+  .foot .feedback { font: inherit; letter-spacing: 0; padding: 0; border: 0; background: none; color: var(--gold); text-decoration: underline; }
+</style>
+</head>
+<body>
+<div id="overlay">
+  <div class="card">
+    <div class="brand">
+      <svg width="46" height="52" viewBox="0 0 100 112" aria-hidden="true"><polygon points="50,4 94,29 94,83 50,108 6,83 6,29" fill="none" stroke="#c9a36a" stroke-width="6"/><path d="M28 42 L50 48 L72 42 L72 74 L50 80 L28 74 Z M50 48 L50 80" fill="none" stroke="#f9dc9c" stroke-width="5"/></svg>
+      <div><b>CODEX HIVE</b><span>ACADEMY</span></div>
+    </div>
+    <h1>HIVE ACADEMY</h1>
+    <div class="sub">THE DISCOVERY HUB</div>
+    <p>Your Academy HUD for Meta Quest 3: navigation, quests, the subject bar, the globe and the Codex Hive apps around the edge of your view, in VR or in passthrough.</p>
+    <div id="welcome-back" hidden>Welcome back from <b id="wb-name"></b>. Enter again below.</div>
+    <div class="worlds" role="group" aria-label="World">
+      <span>WORLD</span>
+      <!-- one button for each world in js/academy/content.js, added by main.js -->
+    </div>
+    <div class="lights" role="group" aria-label="Light" hidden>
+      <span>LIGHT</span>
+      <!-- one button for each light in js/academy/content.js, shown for a world that comes in more than one -->
+    </div>
+    <div class="buttons">
+      <button id="btn-vr" class="primary" disabled>Enter VR</button>
+      <button id="btn-ar" disabled>Enter passthrough (AR)</button>
+      <button id="btn-preview" disabled>Preview on this device</button>
+    </div>
+    <div id="status-line">Checking WebXR support…</div>
+    <div class="foot"><a href="/">← Hive Academy</a><button type="button" class="feedback" data-hfb-open aria-haspopup="dialog">Give us your feedback</button><span>Codex Hive Labs</span></div>
+  </div>
+</div>
+<div id="loading">LOADING THE HUD…</div>
+<button id="exit-preview">← Back</button>
+<div id="help"><span class="keys">Click to choose · drag to look · ← → subjects · Esc closes · R recentres · H clear view</span><span class="touch">Tap to choose · drag to look<span class="turn"> · turn sideways for a bigger view</span></span></div>
+<div id="app-prompt">
+  <div class="card">
+    <h1 style="font-size:28px" id="app-prompt-title">Open the app</h1>
+    <p id="app-prompt-text">Your browser held the new tab back. Tap to open it.</p>
+    <div class="buttons"><a class="link-button" id="app-prompt-link" target="_blank" rel="noopener">Open</a><button id="app-prompt-close">Not now</button></div>
+  </div>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three/build/three.module.js",
+    "three/addons/": "./vendor/three/examples/jsm/"
+  }
+}
+</script>
+<script>
+  // If the HUD cannot start here (WebGL is off, an old browser, a file that did not arrive), say so instead of "Checking…" for ever.
+  addEventListener('error', function (e) {
+    var script = e.target && e.target.tagName === 'SCRIPT';
+    if ((e.target !== window && !(script && e.target.type === 'module')) || !document.getElementById('btn-preview').disabled) return;
+    var loading = document.getElementById('loading');
+    if (loading) loading.style.display = 'none';
+    document.getElementById('status-line').textContent = 'This browser could not start the 3D view: it needs WebGL 2, which may be switched off here. The Academy’s lessons are ordinary pages too, at academy.codex-hive.com.';
+  }, true);
+</script>
+<script type="module" src="./js/academy/main.js"></script>
+<script src="/feedback.js" data-hfb="none" defer></script>
+</body>
+</html>

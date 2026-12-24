@@ -458,7 +458,8 @@
     var result = el('div', { class: 'result', role: 'status' });
 
     var known = el('div', { class: 'btn-row' }, E.KINDS.map(function (k) {
-      return action('Test ' + KNOWN_NAMES[k], '', function () { var c = E.synth(k, 'any', rng, 2); addTest({ id: 'known-' + k, name: E.NAMES[k] + ' (sample)', cells: c, kind: 'known' }); });
+      return action('Test ' + KNOWN_NAMES[k], '', function () { var c = E.knownSample ? E.knownSample(st.machine, k, rng) : E.synth(k, 'any', rng, 2); // (an older engine.js can still be in the cache)
+        addTest({ id: 'known-' + k, name: E.NAMES[k] + ' (sample)', cells: c, kind: 'known' }); });
     }));
     var odd = el('div', { class: 'btn-row' }, Object.keys(E.UNKNOWN).map(function (k) {
       return action('Test a ' + E.UNKNOWN[k].name.toLowerCase(), '', function () { addTest({ id: k, name: E.UNKNOWN[k].name, cells: E.UNKNOWN[k].make(), kind: 'odd' }); });
