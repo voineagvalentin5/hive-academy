@@ -31,7 +31,9 @@ async function exercise(type,width){
  const exploreCards=await thumbnails('#math .lab-card');
  await page.goto(base+'/math/');
  const mathCards=await thumbnails('.lab-card');
- assert.deepEqual(exploreCards,mathCards);
+ assert.deepEqual(exploreCards.filter(([route])=>route.startsWith('/math/')),mathCards);
+ assert.equal(exploreCards.length,13);
+ assert.deepEqual(exploreCards[12],['/music/honeycomb/','/assets/cards/note-comb.webp']);
  assert.equal(new Set(mathCards.map(pair=>pair[1])).size,12);
 
  assert.equal(await page.locator('.lab-card').count(),12);

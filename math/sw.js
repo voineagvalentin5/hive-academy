@@ -2,7 +2,7 @@
    Network first, so a new version shows up right away; if the network is slow (3 seconds) or gone, the copy kept on this
    device is used instead. Only same-origin GET requests are stored. Nothing from another host is ever cached or fetched.
    Change CACHE when the file list changes. */
-var CACHE = "hive-math-v13";
+var CACHE = "hive-math-v14";
 var CORE = ["/math/algebra/", "/math/expressions/", "/math/linear/", "/assets/cards/math-expressions.webp", "/assets/cards/math-linear.webp",
   "/nav-hub.css?v=20261205nav", "/hub-cards.css", "/learning/img/times/L2.webp", "/learning/img/ratios/L2.webp", "/learning/img/balance/L2.webp", "/assets/cards/math-graphs.webp", "/assets/badges/practice-256.webp", "/assets/badges/practice-512.webp", "/assets/badges/ratios-256.webp", "/assets/badges/ratios-512.webp", "/assets/badges/equations-256.webp", "/assets/badges/equations-512.webp", "/assets/badges/graphs-256.webp", "/assets/badges/graphs-512.webp",
   "/learning/depth.css", "/learning/depth.js", "/learning/path.js", "/learning/matter.json", "/learning/academy.json", "/learning/stories.json", "/learning/phonics.json",
@@ -16,7 +16,7 @@ var CORE = ["/math/algebra/", "/math/expressions/", "/math/linear/", "/assets/ca
   "/math/graphs/", "/math/graphs/app.css", "/math/graphs/engine.js", "/math/graphs/app.js", "/math/graphs/story3d.html", "/math/graphs/story3d.js", "/math/graphs/graph3d-model.js",
   "/math/times-tables/", "/math/times-tables/app.css", "/math/times-tables/engine.js", "/math/times-tables/app.js",
   "/styles.css", "/frame.js", "/feedback.js", "/assets/fonts/montserrat-var.woff2", "/assets/fonts/inter-latin-var.woff2",
-  "/assets/cards/math-times.webp", "/assets/cards/math-ratios.webp", "/assets/cards/math-balance.webp", "/assets/cards/hist-uruk.webp",
+  "/assets/cards/math-times.webp", "/assets/cards/math-ratios.webp", "/assets/cards/math-balance.webp", "/assets/cards/hist-uruk.webp", "/assets/cards/note-comb.webp",
   "/chl-assets/codex-hive-mark-1x.webp", "/chl-assets/codex-hive-mark-2x.webp", "/chl-assets/codex-hive-mark-1x.png",
   "/assets/brand/academy-wordmark-dark-360.webp", "/assets/badges/math-256.webp", "/assets/badges/math-512.webp",
   "/assets/badges/math-256.png", "/favicon.ico"
