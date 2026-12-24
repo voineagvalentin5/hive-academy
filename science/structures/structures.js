@@ -32,11 +32,11 @@ function show() {
   const s = stressNow(), broke = names.filter((k) => s >= results[k].limit), left = names.filter((k) => s < results[k].limit);
   put('pushOut', load(s)); $('push').setAttribute('aria-valuetext', load(s)); $('push').value = state.push;
   const order = [...names].sort((a, b) => results[b].limit - results[a].limit), n = (k) => SHAPES[k].name, times = (a, b) => { const q = a / b; return q < 1.05 ? 'about as much as' : `${q < 3 ? q.toFixed(1) : Math.round(q)} times as much as`; };
-  const top = results[order[0]].limit, tie = order.filter((k) => top / results[k].limit < 1.02);
-  put('say', !state.push ? 'Nothing is pushing yet.' : !broke.length ? 'All three are holding.'
-    : left.length ? `${broke.map(n).join(' and ')} gave way. ${left.map(n).join(' and ')} still holding.`
-    : tie.length === 3 ? 'All three gave way together, because here the material itself is the limit.' : tie.length === 2 ? `All gave way. ${tie.map(n).join(' and ')} tied, holding ${times(top, results[order[2]].limit)} the ${n(order[2]).toLowerCase()}.`
-    : `All gave way. The ${n(order[0]).toLowerCase()} held ${times(top, results[order[2]].limit)} the ${n(order[2]).toLowerCase()}.`);
+  const top = results[order[0]].limit, last = order.at(-1), list = (ks) => ks.map((k, i) => (i ? n(k).toLowerCase() : n(k))).join(', ').replace(/, ([^,]*)$/, ' and $1'), tie = order.filter((k) => top / results[k].limit < 1.02);
+  put('say', !state.push ? 'Nothing is pushing yet.' : !broke.length ? 'All four are holding.'
+    : left.length ? `${list(broke)} gave way. ${list(left)} still holding.`
+    : tie.length === names.length ? 'All four gave way together, because here the material itself is the limit.' : tie.length > 1 ? `All gave way. ${list(tie)} tied, holding ${times(top, results[last].limit)} the ${n(last).toLowerCase()}.`
+    : `All gave way. The ${n(order[0]).toLowerCase()} held ${times(top, results[last].limit)} the ${n(last).toLowerCase()}.`);
   const now = broke.join(); if (now === shown) return view?.update(s); shown = now;
   $('rows').replaceChildren(...names.map((k) => row([n(k), stiff(results[k].modulus), load(results[k].limit), results[k].mode], s >= results[k].limit ? 'broke' : '')));
   $('cap').textContent = `${MATERIALS[state.material].name}, ${Math.round(state.rho * 100)}% wall and ${Math.round(100 - state.rho * 100)}% air. The push is spread over a patch 10 cm by 10 cm.`;

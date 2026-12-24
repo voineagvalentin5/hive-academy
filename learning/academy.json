@@ -876,7 +876,7 @@
    },
    {
     "title": "The same stuff in a new shape",
-    "explanation": "All three sheets use the same amount of material. Only the shape is different. With the settings the page opens on, squeezed from the side, the hexagon squashes first and the triangle holds best.",
+    "explanation": "All four sheets use the same amount of material. Only the shape is different. With the settings the page opens on, squeezed from the side, the hexagon squashes first. Tri-comb, a mix of triangles and hexagons, holds best.",
     "example": "A flat piece of paper flops. Fold it into a zigzag and it can hold a cup.",
     "words": [
      [
@@ -889,7 +889,7 @@
      ]
     ],
     "quest": "Keep the walls at 10%, choose Slide the top and press. Which shape holds the most?",
-    "answer": "The triangle."
+    "answer": "Tri-comb, the mix of triangles and hexagons. The plain triangle comes second."
    },
    {
     "title": "Bending is easier than squashing",

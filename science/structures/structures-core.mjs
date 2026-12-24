@@ -9,6 +9,10 @@ export const SHAPES = {
   hexagon:  { name: 'Hexagon',  k: 2 / Math.sqrt(3), l: Math.sqrt(2 / (3 * Math.sqrt(3))) },
   square:   { name: 'Square',   k: 2,                l: 1 },
   triangle: { name: 'Triangle', k: 2 * Math.sqrt(3), l: Math.sqrt(4 / Math.sqrt(3)) },
+  // Tri-comb (our nickname): a triangle sheet with every third corner of every third row taken out. Each missing corner leaves a hexagon, and a
+  // repeat holds 12 triangles and 1 hexagon on 21 walls, so the 13 cells have area 1 on average. Picked by the search in tools/structures-mix.
+  // Not a new pattern: Markou and others (2026) study a triangle and hexagon lattice with the same weight formula, 14 sqrt(3)/9 t/l.
+  mix:      { name: 'Tri-comb', k: 14 / (3 * Math.sqrt(3)), l: Math.sqrt(26 / (9 * Math.sqrt(3))) },
 };
 // Rounded, typical room-temperature values; real grades, prints and hives vary. Wax yield is near the 1.5 MPa published for
 // Apis mellifera at 23 C. Published wax stiffness runs from tens to a few hundred MPa, so E here is a rough choice.
@@ -26,6 +30,8 @@ export function wall(shape, rho) {
   if (!(rho > 0 && rho <= 0.3)) throw new RangeError('Relative density must be in (0, 0.3]');
   return { l: s.l, t: rho * s.l / s.k, slender: rho / s.k };
 }
+/** In the mix, is corner c of row r left out? Rooms open in rows 1, 4, 7..., so the rows against the plates stay whole. */
+const room = (r, c) => { const a = c - Math.floor(r / 2); return (r + 2) % 3 === 0 && ((a % 3) + 3) % 3 === ROOM; }, ROOM = 1;
 const key = (x, y) => `${Math.round(x * 1e4)},${Math.round(y * 1e4)}`;
 
 /** A block of whole cells about `size` by `size` cell units: nodes [x, y] and walls [a, b]. */
@@ -48,9 +54,10 @@ export function lattice(shape, size = 9) {
   } else {
     const h = l * Math.sqrt(3) / 2, cols = Math.round(size / l), rows = 2 * Math.round(size / h / 2);
     const at = (r, c) => [(c + 0.5 * (r % 2)) * l, r * h], n = (r) => cols + 1 - (r % 2);
+    const join = (r, c, R, C) => { if (shape !== 'mix' || !(room(r, c) || room(R, C))) add(at(r, c), at(R, C)); };
     for (let r = 0; r <= rows; r++) for (let c = 0; c < n(r); c++) {
-      if (c + 1 < n(r)) add(at(r, c), at(r, c + 1));
-      if (r < rows) for (const d of r % 2 ? [0, 1] : [-1, 0]) if (c + d >= 0 && c + d < n(r + 1)) add(at(r, c), at(r + 1, c + d));
+      if (c + 1 < n(r)) join(r, c, r, c + 1);
+      if (r < rows) for (const d of r % 2 ? [0, 1] : [-1, 0]) if (c + d >= 0 && c + d < n(r + 1)) join(r, c, r + 1, c + d);
     }
   }
   const P = [...pts.entries()].sort((p, q) => p[1][1] - q[1][1] || p[1][0] - q[1][0]);
@@ -158,8 +165,12 @@ export function testBlock(block, t, load) {
 export function endlessSheet(shape, rho) {
   const { l, t } = wall(shape, rho), q = Math.sqrt(3) / 2;
   const E = shape === 'square' ? [[0, 0, l, 0], [0, 0, 0, l]] : shape === 'triangle' ? [[0, 0, l, 0], [0, 0, l / 2, q * l], [0, 0, -l / 2, q * l]] : [[0, 1, 0, l], [0, 1, q * l, -l / 2], [0, 1, -q * l, -l / 2]];
-  const count = shape === 'hexagon' ? 2 : 1, n = count === 2 ? 4 : 1; // rotations, plus the second node's translation
-  const dof = (node) => (node === 0 ? [-1, -1, 0] : [1, 2, 3]);
+  if (shape === 'mix') { // eight corners repeat, on axes at 60 degrees; corner (0, 0) is the room
+    const id = (a, b) => ((a + 3) % 3) * 3 + ((b + 3) % 3) - 1; E.length = 0;
+    for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) for (const [x, y] of [[1, 0], [0, 1], [-1, 1]]) { const i = id(a, b), j = id(a + x, b + y); if (i >= 0 && j >= 0) E.push([i, j, (x + y / 2) * l, y * q * l]); }
+  }
+  const count = { hexagon: 2, mix: 8 }[shape] || 1, n = 3 * count - 2; // every corner turns, and every corner but the first moves
+  const dof = (node) => (node === 0 ? [-1, -1, 0] : [3 * node - 2, 3 * node - 1, 3 * node]);
   const run = ([ex, ey, g]) => {
     const A = Array.from({ length: n }, () => new Float64Array(n + 1)), els = [];
     for (const [a, b, dx, dy] of E) {
@@ -172,26 +183,32 @@ export function endlessSheet(shape, rho) {
     return els.map(({ K, jump, d }) => ({ K, v: jump.map((z, i) => z + (d[i] >= 0 ? x[d[i]] : 0)) }));
   };
   const cases = [run([1, 0, 0]), run([0, 1, 0]), run([0, 0, 1])];
-  // A hexagon or square repeat covers one cell of area 1.
+  // A hexagon or square repeat covers one cell of area 1. One triangle corner serves two cells, and a repeat of the mix holds 13.
   const C = cases.map((p) => cases.map((r) => p.reduce((s, e, i) => s + e.v.reduce((w, z, k) => w + z * mul(e.K, r[i].v)[k], 0), 0)));
-  if (shape === 'triangle') for (const r of C) for (let i = 0; i < 3; i++) r[i] /= 2; // one node serves two triangles
+  for (const r of C) for (let i = 0; i < 3; i++) r[i] /= { triangle: 2, mix: 13 }[shape] || 1;
   const det = C[0][0] * C[1][1] - C[0][1] ** 2;
   return { E: det / C[0][0], G: C[2][2], poisson: C[0][1] / C[0][0] };
 }
 
 // Plate-buckling coefficient for long walls joined at their corners. Around a square or a hexagon neighbouring walls can bulge
 // in and out by turns, so each acts as a simply supported plate: 4. Three walls around a triangle cannot take turns: 4.708.
-export const CRINKLE = { hexagon: 4, square: 4, triangle: 4.708 };
+// The mix, worked out the same way (tools/structures-mix/crinkle.py), comes between: 4.568.
+export const CRINKLE = { hexagon: 4, square: 4, triangle: 4.708, mix: 4.568 };
 /** Pressing along the tubes: the walls carry the load directly, until they crinkle (thin plates) or the material yields. */
 export function alongTubes(shape, rho, material) {
   const m = MATERIALS[material], { slender } = wall(shape, rho);
   const crinkle = rho * CRINKLE[shape] * Math.PI ** 2 * m.E / (12 * (1 - m.nu ** 2)) * slender ** 2, crush = rho * m.yield;
   return { modulus: rho * m.E, crinkle, crush, limit: Math.min(crinkle, crush), mode: crinkle < crush ? 'walls crinkle' : 'material crushes' };
 }
-/** For drawing: how far each corner turns in the crinkled shape (+1/-1 by turns, or 1, -1/2, -1/2 for triangles) and its half wavelength. */
+/** For drawing: how far each corner turns in the crinkled shape (+1/-1 by turns; 1, -1/2, -1/2 for triangles; +1, -1 or 0 in the mix) and its half wavelength. */
 export function crinkledShape(block) {
   const { l } = SHAPES[block.shape], turn = new Array(block.nodes.length);
   if (block.shape === 'triangle') { const h = l * Math.sqrt(3) / 2; block.nodes.forEach(([x, y], i) => { const r = Math.round(y / h), a = Math.round(x / l - r / 2); turn[i] = (((a - r) % 3) + 3) % 3 ? -0.5 : 1; }); return { turn, half: 0.885 * l }; }
+  if (block.shape === 'mix') {
+    const h = l * Math.sqrt(3) / 2, by = [[0, 1, -1], [-1, 0, 1], [1, -1, 0]]; // measured from a room, on axes at 60 degrees
+    block.nodes.forEach(([x, y], i) => { const r = Math.round(y / h), a = Math.round(x / l - r / 2) - ROOM; turn[i] = by[((a % 3) + 3) % 3][(r + 2) % 3]; });
+    return { turn, half: 0.901 * l };
+  }
   const near = block.nodes.map(() => []); for (const [a, b] of block.walls) { near[a].push(b); near[b].push(a); }
   turn[0] = 1; for (const queue = [0]; queue.length;) { const i = queue.pop(); for (const j of near[i]) if (turn[j] === undefined) { turn[j] = -turn[i]; queue.push(j); } }
   return { turn, half: l };

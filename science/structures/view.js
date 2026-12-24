@@ -37,7 +37,7 @@ export function createView({ canvas, tags, note, blocks, state, LOOK, names, get
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(20, 1, 1, 400), FAR = 0x1c2028; scene.background = new THREE.Color(FAR); scene.fog = new THREE.Fog(FAR, 62, 150);
   const studio = () => { const pm = new THREE.PMREMGenerator(gl); scene.environment = pm.fromScene(new RoomEnvironment(), 0.03).texture; pm.dispose(); }; studio(); scene.environmentIntensity = 0.55;
   const key = new THREE.DirectionalLight(0xfff0dc, 2.1); key.position.set(-14, 24, 20); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 5; key.shadow.normalBias = 0.03;
-  Object.assign(key.shadow.camera, { left: -24, right: 24, top: 20, bottom: -14, near: 1, far: 80 }); scene.add(key);
+  Object.assign(key.shadow.camera, { left: -30, right: 30, top: 20, bottom: -14, near: 1, far: 80 }); scene.add(key);
   const rim = new THREE.DirectionalLight(0x9fc4ff, 0.9); rim.position.set(16, 12, -18); scene.add(rim);
   const pool = new THREE.SpotLight(0xffe7c6, 900, 90, 0.55, 1, 1.6); pool.position.set(-6, 34, 6); pool.target.position.set(0, 0, 2); scene.add(pool, pool.target);
   const steel = new THREE.MeshStandardMaterial({ color: 0x4a505a, metalness: 0.9, roughness: 0.32 }), glass = new THREE.MeshStandardMaterial({ color: 0xbfe6f0, metalness: 0, roughness: 0.06, transparent: true, opacity: 0.16, depthWrite: false });
@@ -46,7 +46,7 @@ export function createView({ canvas, tags, note, blocks, state, LOOK, names, get
     const g = new THREE.Group(), mat = new THREE.MeshPhysicalMaterial({ vertexColors: true, side: THREE.DoubleSide }), mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat);
     mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false;
     const top = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), steel), base = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), steel); top.castShadow = base.castShadow = base.receiveShadow = true;
-    g.position.x = (i - 1) * GAP; g.add(mesh, top, base); scene.add(g);
+    g.add(mesh, top, base); scene.add(g);
     const tag = document.createElement('span'); tag.append(SHAPES[k].name, document.createElement('small')); tags.append(tag);
     return { k, g, mesh, mat, top, base, tag, b: blocks[k], tint: new THREE.Color() };
   });
@@ -56,7 +56,7 @@ export function createView({ canvas, tags, note, blocks, state, LOOK, names, get
   function build() {
     const [color, metal, rough, coat] = LOOK[state.material];
     scene.environmentIntensity = tubes() ? 0.2 : 0.55; // less light from all round, so that the tubes look deep
-    // One enlargement for all three sheets, so their movements can be compared.
+    // One enlargement for all the sheets, so their movements can be compared.
     zoom = 0.13 / Math.max(...names.map((k) => get()[k].limit / get()[k].modulus));
     note.textContent = `Movement drawn ${zoom >= 10 ? Math.round(zoom) : zoom.toFixed(1)} times larger than life. Redder walls are nearer their limit.`;
     for (const u of units) {
@@ -99,8 +99,8 @@ export function createView({ canvas, tags, note, blocks, state, LOOK, names, get
   }
   function draw() { if (!queued) { queued = true; requestAnimationFrame(render); } }
   // The nearest camera that still shows every plate, with room above for the note and below for the names.
-  function frame(pitch, w, h) {
-    const tan = Math.tan(cam.fov * Math.PI / 360), sideRoom = 1 - 36 / w, topRoom = 1 - (w < 520 ? 104 : 76) / h, lowRoom = 1 - 116 / h;
+  function frame(units, pitch, w, h, first) {
+    const tan = Math.tan(cam.fov * Math.PI / 360), sideRoom = 1 - 36 / w, topRoom = 1 - (!first ? 24 : w < 520 ? 104 : 76) / h, lowRoom = 1 - 116 / h;
     const [sy, cy, sp, cp] = [Math.sin(orbit.yaw), Math.cos(orbit.yaw), Math.sin(pitch), Math.cos(pitch)], points = [];
     for (const u of units) { const W = (u.b.width + 1) / 2, D = tubes() ? (u.b.height + 1) / 2 : (DEPTH + 0.9) / 2, top = tubes() ? TALL + 0.8 : u.b.height + 0.8; for (const x of [-W, W]) for (const z of [-D, D]) for (const y of [0, top]) points.push([u.g.position.x + x, y, z]); }
     let low = -2, up = 12, dist = 0, mid = 0;
@@ -114,12 +114,18 @@ export function createView({ canvas, tags, note, blocks, state, LOOK, names, get
   function render() {
     queued = false; const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h || lost) return;
     const size = gl.getSize(new THREE.Vector2()); if (size.x !== w || size.y !== h) gl.setSize(w, h, false);
-    cam.aspect = w / h; cam.updateProjectionMatrix();
-    const pitch = orbit.pitch + (tubes() ? 0.5 : 0), { dist, mid } = frame(pitch, w, h);
+    // Side by side when there is room. On a phone, two rows of two, drawn one above the other from the same angle and distance.
+    const rows = w < 620 ? [units.slice(0, 2), units.slice(2)] : [units], H = h / rows.length, pitch = orbit.pitch + (tubes() ? 0.5 : 0);
+    for (const row of rows) row.forEach((u, i) => { u.g.position.x = (i - (row.length - 1) / 2) * GAP; });
+    cam.aspect = w / H; cam.updateProjectionMatrix(); gl.setScissorTest(rows.length > 1);
+    const { dist, mid } = frame(units, pitch, w, H, true);
     cam.position.set(Math.sin(orbit.yaw) * Math.cos(pitch) * dist, mid + Math.sin(pitch) * dist, Math.cos(orbit.yaw) * Math.cos(pitch) * dist); cam.lookAt(0, mid, 0);
     scene.fog.near = dist + 8; scene.fog.far = dist + 95;
-    gl.render(scene, cam);
-    for (const u of units) { const v = new THREE.Vector3(u.g.position.x, -0.5, tubes() ? u.b.height / 2 + 1 : DEPTH / 2 + 0.7).project(cam); u.tag.style.left = `${clamp((v.x + 1) / 2 * w, 44, w - 44)}px`; u.tag.style.top = `${Math.min(h - 46, (1 - v.y) / 2 * h + 6)}px`; }
+    rows.forEach((row, r) => {
+    for (const u of units) u.g.visible = row.includes(u);
+    gl.setViewport(0, h - (r + 1) * H, w, H); gl.setScissor(0, h - (r + 1) * H, w, H); gl.render(scene, cam);
+    for (const u of row) { const v = new THREE.Vector3(u.g.position.x, -0.5, tubes() ? u.b.height / 2 + 1 : DEPTH / 2 + 0.7).project(cam); u.tag.style.left = `${clamp((v.x + 1) / 2 * w, 44, w - 44)}px`; u.tag.style.top = `${r * H + Math.min(H - 46, (1 - v.y) / 2 * H + 6)}px`; }
+    });
   }
   bindOrbit(canvas, { move: (dx, dy) => { orbit = { yaw: clamp(orbit.yaw - dx * 0.008, -1.1, 1.1), pitch: clamp(orbit.pitch + dy * 0.006, 0.03, 0.8) }; draw(); }, reset: () => { orbit = { ...home }; draw(); } });
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); lost = true; }); canvas.addEventListener('webglcontextrestored', () => { lost = false; studio(); draw(); });

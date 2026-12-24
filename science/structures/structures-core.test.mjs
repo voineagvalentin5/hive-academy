@@ -8,7 +8,8 @@ const run = (k, rho, load) => testBlock(blocks[k], fill(blocks[k], rho), load);
 // 1. Endless sheets against the closed-form thin-wall (Gibson-Ashby) results.
 {
   const r = 0.01, s = (k) => wall(k, r).slender;
-  const hex = endlessSheet('hexagon', r), sq = endlessSheet('square', r), tri = endlessSheet('triangle', r);
+  const hex = endlessSheet('hexagon', r), sq = endlessSheet('square', r), tri = endlessSheet('triangle', r), mix = endlessSheet('mix', r);
+  assert.ok(mix.E / tri.E > 0.8 && mix.E / tri.E < 0.95, 'mix: 5 to 20% less stiff than triangles, as published for such lattices'); near(mix.G, mix.E / (2 * (1 + mix.poisson)), 0.01, 'mix is equally stiff in every direction');
   near(hex.E, 4 / Math.sqrt(3) * s('hexagon') ** 3, 0.01, 'hexagon E'); near(hex.E, 1.5 * r ** 3, 0.01, 'hexagon E = 1.5 rho^3');
   near(hex.G, hex.E / 4, 0.01, 'hexagon G'); near(hex.poisson, 1, 0.01, 'hexagon Poisson ratio');
   near(sq.E, r / 2, 0.01, 'square E'); near(sq.G, s('square') ** 3 / 2, 0.01, 'square G');
@@ -25,7 +26,7 @@ for (const k of names) {
   for (const load of ['press', 'slide']) { const r = run(k, 0.1, load); near(r.energy, r.force / 2, 1e-6, `${k} ${load}: work in = energy stored`); }
   const off = (size) => { const c = lattice(k, size); return Math.abs(testBlock(c, fill(c, 0.1), 'press').modulus / endlessSheet(k, 0.1).E - 1); };
   gap[k] = [off(9), off(20)]; assert.ok(gap[k][1] < 0.13 && gap[k][1] <= gap[k][0] + 1e-9, `${k} approaches the endless sheet: ${gap[k]}`);
-  assert.ok(gap[k][0] < (k === 'hexagon' ? 0.27 : 0.04), `${k}: edge effect stated on the page, ${gap[k][0]}`);
+  assert.ok(gap[k][0] < ({ hexagon: 0.27, mix: 0.14 }[k] || 0.04), `${k}: edge effect stated on the page, ${gap[k][0]}`);
 }
 near(run('hexagon', 0.02, 'press').modulus / run('hexagon', 0.01, 'press').modulus, 8, 0.02, 'bending sheet: double the wall, 8x stiffer');
 near(run('triangle', 0.02, 'press').modulus / run('triangle', 0.01, 'press').modulus, 2, 0.02, 'stretching sheet: double the wall, 2x stiffer');
@@ -45,6 +46,7 @@ const REFERENCE = {
   hexagon: { press: [0.00108365, 0.045718, 0.93594], slide: [0.000222064, 0.032229, 3.8319] },
   square: { press: [0.05, 0.11111, 0.0082073], slide: [5.05382e-5, 0.0098683, 7.5843] },
   triangle: { press: [0.0321783, 0.10587, 0.014865], slide: [0.00899547, 0.078525, 0.026164] },
+  mix: { press: [0.025365, 0.11019, 0.024097], slide: [0.00783858, 0.069171, 0.044776] },
 };
 for (const k of names) for (const load of ['press', 'slide']) { const r = run(k, 0.1, load), [E, s, b] = REFERENCE[k][load]; near(r.modulus, E, 1e-3, `${k} ${load} stiffness`); near(r.maxStress, s, 5e-3, `${k} ${load} stress`); near(r.buckle, b, 0.02, `${k} ${load} buckling`); }
 
@@ -61,7 +63,7 @@ const coefficient = (ratio) => {
   let best = Infinity; for (let m = 2; m < 6; m += 0.01) best = Math.min(best, at(m)); return best;
 };
 near(coefficient(-1), CRINKLE.hexagon, 1e-3, 'walls that take turns'); near(coefficient(-0.5), CRINKLE.triangle, 1e-3, 'walls around a triangle');
-for (const k of names) { const { turn } = crinkledShape(blocks[k]); for (const [a, b] of blocks[k].walls) assert.ok(k === 'triangle' ? turn[a] + turn[b] === 0.5 || turn[a] + turn[b] === -1 : turn[a] + turn[b] === 0, `${k} corners`); }
+for (const k of names) { const { turn } = crinkledShape(blocks[k]); for (const [a, b] of blocks[k].walls) assert.ok(k === 'mix' ? Math.abs(turn[a] - turn[b]) >= 1 : k === 'triangle' ? turn[a] + turn[b] === 0.5 || turn[a] + turn[b] === -1 : turn[a] + turn[b] === 0, `${k} corners`); }
 
 // 6. A real product. Hexcel CR III 1/8-5052-.002 aluminum core, 8.1 lb/ft3: typical stabilized compressive strength 1560 psi,
 //    plate shear moduli 135 ksi (L) and 54 ksi (W). Perfect walls should come out a little strong, not weak.
@@ -84,10 +86,13 @@ for (const material of Object.keys(MATERIALS)) for (const rho of [0.02, 0.05, 0.
 }
 { // Which sheet gives way first depends on the walls: thick ones bend and yield, thin ones buckle.
   const { press, slide } = compare(0.1, 'aluminum'), thin = compare(0.03, 'wax');
-  assert.ok(press.hexagon.limit < press.square.limit && press.square.limit < press.triangle.limit, 'aluminum 10%, squeezed: the hexagon goes first, the triangle last');
-  assert.ok(slide.square.limit < slide.hexagon.limit && slide.hexagon.limit < slide.triangle.limit, 'aluminum 10%, slid: the square goes first, the triangle last');
-  for (const [load, r] of Object.entries(thin)) assert.ok(r.hexagon.limit > r.square.limit && r.hexagon.limit > r.triangle.limit && /buckle|crinkle/.test(r.square.mode + r.triangle.mode), `beeswax 3%, ${load}: the hexagon holds longest`);
+  assert.ok(press.hexagon.limit < press.square.limit && press.square.limit < press.triangle.limit, 'aluminum 10%, squeezed: the hexagon goes first, then the square');
+  assert.ok(slide.square.limit < slide.hexagon.limit && slide.hexagon.limit < slide.triangle.limit, 'aluminum 10%, slid: the square goes first, then the hexagon');
+  near(press.mix.limit / press.triangle.limit, 1.15, 0.03, 'Tri-comb holds about 15% more than triangles squeezed'); near(slide.mix.limit / slide.triangle.limit, 1.3, 0.03, 'and 30% more slid');
+  const thick = compare(0.2, 'aluminum'); assert.ok(thick.press.square.limit > thick.press.mix.limit && thick.press.triangle.limit > thick.press.mix.limit && thick.slide.triangle.limit > thick.slide.mix.limit && /yield/.test(thick.press.mix.mode), 'aluminum 20%: the triangle and the square pass Tri-comb');
+  for (const [load, r] of Object.entries(thin)) assert.ok(r.hexagon.limit > r.square.limit && r.hexagon.limit > r.triangle.limit && r.hexagon.limit > r.mix.limit && /buckle|crinkle/.test(r.square.mode + r.triangle.mode), `beeswax 3%, ${load}: the hexagon holds longest`);
 }
+for (let i = 2; i <= 20; i++) for (const load of ['press', 'slide']) run('mix', i / 100, load); // the buckling search settles at every slider step
 assert.equal(alongTubes('hexagon', 0.2, 'aluminum').mode, 'material crushes');
 { const [a, b] = [0.05, 0.1].map((r) => ['triangle', 'hexagon'].map((k) => run(k, r, 'press').modulus)); near(b[0] / a[0], 2, 0.02, 'triangle 5% to 10%'); near(b[1] / a[1], 8, 0.05, 'hexagon 5% to 10%'); }
 near(endlessSheet('triangle', 0.01).E / endlessSheet('hexagon', 0.01).E, 2200, 0.02, 'triangle about 2,200 times stiffer at 1%');
