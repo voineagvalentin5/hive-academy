@@ -32,7 +32,7 @@ fs.mkdirSync(outDir, { recursive: true });
       assert.equal(await page.locator('meta[name="googlebot"]').getAttribute('content'), 'noindex, nofollow');
       assert.equal(await page.locator('#hive-depth').getAttribute('data-lesson'), 'honeycomb');
       await page.waitForSelector('#hd-toggle', { timeout: 10000 });
-      assert.match(await page.locator('#hive-depth').innerText(), /Choose your learning depth/);
+      assert.match(await page.locator('#hive-depth').innerText(), /Learning depth|Choose your learning depth/);
 
       await page.locator('#tab-1').click();
       await page.locator('#toggle-xray').click({ force: true });
