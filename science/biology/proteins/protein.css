@@ -9,18 +9,18 @@
 
 /* callouts are placed in named slots so each view can bring its own labels */
 .protein-stage .callout{left:auto;top:auto;right:auto}
-.protein-stage .callout[data-slot^=l]{left:3.4%}
-.protein-stage .callout[data-slot^=r]{right:3.4%;text-align:right}
+.protein-stage .callout[data-slot^=l]{left:var(--gutter)}
+.protein-stage .callout[data-slot^=r]{right:var(--gutter);text-align:right}
 .protein-stage .callout[data-slot=l1]{top:42%}.protein-stage .callout[data-slot=l2]{top:51%}.protein-stage .callout[data-slot=l3]{top:60%}
 .protein-stage .callout[data-slot=r1]{top:22%}.protein-stage .callout[data-slot=r2]{top:33%}.protein-stage .callout[data-slot=r3]{top:44%}
 
-.protein-legend{position:absolute;right:3.4%;bottom:14%;display:grid;gap:7px;font-size:12px;pointer-events:none;text-shadow:0 1px 5px #000;text-align:right}
+.protein-legend{position:absolute;right:var(--gutter);bottom:14%;display:grid;gap:7px;font-size:12px;pointer-events:none;text-shadow:0 1px 5px #000;text-align:right}
 .protein-legend span{display:flex;align-items:center;justify-content:flex-end;gap:8px}
 .protein-legend i{display:inline-block;width:13px;height:13px;border-radius:4px;flex:none}
 .protein-legend .ramp i{width:90px;height:10px;border-radius:5px;background:linear-gradient(90deg,#3f78e0,#e8eef2,#f0a31e)}
 
 /* chapter bar */
-.chapters{display:flex;gap:8px;margin:14px auto 0;padding:0 3.4%;max-width:1600px;overflow-x:auto;scrollbar-width:thin}
+.chapters{display:flex;gap:8px;margin:14px auto 0;padding:0 var(--gutter);max-width:calc(1530px + 2*var(--gutter));overflow-x:auto;scrollbar-width:thin}
 .chapter-tab{display:flex;align-items:center;gap:10px;flex:1 0 auto;min-width:0;text-align:left;padding:10px 16px;border-radius:12px;background:#0d1d2b;border:1px solid #2f4f63;white-space:nowrap}
 .chapter-tab b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#16384b;color:#9fe0f4;font-size:14px}
 .chapter-tab span{font-weight:600;letter-spacing:.01em}
@@ -89,7 +89,7 @@ table.data tbody th{color:#e5f2f9;font-weight:600}
   .protein-stage .callout[data-slot=r1]{top:30%}.protein-stage .callout[data-slot=r2]{top:38%}.protein-stage .callout[data-slot=r3]{top:46%}
   .protein-legend{bottom:19%;right:3%;font-size:10px}
   .protein-stage .selection-card{top:4px;bottom:auto}
-  .chapters{padding:0 10px}.chapter-tab{padding:8px 12px}.chapter-tab span{font-size:13px}
+  .chapter-tab{padding:8px 12px}.chapter-tab span{font-size:13px}
   .aa-grid,.pep-grid{grid-template-columns:repeat(auto-fill,minmax(46px,1fr))}
   .metrics b{font-size:14px}
 }

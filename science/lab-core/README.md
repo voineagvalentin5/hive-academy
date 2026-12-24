@@ -4,6 +4,11 @@ Development branch: academy-science-lab-core. Base: merged Ocean Observatory rel
 - runtime.mjs: bounded render pixel ratio, viewport fitting, pure orbit step, pointer/keyboard orbit binding (arrows and Home), cancelable visibility-aware animation clock. These utilities do not depend on Three.js or a particular domain solver.
 - evidence.mjs: structured component-level evidence classification (observation, reanalysis, analytical, numerical, illustrative) and limitations. Renders accessible details using text nodes; HTTPS source URLs only. Classification is a declaration to review, not a certification.
 - runtime.test.mjs: deterministic clock and viewport tests, orbit bounds, evidence schema and rejected unsafe source scheme.
+- line-chart.mjs: the line chart used by the Atmosphere and Ocean laboratories (one axis, named lines, pointer and keyboard reading). Text never takes a line's color.
+- ramp.mjs, format.mjs: color scales for scenes and their legends, and number formatting (signs, whole numbers, places).
+- stage.css: the framed scene, its buttons and its captions. /science/lab.css holds the page around it.
+- earth.mjs: the lit Earth with NASA Blue Marble, night lights and a thin air rim. water.mjs: the sea surface and underwater light. Both draw context, not data.
+- The globe pieces live next to the laboratories that use them, in science/atmosphere: globe-stage.mjs, globe-text.mjs, wind-lines.mjs, field-mesh.mjs, field-view.mjs, cloud-sky.mjs and globe.css.
 ## First adopters
 Ocean optical laboratory adopts the viewport, orbit, animation clock and evidence panel. Physics, optical coefficients, display gain and measurements remain unchanged. Existing browser test is extended with keyboard operation and evidence disclosure. Atmosphere adopts only pixel-ratio policy; its existing globe controls and solver are retained. Actual desktop/mobile atmosphere smoke tests and captures are included. Full migration is incremental.
 ## Learning

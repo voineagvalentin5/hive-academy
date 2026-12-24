@@ -28,7 +28,7 @@ async function exercise(type,width){
    return [card.pathname,img.getAttribute('src')];
  })));
  await page.goto(base+'/explore/');
- const exploreCards=await thumbnails('#math .nh-card');
+ const exploreCards=await thumbnails('#math .lab-card');
  await page.goto(base+'/math/');
  const mathCards=await thumbnails('.lab-card');
  assert.deepEqual(exploreCards,mathCards);

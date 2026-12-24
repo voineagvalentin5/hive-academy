@@ -48,7 +48,7 @@ export function createLab3D(o) {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 1.3;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.xr.enabled = true;
@@ -62,7 +62,7 @@ export function createLab3D(o) {
   const camera = new THREE.PerspectiveCamera(o.fov || 36, 1, 0.05, 80);
   const rig = new THREE.Group(); scene.add(rig);
 
-  rig.add(new THREE.HemisphereLight(0xfff3dc, 0x15161b, 0.6));
+  rig.add(new THREE.HemisphereLight(0xfff3dc, 0x2a2c34, 1.25));
   const key = new THREE.DirectionalLight(0xfff0d6, 2.1);
   key.position.set(3.2, 7, 5); key.castShadow = true;
   key.shadow.mapSize.set(1024, 1024);

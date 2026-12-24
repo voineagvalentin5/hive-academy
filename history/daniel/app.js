@@ -137,10 +137,11 @@ return !world.walls.some(([a,b,c,d])=>x>a-.22&&x<b+.22&&z>c-.22&&z<d+.22)}
 function move(p,a,dx,dz,dt){let scale=dt*4/Math.max(1,Math.hypot(dx,dz));let x=p.x+(Math.cos(a)*dx+Math.sin(a)*dz)*scale,z=p.z+(Math.cos(a)*dz-Math.sin(a)*dx)*scale;if(valid(x,p.z))p.x=x;if(valid(p.x,z))p.z=z}
 function walk(dt){let k=c=>keys[c]?1:0;theta+=(k('ArrowLeft')-k('ArrowRight'))*dt*1.6;tilt=clamp(tilt+(k('ArrowUp')-k('ArrowDown'))*dt,-1.4,1.4);move(pos,theta,stickX+k('KeyD')-k('KeyA'),stickY+k('KeyS')-k('KeyW'),dt);
 C.position.copy(pos);C.rotation.set(tilt,theta,0,'YXZ');currentAim.copy(pos).addScaledVector(C.getWorldDirection(V()),4)}
-function labels(){if(!$('panel').hidden)return;let occupied=[],nearest=-1,min=6;
+function labels(){if(!$('panel').hidden)return;let occupied=[],nearest=-1,min=6,taken=['intro','places','subjects'].map(id=>$(id)?.getBoundingClientRect()).filter(r=>r?.width);
 stops.forEach(([s,k,p],i)=>{let v=V(...p).project(C),x=(v.x+1)*innerWidth/2,y=(1-v.y)*innerHeight/2-27,b=pins[i],w=b.offsetWidth||131;
 let visible=v.z<1&&v.z>-1&&x>w/2+3&&x<innerWidth-w/2-3&&y>=(innerWidth<=760?104:119)&&y<innerHeight-10;
 if(mode==='walk'){let d=Math.hypot(pos.x-p[0],pos.z-p[2]);if(d<min){min=d;nearest=i}if(d>14)visible=false}else if(y>innerHeight-(mobile()?226:210)&&x<(mobile()?innerWidth:440))visible=false;
+if(taken.some(r=>x+w/2>r.left-6&&x-w/2<r.right+6&&y+34>r.top&&y-44<r.bottom))visible=false;
 if(occupied.some(([a,b,c])=>Math.abs(x-a)<(c+w)/2+5&&Math.abs(y-b)<49))visible=false;
 b.style.visibility=visible?'visible':'hidden';if(visible){occupied.push([x,y,w]);b.style.left=x+'px';b.style.top=y+'px'}});
 if(nearest>=0){$('near').innerText='Explore '+stops[nearest][0];$('near').onclick=()=>go(nearest);$('near').style.display='block'}else $('near').style.display='none'}

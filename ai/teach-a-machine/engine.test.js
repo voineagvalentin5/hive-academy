@@ -160,6 +160,14 @@ assert.ok(refusedKnown / (3 * 100) < 0.15, "and known shapes are mostly still na
 var tooHigh = 0; for (var s4 = 1; s4 <= 100; s4++) { var r5 = mulberry(s4 * 5), m5 = E.readyMachine(r5); E.KINDS.forEach(function (k) { if (!E.classify(m5, E.synth(k, "any", r5, 2), 0.99).sure) tooHigh++; }); }
 assert.ok(tooHigh / 300 > 0.5, "a level of 99% refuses most shapes it knows: " + (tooHigh / 300).toFixed(2));
 
+// ---- the not-sure round can always be finished: some level names every sample the page hands out, and none of the shapes never seen ----
+for (var s6 = 1; s6 <= 100; s6++) {
+  var r6 = mulberry(s6 * 17), m6 = E.readyMachine(r6);
+  var odd6 = Math.max.apply(null, Object.keys(E.UNKNOWN).map(function (k) { return E.classify(m6, E.UNKNOWN[k].make()).score; }));
+  var level6 = (Math.floor(odd6 * 100) + 1) / 100; // the lowest slider level that is "not sure" about all of them
+  E.KINDS.forEach(function (k) { assert.ok(E.classify(m6, E.knownSample(m6, k, r6), level6).sure, "game " + s6 + ": a level works for the " + k); });
+}
+
 // ---- the rounds have everything the page needs ----
 var ids = {};
 E.ROUNDS.forEach(function (rd) {
