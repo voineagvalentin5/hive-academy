@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="googlebot" content="noindex, nofollow">
+<title>Meeting at the Well · History · Hive Academy</title>
+<meta name="description" content="A preview story thread: follow Bible well meetings from Genesis to Revelation. One well stays on screen. Scripture is quoted from the King James Version.">
+<meta name="theme-color" content="#111216">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/montserrat-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/history/meeting-at-the-well/fonts/well-hebrew.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/history/meeting-at-the-well/fonts/well-greek.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/history/history.css">
+<link rel="stylesheet" href="/nav-hub.css?v=20261205nav">
+<link rel="stylesheet" href="/learning/depth.css">
+<link rel="stylesheet" href="/history/meeting-at-the-well/well.css">
+<script src="/learning/depth.js" defer></script>
+<script src="/frame.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to Meeting at the Well</a>
+<nav class="bc bc--deep bc--deeper" aria-label="Breadcrumb">
+  <div class="bc__in">
+    <ol class="bc__list" id="bc">
+      <li class="bc__item bc__item--home"><a href="https://codex-hive.com" aria-label="Codex Hive Labs, codex-hive.com"><picture><source type="image/webp" srcset="/chl-assets/codex-hive-mark-1x.webp 1x, /chl-assets/codex-hive-mark-2x.webp 2x, /chl-assets/codex-hive-mark-3x.webp 3x"><img src="/chl-assets/codex-hive-mark-1x.png" srcset="/chl-assets/codex-hive-mark-1x.png 1x, /chl-assets/codex-hive-mark-2x.png 2x, /chl-assets/codex-hive-mark-3x.png 3x" width="26" height="32" alt="" decoding="async"></picture><span class="bc__t">Codex Hive <span class="bc__labs">Labs</span></span></a></li>
+      <li class="bc__item bc__item--academy"><a href="/" aria-label="Hive Academy"><span class="bc__t">Hive Academy</span><span class="bc__dots" aria-hidden="true">…</span></a></li>
+      <li class="bc__item bc__item--module"><a href="/history/">History</a></li>
+      <li class="bc__item bc__item--extra"><a href="/history/ancient-israel/">Ancient Israel</a></li>
+      <li class="bc__item bc__item--extra"><span class="cur" aria-current="page">Meeting at the Well</span></li>
+    </ol>
+    <span class="bc__badge">Preview</span>
+  </div>
+</nav>
+<nav class="subnav" aria-label="History lessons"><div class="subnav__in"><a href="/history/">Overview</a><a href="/history/uruk/">Uruk</a><a href="/history/great-pyramids/">Great Pyramids</a><a href="/history/tabernacle/">Tabernacle</a><a href="/history/jerusalem/">Jerusalem</a><a href="/history/solomons-temple/">Solomon’s Temple</a><a href="/history/daniel/">Daniel</a><a href="/history/pont-du-gard/">Pont du Gard</a><a href="/history/machu-picchu/">Machu Picchu</a></div></nav>
+
+<section class="hive-depth" id="hive-depth" data-lesson="meeting-at-the-well" aria-label="Learning depth"><p class="hd-kicker">HIVE ACADEMY · UNIVERSAL LEARNING</p><p>Loading six learning depths. <a href="/learning/">Explore all guides.</a></p></section>
+<div id="hive-original-lesson"></div>
+
+<main id="content" class="well-page wrap">
+  <header class="pagehead">
+    <div class="pagehead__intro">
+      <div class="pagehead__copy">
+        <p class="eyebrow"><span class="dot" aria-hidden="true"></span>History · Ancient Israel · Story thread</p>
+        <h1>Meeting at the <span class="gold">Well.</span></h1>
+        <p class="lede">One well stays with you. Move from meeting to meeting, from Genesis to Revelation, and watch five steps light up.</p>
+      </div>
+      <picture class="pagehead__badge"><source type="image/webp" srcset="/assets/badges/israel-256.webp 1x, /assets/badges/israel-512.webp 2x"><img src="/assets/badges/israel-256.webp" srcset="/assets/badges/israel-256.webp 1x, /assets/badges/israel-512.webp 2x" width="256" height="256" alt="Hive Academy Ancient Israel badge" decoding="async"></picture>
+    </div>
+    <p class="note">Preview. This story thread is not numbered with the eight History lessons. Scripture is quoted from the King James Version, word for word. The well is an original drawing, not a photograph. No person is shown.</p>
+  </header>
+
+  <div class="tool-row" role="group" aria-label="Lesson tools">
+    <button type="button" class="tool-btn" id="compare-toggle" aria-pressed="false">Compare two meetings</button>
+  </div>
+
+  <div class="well-layout">
+    <aside class="well-col" aria-label="The well and the five steps">
+      <div class="well-stage">
+        <h2>The well</h2>
+        <div class="well-view" id="well-view">
+          <div class="well-fallback" id="well-fallback"></div>
+          <canvas id="well-canvas" hidden></canvas>
+        </div>
+        <p class="well-place" id="well-place">The same well, meeting after meeting.</p>
+        <p class="well-caption" id="well-caption">Original well. If 3D graphics are missing, a drawing stays.</p>
+      </div>
+      <ol class="steps" id="steps" aria-label="Five steps"></ol>
+      <p class="sr-only" id="panel-note" hidden>Side panel</p>
+    </aside>
+    <div class="well-main">
+      <div class="stop-nav" id="stop-nav" role="tablist" aria-label="Meetings"></div>
+      <div id="stage-panel" tabindex="-1"></div>
+    </div>
+  </div>
+
+  <noscript>
+    <section class="panel">
+      <h2>Meeting at the Well</h2>
+      <p>This preview needs JavaScript for the moving well and the compare view. The passages are Genesis 16 and 21, Genesis 24, Genesis 29, Exodus 2, Ruth 2, 1 Samuel 9, Proverbs 5, Song of Solomon 4, Jeremiah 2, John 1, 3, 4, 7 and 19, Acts 2, and Revelation 19 and 22, in the King James Version.</p>
+    </section>
+  </noscript>
+</main>
+
+<dialog class="sheet" id="passage-sheet" aria-labelledby="passage-title">
+  <div class="sheet__head">
+    <h2 id="passage-title">Full passage</h2>
+    <button type="button" class="tool-btn sheet__close" id="passage-close">Close</button>
+  </div>
+  <div class="sheet__body" id="passage-body"></div>
+</dialog>
+
+<footer class="foot">
+  <div class="wrap foot__inner">
+    <div class="foot__brand">
+      <img src="/assets/brand/academy-wordmark-dark-360.webp" width="240" height="35" alt="Hive Academy, a Codex Hive division" loading="eager">
+    </div>
+    <p>© 2026 Codex Hive Labs LLC · <a href="https://codex-hive.com">codex-hive.com</a></p>
+  </div>
+</footer>
+<script src="/feedback.js" defer></script>
+<script type="module" src="/history/meeting-at-the-well/app.js"></script>
+</body>
+</html>
