@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="googlebot" content="noindex, nofollow">
+<title>Honeycomb Exploration Module · Science · Hive Academy</title>
+<meta name="description" content="Interactive Apis mellifera honeycomb laboratory: 3D cell geometry, bio-thermal formation, packing efficiency, rhombic-base anatomy and a live wax-relaxation simulation.">
+<meta name="theme-color" content="#09111d">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/montserrat-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="honeycomb.css">
+<link rel="stylesheet" href="/learning/depth.css">
+<script src="/learning/depth.js" defer></script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "/science/matter/optics/vendor/three-0.160.0/three.module.min.js",
+    "three/addons/": "/science/matter/optics/vendor/three-0.160.0/addons/"
+  }
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the honeycomb laboratory</a>
+<nav class="bc bc--deep" aria-label="Breadcrumb">
+  <div class="bc__in">
+    <ol class="bc__list">
+      <li class="bc__item bc__item--home"><a href="https://codex-hive.com" aria-label="Codex Hive Labs, codex-hive.com"><picture><source type="image/webp" srcset="/chl-assets/codex-hive-mark-1x.webp 1x, /chl-assets/codex-hive-mark-2x.webp 2x, /chl-assets/codex-hive-mark-3x.webp 3x"><img src="/chl-assets/codex-hive-mark-1x.png" srcset="/chl-assets/codex-hive-mark-1x.png 1x, /chl-assets/codex-hive-mark-2x.png 2x, /chl-assets/codex-hive-mark-3x.png 3x" width="26" height="32" alt="" decoding="async"></picture><span class="bc__t">Codex Hive <span class="bc__labs">Labs</span></span></a></li>
+      <li class="bc__item bc__item--academy"><a href="/" aria-label="Hive Academy"><span class="bc__t">Hive Academy</span><span class="bc__dots" aria-hidden="true">…</span></a></li>
+      <li class="bc__item bc__item--module"><a href="/science/">Science</a></li>
+      <li class="bc__item bc__item--extra"><span class="cur" aria-current="page">Honeycomb</span></li>
+    </ol>
+    <span class="bc__badge">Preview</span>
+  </div>
+</nav>
+
+<section class="hive-depth" id="hive-depth" data-lesson="honeycomb" aria-label="Learning depth"><p class="hd-kicker">HIVE ACADEMY · UNIVERSAL LEARNING</p><p>Loading six learning depths. <a href="/learning/">Explore all guides.</a></p></section>
+<div id="hive-original-lesson"></div>
+
+<main id="content" class="hc-shell">
+  <header class="hc-top">
+    <div class="hc-brand">
+      <div class="hc-mark" aria-hidden="true">⬡</div>
+      <div>
+        <h1>CODEX HIVE LABS //</h1>
+        <p>RESEARCH LABS · HONEYCOMB EXPLORATION MODULE</p>
+      </div>
+    </div>
+    <div class="hc-status">
+      <strong id="clock">LOCAL TIME</strong>
+      HY300 PRO · FULL HD 1080P DECODE<br>
+      SYSTEM: <span id="sys-state">ACTIVE</span><br>
+      D-PAD INTERACTIVE MODE
+    </div>
+  </header>
+
+  <div class="hc-tabs" role="tablist" aria-label="Honeycomb laboratory modules">
+    <button class="hc-tab" role="tab" id="tab-1" aria-controls="panel-1" aria-selected="true" data-tab="1">1. 3D Cell Geometry</button>
+    <button class="hc-tab" role="tab" id="tab-2" aria-controls="panel-2" aria-selected="false" data-tab="2">2. Bio-Thermal Formation</button>
+    <button class="hc-tab" role="tab" id="tab-3" aria-controls="panel-3" aria-selected="false" data-tab="3">3. Packing Efficiency</button>
+    <button class="hc-tab" role="tab" id="tab-4" aria-controls="panel-4" aria-selected="false" data-tab="4">4. 3D Base Anatomy</button>
+    <button class="hc-tab" role="tab" id="tab-5" aria-controls="panel-5" aria-selected="false" data-tab="5">5. Live Simulation</button>
+  </div>
+
+  <section class="hc-work is-on hc-stage" id="panel-1" role="tabpanel" aria-labelledby="tab-1">
+    <div class="hc-panel">
+      <h2>3D STRUCTURAL DECONSTRUCTION: APIS MELLIFERA NATURAL COMB</h2>
+      <div class="hc-view" id="view-main">
+        <canvas id="scene" tabindex="0" aria-label="Interactive 3D honeycomb cutaway. Drag to orbit, scroll or pinch to zoom, arrow keys to rotate."></canvas>
+        <div class="hc-view-tools">
+          <button type="button" class="hc-pill" id="play-form">▶ Play Formation Simulation</button>
+          <button type="button" class="hc-pill" id="zoom-base">⊕ Zoom to Rhombic Base</button>
+        </div>
+        <div class="hc-callouts" id="callouts">
+          <p class="hc-callout hc-callout--len"><b>Cell Length: 12.5 mm</b></p>
+          <p class="hc-callout hc-callout--wall"><b>Wall Thickness: 0.07 mm</b></p>
+          <p class="hc-callout hc-callout--tilt"><b>Upward Tilt: 9°–14°</b><span>prevents honey leakage</span></p>
+          <p class="hc-callout hc-callout--join"><b>120° Wall Junction Angle</b><span>Triple-Junction Balance</span></p>
+          <p class="hc-callout hc-callout--angle"><b>109° 28′ Pyramidal Base Angle</b></p>
+          <p class="hc-callout hc-callout--base"><b>Trihedral Rhombic Base</b><span>3 rhombic faces per cell bottom, Maraldi angle 109° 28′</span></p>
+        </div>
+        <div class="hc-axis" aria-hidden="true"><span class="ax ax-x">X</span><span class="ax ax-y">Y</span><span class="ax ax-z">Z</span></div>
+        <div class="hc-readout" id="orbit-readout">ROTATION: 42° | TILT: 18°</div>
+        <div class="hc-toolbar">
+          <button type="button" class="hc-mini-btn" id="toggle-xray" aria-pressed="true">Split X-ray</button>
+          <button type="button" class="hc-mini-btn" id="toggle-cutaway" aria-pressed="true">Cutaway</button>
+          <button type="button" class="hc-mini-btn" id="toggle-explode" aria-pressed="true">Exploded cell</button>
+          <button type="button" class="hc-mini-btn" id="reset-view">Reset</button>
+        </div>
+        <p class="hc-boot" id="boot">Loading the 3D comb. If WebGL is unavailable, the text lesson below lists every measurement.</p>
+      </div>
+    </div>
+    <aside class="hc-side">
+      <section class="hc-panel" aria-labelledby="pack-title">
+        <h2 id="pack-title">THE HONEYCOMB CONJECTURE // EFFICIENCY COMPARISON</h2>
+        <div class="hc-shapes">
+          <div class="hc-shape"><svg viewBox="0 0 80 70" aria-hidden="true"><polygon points="40,8 68,58 12,58" fill="none" stroke="#f0c36a" stroke-width="1.6"/><polygon points="40,8 54,34 26,34" fill="none" stroke="#ffe7a8" stroke-width="1.2"/><line x1="26" y1="34" x2="12" y2="58" stroke="#c8821e"/><line x1="54" y1="34" x2="68" y2="58" stroke="#c8821e"/></svg><strong>Equilateral Triangle</strong><span id="tri-waste">+22.5% wall vs hexagon</span><span>lowest area-to-wall of the three</span></div>
+          <div class="hc-shape"><svg viewBox="0 0 80 70" aria-hidden="true"><polygon points="22,22 58,22 68,40 32,40" fill="none" stroke="#f0c36a"/><polygon points="22,22 32,40 32,62 22,44" fill="none" stroke="#ffe7a8"/><polygon points="32,40 68,40 68,62 32,62" fill="none" stroke="#c8821e"/></svg><strong>Square / Cube</strong><span id="sq-waste">+7.5% wall vs hexagon</span><span>90° joints weaker to shear</span></div>
+          <div class="hc-shape"><svg viewBox="0 0 80 70" aria-hidden="true"><polygon points="40,6 66,20 66,48 40,64 14,48 14,20" fill="none" stroke="#7ee7ff" stroke-width="1.8"/><polygon points="40,16 56,24 56,42 40,52 24,42 24,24" fill="none" stroke="#f0c36a"/></svg><strong>100% MAX EFFICIENCY</strong><span>Minimum perimeter, zero gaps, 120° structural lock</span></div>
+        </div>
+        <p class="hc-note">Wax Energy Cost: 8.4 g honey per 1 g wax <span class="hc-note">(approximate published figure)</span></p>
+        <div class="hc-gauge" role="img" aria-label="Wax energy cost gauge, 8.4 grams of honey per gram of wax"><i></i></div>
+        <p><button type="button" class="hc-btn" id="open-proof">View Mathematical Proof</button></p>
+      </section>
+      <section class="hc-panel">
+        <h2>BIOPHYSICAL FORMATION INSIGHTS</h2>
+        <div class="hc-insights">
+          <ul>
+            <li><b>Thermal Plasticity:</b> wax softened at 33°C–35°C</li>
+            <li><b>Surface Tension:</b> circular cell tubes can settle toward hexagonal vertices</li>
+            <li><b>Wax Secretion:</b> abdominal wax glands of worker bees</li>
+            <li><b>Back-to-Back Interlocking Offset</b></li>
+          </ul>
+          <canvas class="hc-mini" id="insight-mini" width="120" height="92" aria-hidden="true"></canvas>
+        </div>
+      </section>
+    </aside>
+  </section>
+
+  <section class="hc-work hc-grid-2" id="panel-2" role="tabpanel" aria-labelledby="tab-2" hidden>
+    <div class="hc-panel">
+      <h2>BIO-THERMAL FORMATION</h2>
+      <p>Worker bees secrete wax scales from abdominal glands. In the warm brood nest, wax becomes plastic near 33°C–35°C. Packed circular tubes can then relax toward hexagonal vertices. Bees also shape wax with their mandibles, so heat and surface tension are part of the story, not the whole of it.</p>
+      <div class="hc-view-host" id="host-2"></div>
+      <p class="hc-note">Teaching animation: 3D circular tubes interpolate toward hexagons. Heat-map shading follows wax plasticity. This is not a measured wax-flow solver.</p>
+      <div class="hc-controls">
+        <button type="button" class="hc-btn hc-btn--gold" id="bio-play">Play formation</button>
+        <label for="bio-temp">Nest temperature <output id="bio-temp-out">34°C</output></label>
+        <input id="bio-temp" type="range" min="30" max="38" step="0.5" value="34">
+      </div>
+    </div>
+    <aside class="hc-panel">
+      <h3>WHAT TO NOTICE</h3>
+      <ul>
+        <li>Below the softening range, wax stays stiff and the tubes keep more of their circular outline.</li>
+        <li>Near 33°C–35°C the walls yield and shared sides flatten.</li>
+        <li>Opposite faces of the comb are offset so each rhombic base locks into three cells on the other side.</li>
+        <li>Beeswax melts near 62°C–65°C. The 33°C–35°C band is plasticity, not melting.</li>
+      </ul>
+    </aside>
+  </section>
+
+  <section class="hc-work" id="panel-3" role="tabpanel" aria-labelledby="tab-3" hidden>
+    <div class="hc-panel">
+      <h2>PACKING EFFICIENCY · THE HONEYCOMB CONJECTURE</h2>
+      <p>For cells of equal area that tile the plane with no gaps, wall length follows the perimeter. A regular hexagon uses less perimeter than an equal-area square or equilateral triangle. Thomas Hales proved that the regular hexagonal honeycomb is the best such partition.</p>
+      <div class="hc-view-host" id="host-3"></div>
+      <div class="hc-controls">
+        <label for="pack-load">Lateral shear load <output id="pack-load-out">0.55</output></label>
+        <input id="pack-load" type="range" min="0" max="1" step="0.05" value="0.55">
+        <p class="hc-note">The square cluster flexes at 90° joints. The hexagon keeps its 120° lock. This shear picture is a teaching exaggeration, not a finite-element wax model.</p>
+      </div>
+      <div class="hc-grid-3" id="pack-cards"></div>
+      <table class="hc-table" id="pack-table">
+        <caption class="hc-note">Equal-area comparison, area = 1. Extra wall is measured against the regular hexagon.</caption>
+        <thead><tr><th>Cell</th><th>Perimeter</th><th>Extra wall vs hexagon</th><th>Joint</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p><button type="button" class="hc-btn hc-btn--gold" id="open-proof-2">View Mathematical Proof</button></p>
+      <article class="hc-proof" id="proof" tabindex="-1">
+        <h3>MATHEMATICAL PROOF VIEW</h3>
+        <ol>
+          <li>Fix the enclosed area of every cell at A. For a regular n-gon the perimeter is P(n) = n · s, with s² = 4A tan(π/n) / n.</li>
+          <li>The circle has the least perimeter of any plane region of area A: P = 2√(πA). It cannot tile the plane without gaps.</li>
+          <li>Among regular tiles that do fill the plane, P(3) &gt; P(4) &gt; P(6). In this lab those extra perimeters are about +22.5% for the triangle and +7.5% for the square, relative to the hexagon.</li>
+          <li>Hales’ honeycomb theorem (1999/2001) goes further: no partition of the plane into equal-area regions, regular or irregular, beats the regular hexagonal honeycomb for total perimeter.</li>
+          <li>120° triple junctions are the planar equilibrium of three equal wall tensions. Square 90° joints meet that balance less well and are weaker in shear.</li>
+        </ol>
+        <p class="hc-note">Some popular diagrams quote other “wax waste” percentages. This laboratory uses the equal-area perimeter comparison so the numbers can be checked by hand. Lateral wax of equal-height prisms scales with the same perimeter.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="hc-work hc-grid-2" id="panel-4" role="tabpanel" aria-labelledby="tab-4" hidden>
+    <div class="hc-panel">
+      <h2>3D BASE ANATOMY</h2>
+      <p>The floor of a worker cell is not a flat hexagon. Three congruent rhombi meet at a point. The rhombus angle is the Maraldi angle, 109° 28′, equal to arccos(−1/3). The same three faces are shared with three cells on the opposite side of the comb, which is why the two faces of a comb interlock.</p>
+      <p class="hc-note">Use the shared 3D view on this tab: the camera starts on the rhombic base. Drag to orbit. The mesh is a geometric teaching model; natural comb is less perfectly regular.</p>
+      <div class="hc-controls">
+        <button type="button" class="hc-btn" id="base-xray" aria-pressed="false">X-ray overlay</button>
+        <button type="button" class="hc-btn" id="base-explode" aria-pressed="true">Explode one cell</button>
+        <button type="button" class="hc-btn" id="base-flip">Show opposite face</button>
+      </div>
+    </div>
+    <aside class="hc-panel">
+      <h3>BASE FACTS</h3>
+      <ul>
+        <li>3 rhombic faces per cell bottom</li>
+        <li>Maraldi angle 109° 28′ (109.47°)</li>
+        <li>Each rhombus is shared with a neighbour on the reverse face</li>
+        <li>The pointed floor is a geometric consequence of two offset hexagonal arrays sharing wax</li>
+      </ul>
+      <p>Measured model angle: <strong id="model-angle">109° 28′</strong></p>
+    </aside>
+  </section>
+
+  <section class="hc-work hc-grid-2" id="panel-5" role="tabpanel" aria-labelledby="tab-5" hidden>
+    <div class="hc-panel">
+      <h2>LIVE SIMULATION</h2>
+      <p>Adjust nest temperature, wall thickness, tilt and packing. Soft wax near 33°C–35°C lets circular tubes relax toward the chosen lattice. Hexagonal packing is the only mode that reaches the 120° honeycomb.</p>
+      <div class="hc-view-host" id="host-5"></div>
+      <p class="hc-note" id="sim-status">Simulation ready.</p>
+    </div>
+    <aside class="hc-panel hc-controls">
+      <h3>CONTROLS</h3>
+      <label for="sim-temp">Temperature <output id="sim-temp-out">34°C</output></label>
+      <input id="sim-temp" type="range" min="30" max="38" step="0.5" value="34">
+      <label for="sim-thick">Wall thickness <output id="sim-thick-out">0.07 mm</output></label>
+      <input id="sim-thick" type="range" min="0.04" max="0.16" step="0.01" value="0.07">
+      <label for="sim-tilt">Upward tilt <output id="sim-tilt-out">12°</output></label>
+      <input id="sim-tilt" type="range" min="0" max="20" step="1" value="12">
+      <label for="sim-load">Structural shear load <output id="sim-load-out">0.35</output></label>
+      <input id="sim-load" type="range" min="0" max="1" step="0.05" value="0.35">
+      <p>Cell packing mode</p>
+      <div role="group" aria-label="Packing mode">
+        <button type="button" class="hc-chip" data-pack="triangle" aria-pressed="false">Triangle</button>
+        <button type="button" class="hc-chip" data-pack="square" aria-pressed="false">Square</button>
+        <button type="button" class="hc-chip" data-pack="hexagon" aria-pressed="true">Hexagon</button>
+      </div>
+      <p><button type="button" class="hc-btn hc-btn--gold" id="sim-play">Play relaxation</button>
+      <button type="button" class="hc-btn" id="sim-reset">Reset tubes</button></p>
+      <p class="hc-note">Leakage cue: <strong id="leak-readout">low at 12° upward tilt</strong>. The tilt model is qualitative: a steeper upward slope lowers the chance that honey runs out.</p>
+      <p class="hc-note">Approximation: tube outlines are interpolated from circles to the target polygon. Real wax flow, cooling and bee manipulation are not solved here.</p>
+    </aside>
+  </section>
+
+  <div class="hc-footer">
+    <span>USE REMOTE D-PAD TO ROTATE &amp; EXPLORE CELL LAYERS · <span class="hc-kbd">ENTER</span> TO TOGGLE X-RAY · <span class="hc-kbd">M</span> MATHEMATICAL PROOF · <span class="hc-kbd">1</span>–<span class="hc-kbd">5</span> MODULES</span>
+    <span>CODEX HIVE BIO-ENGINEERING DATABASE · APIS MELLIFERA GEOMETRY ARCHIVE · 2026</span>
+  </div>
+
+  <section class="hc-fallback" aria-labelledby="text-title">
+    <details open>
+      <summary id="text-title">Read the honeycomb lesson as text</summary>
+      <p>Honey bees of the species <i>Apis mellifera</i> build a double-sided wax comb. Worker cells are hexagonal tubes with an upward tilt, thin walls and a floor made of three rhombi. The figures on this page are representative classroom values.</p>
+      <ul>
+        <li>Cell length about 12.5 mm in this model; published worker cells are often about 10–12 mm.</li>
+        <li>Wall thickness about 0.07 mm, varying with use.</li>
+        <li>Upward tilt commonly reported around 9°–14°, which helps keep honey in the cell.</li>
+        <li>Walls meet at 120°. The rhombic floor uses the Maraldi angle 109° 28′.</li>
+        <li>Wax is secreted by worker abdominal glands and becomes plastic near hive temperature.</li>
+        <li>Equal-area hexagons use less wall than squares or triangles. Hales proved the hexagonal honeycomb minimises perimeter in the plane.</li>
+      </ul>
+    </details>
+  </section>
+
+  <section class="hc-sources" aria-labelledby="src-title">
+    <h2 id="src-title">Sources and limits</h2>
+    <p>Physical and mathematical statements are separated from the teaching simulation. Dimensions are representative, not a scan of one comb. The live relaxation is an interpolation, not wax rheology.</p>
+    <ul>
+      <li><a href="https://doi.org/10.1007/s004540010071">Hales, T. C. (2001). The Honeycomb Conjecture. Discrete &amp; Computational Geometry 17, 1–25.</a> Proof that the regular hexagonal honeycomb minimises perimeter for equal-area planar partitions.</li>
+      <li><a href="https://en.wikipedia.org/wiki/Honeycomb">Honeycomb</a> — geometry of hexagonal tiling and the bee comb, including the rhombic floor.</li>
+      <li><a href="https://en.wikipedia.org/wiki/Rhombic_dodecahedron">Rhombic dodecahedron</a> — Maraldi angle arccos(−1/3) ≈ 109.47°.</li>
+      <li><a href="https://openstax.org/details/books/biology-2e">OpenStax Biology 2e</a> — living systems context for the Life Atlas path.</li>
+    </ul>
+    <div id="evidence"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__inner">
+    <div class="foot__brand">
+      <img src="/assets/brand/academy-wordmark-dark-360.webp" width="240" height="35" alt="Hive Academy, a Codex Hive division">
+    </div>
+    <p>© 2026 Codex Hive Labs LLC · <a href="https://codex-hive.com">codex-hive.com</a></p>
+  </div>
+</footer>
+<script type="module" src="honeycomb.mjs"></script>
+<script src="/feedback.js" defer></script>
+</body>
+</html>
