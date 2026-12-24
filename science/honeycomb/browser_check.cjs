@@ -32,13 +32,23 @@ fs.mkdirSync(outDir, { recursive: true });
       assert.equal(await page.locator('meta[name="googlebot"]').getAttribute('content'), 'noindex, nofollow');
       assert.equal(await page.locator('#hive-depth').getAttribute('data-lesson'), 'honeycomb');
       await page.waitForSelector('#hd-toggle', { timeout: 10000 });
-      assert.match(await page.locator('#hive-depth').innerText(), /Choose your learning depth/);
+      assert.match(await page.locator('#hive-depth').innerText(), /Learning depth|Open guide|Choose your learning depth/);
+      assert.equal(await page.locator('#hd-toggle').innerText(), 'Open guide');
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, 'no horizontal overflow');
 
       await page.locator('#tab-1').click();
+      await page.locator('#reset-view').click();
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await page.waitForTimeout(250);
+      const shot = path.join(outDir, `honeycomb-${viewport.width}x${viewport.height}.png`);
+      await page.screenshot({ path: shot, fullPage: false });
+
       await page.locator('#toggle-xray').click({ force: true });
       assert.equal(await page.locator('#toggle-xray').getAttribute('aria-pressed'), 'true');
       await page.keyboard.press('Enter');
       assert.equal(await page.locator('#toggle-xray').getAttribute('aria-pressed'), 'false');
+      await page.keyboard.press('Enter');
+      assert.equal(await page.locator('#toggle-xray').getAttribute('aria-pressed'), 'true');
 
       const before = await page.locator('#orbit-readout').innerText();
       await page.locator('#scene').click({ position: { x: 24, y: 24 } });
@@ -54,12 +64,6 @@ fs.mkdirSync(outDir, { recursive: true });
       await page.keyboard.press('m');
       assert.equal(await page.locator('#tab-3').getAttribute('aria-selected'), 'true');
       assert.equal(await page.locator('#proof').evaluate((el) => el.classList.contains('is-on')), true);
-
-      await page.locator('#tab-1').click();
-      await page.locator('#reset-view').click();
-      await page.waitForTimeout(150);
-      const shot = path.join(outDir, `honeycomb-${viewport.width}x${viewport.height}.png`);
-      await page.screenshot({ path: shot, fullPage: false });
 
       await page.locator('#tab-5').click();
       await page.locator('#sim-play').click();

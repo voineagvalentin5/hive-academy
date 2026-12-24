@@ -43,6 +43,7 @@ body{min-height:100vh}
   radial-gradient(circle at 42% 48%, transparent 0 70px, rgba(90,140,170,.16) 71px 72px, transparent 73px 120px, rgba(90,140,170,.12) 121px 122px, transparent 123px 170px, rgba(90,140,170,.1) 171px 172px, transparent 173px),
   radial-gradient(ellipse at 42% 48%, #163044 0%, #09111d 68%)}
 #scene{display:block;width:100%;height:min(62vh,640px);touch-action:none}
+@media (max-height:820px){#scene{height:min(46vh,360px)}.hc-view{min-height:360px}}
 .hc-view-tools{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;gap:8px;z-index:3}
 .hc-pill{min-height:40px;border:1px solid #e6c27a;background:linear-gradient(180deg,#1a2838,#101820);color:#f3e2b4;border-radius:999px;padding:8px 14px;cursor:pointer;font:12px/1.2 inherit;letter-spacing:.06em}
 .hc-toolbar{position:absolute;right:12px;bottom:12px;display:flex;gap:6px;z-index:6}
@@ -55,15 +56,15 @@ body{min-height:100vh}
 .hc-callout{position:absolute;margin:0;max-width:220px;padding:0;background:none;border:0;color:#d7e7f4;font-size:12px;text-shadow:0 1px 2px #000}
 .hc-callout b{display:block;color:#f6e7c2;font-weight:650}
 .hc-callout span{display:block;color:#9eb4c8;font-size:11px}
-.hc-callout--len{left:14px;top:28%}
-.hc-callout--wall{left:14px;top:46%}
-.hc-callout--tilt{left:16px;bottom:86px}
-.hc-callout--join{right:16px;top:34%}
-.hc-callout--angle{right:16px;top:52%}
-.hc-callout--base{left:28%;bottom:78px}
+.hc-callout--len{left:10px;top:16%;max-width:148px}
+.hc-callout--wall{left:10px;top:34%;max-width:148px}
+.hc-callout--tilt{left:10px;top:54%;bottom:auto;max-width:158px}
+.hc-callout--join{right:10px;top:48%;max-width:160px;text-align:right}
+.hc-callout--angle{right:10px;top:36%;max-width:160px;text-align:right}
+.hc-callout--base{left:10px;bottom:42px;max-width:200px}
 .hc-axis{position:absolute;left:14px;bottom:46px;width:46px;height:46px;color:#9ad;font-size:10px;pointer-events:none;z-index:2}
 .ax{position:absolute;font-weight:700}.ax-x{left:28px;top:18px;color:#ff6b6b}.ax-y{left:8px;top:2px;color:#7dffb2}.ax-z{left:2px;top:24px;color:#7ee7ff}
-.hc-readout{position:absolute;left:68px;bottom:52px;color:#c5d4e4;font-size:11px;letter-spacing:.08em}
+.hc-readout{position:absolute;left:68px;bottom:18px;color:#c5d4e4;font-size:11px;letter-spacing:.08em}
 .hc-boot{position:absolute;inset:auto 12px 48px 12px;color:var(--hc-muted);font-size:13px}
 .hc-side{display:flex;flex-direction:column;gap:12px}
 .hc-shapes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}

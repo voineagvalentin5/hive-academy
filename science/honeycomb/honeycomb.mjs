@@ -96,7 +96,7 @@ let honeyPlane, clipPlane;
 let tween = null;
 const anchors = {};
 const RADIUS = 0.56;
-const LENGTH = 1.72;
+const LENGTH = 1.48;
 const DROP = maraldi.drop * RADIUS;
 
 function ringXZ(radius, y) {
@@ -113,8 +113,8 @@ function waxCanvas() {
   c.width = c.height = 256;
   const g = c.getContext('2d');
   const grd = g.createLinearGradient(0, 0, 256, 256);
-  grd.addColorStop(0, '#f6d78a');
-  grd.addColorStop(1, '#c8821e');
+  grd.addColorStop(0, '#ffe6a8');
+  grd.addColorStop(1, '#e0a84a');
   g.fillStyle = grd;
   g.fillRect(0, 0, 256, 256);
   for (let i = 0; i < 2800; i++) {
@@ -184,9 +184,27 @@ function structuralLines(radius, length, drop, color) {
   return new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.95 }));
 }
 
-function makeHoneyGeometry(radius, length, drop) {
-  const r = radius * 0.9;
-  const geo = makeCellGeometry(r, length * 0.78, drop * 0.72, r * 0.08);
+function makeHoneyGeometry(radius, fill, drop) {
+  const r = radius * 0.78;
+  const top = Math.max(fill, 0.18);
+  const mouth = ringXZ(r, top);
+  const floor = ringXZ(r * 0.92, 0.02).map((p, i) => p.clone().setY(i % 2 === 0 ? 0.02 : -drop * 0.35));
+  const apex = new THREE.Vector3(0, -drop * 0.7, 0);
+  const positions = [];
+  const push = (a, b, c) => positions.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
+  for (let i = 0; i < 6; i++) {
+    const j = (i + 1) % 6;
+    push(mouth[i], floor[i], mouth[j]);
+    push(mouth[j], floor[i], floor[j]);
+  }
+  for (const i of [0, 2, 4]) {
+    const prev = (i + 5) % 6, next = (i + 1) % 6;
+    push(floor[prev], floor[i], apex);
+    push(floor[i], floor[next], apex);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geo.computeVertexNormals();
   return geo;
 }
 
@@ -213,29 +231,31 @@ function makeMaterials() {
   const waxTex = waxCanvas();
   waxMat = new THREE.MeshPhysicalMaterial({
     map: waxTex,
-    color: 0xf3cf7a,
-    roughness: 0.38,
-    metalness: 0.04,
-    transmission: mobile ? 0.08 : 0.22,
-    thickness: 0.55,
+    color: 0xf8e2b0,
+    roughness: 0.34,
+    metalness: 0.02,
+    transmission: mobile ? 0.28 : 0.55,
+    thickness: 0.28,
     ior: 1.46,
-    clearcoat: 0.45,
-    clearcoatRoughness: 0.28,
+    clearcoat: 0.4,
+    clearcoatRoughness: 0.24,
     transparent: true,
-    opacity: 0.97,
+    opacity: 0.78,
     side: THREE.DoubleSide
   });
   honeyMat = new THREE.MeshPhysicalMaterial({
-    color: 0x8a4510,
-    roughness: 0.08,
-    metalness: 0.08,
-    transmission: mobile ? 0.2 : 0.42,
-    thickness: 0.7,
-    ior: 1.49,
-    clearcoat: 0.85,
-    clearcoatRoughness: 0.08,
+    color: 0xf0a020,
+    emissive: 0xff8c14,
+    emissiveIntensity: 1.15,
+    roughness: 0.22,
+    metalness: 0,
+    transmission: mobile ? 0.18 : 0.32,
+    thickness: 0.4,
+    ior: 1.42,
+    clearcoat: 0.55,
+    clearcoatRoughness: 0.12,
     transparent: true,
-    opacity: 0.94,
+    opacity: 0.58,
     side: THREE.DoubleSide
   });
   xrayMat = new THREE.MeshPhysicalMaterial({
@@ -280,14 +300,16 @@ function buildComb() {
   honeyMeshes = [];
   const inset = visualWallInset(FACTS.wallThicknessMm, RADIUS) * 1.6;
   const geo = makeCellGeometry(RADIUS, LENGTH, DROP, inset);
-  const cols = mobile ? 3 : 5;
-  const rows = mobile ? 3 : 4;
+  const cols = mobile ? 5 : 7;
+  const rows = mobile ? 4 : 5;
   const cells = slabCells(cols, rows);
   const xs = cells.map((cell) => hexAxialToPixel(cell.q, cell.r, RADIUS * 0.98).x);
-  const xCut = Math.max(...xs) * 0.28;
+  const xCut = Math.max(...xs) * 0.22;
+  const honeyGeo = makeHoneyGeometry(RADIUS, LENGTH * 0.62, DROP);
+  const honeyCap = new THREE.CircleGeometry(RADIUS * 0.62, 6);
   cells.forEach((cell, idx) => {
     const p = hexAxialToPixel(cell.q, cell.r, RADIUS * 0.98);
-    const frontCut = p.y < -RADIUS * 0.35;
+    const frontCut = p.y < -RADIUS * 0.55;
     const right = p.x > xCut;
     const wax = placeCell(combRoot, geo, p.x, 0, p.y, 0, waxMat, null);
     wax.userData.cut = frontCut;
@@ -298,13 +320,22 @@ function buildComb() {
     glass.userData.cut = frontCut;
     glass.visible = false;
     if (glass.userData.lines) glass.userData.lines.visible = false;
-    if (idx % 2 === 0 && !frontCut) {
-      const honey = new THREE.Mesh(makeHoneyGeometry(RADIUS * 0.72, LENGTH * 0.42, DROP * 0.4), honeyMat);
-      honey.position.set(p.x, LENGTH * 0.18, p.y);
+    if (!frontCut && (idx % 3 !== 2 || right)) {
+      const honey = new THREE.Mesh(honeyGeo, honeyMat);
+      honey.position.set(p.x, 0.04, p.y);
       honey.userData.honey = true;
       honey.userData.right = right;
       combRoot.add(honey);
       honeyMeshes.push(honey);
+      const cap = new THREE.Mesh(honeyCap, honeyMat);
+      cap.rotation.x = -Math.PI / 2;
+      cap.rotation.z = Math.PI / 6;
+      cap.position.set(p.x, LENGTH * 0.64, p.y);
+      cap.userData.honey = true;
+      cap.userData.cap = true;
+      cap.userData.right = right;
+      combRoot.add(cap);
+      honeyMeshes.push(cap);
     }
   });
   const back = backToBackOffset(RADIUS);
@@ -327,12 +358,14 @@ function buildComb() {
   });
   explodeCell.add(new THREE.Mesh(geo, crystal));
   explodeCell.add(structuralLines(RADIUS, LENGTH, DROP, 0xf6d98a));
-  explodeCell.position.set(3.15, 0.15, 0.2);
-  explodeCell.rotation.set(0.7, 0.45, 0.1);
+  const combRight = Math.max(...xs) + RADIUS * 1.15;
+  explodeCell.position.set(combRight + (mobile ? 1.7 : 2.05), 0.28, 0.1);
+  explodeCell.rotation.set(0.55, 0.42, 0.08);
+  explodeCell.scale.setScalar(mobile ? 0.92 : 1);
   combRoot.add(explodeCell);
   const dashGeo = new THREE.BufferGeometry().setFromPoints([
-    new THREE.Vector3(1.1, 0.2, 0),
-    new THREE.Vector3(2.4, 0.2, 0.1)
+    new THREE.Vector3(combRight - 0.15, 0.28, 0.05),
+    new THREE.Vector3(explodeCell.position.x - 0.85, 0.28, 0.12)
   ]);
   const dash = new THREE.Line(dashGeo, new THREE.LineDashedMaterial({ color: 0x9ad7e8, dashSize: 0.12, gapSize: 0.08 }));
   dash.computeLineDistances();
@@ -342,7 +375,7 @@ function buildComb() {
   anchors.wall = combRoot.children[2] || combRoot.children[0];
   anchors.join = explodeCell;
   anchors.base = explodeCell;
-  combRoot.rotation.x = THREE.MathUtils.degToRad(18);
+  combRoot.rotation.x = THREE.MathUtils.degToRad(12);
   scene.add(combRoot);
   applyXray('split');
 }
@@ -454,16 +487,19 @@ function buildScene() {
   controls.enableDamping = !reduceMotion;
   controls.minDistance = 2.8;
   controls.maxDistance = 22;
-  scene.add(new THREE.HemisphereLight(0xffe6b0, 0x102033, 0.7));
-  const key = new THREE.DirectionalLight(0xffe1a8, 1.25);
-  key.position.set(4, 6, 8);
+  scene.add(new THREE.HemisphereLight(0xffe6b0, 0x102033, 0.85));
+  const key = new THREE.DirectionalLight(0xffe1a8, 1.45);
+  key.position.set(4, 7, 8);
   scene.add(key);
-  const rim = new THREE.DirectionalLight(0x7ee7ff, 0.45);
+  const rim = new THREE.DirectionalLight(0x7ee7ff, 0.38);
   rim.position.set(-6, 2, -3);
   scene.add(rim);
-  const fill = new THREE.PointLight(0xffc978, 0.55, 18);
-  fill.position.set(0, -2, 3);
+  const fill = new THREE.PointLight(0xffc978, 0.85, 22);
+  fill.position.set(0.4, 1.2, 3.2);
   scene.add(fill);
+  const honeyGlow = new THREE.PointLight(0xffb24a, 1.15, 10);
+  honeyGlow.position.set(-0.4, 0.8, 0.6);
+  scene.add(honeyGlow);
 
   honeyPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.15);
   makeMaterials();
@@ -507,7 +543,9 @@ function applyXray(mode) {
         const show = !child.userData.cut && (mode === 'full' || (mode === 'split' && child.userData.right));
         child.visible = false;
         if (child.userData.lines) child.userData.lines.visible = show;
-      } else if (child.userData.right && !child.userData.honey && !child.userData.back) {
+      } else if (child.userData.honey) {
+        child.visible = mode === 'off' || (mode === 'split' && !child.userData.right);
+      } else if (child.userData.right && !child.userData.back) {
         child.visible = mode === 'off' || (mode === 'split' && !child.userData.right) ? !child.userData.cut : mode !== 'full' && !child.userData.cut;
         if (mode === 'split' && child.userData.right) child.visible = false;
         if (mode === 'full' && !child.userData.back) child.visible = false;
@@ -549,14 +587,20 @@ function applyTilt() {
   if (simRoot) simRoot.rotation.x = THREE.MathUtils.degToRad(state.tilt);
   const fill = honeyFillFraction(state.tilt);
   honeyMeshes.forEach((mesh) => {
-    mesh.scale.y = 0.45 + fill * 0.7;
-    mesh.position.y = LENGTH * (0.08 + (1 - fill) * 0.35);
+    if (mesh.userData.cap) {
+      mesh.position.y = LENGTH * (0.42 + fill * 0.28);
+      return;
+    }
+    mesh.scale.y = 0.55 + fill * 0.7;
+    mesh.position.y = 0.02 + (1 - fill) * 0.08;
   });
 }
 
 function cameraHome(immediate = false) {
-  const pos = new THREE.Vector3().setFromSpherical(new THREE.Spherical(8.4, THREE.MathUtils.degToRad(72), THREE.MathUtils.degToRad(42)));
-  tweenTo(pos, new THREE.Vector3(0.15, 0.15, 0), immediate);
+  const aspect = camera ? camera.aspect : 1.4;
+  const dist = aspect < 0.85 ? 15.2 : aspect < 1.45 ? 16.2 : 13.8;
+  const pos = new THREE.Vector3().setFromSpherical(new THREE.Spherical(dist, THREE.MathUtils.degToRad(44), THREE.MathUtils.degToRad(30)));
+  tweenTo(pos, new THREE.Vector3(1.25, 0.0, 0.05), immediate);
 }
 
 function cameraBase(immediate = false) {
@@ -615,17 +659,18 @@ function projectCallouts() {
   }
   const svg = $('leaders').querySelector('svg');
   svg.innerHTML = '';
-  return;
+  if (matchMedia('(max-width: 980px)').matches) return;
   const w = canvas.clientWidth, h = canvas.clientHeight;
   svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+  const host = canvas.getBoundingClientRect();
   const pts = [
-    [anchors.length, $('callouts').querySelector('.hc-callout--len')],
-    [anchors.wall, $('callouts').querySelector('.hc-callout--wall')],
-    [anchors.join, $('callouts').querySelector('.hc-callout--join')],
-    [anchors.base, $('callouts').querySelector('.hc-callout--base')]
+    [anchors.length, $('callouts').querySelector('.hc-callout--len'), 'left'],
+    [anchors.wall, $('callouts').querySelector('.hc-callout--wall'), 'left'],
+    [anchors.join, $('callouts').querySelector('.hc-callout--join'), 'right'],
+    [anchors.base, $('callouts').querySelector('.hc-callout--base'), 'left']
   ];
   const lines = [];
-  for (const [obj, el] of pts) {
+  for (const [obj, el, side] of pts) {
     if (!obj || !el) continue;
     const v = new THREE.Vector3();
     obj.getWorldPosition(v);
@@ -633,10 +678,9 @@ function projectCallouts() {
     const x = (v.x * 0.5 + 0.5) * w;
     const y = (-v.y * 0.5 + 0.5) * h;
     const box = el.getBoundingClientRect();
-    const host = canvas.getBoundingClientRect();
-    const lx = box.left - host.left + box.width * 0.5;
-    const ly = box.top - host.top + box.height * 0.5;
-    lines.push(`<line x1="${lx}" y1="${ly}" x2="${x}" y2="${y}" stroke="#7ee7ff" stroke-width="1.2" />`);
+    const ly = box.top - host.top + box.height / 2;
+    const lx = side === 'left' ? box.right - host.left + 6 : box.left - host.left - 6;
+    lines.push(`<line x1="${lx}" y1="${ly}" x2="${x}" y2="${y}" stroke="#9ad7e8" stroke-width="1.1" />`);
   }
   svg.innerHTML = lines.join('');
 }
