@@ -1,8 +1,14 @@
 /* Meeting at the Well. Original lesson styles. No third-party fonts or images. */
+@font-face{font-family:"Well Hebrew";src:url("/history/meeting-at-the-well/fonts/well-hebrew.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"Well Greek";src:url("/history/meeting-at-the-well/fonts/well-greek.woff2") format("woff2");font-display:swap}
+[lang="he"]{font-family:"Well Hebrew","Noto Sans Hebrew",sans-serif;unicode-bidi:isolate}
+[lang="el"]{font-family:"Well Greek","Noto Sans",sans-serif}
 .skip{position:absolute;left:-999px;top:8px;z-index:80;background:#111216;color:var(--goldhi);padding:8px 12px;border-radius:8px}
 .skip:focus{left:12px}
 
 .well-page{padding-bottom:48px}
+html{scroll-padding-top:12px}
+#stage-panel,.stop-nav{scroll-margin-top:12px}
 .well-layout{
   display:grid;
   grid-template-columns:minmax(260px,380px) minmax(0,1fr);
@@ -10,10 +16,12 @@
   align-items:start;
   padding-top:8px;
 }
-.well-stage{
+.well-col{
   position:sticky;
   top:8px;
   z-index:4;
+}
+.well-stage{
   background:linear-gradient(180deg,rgba(27,28,34,.96),rgba(17,18,22,.94));
   border:1px solid rgba(201,154,75,.38);
   border-radius:16px;
@@ -102,6 +110,23 @@
   background:linear-gradient(180deg,#e2b768,#c99a4b);
   color:#16130d;border-color:transparent;
 }
+.stop-nav button.is-panel-tab{
+  border-style:dashed;
+  background:rgba(27,28,34,.55);
+  color:var(--gold2);
+}
+.stop-nav button.is-panel-tab[aria-current="true"]{
+  background:rgba(201,154,75,.22);
+  color:var(--goldhi);
+  border-color:var(--gold);
+}
+.panel--side{
+  background:linear-gradient(180deg,rgba(27,28,34,.72),rgba(17,18,22,.7));
+  border-style:dashed;
+  border-color:rgba(201,154,75,.28);
+}
+.well-col.is-panel .steps{display:none}
+.more-text{margin-top:14px}
 .tool-row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
 
 .panel{
@@ -182,8 +207,10 @@ dialog.sheet::backdrop{background:rgba(8,8,10,.72)}
   .pagehead h1{font-size:28px}
   .pagehead .lede,.pagehead .note{font-size:14px}
   .well-layout{grid-template-columns:1fr;gap:12px}
-  .well-stage{position:sticky;top:0;padding:8px}
-  .well-view{aspect-ratio:16/10;max-height:132px}
+  .well-col{display:contents}
+  .well-stage{position:sticky;top:0;z-index:5;padding:8px}
+  .well-view{aspect-ratio:16/10;max-height:148px}
+  #stage-panel,.stop-nav,.steps{scroll-margin-top:200px}
   .well-caption{display:none}
   .steps{grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
   .step{grid-template-columns:22px 1fr;padding:6px;min-height:44px}
@@ -196,5 +223,5 @@ dialog.sheet::backdrop{background:rgba(8,8,10,.72)}
 
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .well-stage,.step,.stop-nav button,.tool-btn{transition:none}
+  .well-col,.well-stage,.step,.stop-nav button,.tool-btn{transition:none}
 }

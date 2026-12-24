@@ -11,7 +11,9 @@ const { STOPS, CLOSE, OPENING } = await load('stops.js');
 const src = text('kjv-passages.txt');
 const books = {
   gen: 'Genesis', exod: 'Exodus', ruth: 'Ruth', '1sam': '1 Samuel', prov: 'Proverbs',
-  song: 'Song of Solomon', jer: 'Jeremiah', john: 'John', acts: 'Acts', rev: 'Revelation'
+  song: 'Song of Solomon', jer: 'Jeremiah', john: 'John', acts: 'Acts', rev: 'Revelation',
+  num: 'Numbers', deut: 'Deuteronomy', josh: 'Joshua', isa: 'Isaiah', hos: 'Hosea',
+  '1cor': '1 Corinthians', '1tim': '1 Timothy'
 };
 
 function parseFile(text) {
@@ -58,8 +60,12 @@ function checkQuote(q, where) {
 }
 
 for (const stop of STOPS) {
-  check(stop.id && stop.steps && stop.changed, stop.id + ' has steps and a changed step');
-  check(stop.steps[stop.changed], stop.id + ' changed step exists');
+  if (stop.kind === 'panel') {
+    check(!stop.steps && !stop.changed, stop.id + ' panel has no steps');
+  } else {
+    check(stop.id && stop.steps && stop.changed, stop.id + ' has steps and a changed step');
+    check(stop.steps[stop.changed], stop.id + ' changed step exists');
+  }
   for (const q of stop.textSays || []) checkQuote(q, stop.id);
   for (const label of stop.passages || []) {
     const [book, chap] = [label.replace(/ \d+$/, ''), label.match(/ (\d+)$/)[1]];

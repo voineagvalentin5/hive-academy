@@ -12,6 +12,8 @@
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/montserrat-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/history/meeting-at-the-well/fonts/well-hebrew.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/history/meeting-at-the-well/fonts/well-greek.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/history/history.css">
 <link rel="stylesheet" href="/nav-hub.css?v=20261205nav">
@@ -57,19 +59,22 @@
   </div>
 
   <div class="well-layout">
-    <aside class="well-stage" aria-label="The well and the five steps">
-      <h2>The well</h2>
-      <div class="well-view" id="well-view">
-        <div class="well-fallback" id="well-fallback"></div>
-        <canvas id="well-canvas" hidden></canvas>
+    <aside class="well-col" aria-label="The well and the five steps">
+      <div class="well-stage">
+        <h2>The well</h2>
+        <div class="well-view" id="well-view">
+          <div class="well-fallback" id="well-fallback"></div>
+          <canvas id="well-canvas" hidden></canvas>
+        </div>
+        <p class="well-place" id="well-place">The same well, meeting after meeting.</p>
+        <p class="well-caption" id="well-caption">Original well. If 3D graphics are missing, a drawing stays.</p>
       </div>
-      <p class="well-place" id="well-place">The same well, meeting after meeting.</p>
-      <p class="well-caption" id="well-caption">Original well. If 3D graphics are missing, a drawing stays.</p>
       <ol class="steps" id="steps" aria-label="Five steps"></ol>
+      <p class="well-caption" id="panel-note" hidden>This side panel has no five steps.</p>
     </aside>
     <div class="well-main">
       <div class="stop-nav" id="stop-nav" role="tablist" aria-label="Meetings"></div>
-      <div id="stage-panel"></div>
+      <div id="stage-panel" tabindex="-1"></div>
     </div>
   </div>
 

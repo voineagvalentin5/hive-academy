@@ -12,6 +12,14 @@ const state = {
   right: 'samaritan'
 };
 
+function isPanel(item) {
+  return item && item.kind === 'panel';
+}
+
+function meetings() {
+  return STOPS.filter((s) => !isPanel(s));
+}
+
 function stopById(id) {
   if (id === 'opening') return OPENING;
   if (id === 'close') return CLOSE;
@@ -24,12 +32,33 @@ function allIds() {
 
 function sceneFor(id) {
   const stop = STOPS.find((s) => s.id === id);
-  return stop ? stop.scene : { light: id === 'close' ? 'dusk' : 'day' };
+  if (stop && stop.scene) return stop.scene;
+  return { light: id === 'close' ? 'dusk' : 'day' };
 }
 
 function setWell(scene) {
   $('#well-fallback').innerHTML = wellSvg(scene);
   if (window.__well3d) window.__well3d.apply(scene);
+}
+
+function escapeHtml(text) {
+  return String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function markScripts(text) {
+  return escapeHtml(text).replace(/[\u0590-\u05FF]+|[\u0370-\u03FF\u1F00-\u1FFF]+/g, (run) => {
+    const hebrew = /[\u0590-\u05FF]/.test(run);
+    return hebrew
+      ? `<span lang="he" dir="rtl">${run}</span>`
+      : `<span lang="el">${run}</span>`;
+  });
+}
+
+function setMarked(el, text) {
+  el.innerHTML = markScripts(text);
 }
 
 function quoteBlock(q) {
@@ -52,20 +81,35 @@ function kind(label, cls) {
 
 function renderSteps(stop) {
   const list = $('#steps');
+  const stage = list.closest('.well-col');
   list.replaceChildren();
+  const note = $('#panel-note');
+  if (!stop || isPanel(stop) || !stop.steps) {
+    list.hidden = true;
+    list.setAttribute('aria-hidden', 'true');
+    if (stage) stage.classList.add('is-panel');
+    if (note) note.hidden = !(stop && isPanel(stop));
+    return;
+  }
+  list.hidden = false;
+  list.removeAttribute('aria-hidden');
+  if (stage) stage.classList.remove('is-panel');
+  if (note) note.hidden = true;
   STEPS.forEach((step, i) => {
-    const info = stop && stop.steps ? stop.steps[step.id] : null;
+    const info = stop.steps[step.id];
     const li = document.createElement('li');
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'step';
     btn.dataset.step = step.id;
     if (info) btn.dataset.status = info.status;
-    if (stop && stop.changed === step.id) btn.classList.add('is-changed');
-    btn.innerHTML = `<span class="step__n">${i + 1}</span><span><span class="step__label">${step.label}</span><span class="step__line">${info ? statusWord(info.status) + ' · ' + info.line : 'These five steps stay with you at every meeting.'}</span></span>`;
+    if (stop.changed === step.id) btn.classList.add('is-changed');
+    const line = info ? statusWord(info.status) + ' · ' + info.line : 'These five steps stay with you at every meeting.';
+    btn.innerHTML = `<span class="step__n">${i + 1}</span><span><span class="step__label">${step.label}</span><span class="step__line"></span></span>`;
+    setMarked(btn.querySelector('.step__line'), line);
     btn.addEventListener('click', () => {
-      const line = btn.querySelector('.step__line');
-      if (line) line.style.display = 'block';
+      const shown = btn.querySelector('.step__line');
+      if (shown) shown.style.display = 'block';
     });
     li.append(btn);
     list.append(li);
@@ -83,7 +127,7 @@ function renderNav() {
   nav.replaceChildren();
   const items = [
     { id: 'opening', name: 'Start' },
-    ...STOPS.map((s) => ({ id: s.id, name: s.name })),
+    ...STOPS.map((s) => ({ id: s.id, name: s.name, panel: isPanel(s) })),
     { id: 'close', name: 'Close' }
   ];
   items.forEach((item) => {
@@ -92,6 +136,10 @@ function renderNav() {
     b.setAttribute('role', 'tab');
     b.textContent = item.name;
     b.dataset.stop = item.id;
+    if (item.panel) {
+      b.classList.add('is-panel-tab');
+      b.setAttribute('aria-label', item.name + ', side panel');
+    }
     if (!state.compare && state.id === item.id) b.setAttribute('aria-current', 'true');
     b.addEventListener('click', () => go(item.id));
     nav.append(b);
@@ -130,12 +178,23 @@ function openPassage(stop) {
   else d.setAttribute('open', '');
 }
 
+function keyVerses(stop) {
+  const all = stop.textSays || [];
+  const keyed = all.filter((q) => q.key);
+  if (keyed.length) return keyed.slice(0, 3);
+  return all.slice(0, 3);
+}
+
 function fillStop(panel, stop, { compact = false } = {}) {
   panel.replaceChildren();
-  panel.className = 'panel';
+  const panelKind = isPanel(stop);
+  panel.className = panelKind ? 'panel panel--side' : 'panel';
+  if (panelKind) panel.setAttribute('aria-label', 'Side panel: ' + stop.title);
+  else panel.removeAttribute('aria-label');
+
   const k = document.createElement('p');
   k.className = 'kicker';
-  k.textContent = stop.refs || stop.kicker || '';
+  k.textContent = (panelKind ? 'Side panel · ' : '') + (stop.refs || stop.kicker || '');
   const h = document.createElement('h2');
   h.textContent = stop.title;
   const lead = document.createElement('p');
@@ -151,29 +210,36 @@ function fillStop(panel, stop, { compact = false } = {}) {
     });
   }
 
-  if (stop.textSays) {
+  const verses = stop.textSays || [];
+  const shown = compact ? verses : keyVerses(stop);
+  const rest = compact ? [] : verses.filter((q) => !shown.includes(q));
+
+  if (shown.length) {
     panel.append(kind('What the text says', 'kind--text'));
-    stop.textSays.forEach((q) => panel.append(quoteBlock(q)));
+    shown.forEach((q) => panel.append(quoteBlock(q)));
     if (stop.passages) panel.append(passageButton(stop));
   }
 
-  if (stop.comparison && stop.comparison.length) {
+  const foldPanel = panelKind && !compact;
+  const foldVerses = !panelKind && rest.length > 0 && !compact;
+
+  if (!foldPanel && stop.comparison && stop.comparison.length) {
     panel.append(kind('A comparison you can check', 'kind--compare'));
     const ul = document.createElement('ul');
     ul.className = 'plain-list';
     stop.comparison.forEach((line) => {
       const li = document.createElement('li');
-      li.textContent = line;
+      setMarked(li, line);
       ul.append(li);
     });
     panel.append(ul);
   }
 
-  if (stop.interpretation && stop.interpretation.length) {
+  if (!foldPanel && stop.interpretation && stop.interpretation.length) {
     panel.append(kind('Interpretation', 'kind--read'));
     stop.interpretation.forEach((line) => {
       const p = document.createElement('p');
-      p.textContent = line;
+      setMarked(p, line);
       panel.append(p);
     });
   }
@@ -183,13 +249,45 @@ function fillStop(panel, stop, { compact = false } = {}) {
     stop.quotes.forEach((q) => panel.append(quoteBlock(q)));
   }
 
+  if (!compact && (foldPanel || foldVerses)) {
+    const more = document.createElement('details');
+    more.className = 'deeper more-text';
+    const summary = document.createElement('summary');
+    summary.textContent = panelKind ? 'Read the rest of this panel' : 'Read the other verses';
+    more.append(summary);
+    if (rest.length) {
+      more.append(kind('What the text says', 'kind--text'));
+      rest.forEach((q) => more.append(quoteBlock(q)));
+    }
+    if (foldPanel && stop.comparison && stop.comparison.length) {
+      more.append(kind('A comparison you can check', 'kind--compare'));
+      const ul = document.createElement('ul');
+      ul.className = 'plain-list';
+      stop.comparison.forEach((line) => {
+        const li = document.createElement('li');
+        setMarked(li, line);
+        ul.append(li);
+      });
+      more.append(ul);
+    }
+    if (foldPanel && stop.interpretation && stop.interpretation.length) {
+      more.append(kind('Interpretation', 'kind--read'));
+      stop.interpretation.forEach((line) => {
+        const p = document.createElement('p');
+        setMarked(p, line);
+        more.append(p);
+      });
+    }
+    panel.append(more);
+  }
+
   if (!compact && stop.deeper) {
     const d = document.createElement('details');
     d.className = 'deeper';
     d.innerHTML = '<summary>A deeper note</summary>';
     stop.deeper.forEach((line) => {
       const p = document.createElement('p');
-      p.textContent = line;
+      setMarked(p, line);
       d.append(p);
     });
     panel.append(d);
@@ -241,7 +339,7 @@ function selectPick(side, value) {
   lab.textContent = side === 'left' ? 'First meeting' : 'Second meeting';
   const sel = document.createElement('select');
   sel.setAttribute('aria-label', lab.textContent);
-  STOPS.forEach((s) => {
+  meetings().forEach((s) => {
     const o = document.createElement('option');
     o.value = s.id;
     o.textContent = s.name;
@@ -260,7 +358,7 @@ function renderOpening(panel) {
   fillStop(panel, { ...OPENING, id: 'opening' });
   const p = document.createElement('p');
   p.className = 'note-preview';
-  p.textContent = 'Use Next, the meeting names, or the arrow keys. Compare any two meetings side by side.';
+  p.textContent = 'Use Next, the meeting names, or the arrow keys. Compare any two meetings side by side. Side panels are not meetings.';
   panel.append(p);
   const deeper = document.createElement('details');
   deeper.className = 'deeper';
@@ -270,7 +368,7 @@ function renderOpening(panel) {
   deeper.append(s);
   SOURCES.deeper.forEach((line) => {
     const n = document.createElement('p');
-    n.textContent = line;
+    setMarked(n, line);
     deeper.append(n);
   });
   panel.append(deeper);
@@ -298,7 +396,9 @@ function render() {
   renderSteps(STOPS.find((s) => s.id === state.id) || null);
   setWell(sceneFor(state.id));
   const named = STOPS.find((s) => s.id === state.id);
-  $('#well-place').textContent = named ? named.title : (state.id === 'close' ? 'The well remains. The story has moved on.' : 'The same well, meeting after meeting.');
+  $('#well-place').textContent = named
+    ? (isPanel(named) ? named.title : named.title)
+    : (state.id === 'close' ? 'The well remains. The story has moved on.' : 'The same well, meeting after meeting.');
   history.replaceState(null, '', '#' + state.id);
 }
 
@@ -312,10 +412,11 @@ function go(id) {
 function readHash() {
   const h = (location.hash || '#opening').slice(1);
   if (h.startsWith('compare-')) {
-    const parts = h.split('-');
-    const left = parts[1];
-    const right = parts.slice(2).join('-');
-    if (STOPS.some((s) => s.id === left) && STOPS.some((s) => s.id === right)) {
+    const rest = h.slice('compare-'.length);
+    const ids = meetings().map((s) => s.id).sort((a, b) => b.length - a.length);
+    const left = ids.find((id) => rest === id || rest.startsWith(id + '-'));
+    const right = left ? rest.slice(left.length + 1) : '';
+    if (left && meetings().some((s) => s.id === right)) {
       state.compare = true;
       state.left = left;
       state.right = right;
@@ -352,7 +453,9 @@ async function startWell() {
 
 $('#compare-toggle').addEventListener('click', () => {
   state.compare = !state.compare;
-  if (state.compare && STOPS.some((s) => s.id === state.id)) state.left = state.id;
+  const current = STOPS.find((s) => s.id === state.id);
+  if (state.compare && current && !isPanel(current)) state.left = state.id;
+  if (state.compare && isPanel(current)) state.left = 'rebekah';
   if (state.compare && state.left === state.right) {
     state.right = state.left === 'rebekah' ? 'samaritan' : 'rebekah';
   }

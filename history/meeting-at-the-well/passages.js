@@ -1490,5 +1490,614 @@ export const PASSAGES = {
     "verse": 17,
     "text": "And the Spirit and the bride say, Come. And let him that heareth say, Come. And let him that is athirst come. And whosoever will, let him take the water of life freely.",
     "ref": "Revelation 22:17"
+  },
+  "Genesis 21:22": {
+    "book": "Genesis",
+    "chapter": 21,
+    "verse": 22,
+    "text": "And it came to pass at that time, that Abimelech and Phichol the chief captain of his host spake unto Abraham, saying, God is with thee in all that thou doest:",
+    "ref": "Genesis 21:22"
+  },
+  "Genesis 21:23": {
+    "book": "Genesis",
+    "chapter": 21,
+    "verse": 23,
+    "text": "Now therefore swear unto me here by God that thou wilt not deal falsely with me, nor with my son, nor with my son’s son: but according to the kindness that I have done unto thee, thou shalt do unto me, and to the land wherein thou hast sojourned.",
+    "ref": "Genesis 21:23"
+  },
+  "Genesis 21:24": {
+    "book": "Genesis",
+    "chapter": 21,
+    "verse": 24,
+    "text": "And Abraham said, I will swear.",
+    "ref": "Genesis 21:24"
+  },
+  "Genesis 21:25": {
+    "book": "Genesis",
+    "chapter": 21,
+    "verse": 25,
+    "text": "And Abraham reproved Abimelech because of a well of water, which Abimelech’s servants had violently taken away.",
+    "ref": "Genesis 21:25"
+  },
+  "Genesis 21:26": {
+    "book": "Genesis",
+    "chapter": 21,
+    "verse": 26,
+    "text": "And Abimelech said, I wot not who hath done this thing: neither didst thou tell me, neither yet heard I of it, but to day.",
+    "ref": "Genesis 21:26"
+  },
+  "Genesis 21:27": {
+    "book": "Genesis",
+    "chapter": 21,
+    "verse": 27,
+    "text": "And Abraham took sheep and oxen, and gave them unto Abimelech; and both of them made a covenant.",
+    "ref": "Genesis 21:27"
+  },
+  "Genesis 21:28": {
+    "book": "Genesis",
+    "chapter": 21,
+    "verse": 28,
+    "text": "And Abraham set seven ewe lambs of the flock by themselves.",
+    "ref": "Genesis 21:28"
+  },
+  "Genesis 21:29": {
+    "book": "Genesis",
+    "chapter": 21,
+    "verse": 29,
+    "text": "And Abimelech said unto Abraham, What mean these seven ewe lambs which thou hast set by themselves?",
+    "ref": "Genesis 21:29"
+  },
+  "Genesis 21:30": {
+    "book": "Genesis",
+    "chapter": 21,
+    "verse": 30,
+    "text": "And he said, For these seven ewe lambs shalt thou take of my hand, that they may be a witness unto me, that I have digged this well.",
+    "ref": "Genesis 21:30"
+  },
+  "Genesis 21:31": {
+    "book": "Genesis",
+    "chapter": 21,
+    "verse": 31,
+    "text": "Wherefore he called that place Beer-sheba; because there they sware both of them.",
+    "ref": "Genesis 21:31"
+  },
+  "Genesis 21:32": {
+    "book": "Genesis",
+    "chapter": 21,
+    "verse": 32,
+    "text": "Thus they made a covenant at Beer-sheba: then Abimelech rose up, and Phichol the chief captain of his host, and they returned into the land of the Philistines.",
+    "ref": "Genesis 21:32"
+  },
+  "Genesis 21:33": {
+    "book": "Genesis",
+    "chapter": 21,
+    "verse": 33,
+    "text": "And Abraham planted a grove in Beer-sheba, and called there on the name of the LORD, the everlasting God.",
+    "ref": "Genesis 21:33"
+  },
+  "Genesis 21:34": {
+    "book": "Genesis",
+    "chapter": 21,
+    "verse": 34,
+    "text": "And Abraham sojourned in the Philistines’ land many days.",
+    "ref": "Genesis 21:34"
+  },
+  "Genesis 25:11": {
+    "book": "Genesis",
+    "chapter": 25,
+    "verse": 11,
+    "text": "And it came to pass after the death of Abraham, that God blessed his son Isaac; and Isaac dwelt by the well Lahai-roi.",
+    "ref": "Genesis 25:11"
+  },
+  "Genesis 26:12": {
+    "book": "Genesis",
+    "chapter": 26,
+    "verse": 12,
+    "text": "Then Isaac sowed in that land, and received in the same year an hundredfold: and the LORD blessed him.",
+    "ref": "Genesis 26:12"
+  },
+  "Genesis 26:13": {
+    "book": "Genesis",
+    "chapter": 26,
+    "verse": 13,
+    "text": "And the man waxed great, and went forward, and grew until he became very great:",
+    "ref": "Genesis 26:13"
+  },
+  "Genesis 26:14": {
+    "book": "Genesis",
+    "chapter": 26,
+    "verse": 14,
+    "text": "For he had possession of flocks, and possession of herds, and great store of servants: and the Philistines envied him.",
+    "ref": "Genesis 26:14"
+  },
+  "Genesis 26:15": {
+    "book": "Genesis",
+    "chapter": 26,
+    "verse": 15,
+    "text": "For all the wells which his father’s servants had digged in the days of Abraham his father, the Philistines had stopped them, and filled them with earth.",
+    "ref": "Genesis 26:15"
+  },
+  "Genesis 26:16": {
+    "book": "Genesis",
+    "chapter": 26,
+    "verse": 16,
+    "text": "And Abimelech said unto Isaac, Go from us; for thou art much mightier than we.",
+    "ref": "Genesis 26:16"
+  },
+  "Genesis 26:17": {
+    "book": "Genesis",
+    "chapter": 26,
+    "verse": 17,
+    "text": "And Isaac departed thence, and pitched his tent in the valley of Gerar, and dwelt there.",
+    "ref": "Genesis 26:17"
+  },
+  "Genesis 26:18": {
+    "book": "Genesis",
+    "chapter": 26,
+    "verse": 18,
+    "text": "And Isaac digged again the wells of water, which they had digged in the days of Abraham his father; for the Philistines had stopped them after the death of Abraham: and he called their names after the names by which his father had called them.",
+    "ref": "Genesis 26:18"
+  },
+  "Genesis 26:19": {
+    "book": "Genesis",
+    "chapter": 26,
+    "verse": 19,
+    "text": "And Isaac’s servants digged in the valley, and found there a well of springing water.",
+    "ref": "Genesis 26:19"
+  },
+  "Genesis 26:20": {
+    "book": "Genesis",
+    "chapter": 26,
+    "verse": 20,
+    "text": "And the herdmen of Gerar did strive with Isaac’s herdmen, saying, The water is ours: and he called the name of the well Esek; because they strove with him.",
+    "ref": "Genesis 26:20"
+  },
+  "Genesis 26:21": {
+    "book": "Genesis",
+    "chapter": 26,
+    "verse": 21,
+    "text": "And they digged another well, and strove for that also: and he called the name of it Sitnah.",
+    "ref": "Genesis 26:21"
+  },
+  "Genesis 26:22": {
+    "book": "Genesis",
+    "chapter": 26,
+    "verse": 22,
+    "text": "And he removed from thence, and digged another well; and for that they strove not: and he called the name of it Rehoboth; and he said, For now the LORD hath made room for us, and we shall be fruitful in the land.",
+    "ref": "Genesis 26:22"
+  },
+  "Genesis 26:23": {
+    "book": "Genesis",
+    "chapter": 26,
+    "verse": 23,
+    "text": "And he went up from thence to Beer-sheba.",
+    "ref": "Genesis 26:23"
+  },
+  "Genesis 26:24": {
+    "book": "Genesis",
+    "chapter": 26,
+    "verse": 24,
+    "text": "And the LORD appeared unto him the same night, and said, I am the God of Abraham thy father: fear not, for I am with thee, and will bless thee, and multiply thy seed for my servant Abraham’s sake.",
+    "ref": "Genesis 26:24"
+  },
+  "Genesis 26:25": {
+    "book": "Genesis",
+    "chapter": 26,
+    "verse": 25,
+    "text": "And he builded an altar there, and called upon the name of the LORD, and pitched his tent there: and there Isaac’s servants digged a well.",
+    "ref": "Genesis 26:25"
+  },
+  "Genesis 26:26": {
+    "book": "Genesis",
+    "chapter": 26,
+    "verse": 26,
+    "text": "Then Abimelech went to him from Gerar, and Ahuzzath one of his friends, and Phichol the chief captain of his army.",
+    "ref": "Genesis 26:26"
+  },
+  "Genesis 26:27": {
+    "book": "Genesis",
+    "chapter": 26,
+    "verse": 27,
+    "text": "And Isaac said unto them, Wherefore come ye to me, seeing ye hate me, and have sent me away from you?",
+    "ref": "Genesis 26:27"
+  },
+  "Genesis 26:28": {
+    "book": "Genesis",
+    "chapter": 26,
+    "verse": 28,
+    "text": "And they said, We saw certainly that the LORD was with thee: and we said, Let there be now an oath betwixt us, even betwixt us and thee, and let us make a covenant with thee;",
+    "ref": "Genesis 26:28"
+  },
+  "Genesis 26:29": {
+    "book": "Genesis",
+    "chapter": 26,
+    "verse": 29,
+    "text": "That thou wilt do us no hurt, as we have not touched thee, and as we have done unto thee nothing but good, and have sent thee away in peace: thou art now the blessed of the LORD.",
+    "ref": "Genesis 26:29"
+  },
+  "Genesis 26:30": {
+    "book": "Genesis",
+    "chapter": 26,
+    "verse": 30,
+    "text": "And he made them a feast, and they did eat and drink.",
+    "ref": "Genesis 26:30"
+  },
+  "Genesis 26:31": {
+    "book": "Genesis",
+    "chapter": 26,
+    "verse": 31,
+    "text": "And they rose up betimes in the morning, and sware one to another: and Isaac sent them away, and they departed from him in peace.",
+    "ref": "Genesis 26:31"
+  },
+  "Genesis 26:32": {
+    "book": "Genesis",
+    "chapter": 26,
+    "verse": 32,
+    "text": "And it came to pass the same day, that Isaac’s servants came, and told him concerning the well which they had digged, and said unto him, We have found water.",
+    "ref": "Genesis 26:32"
+  },
+  "Genesis 26:33": {
+    "book": "Genesis",
+    "chapter": 26,
+    "verse": 33,
+    "text": "And he called it Shebah: therefore the name of the city is Beer-sheba unto this day.",
+    "ref": "Genesis 26:33"
+  },
+  "Genesis 33:18": {
+    "book": "Genesis",
+    "chapter": 33,
+    "verse": 18,
+    "text": "And Jacob came to Shalem, a city of Shechem, which is in the land of Canaan, when he came from Padan-aram; and pitched his tent before the city.",
+    "ref": "Genesis 33:18"
+  },
+  "Genesis 33:19": {
+    "book": "Genesis",
+    "chapter": 33,
+    "verse": 19,
+    "text": "And he bought a parcel of a field, where he had spread his tent, at the hand of the children of Hamor, Shechem’s father, for an hundred pieces of money.",
+    "ref": "Genesis 33:19"
+  },
+  "Genesis 33:20": {
+    "book": "Genesis",
+    "chapter": 33,
+    "verse": 20,
+    "text": "And he erected there an altar, and called it El-elohe-Israel.",
+    "ref": "Genesis 33:20"
+  },
+  "Genesis 37:23": {
+    "book": "Genesis",
+    "chapter": 37,
+    "verse": 23,
+    "text": "And it came to pass, when Joseph was come unto his brethren, that they stript Joseph out of his coat, his coat of many colours that was on him;",
+    "ref": "Genesis 37:23"
+  },
+  "Genesis 37:24": {
+    "book": "Genesis",
+    "chapter": 37,
+    "verse": 24,
+    "text": "And they took him, and cast him into a pit: and the pit was empty, there was no water in it.",
+    "ref": "Genesis 37:24"
+  },
+  "Exodus 17:1": {
+    "book": "Exodus",
+    "chapter": 17,
+    "verse": 1,
+    "text": "And all the congregation of the children of Israel journeyed from the wilderness of Sin, after their journeys, according to the commandment of the LORD, and pitched in Rephidim: and there was no water for the people to drink.",
+    "ref": "Exodus 17:1"
+  },
+  "Exodus 17:2": {
+    "book": "Exodus",
+    "chapter": 17,
+    "verse": 2,
+    "text": "Wherefore the people did chide with Moses, and said, Give us water that we may drink. And Moses said unto them, Why chide ye with me? wherefore do ye tempt the LORD?",
+    "ref": "Exodus 17:2"
+  },
+  "Exodus 17:3": {
+    "book": "Exodus",
+    "chapter": 17,
+    "verse": 3,
+    "text": "And the people thirsted there for water; and the people murmured against Moses, and said, Wherefore is this that thou hast brought us up out of Egypt, to kill us and our children and our cattle with thirst?",
+    "ref": "Exodus 17:3"
+  },
+  "Exodus 17:4": {
+    "book": "Exodus",
+    "chapter": 17,
+    "verse": 4,
+    "text": "And Moses cried unto the LORD, saying, What shall I do unto this people? they be almost ready to stone me.",
+    "ref": "Exodus 17:4"
+  },
+  "Exodus 17:5": {
+    "book": "Exodus",
+    "chapter": 17,
+    "verse": 5,
+    "text": "And the LORD said unto Moses, Go on before the people, and take with thee of the elders of Israel; and thy rod, wherewith thou smotest the river, take in thine hand, and go.",
+    "ref": "Exodus 17:5"
+  },
+  "Exodus 17:6": {
+    "book": "Exodus",
+    "chapter": 17,
+    "verse": 6,
+    "text": "Behold, I will stand before thee there upon the rock in Horeb; and thou shalt smite the rock, and there shall come water out of it, that the people may drink. And Moses did so in the sight of the elders of Israel.",
+    "ref": "Exodus 17:6"
+  },
+  "Exodus 17:7": {
+    "book": "Exodus",
+    "chapter": 17,
+    "verse": 7,
+    "text": "And he called the name of the place Massah, and Meribah, because of the chiding of the children of Israel, and because they tempted the LORD, saying, Is the LORD among us, or not?",
+    "ref": "Exodus 17:7"
+  },
+  "Numbers 20:7": {
+    "book": "Numbers",
+    "chapter": 20,
+    "verse": 7,
+    "text": "And the LORD spake unto Moses, saying,",
+    "ref": "Numbers 20:7"
+  },
+  "Numbers 20:8": {
+    "book": "Numbers",
+    "chapter": 20,
+    "verse": 8,
+    "text": "Take the rod, and gather thou the assembly together, thou, and Aaron thy brother, and speak ye unto the rock before their eyes; and it shall give forth his water, and thou shalt bring forth to them water out of the rock: so thou shalt give the congregation and their beasts drink.",
+    "ref": "Numbers 20:8"
+  },
+  "Numbers 20:9": {
+    "book": "Numbers",
+    "chapter": 20,
+    "verse": 9,
+    "text": "And Moses took the rod from before the LORD, as he commanded him.",
+    "ref": "Numbers 20:9"
+  },
+  "Numbers 20:10": {
+    "book": "Numbers",
+    "chapter": 20,
+    "verse": 10,
+    "text": "And Moses and Aaron gathered the congregation together before the rock, and he said unto them, Hear now, ye rebels; must we fetch you water out of this rock?",
+    "ref": "Numbers 20:10"
+  },
+  "Numbers 20:11": {
+    "book": "Numbers",
+    "chapter": 20,
+    "verse": 11,
+    "text": "And Moses lifted up his hand, and with his rod he smote the rock twice: and the water came out abundantly, and the congregation drank, and their beasts also.",
+    "ref": "Numbers 20:11"
+  },
+  "Numbers 21:16": {
+    "book": "Numbers",
+    "chapter": 21,
+    "verse": 16,
+    "text": "And from thence they went to Beer: that is the well whereof the LORD spake unto Moses, Gather the people together, and I will give them water.",
+    "ref": "Numbers 21:16"
+  },
+  "Numbers 21:17": {
+    "book": "Numbers",
+    "chapter": 21,
+    "verse": 17,
+    "text": "Then Israel sang this song, Spring up, O well; sing ye unto it:",
+    "ref": "Numbers 21:17"
+  },
+  "Numbers 21:18": {
+    "book": "Numbers",
+    "chapter": 21,
+    "verse": 18,
+    "text": "The princes digged the well, the nobles of the people digged it, by the direction of the lawgiver, with their staves. And from the wilderness they went to Mattanah:",
+    "ref": "Numbers 21:18"
+  },
+  "Deuteronomy 6:4": {
+    "book": "Deuteronomy",
+    "chapter": 6,
+    "verse": 4,
+    "text": "Hear, O Israel: The LORD our God is one LORD:",
+    "ref": "Deuteronomy 6:4"
+  },
+  "Deuteronomy 6:5": {
+    "book": "Deuteronomy",
+    "chapter": 6,
+    "verse": 5,
+    "text": "And thou shalt love the LORD thy God with all thine heart, and with all thy soul, and with all thy might.",
+    "ref": "Deuteronomy 6:5"
+  },
+  "Joshua 24:32": {
+    "book": "Joshua",
+    "chapter": 24,
+    "verse": 32,
+    "text": "And the bones of Joseph, which the children of Israel brought up out of Egypt, buried they in Shechem, in a parcel of ground which Jacob bought of the sons of Hamor the father of Shechem for an hundred pieces of silver: and it became the inheritance of the children of Joseph.",
+    "ref": "Joshua 24:32"
+  },
+  "Ruth 2:18": {
+    "book": "Ruth",
+    "chapter": 2,
+    "verse": 18,
+    "text": "And she took it up, and went into the city: and her mother in law saw what she had gleaned: and she brought forth, and gave to her that she had reserved after she was sufficed.",
+    "ref": "Ruth 2:18"
+  },
+  "Ruth 2:19": {
+    "book": "Ruth",
+    "chapter": 2,
+    "verse": 19,
+    "text": "And her mother in law said unto her, Where hast thou gleaned to day? and where wroughtest thou? blessed be he that did take knowledge of thee. And she shewed her mother in law with whom she had wrought, and said, The man’s name with whom I wrought to day is Boaz.",
+    "ref": "Ruth 2:19"
+  },
+  "Ruth 2:20": {
+    "book": "Ruth",
+    "chapter": 2,
+    "verse": 20,
+    "text": "And Naomi said unto her daughter in law, Blessed be he of the LORD, who hath not left off his kindness to the living and to the dead. And Naomi said unto her, The man is near of kin unto us, one of our next kinsmen.",
+    "ref": "Ruth 2:20"
+  },
+  "Ruth 4:13": {
+    "book": "Ruth",
+    "chapter": 4,
+    "verse": 13,
+    "text": "So Boaz took Ruth, and she was his wife: and when he went in unto her, the LORD gave her conception, and she bare a son.",
+    "ref": "Ruth 4:13"
+  },
+  "Isaiah 54:5": {
+    "book": "Isaiah",
+    "chapter": 54,
+    "verse": 5,
+    "text": "For thy Maker is thine husband; the LORD of hosts is his name; and thy Redeemer the Holy One of Israel; The God of the whole earth shall he be called.",
+    "ref": "Isaiah 54:5"
+  },
+  "Isaiah 54:6": {
+    "book": "Isaiah",
+    "chapter": 54,
+    "verse": 6,
+    "text": "For the LORD hath called thee as a woman forsaken and grieved in spirit, and a wife of youth, when thou wast refused, saith thy God.",
+    "ref": "Isaiah 54:6"
+  },
+  "Jeremiah 17:13": {
+    "book": "Jeremiah",
+    "chapter": 17,
+    "verse": 13,
+    "text": "O LORD, the hope of Israel, all that forsake thee shall be ashamed, and they that depart from me shall be written in the earth, because they have forsaken the LORD, the fountain of living waters.",
+    "ref": "Jeremiah 17:13"
+  },
+  "Jeremiah 38:6": {
+    "book": "Jeremiah",
+    "chapter": 38,
+    "verse": 6,
+    "text": "Then took they Jeremiah, and cast him into the dungeon of Malchiah the son of Hammelech, that was in the court of the prison: and they let down Jeremiah with cords. And in the dungeon there was no water, but mire: so Jeremiah sunk in the mire.",
+    "ref": "Jeremiah 38:6"
+  },
+  "Hosea 2:14": {
+    "book": "Hosea",
+    "chapter": 2,
+    "verse": 14,
+    "text": "Therefore, behold, I will allure her, and bring her into the wilderness, and speak comfortably unto her.",
+    "ref": "Hosea 2:14"
+  },
+  "Hosea 2:15": {
+    "book": "Hosea",
+    "chapter": 2,
+    "verse": 15,
+    "text": "And I will give her her vineyards from thence, and the valley of Achor for a door of hope: and she shall sing there, as in the days of her youth, and as in the day when she came up out of the land of Egypt.",
+    "ref": "Hosea 2:15"
+  },
+  "Hosea 2:16": {
+    "book": "Hosea",
+    "chapter": 2,
+    "verse": 16,
+    "text": "And it shall be at that day, saith the LORD, that thou shalt call me Ishi; and shalt call me no more Baali.",
+    "ref": "Hosea 2:16"
+  },
+  "Hosea 2:17": {
+    "book": "Hosea",
+    "chapter": 2,
+    "verse": 17,
+    "text": "For I will take away the names of Baalim out of her mouth, and they shall no more be remembered by their name.",
+    "ref": "Hosea 2:17"
+  },
+  "Hosea 2:18": {
+    "book": "Hosea",
+    "chapter": 2,
+    "verse": 18,
+    "text": "And in that day will I make a covenant for them with the beasts of the field, and with the fowls of heaven, and with the creeping things of the ground: and I will break the bow and the sword and the battle out of the earth, and will make them to lie down safely.",
+    "ref": "Hosea 2:18"
+  },
+  "Hosea 2:19": {
+    "book": "Hosea",
+    "chapter": 2,
+    "verse": 19,
+    "text": "And I will betroth thee unto me for ever; yea, I will betroth thee unto me in righteousness, and in judgment, and in lovingkindness, and in mercies.",
+    "ref": "Hosea 2:19"
+  },
+  "Hosea 2:20": {
+    "book": "Hosea",
+    "chapter": 2,
+    "verse": 20,
+    "text": "I will even betroth thee unto me in faithfulness: and thou shalt know the LORD.",
+    "ref": "Hosea 2:20"
+  },
+  "1 Corinthians 10:1": {
+    "book": "1 Corinthians",
+    "chapter": 10,
+    "verse": 1,
+    "text": "Moreover, brethren, I would not that ye should be ignorant, how that all our fathers were under the cloud, and all passed through the sea;",
+    "ref": "1 Corinthians 10:1"
+  },
+  "1 Corinthians 10:2": {
+    "book": "1 Corinthians",
+    "chapter": 10,
+    "verse": 2,
+    "text": "And were all baptized unto Moses in the cloud and in the sea;",
+    "ref": "1 Corinthians 10:2"
+  },
+  "1 Corinthians 10:3": {
+    "book": "1 Corinthians",
+    "chapter": 10,
+    "verse": 3,
+    "text": "And did all eat the same spiritual meat;",
+    "ref": "1 Corinthians 10:3"
+  },
+  "1 Corinthians 10:4": {
+    "book": "1 Corinthians",
+    "chapter": 10,
+    "verse": 4,
+    "text": "And did all drink the same spiritual drink: for they drank of that spiritual Rock that followed them: and that Rock was Christ.",
+    "ref": "1 Corinthians 10:4"
+  },
+  "1 Timothy 3:16": {
+    "book": "1 Timothy",
+    "chapter": 3,
+    "verse": 16,
+    "text": "And without controversy great is the mystery of godliness: God was manifest in the flesh, justified in the Spirit, seen of angels, preached unto the Gentiles, believed on in the world, received up into glory.",
+    "ref": "1 Timothy 3:16"
+  },
+  "Revelation 21:2": {
+    "book": "Revelation",
+    "chapter": 21,
+    "verse": 2,
+    "text": "And I John saw the holy city, new Jerusalem, coming down from God out of heaven, prepared as a bride adorned for her husband.",
+    "ref": "Revelation 21:2"
+  },
+  "Revelation 21:3": {
+    "book": "Revelation",
+    "chapter": 21,
+    "verse": 3,
+    "text": "And I heard a great voice out of heaven saying, Behold, the tabernacle of God is with men, and he will dwell with them, and they shall be his people, and God himself shall be with them, and be their God.",
+    "ref": "Revelation 21:3"
+  },
+  "Revelation 21:4": {
+    "book": "Revelation",
+    "chapter": 21,
+    "verse": 4,
+    "text": "And God shall wipe away all tears from their eyes; and there shall be no more death, neither sorrow, nor crying, neither shall there be any more pain: for the former things are passed away.",
+    "ref": "Revelation 21:4"
+  },
+  "Revelation 21:5": {
+    "book": "Revelation",
+    "chapter": 21,
+    "verse": 5,
+    "text": "And he that sat upon the throne said, Behold, I make all things new. And he said unto me, Write: for these words are true and faithful.",
+    "ref": "Revelation 21:5"
+  },
+  "Revelation 21:6": {
+    "book": "Revelation",
+    "chapter": 21,
+    "verse": 6,
+    "text": "And he said unto me, It is done. I am Alpha and Omega, the beginning and the end. I will give unto him that is athirst of the fountain of the water of life freely.",
+    "ref": "Revelation 21:6"
+  },
+  "Revelation 21:7": {
+    "book": "Revelation",
+    "chapter": 21,
+    "verse": 7,
+    "text": "He that overcometh shall inherit all things; and I will be his God, and he shall be my son.",
+    "ref": "Revelation 21:7"
+  },
+  "Revelation 21:8": {
+    "book": "Revelation",
+    "chapter": 21,
+    "verse": 8,
+    "text": "But the fearful, and unbelieving, and the abominable, and murderers, and whoremongers, and sorcerers, and idolaters, and all liars, shall have their part in the lake which burneth with fire and brimstone: which is the second death.",
+    "ref": "Revelation 21:8"
+  },
+  "Revelation 21:9": {
+    "book": "Revelation",
+    "chapter": 21,
+    "verse": 9,
+    "text": "And there came unto me one of the seven angels which had the seven vials full of the seven last plagues, and talked with me, saying, Come hither, I will shew thee the bride, the Lamb’s wife.",
+    "ref": "Revelation 21:9"
   }
 };
