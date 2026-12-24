@@ -163,7 +163,7 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
   .sheet__in{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:720px){
-  .shell{padding:12px 14px 40px}
+  .shell{padding:12px var(--gutter,16px) 40px}
   .statbar{grid-template-columns:1fr 1fr}
   .stat--prog{grid-column:1 / -1;border-left:0;border-top:1px solid rgba(224,181,106,.28)}
   .laurel{width:28px;height:48px}
@@ -185,12 +185,9 @@ dialog::backdrop{background:rgba(0,0,0,.66)}
 /* Academy visual alignment — shared charcoal, gold and illuminated interaction language. */
 body.tt{background:radial-gradient(ellipse at 55% 0%,#29251c55,transparent 42%),#111216;color:var(--text);--display:var(--head,Montserrat,system-ui,sans-serif);--line:#5e5039}
 body.tt::before,body.tt::after{display:none}
-body.tt .shell{max-width:1320px;padding:16px clamp(12px,3vw,30px) 54px}
+body.tt .shell{max-width:var(--page);padding:16px var(--gutter) 54px}
+body.tt{--page:1320px}
 body.tt .hive-depth{--line:#6a5534}
-.trainer-nav{display:flex;flex-wrap:wrap;gap:7px;padding:0 0 16px;border-bottom:1px solid #3b3731;margin-bottom:22px}
-.trainer-nav a{font:600 12px/1.35 var(--head);color:#c8c7c3;text-decoration:none;padding:8px 13px;border:1px solid transparent;border-radius:7px;min-height:40px;display:inline-flex;align-items:center}
-.trainer-nav a[aria-current=page]{color:#f1d49a;background:#342a1e;border-color:#8b6e43}
-.trainer-nav a:hover,.trainer-nav a:focus-visible{color:#ffda91;border-color:#b59156}
 body.tt .brand{text-align:left;margin:0 0 18px}
 .brand__intro{display:flex;justify-content:space-between;align-items:center;gap:22px;margin-bottom:20px}
 .brand__intro .eyebrow,.sheet__copy .eyebrow{color:#d8b16c;font:700 11px/1.4 var(--head);letter-spacing:.16em;margin:0 0 9px}

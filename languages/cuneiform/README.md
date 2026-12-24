@@ -54,6 +54,7 @@ A wrong answer shows a hint, and "Skip this one" is always there. Nothing is sco
 | `engine.js` | The lab's rules and words, with no DOM and no three.js: the wedges, `readTablet`, `checkWrite`, `checkRead`, `matchCopy`, the numbers' layout, the eight-step session, `lampWords`. |
 | `clay.js` | The clay's height field (a typed array), the wedge dents and the normal map built from them. Pure maths. |
 | `tablet.js` | The 3D tablet (three.js): a domed face with the clay's normal map, a thick body, picking and `surfacePoint`. |
+| `dress.js` | How the desk looks on the page only: clay and wood pictures (made by `tools/cuneiform/textures.py`), shadows and light color. The headset version does not use it. |
 | `desk.js` | The desk (three.js): the table, the tilted tablet, a lamp you can move, the stylus and ghost wedge, and the API a page or the HUD drives (`aim`, `press`, `undo`, `smooth`, `setModel`, `setTool`, `setLamp`, …). |
 | `index.html`, `app.js`, `app.css` | The page: the camera you can turn, the mouse, finger or keyboard, the lamp you can drag, and the words beside it. The 3D page shell is `/math/labs/lab3d.css`. |
 | `engine.test.mjs`, `clay.test.mjs` | Node tests (59). |

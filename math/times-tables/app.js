@@ -154,7 +154,7 @@
     var input = $("ans");
     input.value = "";
     paint();
-    if (!coarse) input.focus();
+    if (!coarse) input.focus({ preventScroll: true }); // never jump the page past the lesson title
   }
 
   function submit() {

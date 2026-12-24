@@ -1,0 +1,15 @@
+/* The five optics benches share one heading, width and set of surfaces. Loaded after a bench's own compiled styles
+   and after /frame.css. Presentation only: nothing here touches the 3D scenes, plots or numbers. */
+.prism-page{--page:1480px;--gutter:clamp(16px,2.6vw,36px);background:#111216;color:#ece8e1;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media(max-width:640px){.prism-page{--gutter:16px}}
+.prism-page :is(.prism-wrap,.lens-wrap,.iface-wrap,.diff-wrap,.pol-wrap){box-sizing:border-box;flex:1;display:block;width:100%;max-width:var(--page);margin:0 auto;padding:28px var(--gutter) 48px}
+.bench-head{margin:0 0 24px}
+.bench-head h1{margin:0 0 10px;font:700 clamp(30px,3.7vw,46px)/1.1 Montserrat,Inter,system-ui,sans-serif;letter-spacing:-.022em;color:#f3f0ea;text-wrap:balance}
+.bench-head p{margin:0;max-width:76ch;font-size:17px;line-height:1.6;color:#b9b4ab}
+.bench-head .bench-kicker{margin:0 0 8px;font-size:14px;font-weight:600;color:#e0b56a}
+html:not(.embed) .prism-page :is(.lab-card,.obs-panel){background:#16171c;border-color:rgba(255,255,255,.1);border-radius:16px;box-shadow:none}
+html:not(.embed) .prism-page .metric-card{background:#0e0f13;border-color:rgba(255,255,255,.1)}
+.prism-page.studio-bg{background:#111216}
+html.embed :is(.subnav,.bench-head:not(.bench-head--keep),.bench-head--keep p){display:none!important}
+html.embed .bench-head--keep{margin-bottom:14px}
+html.embed .bench-head--keep h1{margin:0;font-size:24px}

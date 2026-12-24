@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createDesk, ROOM, LAMP_DEFAULT } from './desk.js';
+import { dressDesk } from './dress.js';
 import { createSession, KINDS, SHAPES, FACE, lampWords } from './engine.js';
 
 const $ = (id) => document.getElementById(id);
@@ -31,15 +32,17 @@ function start() {
   canvas.setAttribute('aria-describedby', 'cu-count');
   view.prepend(canvas);
   // A finger taps and a mouse clicks: the little hint on the picture says the one that fits.
-  if (window.matchMedia?.('(pointer: coarse)').matches) view.querySelector('.s3-pill').textContent = 'Tap the clay to press · drag to look · pinch out to find the lamp, and drag it';
+  if (window.matchMedia?.('(pointer: coarse)').matches) view.querySelector('.s3-pill').textContent = 'Tap the clay to press · drag to look · the Light sliders move the lamp';
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(ROOM);
   const desk = createDesk({ reduced });
   scene.add(desk.group);
+  const look = dressDesk({ renderer, desk });
   const cam = desk.views.close;
   const camera = new THREE.PerspectiveCamera(cam.fov, 1, 0.05, 20);
-  camera.position.set(...cam.eye);
+  const roomy = view.clientWidth >= 600; // room for the lamp in the picture: stand a little further back than the desk's own close view
+  if (roomy) camera.position.set(0.02, 0.5, 0.67); else camera.position.set(...cam.eye);
 
   // The lamp can be grabbed with the mouse or a finger: this listener comes first, so a drag that starts on the lamp is not a turn.
   const ray = new THREE.Raycaster();
@@ -66,7 +69,7 @@ function start() {
   }, true);
 
   const controls = new OrbitControls(camera, canvas);
-  controls.target.set(...cam.target);
+  controls.target.set(...(roomy ? [-0.06, 0.16, -0.05] : [-0.02, 0.07, 0]));
   controls.enablePan = false;
   controls.enableDamping = !reduced();
   controls.dampingFactor = 0.1;
@@ -242,11 +245,25 @@ function start() {
   new ResizeObserver(resize).observe(view);
   resize();
   let last = performance.now();
+  // Nothing on the desk moves by itself, so it is drawn at full speed only for a moment after something happens, and twice a second otherwise.
+  // That keeps a laptop without a graphics chip quick to answer, and saves battery everywhere.
+  let awake = last + 3000;
+  let drawn = 0;
+  // Ten slow frames in a row (under about 25 a second) and the desk drops its shadows and grain for good. ?full keeps them, for pictures.
+  let slow = new URLSearchParams(location.search).has('full') ? -Infinity : 0;
+  const wake = () => { awake = performance.now() + 1200; };
+  for (const type of ['pointerdown', 'pointermove', 'pointerup', 'wheel', 'keydown', 'input', 'click', 'focusin']) document.addEventListener(type, wake, { capture: true, passive: true });
+  controls.addEventListener('change', wake);
+  new ResizeObserver(wake).observe(view);
   renderer.setAnimationLoop((now) => {
     const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+    if (!document.hidden && now < awake && slow < 10) { slow = now - last > 40 ? slow + 1 : Math.min(slow, 0); if (slow === 10) look.lighter(); }
     last = now;
     desk.update(dt);
+    look.shadows();
     controls.update();
+    if (now > awake && now - drawn < 500) return;
+    drawn = now;
     renderer.render(scene, camera);
   });
 

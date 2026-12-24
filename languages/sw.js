@@ -2,13 +2,13 @@
    Network first, so a new version shows up right away; if the network is slow (3 seconds) or gone, the copy kept on this
    device is used instead. Only same-origin GET requests are stored. Nothing from another host is ever cached or fetched.
    Change CACHE when the file list changes. */
-var CACHE = "hive-languages-v1";
+var CACHE = "hive-languages-v2";
 var CORE = ["/languages/", "/languages/languages.css", "/languages/offline.js",
-  "/languages/cuneiform/", "/languages/cuneiform/app.css", "/languages/cuneiform/app.js",
+  "/languages/cuneiform/", "/languages/cuneiform/app.css", "/languages/cuneiform/app.js", "/languages/cuneiform/dress.js", "/languages/cuneiform/img/clay.webp", "/languages/cuneiform/img/wood.webp",
   "/languages/cuneiform/engine.js", "/languages/cuneiform/clay.js", "/languages/cuneiform/tablet.js", "/languages/cuneiform/desk.js",
   "/math/labs/lab3d.css",
   "/science/matter/optics/vendor/three-0.160.0/three.module.min.js", "/science/matter/optics/vendor/three-0.160.0/addons/controls/OrbitControls.js",
-  "/styles.css", "/nav-hub.css?v=20261205nav", "/hub-cards.css", "/learning/depth.css", "/feedback.js", "/assets/fonts/montserrat-var.woff2",
+  "/styles.css", "/nav-hub.css?v=20261205nav", "/hub-cards.css", "/learning/depth.css", "/frame.js", "/feedback.js", "/assets/fonts/inter-latin-var.woff2", "/assets/fonts/montserrat-var.woff2",
   "/chl-assets/codex-hive-mark-1x.webp", "/chl-assets/codex-hive-mark-2x.webp", "/chl-assets/codex-hive-mark-1x.png",
   "/assets/brand/academy-wordmark-dark-360.webp", "/assets/brand/academy-icon-128.webp", "/assets/cards/languages-cuneiform.webp", "/favicon.ico"
 ];
