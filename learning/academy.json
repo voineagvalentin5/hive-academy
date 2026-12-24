@@ -5035,5 +5035,137 @@
     "answer": "It predicts −2 liters, which is impossible here. Use the draining rule for 0 ≤ x ≤ 4, then use zero until the tank is refilled."
    }
   ]
+ },
+ {
+  "id": "honeycomb",
+  "title": "Honeycomb Exploration Module",
+  "url": "/science/honeycomb/",
+  "subject": "Science",
+  "vocabulary": [
+   "hexagon",
+   "wax",
+   "tilt",
+   "perimeter",
+   "rhombus",
+   "Maraldi angle"
+  ],
+  "levels": [
+   {
+    "title": "Bees build wax rooms",
+    "explanation": "Honey bees make a wax comb full of little rooms. The rooms hold honey, pollen or growing bees. You can turn the 3D comb and look inside.",
+    "example": "A piece of honeycomb looks like a sheet of tiny gold cups packed side by side.",
+    "words": [
+     [
+      "wax",
+      "the soft stuff bees use to build the comb"
+     ],
+     [
+      "honey",
+      "the sweet food stored in the comb"
+     ]
+    ],
+    "quest": "Open tab 1 and find one six-sided cell.",
+    "answer": "The cells on the comb face are hexagons, shapes with six sides."
+   },
+   {
+    "title": "Six sides and a sloping floor",
+    "explanation": "Worker cells are hexagonal tubes. They tilt up a little so honey is less likely to run out. The bottom of each cell is not flat: three diamond-like faces meet at a point.",
+    "example": "If a cup leans back, water stays in. A honeycomb cell leans up for the same reason.",
+    "words": [
+     [
+      "hexagon",
+      "a shape with six straight sides"
+     ],
+     [
+      "tilt",
+      "leaning up or down"
+     ]
+    ],
+    "quest": "Find the tilt callout. What range does the model give?",
+    "answer": "About 9 to 14 degrees upward."
+   },
+   {
+    "title": "Why hexagons, not circles",
+    "explanation": "Bees start with wax that can be shaped. Packed tubes can settle toward hexagons. Hexagons fill the plane with no gaps, and three walls meet at 120 degrees. Squares and triangles can also tile, but they need more wall for the same area.",
+    "example": "Soap bubbles in a raft often meet in threes, like the wax walls.",
+    "words": [
+     [
+      "perimeter",
+      "the length of the wall around a cell"
+     ],
+     [
+      "junction",
+      "the place where walls meet"
+     ]
+    ],
+    "quest": "Open tab 3 and compare the three shapes. Which uses the least wall for the same area?",
+    "answer": "The regular hexagon."
+   },
+   {
+    "title": "Measure the packing",
+    "explanation": "For equal area, this lab compares perimeters. The square needs about 7.5 percent more wall than the hexagon; the equilateral triangle needs about 22.5 percent more. The floor angle is the Maraldi angle, 109 degrees 28 minutes.",
+    "example": "If two rooms hold the same honey, the one with the shorter wall uses less wax.",
+    "words": [
+     [
+      "equal area",
+      "the same amount of space inside"
+     ],
+     [
+      "Maraldi angle",
+      "the rhombus angle on the cell floor, about 109.47 degrees"
+     ]
+    ],
+    "quest": "Read the packing table. What extra wall does the square need versus the hexagon?",
+    "answer": "About 7.5 percent."
+   },
+   {
+    "title": "Calculate the perimeter",
+    "explanation": "For a regular n-gon of area A, the side satisfies s squared = 4A tan(pi/n) / n, and the perimeter is n times s. Hales proved that no equal-area partition of the plane beats the regular hexagonal honeycomb for total perimeter.",
+    "example": "With A = 1, the hexagon perimeter is about 3.722 and the square perimeter is 4.",
+    "words": [
+     [
+      "isoperimetric",
+      "comparing boundary length for a fixed area"
+     ],
+     [
+      "theorem",
+      "a statement proved from agreed rules"
+     ]
+    ],
+    "quest": "Using the formula, which is larger: P for n=4 or n=6 at A=1?",
+    "answer": "The square, P=4, is larger than the hexagon, about 3.722."
+   },
+   {
+    "title": "What the model does not prove",
+    "explanation": "The 3D comb is a teaching mesh, not a scan. Wall thickness is drawn thicker so it can be seen. The live simulation interpolates circles toward polygons; it is not wax rheology. Bees also shape wax with their mandibles. Popular wax-waste percentages that do not match the equal-area perimeter should be checked before they are repeated.",
+    "example": "A classroom model can show the Maraldi angle exactly and still exaggerate wall thickness.",
+    "words": [
+     [
+      "provenance",
+      "where a number or picture comes from"
+     ],
+     [
+      "approximation",
+      "a simpler stand-in for a harder process"
+     ]
+    ],
+    "quest": "Name one quantity on the page that is labelled as a teaching approximation.",
+    "answer": "Any of: 12.5 mm cell length as a representative value, exaggerated wall thickness in the renderer, or the live relaxation interpolation."
+   }
+  ],
+  "sources": [
+   {
+    "label": "Hales, The Honeycomb Conjecture",
+    "url": "https://doi.org/10.1007/s004540010071"
+   },
+   {
+    "label": "Honeycomb geometry overview",
+    "url": "https://en.wikipedia.org/wiki/Honeycomb"
+   },
+   {
+    "label": "Rhombic dodecahedron and Maraldi angle",
+    "url": "https://en.wikipedia.org/wiki/Rhombic_dodecahedron"
+   }
+  ]
  }
 ]
