@@ -35,7 +35,7 @@ export function wellSvg(scene = {}) {
     : '<ellipse cx="200" cy="158" rx="38" ry="10" fill="#1a3d4a"/><ellipse cx="200" cy="156" rx="30" ry="7" fill="#2f7f9a"/><ellipse cx="188" cy="154" rx="9" ry="2.5" fill="#e7f7ff" opacity=".4"/>';
 
   const trough = scene.trough
-    ? '<g transform="translate(268 214)"><path d="M4 10 h78 a5 5 0 0 1 5 5 v16 a5 5 0 0 1 -5 5 h-78 a5 5 0 0 1 -5 -5 v-16 a5 5 0 0 1 5 -5z" fill="#b09a76" stroke="#5a4630"/><ellipse cx="43" cy="18" rx="28" ry="5" fill="#2f7f9a"/></g>'
+    ? '<g transform="translate(262 208)"><path d="M6 8 h74 a6 6 0 0 1 6 6 v22 a6 6 0 0 1 -6 6 h-74 a6 6 0 0 1 -6 -6 v-22 a6 6 0 0 1 6 -6z" fill="#c4b8a2" stroke="#5a4630" stroke-width="1.4"/><path d="M14 14 h58 a4 4 0 0 1 4 4 v12 a4 4 0 0 1 -4 4 h-58 a4 4 0 0 1 -4 -4 v-12 a4 4 0 0 1 4 -4z" fill="#8d8474"/><ellipse cx="43" cy="22" rx="24" ry="5" fill="#2f7f9a"/><ellipse cx="34" cy="20" rx="7" ry="1.6" fill="#e7f7ff" opacity=".35"/></g>'
     : '';
 
   const pitcher = scene.pitcher

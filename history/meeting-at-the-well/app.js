@@ -413,10 +413,13 @@ function landOffset() {
 }
 
 function landOnPanel() {
-  const land = $('#stage-panel .kicker') || $('#stage-panel');
+  const mobile = window.matchMedia('(max-width:800px)').matches;
+  const land = mobile
+    ? ($('#stop-nav') || $('#stage-panel .kicker') || $('#stage-panel'))
+    : ($('#stage-panel .kicker') || $('#stage-panel'));
   if (!land) return;
   const top = land.getBoundingClientRect().top + window.scrollY - landOffset();
-  window.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
+  window.scrollTo({ top: Math.max(0, top), behavior: 'instant' });
 }
 
 function go(id) {

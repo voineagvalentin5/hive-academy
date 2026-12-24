@@ -8,7 +8,7 @@
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 .well-page{padding-bottom:48px}
-html{scroll-padding-top:12px}
+html{scroll-padding-top:12px;scroll-behavior:auto}
 #stage-panel,.stop-nav,#stage-panel .kicker,#stage-panel h2{scroll-margin-top:12px}
 .well-layout{
   display:grid;
@@ -34,7 +34,7 @@ html{scroll-padding-top:12px}
   position:relative;
   width:100%;
   aspect-ratio:4/3;
-  max-height:180px;
+  max-height:280px;
   border-radius:12px;
   overflow:hidden;
   background:#1a140e;
@@ -209,7 +209,7 @@ dialog.sheet::backdrop{background:rgba(8,8,10,.72)}
   .pagehead .lede,.pagehead .note{font-size:14px}
   .well-layout{grid-template-columns:1fr;gap:12px}
   .well-col{display:contents}
-  .well-stage{position:sticky;top:52px;z-index:5;padding:8px;background:#16171c;isolation:isolate}
+  .well-stage{position:sticky;top:54px;z-index:5;padding:8px;background:#16171c;isolation:isolate}
   .well-view{aspect-ratio:5/4;max-height:188px}
   #stage-panel,.stop-nav,.steps,#stage-panel .kicker,#stage-panel h2{scroll-margin-top:332px}
   .well-caption{display:none}
