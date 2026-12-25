@@ -54,18 +54,22 @@
   <section class="ss-stage" aria-labelledby="stage-title">
     <div class="ss-view" id="view">
       <h2 id="stage-title" class="ss-sr">Glass sphere of sand</h2>
-      <canvas id="scene" tabindex="0" aria-label="Interactive 3D glass sphere of sand. Drag to orbit, scroll or pinch to zoom, arrow keys to rotate."></canvas>
-      <p class="ss-boot" id="boot">Loading the sphere. If WebGL is unavailable, the lesson below still lists the frequencies and the idea.</p>
       <div class="ss-hud">
         <p><span>Shape</span><strong id="shape-name">Cloud</strong></p>
         <p><span>Tone</span><strong id="freq-read">silent</strong></p>
         <p><span>Nearest note</span><strong id="note-read">—</strong></p>
       </div>
-      <div class="ss-ref" aria-hidden="true">
-        <canvas id="ref-solid" width="160" height="160"></canvas>
-        <p id="ref-label">No solid</p>
+      <div class="ss-canvas-wrap">
+        <canvas id="scene" tabindex="0" aria-label="Interactive 3D glass sphere of sand. Drag to orbit, scroll or pinch to zoom, arrow keys to rotate."></canvas>
+        <p class="ss-boot" id="boot">Loading the sphere. If WebGL is unavailable, the lesson below still lists the frequencies and the idea.</p>
       </div>
-      <p class="ss-time" id="time-note">Time is sped up so the drift can be watched.</p>
+      <div class="ss-view-foot">
+        <p class="ss-time" id="time-note">Time is sped up so the drift can be watched.</p>
+        <div class="ss-ref" aria-hidden="true">
+          <canvas id="ref-solid" width="160" height="160"></canvas>
+          <p id="ref-label">No solid</p>
+        </div>
+      </div>
     </div>
 
     <aside class="ss-panel">
@@ -76,8 +80,8 @@
         <button type="button" class="ss-btn" id="stop-tone">Stop</button>
         <button type="button" class="ss-btn" id="mute-tone" aria-pressed="false">Mute</button>
       </div>
-      <label for="pitch">Pitch <output id="pitch-out">2442 Hz</output></label>
-      <input id="pitch" type="range" min="400" max="3600" step="1" value="2442">
+      <label for="pitch">Pitch <output id="pitch-out">3047 Hz</output></label>
+      <input id="pitch" type="range" min="400" max="4800" step="1" value="3047">
       <div class="ss-piano" id="piano" role="group" aria-label="Piano keyboard"></div>
       <p class="ss-note" id="drive-note">A preset uses a speaker pattern that matches the shape. One speaker at a random spot usually makes a mixed pattern.</p>
 
@@ -104,8 +108,8 @@
 
   <section class="ss-copy" aria-labelledby="why-title">
     <h2 id="why-title">Does one note draw a cube?</h2>
-    <p>Only under conditions. This model uses a round glass sphere, 22 cm in inner radius, filled with dry air at 20 °C. The cube pattern belongs to a family of nine waves that share one pitch, about 2442 Hz. Pitch picks that family. The placement of the speakers picks which mixture is loud. A single speaker at a random spot usually does not draw a clean cube.</p>
-    <p>The dodecahedron family, thirteen waves, sits near 3047 Hz. The spherical shell sits near 1115 Hz. That shell pitch is very close to the tetrahedron family, about 1120 Hz, so a slider can slide from one into the other.</p>
+    <p>Only under conditions. This model uses a round glass sphere, 22 cm in inner radius, filled with dry air at 20 °C. The cube shown here belongs to a family of thirteen waves that share one pitch, about 3047 Hz. Pitch picks that family. The placement of the speakers picks which mixture is loud. A single speaker at a random spot usually does not draw a clean cube.</p>
+    <p>The dodecahedron is a different shape, from a family of twenty-one waves near 4213 Hz. A degree-6 icosahedral mixture at the cube pitch draws round cells, which is why this preset uses the higher family. Speaker placement, not the pitch alone, still chooses the mixture inside each family. The spherical shell sits near 1115 Hz. That shell pitch is very close to the tetrahedron family, about 1120 Hz, so a slider can slide from one into the other. An older cubic family, nine waves near 2442 Hz, is a real tone of this sphere too. Its sand draws a square frame and a ring, which is why the cube preset uses the 3047 Hz combination.</p>
     <p>These hertz values are computed for this stated sphere and gas. They are not copied from any video. A different size or a warmer room would move every pitch.</p>
   </section>
 
@@ -131,6 +135,7 @@
       <li>The glass is perfectly round and perfectly rigid. A real sphere has a neck, a seam and a little flex.</li>
       <li>Grain collisions, static charge and the slow real settling time are not solved. The motion is sped up.</li>
       <li>Grains are drawn larger than real sand so the cloud can be seen.</li>
+      <li>The cube uses a cubic combination of the l = 6 family, second radial order, near 3047 Hz. That tone has a nodal sphere inside the glass. Sand gathers where that sphere meets the cubic nodal curves, so the grains draw rounded square faces rather than a filled solid. The curves lie on a sphere, so they are not straight machined edges, and a tilted view opens them into loops. Pressure is also small near the centre of this high-degree wave, so some grains gather there. The lowest cubic family, l = 4 near 2442 Hz, is still a real tone of this sphere. Its nodes project as a square frame and a ring, which does not read as a cube, so the preset does not use it. The first radial cubic order has no nodal sphere: its nodal sheets run through the centre and project as spokes. A fuller Gor'kov force, which also follows the air's velocity, gathers grains into isolated traps and does not draw a clearer cube, so the lab keeps the pressure-node drift. The dodecahedron uses an icosahedral combination of the l = 10 family, second radial order, near 4213 Hz. The degree-6 icosahedral pattern shares the cube pitch, but its nodes are round cells. Degree 10 closes those nodes into pentagonal cells on a sphere. Those cells are curved, not flat faces, and the centre is quiet as well, so the pattern is a cage rather than a solid dodecahedron.</li>
       <li>Nothing here is a healing frequency or a special musical claim. It is a wave pattern in a cavity.</li>
     </ul>
     <p>Related: the <a href="/science/matter/atomic/Quantum_Atomic_Explorer.html">Quantum Atomic Atlas</a> uses the same spherical harmonics for hydrogen clouds, and the <a href="/science/matter/optics/diffraction.html">diffraction lab</a> shows waves adding and cancelling.</p>

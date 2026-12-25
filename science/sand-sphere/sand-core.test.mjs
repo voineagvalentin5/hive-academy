@@ -15,6 +15,7 @@ import {
   resonanceWeight,
   modeTable,
   presetFrequency,
+  presetById,
   buildPotentialGrid,
   makeCloud,
   stepGrains,
@@ -40,6 +41,7 @@ const roots = {
   '4,2': 9.840446,
   '6,1': 7.851078,
   '6,2': 12.279334,
+  '10,2': 16.977550,
   '0,2': 7.725252
 };
 for (const [key, expected] of Object.entries(roots)) {
@@ -53,12 +55,25 @@ assert.equal(degeneracy(0), 1);
 assert.equal(degeneracy(4), 9);
 assert.equal(degeneracy(6), 13);
 
-const cubeHz = modeFrequency(4, 2);
-const dodecaHz = modeFrequency(6, 2);
+const cubeHz = modeFrequency(6, 2);
+const dodecaHz = modeFrequency(10, 2);
+const squareFrameHz = modeFrequency(4, 2);
+const cubeFirstHz = modeFrequency(4, 1);
+const roundCellHz = modeFrequency(6, 2);
 const shellHz = modeFrequency(0, 1);
-assert.ok(Math.abs(cubeHz - frequencyHz(roots['4,2'])) < 0.05);
-assert.ok(cubeHz > 2400 && cubeHz < 2480);
-assert.ok(dodecaHz > 3000 && dodecaHz < 3100);
+assert.ok(Math.abs(cubeHz - frequencyHz(roots['6,2'])) < 0.05);
+assert.ok(Math.abs(dodecaHz - frequencyHz(roots['10,2'])) < 0.05);
+assert.ok(cubeHz > 3000 && cubeHz < 3100);
+assert.ok(dodecaHz > 4150 && dodecaHz < 4280);
+assert.ok(Math.abs(presetFrequency('cube') - cubeHz) < 1e-9);
+assert.ok(Math.abs(presetFrequency('dodeca') - dodecaHz) < 1e-9);
+assert.ok(Math.abs(roundCellHz - cubeHz) < 1e-9, 'the degree-6 icosahedral pattern shares the cube pitch');
+assert.ok(squareFrameHz > 2400 && squareFrameHz < 2480, 'the lowest cubic family stays a real cavity tone');
+assert.ok(cubeFirstHz > 1350 && cubeFirstHz < 1450, 'the first cubic order stays a real cavity tone');
+assert.equal(presetById('cube').l, 6);
+assert.equal(presetById('cube').n, 2);
+assert.equal(presetById('dodeca').l, 10);
+assert.equal(presetById('dodeca').n, 2);
 assert.ok(shellHz > 1080 && shellHz < 1150);
 const tetraHz = modeFrequency(3, 1);
 const radialHz = modeFrequency(0, 1);
@@ -77,21 +92,32 @@ for (const row of table) {
 assert.equal(presetFrequency('cloud'), 0);
 assert.ok(Math.abs(presetFrequency('cube') - cubeHz) < 1e-9);
 
-// Cubic harmonic: larger on a face axis than on a corner.
+// Degree-6 cubic harmonic: a face axis and a corner share one sign, an edge midpoint the other.
 const face = harmonicPolynomial('cube', 1, 0, 0);
+const edge = harmonicPolynomial('cube', Math.SQRT1_2, Math.SQRT1_2, 0);
 const corner = harmonicPolynomial('cube', 1 / Math.sqrt(3), 1 / Math.sqrt(3), 1 / Math.sqrt(3));
 assert.ok(face > 0);
-assert.ok(corner < 0);
+assert.ok(corner > 0);
+assert.ok(edge < 0);
 
-// Dodecahedral / icosahedral harmonic peaks on icosahedron vertices.
-const ico = harmonicPolynomial('dodeca', 0, 1 / Math.hypot(1, (1 + Math.sqrt(5)) / 2), ((1 + Math.sqrt(5)) / 2) / Math.hypot(1, (1 + Math.sqrt(5)) / 2));
+// Degree-10 icosahedral harmonic peaks on icosahedron vertices, and its
+// Laplacian stays near zero so the pattern is a real cavity harmonic.
+const icoVertex = [0, 1 / Math.hypot(1, (1 + Math.sqrt(5)) / 2), ((1 + Math.sqrt(5)) / 2) / Math.hypot(1, (1 + Math.sqrt(5)) / 2)];
+const ico = harmonicPolynomial('dodeca', ...icoVertex);
 const axis = harmonicPolynomial('dodeca', 0, 0, 1);
-assert.ok(ico > axis);
+assert.ok(Math.abs(ico) > Math.abs(axis));
+function dodecaLaplacian(x, y, z) {
+  const e = 1e-3;
+  const f = (a, b, c) => harmonicPolynomial('dodeca', a, b, c);
+  return (f(x + e, y, z) + f(x - e, y, z) + f(x, y + e, z) + f(x, y - e, z) + f(x, y, z + e) + f(x, y, z - e) - 6 * f(x, y, z)) / (e * e);
+}
+assert.ok(Math.abs(dodecaLaplacian(0.2, 0.3, 0.4)) < 2e-5, 'dodecahedral polynomial must be harmonic');
+assert.ok(Math.abs(dodecaLaplacian(-0.4, 0.5, -0.3)) < 2e-5, 'dodecahedral polynomial must be harmonic');
 
 // Pressure vanishes in the sense of the wall slope, not necessarily p=0.
-const kR = rigidSphereRoot(4, 1);
-const pWall = patternPressure('cube', 4, 1, 0, 0, 1);
-const pIn = patternPressure('cube', 4, 1, 0, 0, 0.7);
+const kR = rigidSphereRoot(6, 2);
+const pWall = patternPressure('cube', 6, 2, 0, 0, 1);
+const pIn = patternPressure('cube', 6, 2, 0, 0, 0.7);
 assert.ok(Number.isFinite(pWall) && Number.isFinite(pIn));
 
 const y00 = realSphericalHarmonic(0, 0, 0.3, 0.4);
@@ -113,13 +139,13 @@ const grid = buildPotentialGrid({
   freqHz: cubeHz,
   drive: 1,
   pattern: 'cube',
-  l: 4,
+  l: 6,
   n: 2
-}, { size: 28 });
-// cube drive uses the second radial order of the l=4 family
-assert.equal(grid.n, 28);
+}, { size: 32 });
+// cube drive uses the second radial order of the l=6 family
+assert.equal(grid.n, 32);
 assert.ok(grid.peak > 0);
-assert.ok(grid.modes.some((m) => m.l === 4 && m.n === 2));
+assert.ok(grid.modes.some((m) => m.l === 6 && m.n === 2));
 
 function meanAbsPressure(pos, fieldGrid) {
   const n = pos.length / 3;
@@ -130,6 +156,29 @@ function meanAbsPressure(pos, fieldGrid) {
 
 const cloud = makeCloud(400, 7);
 assert.equal(cloud.length, 1200);
+let maxAbs = 0, maxR = 0, cornerish = 0, sumR = 0;
+for (let i = 0; i < 400; i++) {
+  const x = cloud[i * 3], y = cloud[i * 3 + 1], z = cloud[i * 3 + 2];
+  const r = Math.hypot(x, y, z);
+  maxAbs = Math.max(maxAbs, Math.abs(x), Math.abs(y), Math.abs(z));
+  maxR = Math.max(maxR, r);
+  sumR += r;
+  if (Math.abs(x) > 0.62 && Math.abs(y) > 0.62 && Math.abs(z) > 0.62) cornerish++;
+}
+assert.ok(maxR < 0.94, 'cloud stays inside the glass');
+assert.ok(maxR > 0.86, 'cloud reaches the outer part of the sphere');
+assert.ok(sumR / 400 > 0.55 && sumR / 400 < 0.78, 'cloud fills the ball instead of a shell or a point');
+assert.ok(cornerish < 8, 'cloud is round, not a square block with filled corners');
+const kept = makeCloud(300, 4);
+const beforeMean = meanRadius(kept);
+stepGrains(kept, null, -0.02, { drive: 0, noise: 0.02, seed: 2, time: 0 });
+assert.ok(Math.abs(meanRadius(kept) - beforeMean) < 1e-6, 'a negative time step must leave the round cloud unchanged');
+let keptCorner = 0;
+for (let i = 0; i < 300; i++) {
+  if (Math.abs(kept[i * 3]) > 0.7 && Math.abs(kept[i * 3 + 1]) > 0.7) keptCorner++;
+}
+assert.ok(keptCorner < 6, 'a negative time step must not rebuild the cloud as a square');
+assert.ok(maxAbs < 0.94);
 const p0 = meanAbsPressure(cloud, grid);
 for (let t = 0; t < 50; t++) {
   stepGrains(cloud, grid, 0.06, { drive: 1, noise: 0.002, seed: 3, time: t * 0.06, mobility: 0.45 });
@@ -137,6 +186,89 @@ for (let t = 0; t < 50; t++) {
 const p1 = meanAbsPressure(cloud, grid);
 assert.ok(p1 < p0 * 0.72, `cube drive should move grains toward quieter pressure, ${p0} -> ${p1}`);
 assert.ok(cloudSpread(cloud) > 0.25, 'the gathered cube should still fill a visible volume');
+const settledCube = makeCloud(500, 11);
+for (let t = 0; t < 140; t++) {
+  stepGrains(settledCube, grid, 0.05, { drive: 1, noise: 0.002, seed: 5, time: t * 0.05, mobility: 1.6 });
+}
+let shell = 0, radiusSum = 0;
+for (let i = 0; i < 500; i++) {
+  const r = Math.hypot(settledCube[i * 3], settledCube[i * 3 + 1], settledCube[i * 3 + 2]);
+  radiusSum += r;
+  if (r > 0.74 && r < 0.92) shell++;
+}
+assert.ok(shell > 180, `cube grains should gather on the nodal shell, only ${shell}`);
+assert.ok(radiusSum / 500 > 0.55, 'the cubic pattern should still fill a visible volume');
+
+function cubicNodeScore(pos) {
+  const n = pos.length / 3;
+  let h = 0, ratio = 0, used = 0, planar = 0;
+  for (let i = 0; i < n; i++) {
+    const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2];
+    const r = Math.hypot(x, y, z);
+    if (r < 0.2) continue;
+    h += Math.abs(harmonicPolynomial('cube', x / r, y / r, z / r));
+    const rad = Math.hypot(x, y);
+    if (rad > 0.15) {
+      ratio += Math.max(Math.abs(x), Math.abs(y)) / rad;
+      planar++;
+    }
+    used++;
+  }
+  return { meanH: h / Math.max(1, used), meanRatio: ratio / Math.max(1, planar), used };
+}
+
+const cubeCage = cubicNodeScore(settledCube);
+assert.ok(cubeCage.used > 300, 'enough grains to judge the cube');
+assert.ok(cubeCage.meanH < 0.012, `settled cube grains should sit on the cubic nodes, mean |H| ${cubeCage.meanH}`);
+
+// Face-on, the cubic nodes should outline rounded square faces, not fill a disk
+// and not collapse to one outer square frame.
+let faceBand = 0, faceCore = 0, outerOnly = 0;
+for (let i = 0; i < 500; i++) {
+  const x = settledCube[i * 3], y = settledCube[i * 3 + 1], z = settledCube[i * 3 + 2];
+  const r = Math.hypot(x, y, z);
+  if (r < 0.62 || Math.abs(z) < 0.2) continue;
+  const ax = Math.abs(x), ay = Math.abs(y);
+  if (ax < 0.34 && ay > 0.18 && ay < 0.62) faceBand++;
+  if (ax < 0.16 && ay < 0.16) faceCore++;
+  if (Math.max(ax, ay) > 0.7) outerOnly++;
+}
+assert.ok(faceBand > faceCore, `face-on cube sand should outline the square faces, band ${faceBand} core ${faceCore}`);
+assert.ok(faceBand > 12, `enough face-edge grains to read a cube, only ${faceBand}`);
+assert.ok(outerOnly < faceBand * 3, 'the cube should not be only an outer square frame');
+
+const dodecaGrid = buildPotentialGrid({
+  freqHz: dodecaHz,
+  drive: 1,
+  pattern: 'dodeca',
+  l: 10,
+  n: 2
+}, { size: 36 });
+assert.ok(dodecaGrid.modes.some((m) => m.l === 10 && m.n === 2), 'the dodecahedron drive must include the l = 10 mode');
+const settledDodeca = makeCloud(700, 13);
+for (let t = 0; t < 160; t++) {
+  stepGrains(settledDodeca, dodecaGrid, 0.05, { drive: 1, noise: 0.002, seed: 8, time: t * 0.05, mobility: 1.6 });
+}
+let dodecaShell = 0, dodecaNode = 0, dodecaUsed = 0;
+for (let i = 0; i < 700; i++) {
+  const x = settledDodeca[i * 3], y = settledDodeca[i * 3 + 1], z = settledDodeca[i * 3 + 2];
+  const r = Math.hypot(x, y, z);
+  if (r > 0.78 && r < 0.95) dodecaShell++;
+  if (r < 0.25) continue;
+  dodecaUsed++;
+  if (Math.abs(harmonicPolynomial('dodeca', x / r, y / r, z / r)) < 0.004) dodecaNode++;
+}
+assert.ok(dodecaShell > 280, `dodecahedron grains should gather on the nodal shell, only ${dodecaShell}`);
+assert.ok(dodecaNode > dodecaUsed * 0.45, `dodecahedron grains should sit on the icosahedral nodes, ${dodecaNode} of ${dodecaUsed}`);
+
+const firstGrid = buildPotentialGrid({
+  freqHz: cubeFirstHz,
+  drive: 1,
+  pattern: 'cube',
+  l: 4,
+  n: 1
+}, { size: 28 });
+assert.ok(firstGrid.peak > 0);
 
 const fallen = makeCloud(200, 9);
 for (let t = 0; t < 30; t++) {

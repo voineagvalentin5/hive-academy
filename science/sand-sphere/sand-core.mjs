@@ -133,42 +133,75 @@ function icosahedronVertices() {
 
 export const ICOSA_VERTICES = Object.freeze(icosahedronVertices().map((p) => Object.freeze(p)));
 
+function icosaPower(power, x, y, z) {
+  let s = 0;
+  for (const [vx, vy, vz] of ICOSA_VERTICES) {
+    const d = x * vx + y * vy + z * vz;
+    s += d ** power;
+  }
+  return s;
+}
+
+function icosahedral6(x, y, z) {
+  const r2 = x * x + y * y + z * z;
+  // <d^6> = 1/7 on the unit sphere, so 12 vertices contribute (12/7) r^6.
+  return icosaPower(6, x, y, z) - (12 / 7) * r2 * r2 * r2;
+}
+
+// Degree-10 icosahedral harmonic. The degree-6 combination has circular nodal
+// cells, which read as rings. Degree 10 is the next icosahedral harmonic, and
+// its nodes close into pentagonal cells. The coefficient removes the degree-6
+// piece so the polynomial stays harmonic. It is fixed by a spherical sample of
+// the vertex set, not by fitting a picture.
+const ICO10_ON_ICO6 = (() => {
+  let num = 0;
+  let den = 0;
+  const samples = 2400;
+  const golden = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < samples; i++) {
+    const z = 1 - 2 * (i + 0.5) / samples;
+    const rad = Math.sqrt(Math.max(0, 1 - z * z));
+    const phi = golden * i;
+    const x = rad * Math.cos(phi);
+    const y = rad * Math.sin(phi);
+    const h6 = icosahedral6(x, y, z);
+    const raw = icosaPower(10, x, y, z) - 12 / 11;
+    num += raw * h6;
+    den += h6 * h6;
+  }
+  return num / den;
+})();
+
+function icosahedral10(x, y, z) {
+  const r2 = x * x + y * y + z * z;
+  const raw = icosaPower(10, x, y, z) - (12 / 11) * r2 * r2 * r2 * r2 * r2;
+  return raw - ICO10_ON_ICO6 * icosahedral6(x, y, z) * r2 * r2;
+}
+
 export function harmonicPolynomial(kind, x, y, z) {
   const r2 = x * x + y * y + z * z;
   if (kind === 'radial') return 1;
   if (kind === 'dipole') return z;
   if (kind === 'belt') return 0.5 * (3 * z * z - r2);
   if (kind === 'tetra') return x * y * z;
-  if (kind === 'cube') return x ** 4 + y ** 4 + z ** 4 - 0.6 * r2 * r2;
-  if (kind === 'dodeca') {
-    let s = 0;
-    for (const [vx, vy, vz] of ICOSA_VERTICES) {
-      const d = x * vx + y * vy + z * vz;
-      s += d ** 6;
-    }
-    // Remove the isotropic r^6 piece so the result is a degree-6 harmonic.
-    return s - (ICOS_ISO * r2 * r2 * r2);
+  // Degree-6 cubic harmonic. The lowest cubic combination, degree 4, has nodal
+  // curves that project as a square frame and a ring. This combination's nodes
+  // lie on rounded square faces, which is the pattern the cube preset shows.
+  if (kind === 'cube') {
+    return x ** 6 + y ** 6 + z ** 6 - (15 / 11) * r2 * (x ** 4 + y ** 4 + z ** 4) + (30 / 77) * r2 * r2 * r2;
   }
+  if (kind === 'dodeca') return icosahedral10(x, y, z);
   throw RangeError('Unknown pattern ' + kind);
 }
-
-// Mean of (r·v)^6 over the 12 icosahedron vertices equals (ICOS_ISO) r^6
-// for the isotropic part of a degree-6 polynomial. Computed from the vertex set.
-const ICOS_ISO = (() => {
-  // On the unit sphere, average of d^6 for a fixed axis can be integrated, but
-  // the isotropic projector for sum_v (r·v)^6 is (sum_v 1) * <d^6> with
-  // <d^6> = 1/7 on the unit sphere.
-  return ICOSA_VERTICES.length / 7;
-})();
 
 export const PRESETS = Object.freeze([
   { id: 'cloud', name: 'Cloud', kind: 'cloud', l: 0, n: 0, solid: 'none', blurb: 'No tone. Sand floats as a loose cloud.' },
   { id: 'dipole', name: 'Two lobes', kind: 'dipole', l: 1, n: 1, solid: 'none', blurb: 'The lowest cavity tone splits the sand into two lobes.' },
   { id: 'belt', name: 'Belt', kind: 'belt', l: 2, n: 1, solid: 'none', blurb: 'A quadrupole tone gathers a belt and two caps.' },
   { id: 'tetra', name: 'Tetrahedron', kind: 'tetra', l: 3, n: 1, solid: 'tetrahedron', blurb: 'A tetrahedral combination of the l = 3 modes.' },
-  { id: 'cube', name: 'Cube', kind: 'cube', l: 4, n: 2, solid: 'cube', blurb: 'A cubic combination of the nine l = 4 modes, second radial order.' },
+  { id: 'cube', name: 'Cube', kind: 'cube', l: 6, n: 2, solid: 'cube', blurb: 'A cubic combination of the thirteen l = 6 modes, second radial order. Pitch picks the family; the speakers pick the cube.' },
   { id: 'shell', name: 'Sphere', kind: 'radial', l: 0, n: 1, solid: 'sphere', blurb: 'The first radial tone, with one nodal shell.' },
-  { id: 'dodeca', name: 'Dodecahedron', kind: 'dodeca', l: 6, n: 2, solid: 'dodecahedron', blurb: 'An icosahedral combination of the thirteen l = 6 modes, second radial order.' }
+  { id: 'dodeca', name: 'Dodecahedron', kind: 'dodeca', l: 10, n: 2, solid: 'dodecahedron', blurb: 'An icosahedral combination of the twenty-one l = 10 modes, second radial order.' }
 ]);
 
 export function presetById(id) {
@@ -342,8 +375,8 @@ export function buildPotentialGrid(spec, { size = GRID, radiusM = FACTS.radiusM,
 
 function nearbyModes(freqHz, radiusM, soundSpeed) {
   const list = [];
-  for (let l = 0; l <= 8; l++) {
-    for (let n = 1; n <= 3; n++) {
+  for (let l = 0; l <= 14; l++) {
+    for (let n = 1; n <= 4; n++) {
       const modeHz = modeFrequency(l, n, radiusM, soundSpeed);
       const w = resonanceWeight(freqHz, modeHz);
       if (w > 0.04) list.push({ l, n, modeHz, amp: w });
@@ -411,17 +444,20 @@ export function potentialGradient(grid, x, y, z) {
 export function makeCloud(count, seed = 1) {
   const rng = mulberry32(seed);
   const pos = new Float32Array(count * 3);
+  const radius = 0.93;
   for (let i = 0; i < count; i++) {
+    // Uniform in the ball: a random direction, then radius R * u^(1/3).
     let x, y, z, r2;
     do {
       x = rng() * 2 - 1;
       y = rng() * 2 - 1;
       z = rng() * 2 - 1;
       r2 = x * x + y * y + z * z;
-    } while (r2 > 0.86 || r2 < 1e-6);
-    pos[i * 3] = x * 0.92;
-    pos[i * 3 + 1] = y * 0.92;
-    pos[i * 3 + 2] = z * 0.92;
+    } while (r2 > 1 || r2 < 1e-8);
+    const scale = radius * Math.cbrt(rng()) / Math.sqrt(r2);
+    pos[i * 3] = x * scale;
+    pos[i * 3 + 1] = y * scale;
+    pos[i * 3 + 2] = z * scale;
   }
   return pos;
 }
@@ -449,37 +485,34 @@ export function stepGrains(pos, grid, dt, opts = {}) {
   const rng = mulberry32((seed + Math.floor(time * 1000)) >>> 0);
   const n = pos.length / 3;
   const g = gravity;
+  const stepDt = Number.isFinite(dt) && dt > 0 ? dt : 0;
+  if (stepDt === 0) return pos;
   for (let i = 0; i < n; i++) {
     let x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2];
+    let wander = 1;
     if (grid && drive > 0 && grid.freqHz > 0) {
       const grad = potentialGradient(grid, x, y, z);
-      // High-l modes are quiet near the centre, where p^2 is smallest.
-      // Weight the drift by local intensity so grains follow the nodal sheets
-      // in the loud part of the cavity instead of collapsing to the origin.
-      const local = sampleGrid(grid, grid.pot, x, y, z);
-      const intensity = Math.sqrt(Math.max(0, local) / (grid.peak || 1));
-      const scale = mobility * drive * (0.35 + 0.65 * intensity) / (grid.peak || 1);
-      let dx = -grad.x * scale * dt;
-      let dy = -grad.y * scale * dt;
-      let dz = -grad.z * scale * dt;
+      const peak = grid.peak || 1;
+      // Dense sand drifts down the pressure-squared potential, toward nodes.
+      const scale = mobility * drive / peak;
+      let dx = -grad.x * scale * stepDt;
+      let dy = -grad.y * scale * stepDt;
+      let dz = -grad.z * scale * stepDt;
+      const rNow = Math.hypot(x, y, z);
       const step = Math.hypot(dx, dy, dz);
-      const maxStep = 0.045;
+      const maxStep = 0.04;
       if (step > maxStep) {
         const s = maxStep / step;
         dx *= s; dy *= s; dz *= s;
       }
       x += dx; y += dy; z += dz;
+      const force = Math.hypot(grad.x, grad.y, grad.z) / peak;
+      // At a node the force is small, so a little extra wander keeps grains
+      // from freezing in the discrete grid. This does not steer them to a shape.
+      if (force < 0.02) wander = 1.35;
     }
-    y -= g * dt;
-    let wander = 1;
-    if (grid && drive > 0 && grid.freqHz > 0) {
-      const local = sampleGrid(grid, grid.pot, x, y, z);
-      const intensity = Math.sqrt(Math.max(0, local) / (grid.peak || 1));
-      // Quiet regions do not trap grains, so a little extra wander lets them
-      // leave the weak centre of a high-l mode and reach a nodal sheet.
-      wander = intensity < 0.18 ? 2.2 : 1;
-    }
-    const kick = noise * Math.sqrt(dt) * (drive > 0.05 ? wander : 2.4);
+    y -= g * stepDt;
+    const kick = noise * Math.sqrt(stepDt) * (drive > 0.05 ? wander : 2.4);
     x += (rng() * 2 - 1) * kick;
     y += (rng() * 2 - 1) * kick;
     z += (rng() * 2 - 1) * kick;
@@ -491,9 +524,18 @@ export function stepGrains(pos, grid, dt, opts = {}) {
     }
     if (g > 0 && y < -0.92) y = -0.92 + (rng() * 0.04);
     if (![x, y, z].every(Number.isFinite)) {
-      x = (rng() * 2 - 1) * 0.4;
-      y = (rng() * 2 - 1) * 0.4;
-      z = (rng() * 2 - 1) * 0.4;
+      // A bad step must not rebuild the cloud as a square block.
+      let rx, ry, rz, rr;
+      do {
+        rx = rng() * 2 - 1;
+        ry = rng() * 2 - 1;
+        rz = rng() * 2 - 1;
+        rr = rx * rx + ry * ry + rz * rz;
+      } while (rr > 1 || rr < 1e-8);
+      const scale = 0.7 * Math.cbrt(rng()) / Math.sqrt(rr);
+      x = rx * scale;
+      y = ry * scale;
+      z = rz * scale;
     }
     pos[i * 3] = x;
     pos[i * 3 + 1] = y;
@@ -554,10 +596,13 @@ export const EVIDENCE = Object.freeze({
     {
       name: 'Grain motion',
       kind: 'numerical',
-      description: 'Grains drift down a Gor\'kov-style acoustic potential built from pressure and velocity of the driven field. Time is sped up so a class can watch the pattern form.',
+      description: 'Grains drift down a pressure-node acoustic potential, the dense-sand teaching limit of a Gor\'kov force. Time is sped up so a class can watch the pattern form. The cube uses the second radial order of the l = 6 family, about 3047 Hz. The dodecahedron uses the second radial order of the l = 10 family, about 4213 Hz, because the degree-6 icosahedral nodes are round cells. Each of those tones has a nodal sphere, and the angular nodes lie on it as curves. Sand gathers on those curves, so the picture is a cage of nodal lines rather than a solid with filled faces.',
       limits: [
         'This is not a discrete-element sand solver and not a measured grain trajectory.',
         'Grain collisions, air drag details and electrostatic charge are omitted.',
+        'The lowest cubic family, l = 4 near 2442 Hz, draws a square frame and a ring. The cube shown here is the next cubic combination, whose nodes follow rounded square faces.',
+        'A spherical cavity cannot draw a machined cube. The nodal curves lie on a sphere, so the faces are rounded, and a tilted view opens them into loops.',
+        'Pressure also vanishes near the centre of a high-degree mode, so some grains gather there.',
         'Off resonance the drive is weakened by a resonance curve, not by a full cavity Green function.'
       ]
     },

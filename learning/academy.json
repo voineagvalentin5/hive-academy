@@ -5206,18 +5206,18 @@
    },
    {
     "title": "A pitch picks a family",
-    "explanation": "The sphere has special pitches set by its size and by the air inside. Each pitch belongs to a family of wave shapes. The cube family has nine waves that share one pitch.",
+    "explanation": "The sphere has special pitches set by its size and by the air inside. Each pitch belongs to a family of wave shapes. The cube shown here belongs to a family of thirteen waves that share one pitch.",
     "example": "Two children can sing the same note and still make different patterns if they stand in different places.",
     "words": [
      ["frequency", "how many times a second the air shakes, in hertz"],
      ["family", "waves that share one pitch in this sphere"]
     ],
     "quest": "Read the table. About what frequency does this model give for the cube?",
-    "answer": "About 2442 Hz."
+    "answer": "About 3047 Hz."
    },
    {
     "title": "Measure the pitches",
-    "explanation": "For a 22 cm sphere of dry air at 20 °C, the model gives about 2442 Hz for the cube family, 3047 Hz for the dodecahedron family, and 1115 Hz for a spherical shell. The shell and the tetrahedron, about 1120 Hz, are close.",
+    "explanation": "For a 22 cm sphere of dry air at 20 °C, the model gives about 3047 Hz for the cube and about 4213 Hz for the dodecahedron, and 1115 Hz for a spherical shell. The shell and the tetrahedron, about 1120 Hz, are close. Inside one family, the same pitch can draw different shapes, depending on the speakers.",
     "example": "If the sphere were larger, every pitch would be lower, because the wave would have farther to travel.",
     "words": [
      ["hertz", "cycles per second"],
@@ -5228,14 +5228,14 @@
    },
    {
     "title": "Calculate a cavity pitch",
-    "explanation": "The frequency is f = c × (kR) / (2 π R). Here c is 343 m/s and R is 0.22 m. For the cube pattern, kR is the second root of the slope of the spherical Bessel function of order 4, about 9.8404.",
-    "example": "343 × 9.8404 / (2 π × 0.22) is about 2442 Hz.",
+    "explanation": "The frequency is f = c × (kR) / (2 π R). Here c is 343 m/s and R is 0.22 m. For the cube pattern, kR is the second root of the slope of the spherical Bessel function of order 6, about 12.2793.",
+    "example": "343 × 12.2793 / (2 π × 0.22) is about 3047 Hz.",
     "words": [
      ["Bessel function", "a radial wave shape that fits a sphere"],
      ["root", "a value that makes the wall condition true"]
     ],
     "quest": "If the radius doubles and the air stays the same, what happens to the cube pitch?",
-    "answer": "It halves, to about 1221 Hz."
+    "answer": "It halves, to about 1523 Hz."
    },
    {
     "title": "Pitch alone is not enough",
