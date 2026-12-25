@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="googlebot" content="noindex, nofollow">
+<title>Sand Sphere · Science · Hive Academy</title>
+<meta name="description" content="A glass sphere of sand in zero gravity. Play a note and watch the grains drift into standing-wave patterns. Pitch alone does not choose a cube.">
+<meta name="theme-color" content="#07090d">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/montserrat-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="sand.css">
+<link rel="stylesheet" href="/learning/depth.css">
+<script src="/learning/depth.js" defer></script>
+<script src="/frame.js" defer></script>
+<script type="importmap">
+{
+  "imports": {
+    "three": "/science/matter/optics/vendor/three-0.160.0/three.module.min.js",
+    "three/addons/": "/science/matter/optics/vendor/three-0.160.0/addons/"
+  }
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the sand sphere</a>
+<nav class="bc bc--deep" aria-label="Breadcrumb">
+  <div class="bc__in">
+    <ol class="bc__list">
+      <li class="bc__item bc__item--home"><a href="https://codex-hive.com" aria-label="Codex Hive Labs, codex-hive.com"><picture><source type="image/webp" srcset="/chl-assets/codex-hive-mark-1x.webp 1x, /chl-assets/codex-hive-mark-2x.webp 2x, /chl-assets/codex-hive-mark-3x.webp 3x"><img src="/chl-assets/codex-hive-mark-1x.png" srcset="/chl-assets/codex-hive-mark-1x.png 1x, /chl-assets/codex-hive-mark-2x.png 2x, /chl-assets/codex-hive-mark-3x.png 3x" width="26" height="32" alt="" decoding="async"></picture><span class="bc__t">Codex Hive <span class="bc__labs">Labs</span></span></a></li>
+      <li class="bc__item bc__item--academy"><a href="/" aria-label="Hive Academy"><span class="bc__t">Hive Academy</span><span class="bc__dots" aria-hidden="true">…</span></a></li>
+      <li class="bc__item bc__item--module"><a href="/science/">Science</a></li>
+      <li class="bc__item bc__item--extra"><span class="cur" aria-current="page">Sand Sphere</span></li>
+    </ol>
+    <span class="bc__badge">Preview</span>
+  </div>
+</nav>
+<nav class="subnav" aria-label="Science subjects"><div class="subnav__in"><a href="/science/">Overview</a><a href="/science/earth/">Earth Atlas</a><a href="/science/atmosphere/">Atmosphere</a><a href="/science/oceans/">Oceans</a><a href="/science/geology/">Geology</a><a href="/science/biology/">Life Atlas</a><a href="/science/matter/">Matter Explorer</a><a href="/science/aqueduct/">Roman aqueduct</a><a href="/science/structures/">Strong shapes</a><a href="/science/honeycomb/">Honeycomb</a><a href="/science/sand-sphere/" aria-current="page">Sand Sphere</a></div></nav>
+
+<section class="hive-depth" id="hive-depth" data-lesson="sand-sphere" aria-label="Learning depth"><p class="hd-kicker">HIVE ACADEMY · UNIVERSAL LEARNING</p><p>Loading six learning depths. <a href="/learning/">Explore all guides.</a></p></section>
+<div id="hive-original-lesson"></div>
+
+<main id="content" class="ss-shell">
+  <header class="ss-head">
+    <p class="ss-kicker">Science · Sound and waves</p>
+    <h1>Sand shaped by a note</h1>
+    <p class="ss-lede">Fine sand floats in a glass sphere. A steady tone makes standing waves in the air. The grains drift toward the quiet places and can gather into a pattern.</p>
+  </header>
+
+  <section class="ss-stage" aria-labelledby="stage-title">
+    <div class="ss-view" id="view">
+      <h2 id="stage-title" class="ss-sr">Glass sphere of sand</h2>
+      <canvas id="scene" tabindex="0" aria-label="Interactive 3D glass sphere of sand. Drag to orbit, scroll or pinch to zoom, arrow keys to rotate."></canvas>
+      <p class="ss-boot" id="boot">Loading the sphere. If WebGL is unavailable, the lesson below still lists the frequencies and the idea.</p>
+      <div class="ss-hud">
+        <p><span>Shape</span><strong id="shape-name">Cloud</strong></p>
+        <p><span>Tone</span><strong id="freq-read">silent</strong></p>
+        <p><span>Nearest note</span><strong id="note-read">—</strong></p>
+      </div>
+      <div class="ss-ref" aria-hidden="true">
+        <canvas id="ref-solid" width="160" height="160"></canvas>
+        <p id="ref-label">No solid</p>
+      </div>
+      <p class="ss-time" id="time-note">Time is sped up so the drift can be watched.</p>
+    </div>
+
+    <aside class="ss-panel">
+      <h2>Play a tone</h2>
+      <p class="ss-note">Sound starts only after you press a key or Play. Volume stays low. Mute and Stop are always there.</p>
+      <div class="ss-row">
+        <button type="button" class="ss-btn ss-btn--gold" id="play-tone">Play tone</button>
+        <button type="button" class="ss-btn" id="stop-tone">Stop</button>
+        <button type="button" class="ss-btn" id="mute-tone" aria-pressed="false">Mute</button>
+      </div>
+      <label for="pitch">Pitch <output id="pitch-out">2442 Hz</output></label>
+      <input id="pitch" type="range" min="400" max="3600" step="1" value="2442">
+      <div class="ss-piano" id="piano" role="group" aria-label="Piano keyboard"></div>
+      <p class="ss-note" id="drive-note">A preset uses a speaker pattern that matches the shape. One speaker at a random spot usually makes a mixed pattern.</p>
+
+      <h2>Shapes this sphere can hold</h2>
+      <div class="ss-presets" id="presets" role="group" aria-label="Shape presets"></div>
+      <div class="ss-row">
+        <button type="button" class="ss-btn" id="release">Release to cloud</button>
+        <button type="button" class="ss-btn" id="autoplay">Guided tour</button>
+      </div>
+      <label class="ss-check"><input type="checkbox" id="overlay"> Overlay the reference solid</label>
+      <label class="ss-check"><input type="checkbox" id="gravity"> Gravity on: sand falls</label>
+      <label for="speed">Time <output id="speed-out">1× sped up</output></label>
+      <input id="speed" type="range" min="0.4" max="3" step="0.1" value="1">
+
+      <h2>Speaker direction</h2>
+      <p class="ss-note">In a perfect sphere, several patterns share one pitch. Move the speaker and the mixture changes.</p>
+      <label for="spk-yaw">Around <output id="spk-yaw-out">20°</output></label>
+      <input id="spk-yaw" type="range" min="0" max="360" step="1" value="20">
+      <label for="spk-pitch">Up and down <output id="spk-pitch-out">18°</output></label>
+      <input id="spk-pitch" type="range" min="-80" max="80" step="1" value="18">
+      <label class="ss-check"><input type="checkbox" id="one-speaker"> Drive with one speaker only</label>
+    </aside>
+  </section>
+
+  <section class="ss-copy" aria-labelledby="why-title">
+    <h2 id="why-title">Does one note draw a cube?</h2>
+    <p>Only under conditions. This model uses a round glass sphere, 22 cm in inner radius, filled with dry air at 20 °C. The cube pattern belongs to a family of nine waves that share one pitch, about 2442 Hz. Pitch picks that family. The placement of the speakers picks which mixture is loud. A single speaker at a random spot usually does not draw a clean cube.</p>
+    <p>The dodecahedron family, thirteen waves, sits near 3047 Hz. The spherical shell sits near 1115 Hz. That shell pitch is very close to the tetrahedron family, about 1120 Hz, so a slider can slide from one into the other.</p>
+    <p>These hertz values are computed for this stated sphere and gas. They are not copied from any video. A different size or a warmer room would move every pitch.</p>
+  </section>
+
+  <section class="ss-copy" aria-labelledby="table-title">
+    <h2 id="table-title">Computed pitches</h2>
+    <div class="ss-table-wrap">
+    <table class="ss-table" id="mode-table">
+      <caption>Rigid-wall modes for a 22 cm sphere of dry air at 20 °C, c = 343 m/s.</caption>
+      <thead><tr><th>Pattern</th><th>Mode</th><th>Shared waves</th><th>Frequency</th><th>Nearest note</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    </div>
+  </section>
+
+  <section class="ss-fallback" id="fallback" hidden>
+    <h2>Text lesson</h2>
+    <p>Without a 3D view you can still use the table. A standing wave has quiet places and loud places. Sand in air tends to gather in the quiet places. Gravity pulls the same sand to the bottom, which is why the floating patterns need free fall or orbit.</p>
+  </section>
+
+  <section class="ss-copy" aria-labelledby="limits-title">
+    <h2 id="limits-title">What this lab leaves out</h2>
+    <ul>
+      <li>The glass is perfectly round and perfectly rigid. A real sphere has a neck, a seam and a little flex.</li>
+      <li>Grain collisions, static charge and the slow real settling time are not solved. The motion is sped up.</li>
+      <li>Grains are drawn larger than real sand so the cloud can be seen.</li>
+      <li>Nothing here is a healing frequency or a special musical claim. It is a wave pattern in a cavity.</li>
+    </ul>
+    <p>Related: the <a href="/science/matter/atomic/Quantum_Atomic_Explorer.html">Quantum Atomic Atlas</a> uses the same spherical harmonics for hydrogen clouds, and the <a href="/science/matter/optics/diffraction.html">diffraction lab</a> shows waves adding and cancelling.</p>
+    <div id="evidence"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__inner">
+    <div class="foot__brand">
+      <img src="/assets/brand/academy-wordmark-dark-360.webp" width="240" height="35" alt="Hive Academy, a Codex Hive division">
+    </div>
+    <p>© 2026 Codex Hive Labs LLC · <a href="https://codex-hive.com">codex-hive.com</a></p>
+  </div>
+</footer>
+<script type="module" src="sand.mjs"></script>
+<script src="/feedback.js" defer></script>
+</body>
+</html>
