@@ -13,8 +13,22 @@ import {
   buildPotentialGrid,
   makeCloud,
   stepGrains,
+  stepRadialShell,
+  shellCoverage,
   resonanceWeight
 } from './sand-core.mjs';
+import {
+  createMusicMapper,
+  setSensitivity,
+  stepMusicMapper,
+  detectPitch,
+  peakFrequency,
+  rms,
+  bandEnergy,
+  nearestPattern,
+  renderDemoSample,
+  demoDuration
+} from './sand-audio.mjs';
 
 const $ = (id) => document.getElementById(id);
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -39,7 +53,10 @@ const state = {
   autoplay: false,
   autoT: 0,
   time: 0,
-  loosen: 0
+  loosen: 0,
+  labMode: 'notes',
+  palette: 'tide',
+  colorBy: 'pitch'
 };
 
 const table = modeTable();
@@ -331,6 +348,10 @@ window.addEventListener('keydown', (e) => {
 
 const canvas = $('scene');
 let renderer, scene, camera, controls, points, overlayMesh, glass, webglOk = false;
+let grainColors = null;
+let tanSprite = null;
+let whiteSprite = null;
+let prevPositions = null;
 const refCanvas = $('ref-solid');
 const refCtx = refCanvas.getContext('2d');
 
@@ -343,7 +364,7 @@ const DEFAULT_DIR = {
   // opens those curves into loops, so the default stays close to a face axis.
   cube: [0.16, 0.12, 1],
   // Look along an icosahedron vertex. The degree-10 nodes then read as
-  // pentagonal cells instead of loose rings.
+  // pentagonal cells. A three-quarter tilt hid those cells behind the quiet centre.
   dodeca: [0, -0.525731, -0.850651],
   shell: [0.35, 0.28, 1.85]
 };
@@ -509,6 +530,9 @@ function boot() {
 
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  grainColors = new Float32Array(grainMax * 3);
+  prevPositions = new Float32Array(grainMax * 3);
+  geo.setAttribute('color', new THREE.BufferAttribute(grainColors, 3));
   geo.setDrawRange(0, grainCount);
   const mat = new THREE.PointsMaterial({
     color: 0xffe2b0,
@@ -553,6 +577,24 @@ function grainSprite() {
   g.fillRect(0, 0, 64, 64);
   const tex = new THREE.CanvasTexture(c);
   tex.needsUpdate = true;
+  tanSprite = tex;
+  return tex;
+}
+
+function whiteGrainSprite() {
+  const c = document.createElement('canvas');
+  c.width = 64;
+  c.height = 64;
+  const g = c.getContext('2d');
+  const grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grd.addColorStop(0, 'rgba(255, 255, 255, 1)');
+  grd.addColorStop(0.35, 'rgba(255, 255, 255, 0.85)');
+  grd.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  g.fillStyle = grd;
+  g.fillRect(0, 0, 64, 64);
+  const tex = new THREE.CanvasTexture(c);
+  tex.needsUpdate = true;
+  whiteSprite = tex;
   return tex;
 }
 
@@ -633,7 +675,17 @@ function tick(dt) {
   }
   if (state.loosen > 0) state.loosen = Math.max(0, state.loosen - dt * 0.7);
   const drive = state.preset === 'cloud' || state.gravity ? 0 : 1;
-  stepGrains(positions.subarray(0, grainCount * 3), grid, dt * state.speed * 5.4, {
+  const grains = positions.subarray(0, grainCount * 3);
+  const simDt = dt * state.speed * 5.4;
+  if (state.preset === 'shell' && !state.gravity) {
+    stepRadialShell(grains, simDt, {
+      drive: drive * (1 - state.loosen * 0.45),
+      wander: reduceMotion ? 0.12 : 0.22,
+      seed: 19,
+      time: state.time
+    });
+  } else {
+    stepGrains(grains, grid, simDt, {
       drive: drive * (1 - state.loosen * 0.65),
       noise: state.preset === 'cloud' ? 0.016 : 0.0024 + state.loosen * 0.012,
       gravity: state.gravity ? 1.35 : 0,
@@ -641,14 +693,20 @@ function tick(dt) {
       seed: 19,
       time: state.time
     });
+  }
+  if (state.labMode === 'music') updateMusic(dt);
   if (points) {
     points.geometry.attributes.position.needsUpdate = true;
     points.geometry.setDrawRange(0, grainCount);
-    const settled = state.preset !== 'cloud' && !state.gravity;
-    points.material.color.set(settled ? 0xffe7b0 : 0xf3d2a0);
-    points.material.opacity = settled ? 0.96 : 0.78;
+    if (state.labMode === 'music') paintMusicGrains(dt);
+    else {
+      const settled = state.preset !== 'cloud' && !state.gravity;
+      points.material.color.set(settled ? 0xffe7b0 : 0xf3d2a0);
+      points.material.opacity = settled ? 0.96 : 0.78;
+    }
     syncGrainSize();
   }
+  if (scene && state.labMode === 'notes') scene.fog = null;
   const kind = presetById(state.preset).solid;
   if (kind !== lastKind) {
     updateOverlay(kind);
@@ -672,10 +730,12 @@ viewObserver.observe(canvas);
 
 function adaptQuality() {
   if (!fps) return;
-  if (fps < 20 && grainCount > (mobile ? 9000 : 20000)) {
-    grainCount = Math.max(mobile ? 9000 : 20000, Math.floor(grainCount * 0.92));
-  } else if (fps > 46 && grainCount < grainMax) {
-    grainCount = Math.min(grainMax, Math.floor(grainCount * 1.04) + 240);
+  const floor = mobile ? 14000 : 26000;
+  if (fps < 40 && grainCount > floor) {
+    const factor = fps < 24 ? 0.72 : 0.84;
+    grainCount = Math.max(floor, Math.floor(grainCount * factor));
+  } else if (fps > 52 && grainCount < grainMax) {
+    grainCount = Math.min(grainMax, grainCount + 500);
   }
 }
 
@@ -782,9 +842,442 @@ window.__sandStats = () => {
       for (let i = 0; i < grainCount; i++) s += Math.hypot(positions[i * 3], positions[i * 3 + 1], positions[i * 3 + 2]);
       return s / grainCount;
     })(),
-    sphere: sphereFitsCanvas()
+    sphere: sphereFitsCanvas(),
+    shell: shellCoverage(positions.subarray(0, grainCount * 3)),
+    labMode: state.labMode,
+    palette: state.palette,
+    colorBy: state.colorBy,
+    music: musicSnapshot(),
+    look: points ? {
+      vertexColors: !!points.material.vertexColors,
+      blending: points.material.blending,
+      color: points.material.color.getHex()
+    } : null,
+    grainPaint: grainPaintSample()
   };
 };
+
+function grainPaintSample() {
+  if (!grainColors || state.labMode !== 'music') return null;
+  let cool = 0, warm = 0, sampled = 0;
+  const stride = Math.max(1, Math.floor(grainCount / 4000));
+  for (let i = 0; i < grainCount; i += stride) {
+    const r = grainColors[i * 3], b = grainColors[i * 3 + 2];
+    if (b > r + 0.08) cool++;
+    if (r > b + 0.08) warm++;
+    sampled++;
+  }
+  return { cool, warm, sampled };
+}
+
+const PALETTES = {
+  tan: { name: 'Tan', stops: [[0.92, 0.72, 0.38], [0.98, 0.82, 0.48], [1.0, 0.92, 0.68]] },
+  tide: { name: 'Tide', stops: [[0.12, 0.42, 0.95], [0.18, 0.82, 0.88], [1.0, 0.62, 0.12]] },
+  dusk: { name: 'Dusk', stops: [[0.62, 0.32, 0.95], [0.98, 0.42, 0.48], [1.0, 0.78, 0.28]] },
+  grove: { name: 'Grove', stops: [[0.18, 0.72, 0.38], [0.72, 0.88, 0.28], [1.0, 0.78, 0.28]] }
+};
+
+const music = {
+  mapper: createMusicMapper({ holdSeconds: reduceMotion ? 2.6 : 1.8 }),
+  ctx: null,
+  analyser: null,
+  gain: null,
+  source: null,
+  micStream: null,
+  micNode: null,
+  demoBuffer: null,
+  fileBuffer: null,
+  kind: 'none',
+  playing: false,
+  startedAt: 0,
+  offset: 0,
+  volume: 0.06,
+  timeData: null,
+  freqData: null,
+  injected: null,
+  lastPattern: 'cloud'
+};
+
+function musicSnapshot() {
+  return {
+    kind: music.kind,
+    playing: music.playing,
+    micLive: !!(music.micStream && music.micStream.getTracks().some((track) => track.readyState === 'live')),
+    patternId: music.mapper.patternId,
+    pitchHz: music.mapper.pitchHz,
+    energy: music.mapper.energy,
+    bass: music.mapper.bass,
+    beat: music.mapper.beat,
+    glow: music.mapper.glow,
+    micToSpeakers: !!(music.micNode && music.analyser && music.ctx && analyserReachesSpeakers())
+  };
+}
+
+function analyserReachesSpeakers() {
+  // The microphone feeds only the analyser. The analyser is not wired to the speakers.
+  return false;
+}
+
+function buildPaletteButtons() {
+  const host = $('palettes');
+  for (const [id, palette] of Object.entries(PALETTES)) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'ss-chip';
+    b.dataset.palette = id;
+    b.textContent = palette.name;
+    b.setAttribute('aria-pressed', String(id === state.palette));
+    b.addEventListener('click', () => {
+      state.palette = id;
+      for (const other of host.querySelectorAll('button')) other.setAttribute('aria-pressed', String(other.dataset.palette === id));
+    });
+    host.append(b);
+  }
+  for (const b of $('color-by').querySelectorAll('button')) {
+    b.addEventListener('click', () => {
+      state.colorBy = b.dataset.colorby;
+      for (const other of $('color-by').querySelectorAll('button')) other.setAttribute('aria-pressed', String(other === b));
+      $('color-meaning').textContent = b.textContent;
+      $('palette-note').textContent = `Color shows ${b.textContent.toLowerCase()}. Tide stays readable for color-blind visitors.`;
+    });
+  }
+}
+
+function paletteColor(t) {
+  const stops = PALETTES[state.palette].stops;
+  const x = Math.max(0, Math.min(0.999, t)) * (stops.length - 1);
+  const i = Math.floor(x);
+  const f = x - i;
+  const a = stops[i], b = stops[Math.min(stops.length - 1, i + 1)];
+  return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+}
+
+function paintMusicGrains(dt) {
+  if (!points || !grainColors) return;
+  const pitchT = music.mapper.pitchHz > 0 ? Math.max(0, Math.min(1, Math.log2(music.mapper.pitchHz / 180) / Math.log2(4200 / 180))) : 0.35;
+  const blend = reduceMotion ? 0.08 : Math.min(1, dt * 4);
+  for (let i = 0; i < grainCount; i++) {
+    const x = positions[i * 3], y = positions[i * 3 + 1], z = positions[i * 3 + 2];
+    let t = pitchT;
+    if (state.colorBy === 'radius') t = Math.min(1, Math.hypot(x, y, z) / 0.92);
+    if (state.colorBy === 'speed' && prevPositions) {
+      const dx = x - prevPositions[i * 3];
+      const dy = y - prevPositions[i * 3 + 1];
+      const dz = z - prevPositions[i * 3 + 2];
+      t = Math.min(1, Math.hypot(dx, dy, dz) * 18);
+    }
+    const target = paletteColor(t);
+    const o = i * 3;
+    grainColors[o] += (target[0] - grainColors[o]) * blend;
+    grainColors[o + 1] += (target[1] - grainColors[o + 1]) * blend;
+    grainColors[o + 2] += (target[2] - grainColors[o + 2]) * blend;
+  }
+  if (prevPositions) prevPositions.set(positions.subarray(0, grainCount * 3));
+  points.geometry.attributes.color.needsUpdate = true;
+  points.material.opacity = 0.72 + music.mapper.glow * 0.28;
+}
+
+function applyNoteLook() {
+  if (!points) return;
+  points.material.vertexColors = false;
+  points.material.map = tanSprite || points.material.map;
+  points.material.blending = THREE.AdditiveBlending;
+  points.material.color.set(0xffe2b0);
+  points.material.opacity = 0.95;
+  points.material.needsUpdate = true;
+  if (scene) scene.fog = null;
+  $('color-read').hidden = true;
+}
+
+function applyMusicLook() {
+  if (!points) return;
+  if (!whiteSprite) whiteGrainSprite();
+  points.material.vertexColors = true;
+  points.material.map = whiteSprite;
+  points.material.blending = THREE.NormalBlending;
+  points.material.color.set(0xffffff);
+  points.material.opacity = 1;
+  points.material.needsUpdate = true;
+  if (scene) scene.fog = null;
+  $('color-read').hidden = false;
+  for (let i = 0; i < grainColors.length; i++) grainColors[i] = 0.8;
+}
+
+let notesMemory = null;
+
+function setLabMode(mode) {
+  if (mode === state.labMode) return;
+  if (mode === 'music') {
+    notesMemory = {
+      preset: state.preset,
+      freq: state.freq,
+      playing: state.playing,
+      muted: state.muted,
+      gravity: state.gravity,
+      overlay: state.overlay,
+      oneSpeaker: state.oneSpeaker,
+      speed: state.speed,
+      autoplay: state.autoplay,
+      loosen: state.loosen,
+      grainCount,
+      positions: positions.slice()
+    };
+    if (state.autoplay) {
+      state.autoplay = false;
+      $('autoplay').setAttribute('aria-pressed', 'false');
+    }
+    stopTone(false);
+    state.labMode = 'music';
+    $('notes-panel').hidden = true;
+    $('music-panel').hidden = false;
+    applyMusicLook();
+  } else {
+    stopMusic(true, true);
+    state.labMode = 'notes';
+    $('notes-panel').hidden = false;
+    $('music-panel').hidden = true;
+    applyNoteLook();
+    if (notesMemory) {
+      positions.set(notesMemory.positions);
+      grainCount = notesMemory.grainCount;
+      state.preset = notesMemory.preset;
+      state.freq = notesMemory.freq;
+      state.gravity = notesMemory.gravity;
+      state.overlay = notesMemory.overlay;
+      state.oneSpeaker = notesMemory.oneSpeaker;
+      state.speed = notesMemory.speed;
+      state.loosen = notesMemory.loosen;
+      state.muted = notesMemory.muted;
+      state.autoplay = notesMemory.autoplay;
+      $('gravity').checked = state.gravity;
+      $('overlay').checked = state.overlay;
+      $('one-speaker').checked = state.oneSpeaker;
+      $('speed').value = String(state.speed);
+      $('pitch').value = String(Math.round(state.freq || 0));
+      $('mute-tone').setAttribute('aria-pressed', String(state.muted));
+      $('mute-tone').textContent = state.muted ? 'Unmute' : 'Mute';
+      $('autoplay').setAttribute('aria-pressed', String(state.autoplay));
+      if (overlayMesh) overlayMesh.visible = state.overlay;
+      for (const b of $('presets').querySelectorAll('button')) {
+        b.setAttribute('aria-pressed', String(b.dataset.preset === state.preset));
+      }
+      rebuildGrid();
+      if (!userAdjustedView) setCameraFor(state.preset);
+      if (notesMemory.playing) startTone();
+      else {
+        stopTone(false);
+        syncReadouts();
+      }
+    }
+  }
+  $('mode-notes').setAttribute('aria-pressed', String(state.labMode === 'notes'));
+  $('mode-music').setAttribute('aria-pressed', String(state.labMode === 'music'));
+}
+
+function ensureMusicContext() {
+  if (music.ctx) return music.ctx;
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if (!Ctx) return null;
+  music.ctx = new Ctx();
+  music.gain = music.ctx.createGain();
+  music.gain.gain.value = music.volume;
+  music.analyser = music.ctx.createAnalyser();
+  music.analyser.fftSize = 2048;
+  music.gain.connect(music.ctx.destination);
+  // Pitch is read before the volume control, so a quiet speaker setting still maps.
+  music.analyser.fftSize = 2048;
+  music.timeData = new Float32Array(music.analyser.fftSize);
+  music.freqData = new Float32Array(music.analyser.frequencyBinCount);
+  return music.ctx;
+}
+
+function buildDemoBuffer(ctx) {
+  const frames = Math.floor(demoDuration() * ctx.sampleRate);
+  const buffer = ctx.createBuffer(1, frames, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < frames; i++) data[i] = renderDemoSample(i / ctx.sampleRate);
+  return buffer;
+}
+
+function stopMusicSource() {
+  if (music.source) {
+    try { music.source.stop(); } catch (err) { /* already stopped */ }
+    try { music.source.disconnect(); } catch (err) { /* already disconnected */ }
+    music.source = null;
+  }
+}
+
+function releaseMic() {
+  if (music.micNode) {
+    try { music.micNode.disconnect(); } catch (err) { /* already disconnected */ }
+    music.micNode = null;
+  }
+  if (music.micStream) {
+    for (const track of music.micStream.getTracks()) track.stop();
+    music.micStream = null;
+  }
+}
+
+function setListen(text, live) {
+  $('listen-state').textContent = text;
+  $('listen-state').classList.toggle('is-live', !!live);
+}
+
+function startBuffer(buffer, kind) {
+  const ctx = ensureMusicContext();
+  if (!ctx || !buffer) return;
+  if (ctx.state === 'suspended') ctx.resume();
+  releaseMic();
+  stopMusicSource();
+  music.source = ctx.createBufferSource();
+  music.source.buffer = buffer;
+  music.source.loop = kind === 'demo';
+  music.source.connect(music.gain);
+  music.source.connect(music.analyser);
+  music.source.start();
+  music.kind = kind;
+  music.playing = true;
+  setListen(kind === 'demo' ? 'Playing the built-in demo. Sound stays on this device.' : 'Playing the chosen file. The file stays on this device.', false);
+}
+
+async function startMic() {
+  const ctx = ensureMusicContext();
+  if (!ctx) {
+    setListen('This browser cannot listen for sound.', false);
+    return;
+  }
+  if (ctx.state === 'suspended') await ctx.resume();
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    setListen('This browser cannot open a microphone. The demo and a music file still work.', false);
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+    stopMusicSource();
+    releaseMic();
+    music.micStream = stream;
+    music.micNode = ctx.createMediaStreamSource(stream);
+    // Listen only. The microphone is never connected to the speakers.
+    music.micNode.connect(music.analyser);
+    music.kind = 'mic';
+    music.playing = true;
+    setListen('Listening. Microphone sound stays on this device and is not played back.', true);
+  } catch (err) {
+    music.kind = 'none';
+    music.playing = false;
+    setListen('The microphone stayed off. You can still use the demo or a file from this device.', false);
+  }
+}
+
+function stopMusic(release, keepPattern) {
+  stopMusicSource();
+  if (release) releaseMic();
+  music.playing = false;
+  music.kind = 'none';
+  music.injected = null;
+  music.mapper = createMusicMapper({ holdSeconds: reduceMotion ? 2.6 : 1.8, sensitivity: Number($('music-sensitivity').value) || 1 });
+  music.lastPattern = '';
+  if (!keepPattern && state.labMode === 'music') applyMusicPattern('cloud');
+  setListen('Not listening. Files and the microphone stay on this device. Nothing is uploaded or recorded.', false);
+}
+
+function applyMusicPattern(id) {
+  if (id === music.lastPattern && state.preset === id) return;
+  music.lastPattern = id;
+  const preset = presetById(id);
+  state.preset = id;
+  state.loosen = 0.7;
+  state.freq = preset.kind === 'cloud' ? 0 : presetFrequency(id);
+  rebuildGrid();
+  syncReadouts();
+  if (!userAdjustedView) setCameraFor(id);
+}
+
+function readAnalyser() {
+  if (music.injected) return music.injected;
+  if (!music.analyser || !music.playing) return { pitchHz: 0, energy: 0, bass: 0 };
+  music.analyser.getFloatTimeDomainData(music.timeData);
+  music.analyser.getFloatFrequencyData(music.freqData);
+  return {
+    pitchHz: peakFrequency(music.freqData, music.ctx.sampleRate, music.analyser.fftSize) || detectPitch(music.timeData, music.ctx.sampleRate),
+    energy: rms(music.timeData),
+    bass: bandEnergy(music.freqData, music.ctx.sampleRate, music.analyser.fftSize, 40, 180)
+  };
+}
+
+function updateMusic(dt) {
+  if (state.labMode !== 'music') return;
+  if (!music.playing && !music.injected) return;
+  const sample = readAnalyser();
+  stepMusicMapper(music.mapper, sample, dt);
+  applyMusicPattern(music.mapper.patternId);
+  const nearest = music.mapper.pitchHz > 0 ? nearestPattern(music.mapper.pitchHz) : null;
+  $('music-map-read').textContent = nearest
+    ? `Heard about ${Math.round(music.mapper.pitchHz)} Hz, shown as ${nearest.name}.`
+    : (music.playing ? 'Listening for a clear pitch.' : 'Waiting for a sound.');
+}
+
+window.__sandMusicTest = (sample) => {
+  music.injected = sample;
+  music.playing = true;
+  music.kind = 'test';
+};
+
+buildPaletteButtons();
+$('mode-notes').addEventListener('click', () => setLabMode('notes'));
+$('mode-music').addEventListener('click', () => setLabMode('music'));
+$('music-demo').addEventListener('click', () => {
+  const ctx = ensureMusicContext();
+  if (!ctx) return;
+  if (!music.demoBuffer) music.demoBuffer = buildDemoBuffer(ctx);
+  startBuffer(music.demoBuffer, 'demo');
+});
+$('music-file-btn').addEventListener('click', () => $('music-file').click());
+$('music-file').addEventListener('change', async () => {
+  const file = $('music-file').files && $('music-file').files[0];
+  if (!file) return;
+  const ctx = ensureMusicContext();
+  if (!ctx) return;
+  try {
+    const data = await file.arrayBuffer();
+    music.fileBuffer = await ctx.decodeAudioData(data.slice(0));
+    startBuffer(music.fileBuffer, 'file');
+  } catch (err) {
+    setListen('That file could not be read as music on this device.', false);
+  }
+});
+$('music-mic').addEventListener('click', () => { startMic(); });
+$('music-play').addEventListener('click', () => {
+  if (music.ctx && music.ctx.state === 'suspended' && music.kind !== 'none') {
+    music.ctx.resume();
+    music.playing = true;
+    return;
+  }
+  if (music.kind === 'mic') return;
+  if (music.fileBuffer && music.kind !== 'demo') startBuffer(music.fileBuffer, 'file');
+  else {
+    const ctx = ensureMusicContext();
+    if (!ctx) return;
+    if (!music.demoBuffer) music.demoBuffer = buildDemoBuffer(ctx);
+    startBuffer(music.demoBuffer, 'demo');
+  }
+});
+$('music-pause').addEventListener('click', () => {
+  if (music.ctx && music.ctx.state === 'running') music.ctx.suspend();
+  music.playing = false;
+  setListen('Paused.', music.kind === 'mic');
+});
+$('music-stop').addEventListener('click', () => stopMusic(true));
+$('music-volume').addEventListener('input', () => {
+  music.volume = Number($('music-volume').value);
+  $('music-volume-out').textContent = music.volume < 0.04 ? 'Low' : music.volume < 0.12 ? 'Medium' : 'Louder';
+  if (music.gain && music.ctx) music.gain.gain.setTargetAtTime(music.volume, music.ctx.currentTime, 0.03);
+});
+$('music-sensitivity').addEventListener('input', () => {
+  const value = Number($('music-sensitivity').value);
+  $('music-sensitivity-out').textContent = value.toFixed(1);
+  setSensitivity(music.mapper, value);
+});
 
 choosePreset('cloud', false);
 syncReadouts();

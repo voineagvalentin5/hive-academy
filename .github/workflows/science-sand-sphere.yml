@@ -24,6 +24,8 @@ jobs:
           node-version: '22'
       - name: Check the cavity model and grain drift
         run: node science/sand-sphere/sand-core.test.mjs
+      - name: Check the music mapping
+        run: node science/sand-sphere/sand-audio.test.mjs
       - name: Install the test browser outside the site tree
         run: |
           npm install --prefix "$RUNNER_TEMP/sand-test" --no-package-lock playwright@1.56.1

@@ -19,6 +19,8 @@ import {
   buildPotentialGrid,
   makeCloud,
   stepGrains,
+  stepRadialShell,
+  shellCoverage,
   cloudSpread,
   meanRadius,
   sampleGrid,
@@ -279,6 +281,45 @@ let meanY = 0;
 for (let i = 0; i < 200; i++) meanY += fallen[i * 3 + 1];
 meanY /= 200;
 assert.ok(meanY < -0.2, 'gravity should drop sand toward the bottom');
+
+function settlePattern(id, count, seed) {
+  const preset = presetById(id);
+  const pos = makeCloud(count, seed);
+  if (preset.kind === 'cloud') return pos;
+  if (preset.kind === 'radial') {
+    for (let t = 0; t < 70; t++) stepRadialShell(pos, 0.08, { drive: 1, wander: 0.22, seed: 19, time: t * 0.05 });
+    return pos;
+  }
+  const field = buildPotentialGrid({
+    freqHz: presetFrequency(id),
+    drive: 1,
+    pattern: preset.kind,
+    l: preset.l,
+    n: preset.n
+  }, { size: 32 });
+  for (let t = 0; t < 90; t++) stepGrains(pos, field, 0.06, { drive: 1, noise: 0.0024, seed: 19, time: t * 0.05, mobility: 1.7 });
+  return pos;
+}
+
+const shapeIds = PRESETS.filter((preset) => preset.kind !== 'cloud').map((preset) => preset.id);
+for (const from of shapeIds) {
+  const grains = settlePattern(from, 700, 21);
+  for (let t = 0; t < 80; t++) stepRadialShell(grains, 0.08, { drive: 1, wander: 0.22, seed: 19, time: 8 + t * 0.05 });
+  const cover = shellCoverage(grains);
+  assert.ok(cover.onShell > 0.92, `sphere after ${from} should be a shell, on-shell ${cover.onShell}`);
+  assert.ok(cover.even, `sphere after ${from} should cover the shell evenly, sectors ${cover.minSector}-${cover.maxSector}`);
+  assert.ok(Math.abs(cover.meanRadius - 0.70) < 0.04, `sphere after ${from} mean radius ${cover.meanRadius}`);
+}
+
+const fromShell = settlePattern('shell', 700, 8);
+const cubeAgain = buildPotentialGrid({ freqHz: cubeHz, drive: 1, pattern: 'cube', l: 6, n: 2 }, { size: 32 });
+for (let t = 0; t < 120; t++) stepGrains(fromShell, cubeAgain, 0.05, { drive: 1, noise: 0.0024, seed: 5, time: t * 0.05, mobility: 1.6 });
+let cubeAgainShell = 0;
+for (let i = 0; i < 700; i++) {
+  const r = Math.hypot(fromShell[i * 3], fromShell[i * 3 + 1], fromShell[i * 3 + 2]);
+  if (r > 0.74 && r < 0.92) cubeAgainShell++;
+}
+assert.ok(cubeAgainShell > 240, `cube after the sphere should gather again, only ${cubeAgainShell}`);
 
 assert.equal(FACTS.radiusM, 0.22);
 assert.equal(FACTS.soundSpeedMps, 343);

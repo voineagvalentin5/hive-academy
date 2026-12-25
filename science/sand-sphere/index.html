@@ -49,6 +49,10 @@
     <p class="ss-kicker">Science · Sound and waves</p>
     <h1>Sand shaped by a note</h1>
     <p class="ss-lede">Fine sand floats in a glass sphere. A steady tone makes standing waves in the air. The grains drift toward the quiet places and can gather into a pattern.</p>
+    <div class="ss-modes" role="group" aria-label="Lab mode">
+      <button type="button" class="ss-btn" id="mode-notes" aria-pressed="true">Notes</button>
+      <button type="button" class="ss-btn" id="mode-music" aria-pressed="false">Color and music</button>
+    </div>
   </header>
 
   <section class="ss-stage" aria-labelledby="stage-title">
@@ -58,6 +62,7 @@
         <p><span>Shape</span><strong id="shape-name">Cloud</strong></p>
         <p><span>Tone</span><strong id="freq-read">silent</strong></p>
         <p><span>Nearest note</span><strong id="note-read">—</strong></p>
+        <p id="color-read" hidden><span>Color shows</span><strong id="color-meaning">Pitch</strong></p>
       </div>
       <div class="ss-canvas-wrap">
         <canvas id="scene" tabindex="0" aria-label="Interactive 3D glass sphere of sand. Drag to orbit, scroll or pinch to zoom, arrow keys to rotate."></canvas>
@@ -72,7 +77,7 @@
       </div>
     </div>
 
-    <aside class="ss-panel">
+    <aside class="ss-panel" id="notes-panel">
       <h2>Play a tone</h2>
       <p class="ss-note">Sound starts only after you press a key or Play. Volume stays low. Mute and Stop are always there.</p>
       <div class="ss-row">
@@ -103,6 +108,37 @@
       <label for="spk-pitch">Up and down <output id="spk-pitch-out">18°</output></label>
       <input id="spk-pitch" type="range" min="-80" max="80" step="1" value="18">
       <label class="ss-check"><input type="checkbox" id="one-speaker"> Drive with one speaker only</label>
+    </aside>
+
+    <aside class="ss-panel" id="music-panel" hidden>
+      <h2>Color and music</h2>
+      <p class="ss-note">This mode is extra. Notes stays the single-tone lab. Music has many pitches at once, and real grains take time to settle. Here the strongest pitch is folded into the sphere’s range and matched to the nearest pattern. The pattern is held long enough for sand to gather. Loudness, bass and beats change the motion and the glow. That mapping is sped up, and part of it is artistic.</p>
+      <p class="ss-listen" id="listen-state">Not listening. Files and the microphone stay on this device. Nothing is uploaded or recorded.</p>
+      <div class="ss-row">
+        <button type="button" class="ss-btn ss-btn--gold" id="music-demo">Play demo</button>
+        <button type="button" class="ss-btn" id="music-file-btn">Choose a file</button>
+        <button type="button" class="ss-btn" id="music-mic">Use microphone</button>
+      </div>
+      <input id="music-file" type="file" accept="audio/*" hidden>
+      <div class="ss-row">
+        <button type="button" class="ss-btn" id="music-play">Play</button>
+        <button type="button" class="ss-btn" id="music-pause">Pause</button>
+        <button type="button" class="ss-btn" id="music-stop">Stop</button>
+      </div>
+      <label for="music-volume">Volume <output id="music-volume-out">Low</output></label>
+      <input id="music-volume" type="range" min="0" max="0.2" step="0.01" value="0.06">
+      <label for="music-sensitivity">Sensitivity <output id="music-sensitivity-out">1.0</output></label>
+      <input id="music-sensitivity" type="range" min="0.4" max="2.2" step="0.1" value="1">
+
+      <h2>Sand color</h2>
+      <p class="ss-note" id="palette-note">Color shows the pitch that is driving the pattern. Tan is the natural sand.</p>
+      <div class="ss-presets" id="palettes" role="group" aria-label="Sand palettes"></div>
+      <div class="ss-presets" id="color-by" role="group" aria-label="What color shows">
+        <button type="button" class="ss-chip" data-colorby="pitch" aria-pressed="true">Pitch</button>
+        <button type="button" class="ss-chip" data-colorby="radius" aria-pressed="false">Distance from centre</button>
+        <button type="button" class="ss-chip" data-colorby="speed" aria-pressed="false">Grain speed</button>
+      </div>
+      <p class="ss-note" id="music-map-read">Waiting for a sound.</p>
     </aside>
   </section>
 
@@ -135,7 +171,9 @@
       <li>The glass is perfectly round and perfectly rigid. A real sphere has a neck, a seam and a little flex.</li>
       <li>Grain collisions, static charge and the slow real settling time are not solved. The motion is sped up.</li>
       <li>Grains are drawn larger than real sand so the cloud can be seen.</li>
-      <li>The cube uses a cubic combination of the l = 6 family, second radial order, near 3047 Hz. That tone has a nodal sphere inside the glass. Sand gathers where that sphere meets the cubic nodal curves, so the grains draw rounded square faces rather than a filled solid. The curves lie on a sphere, so they are not straight machined edges, and a tilted view opens them into loops. Pressure is also small near the centre of this high-degree wave, so some grains gather there. The lowest cubic family, l = 4 near 2442 Hz, is still a real tone of this sphere. Its nodes project as a square frame and a ring, which does not read as a cube, so the preset does not use it. The first radial cubic order has no nodal sphere: its nodal sheets run through the centre and project as spokes. A fuller Gor'kov force, which also follows the air's velocity, gathers grains into isolated traps and does not draw a clearer cube, so the lab keeps the pressure-node drift. The dodecahedron uses an icosahedral combination of the l = 10 family, second radial order, near 4213 Hz. The degree-6 icosahedral pattern shares the cube pitch, but its nodes are round cells. Degree 10 closes those nodes into pentagonal cells on a sphere. Those cells are curved, not flat faces, and the centre is quiet as well, so the pattern is a cage rather than a solid dodecahedron.</li>
+      <li>The cube uses a cubic combination of the l = 6 family, second radial order, near 3047 Hz. That tone has a nodal sphere inside the glass. Sand gathers where that sphere meets the cubic nodal curves, so the grains draw rounded square faces rather than a filled solid. The curves lie on a sphere, so they are not straight machined edges, and a tilted view opens them into loops. Pressure is also small near the centre of this high-degree wave, so some grains gather there. The lowest cubic family, l = 4 near 2442 Hz, is still a real tone of this sphere. Its nodes project as a square frame and a ring, which does not read as a cube, so the preset does not use it. The first radial cubic order has no nodal sphere: its nodal sheets run through the centre and project as spokes. A fuller Gor'kov force, which also follows the air's velocity, gathers grains into isolated traps and does not draw a clearer cube, so the lab keeps the pressure-node drift. The dodecahedron uses an icosahedral combination of the l = 10 family, second radial order, near 4213 Hz. The degree-6 icosahedral pattern shares the cube pitch, but its nodes are round cells. Degree 10 closes those nodes into pentagonal cells on a sphere. Those cells are curved, not flat faces. For this high-degree wave the pressure stays small through a wide region around the centre, so a clump of sand gathers there as well as on the cage. A third radial order, near 5160 Hz, still leaves that quiet centre, so the preset stays on the second order. The pattern is a cage rather than a solid dodecahedron.</li>
+      <li>Color and music is a separate mode. A song has many pitches at once, so the lab follows the strongest pitch, folds it by octaves into this sphere’s range, and holds the nearest pattern long enough for the sand to gather. Beats and loudness change motion and glow. Real sand would settle more slowly. The single-note mode is unchanged.</li>
+      <li>A chosen music file and the microphone are processed on this device only. They are not uploaded, and the microphone is not recorded. Microphone sound is never played through the speakers.</li>
       <li>Nothing here is a healing frequency or a special musical claim. It is a wave pattern in a cavity.</li>
     </ul>
     <p>Related: the <a href="/science/matter/atomic/Quantum_Atomic_Explorer.html">Quantum Atomic Atlas</a> uses the same spherical harmonics for hydrogen clouds, and the <a href="/science/matter/optics/diffraction.html">diffraction lab</a> shows waves adding and cancelling.</p>

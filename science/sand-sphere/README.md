@@ -27,9 +27,15 @@ A fuller Gor'kov potential, including the air-velocity term for dense sand, was 
 
 The camera fits the glass sphere to both the width and the height of the canvas, and it refits when the canvas, the window, or the orientation changes. A visitor who has orbited or zoomed keeps that view.
 
+The page opens in the single-note mode, with natural tan sand. Color and music is a separate mode. In that mode the strongest pitch is folded by octaves into the sphere’s range and matched to the nearest pattern, then held long enough for sand to gather. Loudness, bass and beats change motion and glow. A built-in demo is generated in the page. A chosen file and the microphone stay on the device. The microphone is asked for only when that button is pressed, and it is never played through the speakers.
+
+The sphere preset uses the radial pressure itself, so a previous pattern can spread into a full shell. A Cartesian sample of that radial field slowly pulled grains toward the grid axes.
+
 ## Checks
 
 `node science/sand-sphere/sand-core.test.mjs`
+
+`node science/sand-sphere/sand-audio.test.mjs`
 
 Serve the repository root on port 8000, then `node science/sand-sphere/browser_check.cjs`. The browser check needs Playwright and a WebGL-capable Chromium.
 

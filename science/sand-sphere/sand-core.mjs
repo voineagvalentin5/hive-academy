@@ -544,6 +544,102 @@ export function stepGrains(pos, grid, dt, opts = {}) {
   return pos;
 }
 
+// The first radial tone depends only on radius. A Cartesian sample of that
+// field is slightly uneven, and the leftover sideways force slowly walks
+// grains toward the grid axes. The shell then breaks into arcs, especially
+// after another pattern. This step uses the radial derivative itself.
+// A little sideways wander lets a previous pattern spread into a full shell.
+// The radial force keeps the grains on the nodal sphere.
+export function stepRadialShell(pos, dt, opts = {}) {
+  const {
+    mobility = 1.7,
+    wander = 0.22,
+    drive = 1,
+    seed = 1,
+    time = 0,
+    l = 0,
+    n = 1
+  } = opts;
+  const stepDt = Number.isFinite(dt) && dt > 0 ? dt : 0;
+  if (stepDt === 0) return pos;
+  const kR = cachedRoot(l, n);
+  const rng = mulberry32((seed + Math.floor(time * 1000)) >>> 0);
+  const count = pos.length / 3;
+  const force = Math.max(0, drive);
+  for (let i = 0; i < count; i++) {
+    let x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2];
+    let r = Math.hypot(x, y, z);
+    if (r < 1e-6) {
+      x = 0.02; y = 0; z = 0; r = 0.02;
+    }
+    if (force > 0) {
+      const j = sphericalBessel(l, kR * r);
+      const jp = sphericalBesselPrime(l, kR * r);
+      const dUdr = 2 * j * jp * kR;
+      let dx = -dUdr * (x / r) * mobility * force * stepDt;
+      let dy = -dUdr * (y / r) * mobility * force * stepDt;
+      let dz = -dUdr * (z / r) * mobility * force * stepDt;
+      const step = Math.hypot(dx, dy, dz);
+      if (step > 0.04) {
+        const s = 0.04 / step;
+        dx *= s; dy *= s; dz *= s;
+      }
+      x += dx; y += dy; z += dz;
+    }
+    r = Math.hypot(x, y, z) || 1e-6;
+    let kx = rng() * 2 - 1;
+    let ky = rng() * 2 - 1;
+    let kz = rng() * 2 - 1;
+    const along = (kx * x + ky * y + kz * z) / r;
+    kx -= along * x / r;
+    ky -= along * y / r;
+    kz -= along * z / r;
+    const kick = wander * Math.sqrt(stepDt) * (force > 0.05 ? 1 : 0.15);
+    x += kx * kick;
+    y += ky * kick;
+    z += kz * kick;
+    r = Math.hypot(x, y, z);
+    if (r > 0.96) {
+      const s = 0.96 / r;
+      x *= s; y *= s; z *= s;
+    }
+    if (![x, y, z].every(Number.isFinite)) {
+      x = 0.7; y = 0; z = 0;
+    }
+    pos[i * 3] = x;
+    pos[i * 3 + 1] = y;
+    pos[i * 3 + 2] = z;
+  }
+  return pos;
+}
+
+export function shellCoverage(pos) {
+  const count = pos.length / 3;
+  const sectors = new Array(12).fill(0);
+  let onShell = 0;
+  let radiusSum = 0;
+  for (let i = 0; i < count; i++) {
+    const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2];
+    const r = Math.hypot(x, y, z);
+    radiusSum += r;
+    if (r > 0.62 && r < 0.78) {
+      onShell++;
+      const phi = Math.atan2(y, x);
+      const sector = Math.min(11, Math.floor((phi + Math.PI) / (Math.PI * 2) * 12));
+      sectors[sector]++;
+    }
+  }
+  const minSector = Math.min(...sectors);
+  const maxSector = Math.max(...sectors);
+  return {
+    onShell: onShell / Math.max(1, count),
+    meanRadius: radiusSum / Math.max(1, count),
+    minSector,
+    maxSector,
+    even: maxSector > 0 && minSector > maxSector * 0.35
+  };
+}
+
 export function cloudSpread(pos) {
   const n = pos.length / 3;
   let sx = 0, sy = 0, sz = 0;
