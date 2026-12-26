@@ -4,8 +4,8 @@
 // layout(blocks, { width, measure, style }) -> { items, height }. Every item has y (from the top of the page), h, and a kind:
 //   text   { lines, font, lh, color, indent, mark? }   headings, paragraphs, list items, quotes, preformatted text, eyebrows
 //   link   { text, href }                              a link on its own: a button
-//   card   { eyebrow, title, text, href }              a link with a heading and text
-//   chips  { chips: [{ x, w, text, href }] }           the links of the paragraph above, as small buttons
+//   card   { eyebrow, title, text, href | act }        a link with a heading and text (or, in a guide, something to press)
+//   chips  { chips: [{ x, w, text, href | act }] }     a row of small buttons: the links of the paragraph above, or a guide's own (acts)
 //   img    { src, alt }                                a picture (its room is reserved; the picture is drawn when it arrives)
 //   table  { cols, rows: [{ cells: [lines], h, head }] }
 //   rule
@@ -52,26 +52,32 @@ export function layout(blocks, { width, measure, style }) {
     items.push({ kind: 'text', key, y, h, x: indent, w: w - indent, lines, font: s.font, lh: s.lh, color: s.color, mark, spacing: s.spacing ?? 0 });
     y += h;
   };
-  const chips = (links, indent = 0) => {
-    const seen = new Set();
-    const list = links.filter((l) => !seen.has(l.href) && seen.add(l.href)).slice(0, 8);
-    if (!list.length) return;
-    const s = style.chip;
+  // small buttons in rows, as many to a row as fit
+  const buttons = (list, s, indent = 0) => {
     const rows = [];
     let row = { chips: [], x: indent };
-    for (const l of list) {
-      const label = l.text.length > 38 ? `${l.text.slice(0, 37)}…` : l.text;
-      const w = Math.min(width - indent, measure(`→ ${label}`, s.font) + s.padX * 2);
+    for (const b of list) {
+      const w = Math.min(width - indent, measure(b.text, s.font) + s.padX * 2);
       if (row.x + w > width && row.chips.length) { rows.push(row); row = { chips: [], x: indent }; }
-      row.chips.push({ x: row.x, w, text: `→ ${label}`, href: l.href });
+      row.chips.push({ ...b, x: row.x, w });
       row.x += w + 12;
     }
     rows.push(row);
     y += 8;
     rows.forEach((r, i) => {
-      items.push({ kind: 'chips', y, h: s.h, chips: r.chips });
+      items.push({ kind: 'chips', y, h: s.h, chips: r.chips, font: s.font, padX: s.padX });
       y += s.h + (i < rows.length - 1 ? 10 : 0);
     });
+  };
+  const chips = (links, indent = 0, s = style.chip, { most = 8, long = 38 } = {}) => {
+    const seen = new Set();
+    const list = links.filter((l) => !seen.has(l.href) && seen.add(l.href)).slice(0, most);
+    // one arrow each: forward, or back when the page's own says so ("‹ Ancient Israel")
+    const label = (t) => {
+      const said = t.replace(/^[←→‹›«»]\s*|\s*[→›»↗]$/g, '');
+      return `${/^[←‹«]/.test(t) ? '←' : '→'} ${said.length > long ? `${said.slice(0, long - 1)}…` : said}`;
+    };
+    if (list.length) buttons(list.map((l) => ({ text: label(l.text), href: l.href })), s, indent);
   };
 
   for (const b of blocks) {
@@ -92,6 +98,16 @@ export function layout(blocks, { width, measure, style }) {
         text('text', 'p', b.text);
         if (b.links.length) chips(b.links);
         y += 14;
+        break;
+      case 'links':
+        gap(prev === 'eyebrow' ? 0 : 4);
+        chips(b.links, 0, style.act, { most: 24, long: 60 }); // these are all there is here, so all of them, by their whole names
+        y += 16;
+        break;
+      case 'acts':
+        gap(prev === 'eyebrow' || prev === 'acts' ? 0 : 4);
+        buttons(b.items, style.act);
+        y += 16;
         break;
       case 'li':
         gap(0);
@@ -126,14 +142,15 @@ export function layout(blocks, { width, measure, style }) {
         const title = wrapLines(b.title, inner, (t) => measure(t, s.titleFont), 2);
         const body = b.text ? wrapLines(b.text, inner, (t) => measure(t, s.textFont), 3) : [];
         const h = s.pad * 2 + eyebrow.length * s.eyebrowLh + title.length * s.titleLh + body.length * s.textLh + (body.length ? 6 : 0);
-        items.push({ kind: 'card', y, h, eyebrow, title, body, href: b.href, style: s });
+        items.push({ kind: 'card', y, h, eyebrow, title, body, href: b.href, act: b.act, style: s });
         y += h;
         break;
       }
       case 'img': {
         gap(14);
         const s = style.img;
-        const h = Math.round(Math.min(s.maxH, Math.max(s.minH, width * s.ratio)));
+        // its own shape when the page says it, else a room of the usual shape
+        const h = Math.round(Math.min(s.maxH, Math.max(s.minH, width * (b.w > 0 && b.h > 0 ? b.h / b.w : s.ratio))));
         items.push({ kind: 'img', y, h, src: b.src, alt: b.alt });
         y += h;
         if (b.alt) {

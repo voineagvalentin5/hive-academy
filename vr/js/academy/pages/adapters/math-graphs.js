@@ -5,6 +5,7 @@
 import '../vendor/math-graphs/engine.js';
 import { COLORS, FONT, roundRect } from '../../ui.js';
 import { createLabShell } from '../labshell.js';
+import { STORES } from '../progress.js';
 
 const E = globalThis.HiveGraphs;
 const QA = '#ffd36b'; // the first line: Ana, Plan A, the walk itself
@@ -316,6 +317,7 @@ export default {
   async create(host) {
     return createLabShell(host, {
       lab: 'graphs',
+      store: STORES.math,
       title: 'Graph stories',
       kicker: 'Math lab · Functions · Grade 8',
       rounds: E.ROUNDS,

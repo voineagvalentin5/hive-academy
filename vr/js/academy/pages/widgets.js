@@ -108,16 +108,39 @@ export function createWidgets(host) {
     return y + h;
   }
 
-  // "Label   ‹ 3 ›": the number is changed by two big buttons. Returns the width it used.
+  // A button that goes on while it is held: one step at the press, then, after a moment, about ten a second until it is let go (or until the
+  // step it repeats is no longer on the panel, as when a number has reached its end). The shell calls tick(dt) every frame.
+  let held = null; // { id, wait }
+  const repeats = new Map(); // id -> the step as the last paint made it (it knows the number as it is now)
+  function holdButton(id, x, y, bw, h, text, onStep, opts = {}) {
+    ui.button(id, x, y, bw, h, text, null, opts);
+    if (opts.disabled) { repeats.delete(id); return; }
+    repeats.set(id, onStep);
+    ui.region(id, x, y, bw, h, null, {
+      onDrag: (e) => {
+        if (e.phase === 'start') { held = { id, wait: 0.45 }; onStep(); } else if (e.phase === 'end') held = null;
+      },
+    });
+  }
+  function tick(dt) {
+    if (!held) return;
+    held.wait -= dt;
+    if (held.wait > 0) return;
+    held.wait = 0.1;
+    const step = repeats.get(held.id);
+    if (step) step(); else held = null;
+  }
+
+  // "Label   ‹ 3 ›": the number is changed by two big buttons, which go on while they are held. Returns the height it used.
   function stepper({ id, x, y, label: text, value, min, max, onChange, step = 1, w = 560, labelW = 0, format = (v) => String(v) }) {
     const bw = 72;
     const right = x + w;
     const lw = labelW || w - bw * 2 - 110;
     if (text) ui.text(text, x, y + 44, { font: `25px ${FONT.sans}`, color: COLORS.white, maxWidth: lw });
     const bx = right - (bw * 2 + 110);
-    ui.button(`${id}-less`, bx, y, bw, 64, '−', () => onChange(clamp(value - step, min, max)), { disabled: value <= min, size: 40 });
+    holdButton(`${id}-less`, bx, y, bw, 64, '−', () => onChange(clamp(value - step, min, max)), { disabled: value <= min, size: 40 });
     ui.text(format(value), bx + bw + 55, y + 44, { font: `600 32px ${FONT.sans}`, color: COLORS.bright, align: 'center' });
-    ui.button(`${id}-more`, bx + bw + 110, y, bw, 64, '+', () => onChange(clamp(value + step, min, max)), { disabled: value >= max, size: 40 });
+    holdButton(`${id}-more`, bx + bw + 110, y, bw, 64, '+', () => onChange(clamp(value + step, min, max)), { disabled: value >= max, size: 40 });
     return 64;
   }
 
@@ -182,5 +205,5 @@ export function createWidgets(host) {
 
   const chip = (text, x, y, opts) => ui.chip(text, x, y, opts);
 
-  return { para, paraHeight, choiceHeight, fitSize, heading, label, button, choice, segmented, stepper, slider, feedback, chip, clamp };
+  return { para, paraHeight, choiceHeight, fitSize, heading, label, button, holdButton, choice, segmented, stepper, slider, feedback, chip, clamp, tick };
 }

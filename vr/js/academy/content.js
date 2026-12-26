@@ -72,6 +72,7 @@ export const NAV = [
 
 export const PLACES = {
   uruk: { name: 'Uruk', region: 'Mesopotamia, Iraq', lat: 31.32, lon: 45.64 },
+  babylon: { name: 'Babylon', region: 'Mesopotamia, Iraq', lat: 32.54, lon: 44.42 },
   giza: { name: 'Giza', region: 'Egypt', lat: 29.98, lon: 31.13 },
   mainz: { name: 'Mainz', region: 'Germany', lat: 49.99, lon: 8.27 },
   jerusalem: { name: 'Jerusalem', region: 'Holy Land', lat: 31.78, lon: 35.23 },
@@ -121,15 +122,21 @@ export const SUBJECT_PAGES = {
   history: '/history/',
   science: '/science/',
   mathematics: '/math/',
+  languages: '/languages/',
   creation: '/science/biology/',
 };
 
 export const LESSONS = [
   // History
   {
-    id: 'history-writing', desk: 'cuneiform', subject: 'history', place: 'uruk', title: 'Writing begins in Sumer',
+    id: 'history-writing', desk: 'cuneiform', page: '/languages/cuneiform/', subject: 'history', place: 'uruk', title: 'Writing begins in Sumer',
     text: 'Around 3200 BC, in the city of Uruk in Mesopotamia, scribes began pressing wedge-shaped marks into tablets of wet clay. We call the script cuneiform, from the Latin cuneus, "wedge". It began as a way to keep accounts of grain and livestock and grew into a script for laws, letters and literature, including the Epic of Gilgamesh.',
     check: { q: 'What did cuneiform scribes write on?', options: ['Clay tablets', 'Papyrus', 'Parchment'], answer: 0 },
+  },
+  {
+    id: 'history-uruk', page: '/history/uruk/', walk: 'uruk', subject: 'history', place: 'uruk', title: 'Uruk, an early city',
+    text: 'Around 3200 BC, Uruk was one of the largest settlements in the world. It stood on the plain of southern Iraq, where boats could move heavy goods and channels could carry river water to the fields. Many of its buildings were mudbrick, and the White Temple stood above the roofs on a high mudbrick platform. Its ruins are at Warka. In the VR walk the district is a reconstruction: real places brought close together.',
+    check: { q: 'What did the White Temple stand on?', options: ['A mudbrick platform', 'A granite hill', 'A ring of arches'], answer: 0 },
   },
   {
     id: 'history-pyramid', page: '/history/great-pyramids/', walk: 'great-pyramids', subject: 'history', place: 'giza', world: 'giza', title: 'The Great Pyramid',
@@ -146,6 +153,11 @@ export const LESSONS = [
     id: 'history-temple', page: '/history/solomons-temple/', walk: 'solomons-temple', subject: 'history', place: 'jerusalem', world: 'solomons-temple', title: 'Solomon’s Temple',
     text: 'The Books of Kings and Chronicles say that King Solomon built the first temple in Jerusalem, on Mount Moriah. Work began in the fourth year of his reign and ended in the eleventh: seven years. The house was of stone with a cedar roof, 60 cubits long, 20 wide and 30 high, with a porch in front where two bronze pillars stood, and a great bronze Sea in its court. The text does not say how long a cubit was, and no remains of this temple have been found.',
     check: { q: 'What were the two bronze pillars at the porch called?', options: ['Jachin and Boaz', 'Bezalel and Oholiab', 'Shem and Japheth'], answer: 0 },
+  },
+  {
+    id: 'history-daniel', page: '/history/daniel/', walk: 'daniel', subject: 'history', place: 'babylon', title: 'Daniel in Babylon',
+    text: 'The Book of Daniel is set in Babylon in the sixth century BC. It tells of Daniel and his companions, brought from Judah into the king’s service: a ten-day test of food, a fiery furnace, writing on a palace wall, a night among lions, and a prayer about seventy years. Glazed bricks from Babylon’s great gate survive. Where these scenes took place is not known, so in the VR walk they are arranged round one court.',
+    check: { q: 'Who were thrown into the furnace?', options: ['Daniel and the king', 'His companions', 'The king’s stewards'], answer: 1 },
   },
   {
     id: 'history-pontdugard', page: '/history/pont-du-gard/', walk: 'pont-du-gard', subject: 'history', place: 'pontdugard', world: 'pont-du-gard', title: 'The Pont du Gard',
@@ -195,13 +207,13 @@ export const LESSONS = [
     check: { q: 'Which two elements did the Curies discover in 1898?', options: ['Uranium and thorium', 'Polonium and radium', 'Helium and neon'], answer: 1 },
   },
   {
-    id: 'science-dna', subject: 'science', place: 'cambridge', title: 'The shape of DNA',
+    id: 'science-dna', page: '/science/biology/genetics/dna/', subject: 'science', place: 'cambridge', title: 'The shape of DNA',
     text: 'In 1953 at Cambridge, James Watson and Francis Crick proposed that DNA is a double helix, building on X-ray images made by Rosalind Franklin and Raymond Gosling. The two strands pair A with T and C with G, which shows how genetic information can be copied when a cell divides.',
     check: { q: 'What shape is DNA?', options: ['A single ring', 'A cube', 'A double helix'], answer: 2 },
   },
   // Mathematics
   {
-    id: 'mathematics-euclid', subject: 'mathematics', place: 'alexandria', title: 'Euclid’s Elements',
+    id: 'mathematics-euclid', page: '/math/geometry/', subject: 'mathematics', place: 'alexandria', title: 'Euclid’s Elements',
     text: 'Around 300 BC in Alexandria, Euclid gathered the geometry of his time into thirteen books, the Elements. Starting from a few definitions and postulates, it proves each result step by step from the ones before. It was used to teach geometry for more than two thousand years.',
     check: { q: 'How many books make up the Elements?', options: ['Thirteen', 'Seven', 'Twenty-seven'], answer: 0 },
   },
@@ -233,17 +245,17 @@ export const LESSONS = [
   },
   // Creation & Life
   {
-    id: 'creation-cell', subject: 'creation', place: 'london', title: 'The cell',
+    id: 'creation-cell', page: '/science/biology/', subject: 'creation', place: 'london', title: 'The cell',
     text: 'In 1665 Robert Hooke looked at thin slices of cork through his microscope and named the tiny compartments he saw "cells". He published his drawings in Micrographia. We now know that every living thing is made of cells, and that all cells come from other cells.',
     check: { q: 'What was Hooke looking at when he named the cell?', options: ['Cork', 'A leaf', 'Blood'], answer: 0 },
   },
   {
-    id: 'creation-mendel', subject: 'creation', place: 'brno', title: 'Mendel’s peas',
+    id: 'creation-mendel', page: '/science/biology/genetics/', subject: 'creation', place: 'brno', title: 'Mendel’s peas',
     text: 'Gregor Mendel, an Augustinian friar at St Thomas’s Abbey in Brno, grew and studied thousands of pea plants between 1856 and 1863. He found that traits such as flower colour pass to the next generation in predictable ratios. He presented his results in 1865; they became the foundation of genetics.',
     check: { q: 'Which plant did Mendel study?', options: ['Wheat', 'The pea', 'The rose'], answer: 1 },
   },
   {
-    id: 'creation-hive', subject: 'creation', place: null, title: 'The honeybee’s comb',
+    id: 'creation-hive', page: '/science/honeycomb/', subject: 'creation', place: null, title: 'The honeybee’s comb',
     text: 'A honeybee colony has one queen, thousands of female workers and, in summer, male drones. The workers build their comb from hexagonal cells of wax. Hexagons divide a surface into equal cells with the least total wall, which Thomas Hales proved in 1999 as the honeycomb conjecture.',
     check: { q: 'Why do hexagons suit the comb?', options: ['They are easiest to see', 'They are the only shape bees can make', 'Equal cells with the least wall'], answer: 2 },
   },

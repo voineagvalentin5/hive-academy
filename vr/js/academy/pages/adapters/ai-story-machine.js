@@ -6,6 +6,7 @@
 import '../vendor/ai-story-machine/engine.js';
 import { COLORS, FONT, roundRect } from '../../ui.js';
 import { createLabShell } from '../labshell.js';
+import { STORES } from '../progress.js';
 import { freshSeed, makeRng } from '../rng.js';
 
 const E = globalThis.HiveStory;
@@ -112,6 +113,7 @@ export default {
     const writeMany = (model, n, o) => Array.from({ length: n }, () => E.write(model, { order: o.order, boldness: o.boldness, start: o.start, rng, maxWords: o.maxWords || 16 }));
     return createLabShell(host, {
       lab: 'story-machine',
+      store: STORES.ai,
       title: 'Story machine',
       kicker: 'AI lab · Ages 10 and up',
       rounds: E.ROUNDS,

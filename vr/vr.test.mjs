@@ -55,7 +55,12 @@ test('the lesson models that its walks read from this site are still where it lo
   const walks = readdirSync(join(VR, lessons));
   assert.ok(walks.length >= 5);
   for (const lesson of walks) {
-    const model = readFileSync(join(VR, lessons, lesson, 'world.js'), 'utf8').match(/model: \{ glb: '([^']+)', info: '([^']+)' \}/);
+    const world = readFileSync(join(VR, lessons, lesson, 'world.js'), 'utf8');
+    if (/^export function district\(/m.test(world)) { // built in code (Uruk, Daniel): there is no model to read, only the page it leads to
+      assert.ok(existsSync(join(SITE, 'history', lesson, 'index.html')), `/history/${lesson}/: moved? Then the HUD needs a new export (README.md)`);
+      continue;
+    }
+    const model = world.match(/model: \{ glb: '([^']+)', info: '([^']+)' \}/);
     assert.ok(model, `${lesson}: its world.js names a model`);
     for (const f of ['', ...model.slice(1)]) assert.ok(existsSync(join(SITE, 'history', lesson, f)), `/history/${lesson}/${f}: moved? Then the HUD needs a new export (README.md)`);
   }

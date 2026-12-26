@@ -1,11 +1,13 @@
 // The reader: any page of the lab's sites, shown on the stage without leaving the VR session. It fetches the page, takes out what is
 // written on it (blocks.js), lays it out in a column (layout.js) and draws it with the HUD's own look: headings, words, lists, tables,
 // pictures, and links as buttons. Following a link opens the next page the same way (router.js decides how). Nothing on the page runs.
+// A lesson has its learning guide above its words, in the depth you choose, as on the site (guides.js).
 
 import { COLORS, FONT, roundRect } from '../ui.js';
 import { blocksFromDocument } from './blocks.js';
+import { CATALOG, createGuide } from './guides.js';
 import { layout } from './layout.js';
-import { isLabHost, normalize } from './router.js';
+import { isLabHost, normalize, sceneOf } from './router.js';
 
 const MONO = '"DejaVu Sans Mono", "Cascadia Mono", Menlo, Consolas, monospace';
 export const STYLE = {
@@ -21,6 +23,7 @@ export const STYLE = {
   caption: { font: `22px ${FONT.sans}`, lh: 30, color: COLORS.muted },
   gapHeading: { h1: 0, h2: 44, h3: 30, h4: 22 },
   chip: { font: `500 22px ${FONT.sans}`, h: 52, padX: 20 },
+  act: { font: `500 25px ${FONT.sans}`, h: 62, padX: 26 },
   link: { font: `500 28px ${FONT.sans}`, h: 76, lh: 36, padX: 30 },
   card: {
     pad: 26, eyebrowFont: `500 20px ${FONT.sans}`, eyebrowLh: 28, titleFont: `600 36px ${FONT.serif}`, titleLh: 46, textFont: `25px ${FONT.sans}`, textLh: 35,
@@ -32,21 +35,26 @@ export const STYLE = {
 const MAX_BYTES = 2_500_000; // what is read of a page (the Rosetta Logos page alone is 1.2 MB)
 const COLUMN = 1180; // the width of the column of words, in panel pixels
 const TAP_MOVE = 14; // a press that moves less than this is a tap
+const MAX_PICTURES = 14; // kept at once; the one not seen for the longest makes room for the next
 
 /**
  * A reader for the page at `url`.
- * host: { area, ui, ctx, repaint(), open(href), fetch }, see pages.js.
+ * host: { area, ui, ctx, repaint(), open(href), fetch, guides }, see pages.js. `lesson` names a learning guide to show above the page's
+ * words instead of the page's own (the stories of the Kids Bible have a guide each, and one page).
  */
-export function createReader({ url, host, parse }) {
+export function createReader({ url, host, parse, lesson = null }) {
   let state = 'loading'; // 'loading' | 'ready' | 'error'
   let failure = '';
-  let page = null; // { title, description, blocks }
+  let page = null; // { title, description, blocks, guide }
+  let guide = null; // the page's learning guide, or the list of them all (guides.js)
   let laid = null; // the layout, for the width it was made at
   let laidWidth = 0;
   let scroll = 0;
   let wanted = 0;
-  const pictures = new Map(); // src -> ImageBitmap | 'loading' | 'failed'
+  const pictures = new Map(); // src -> ImageBitmap | 'loading' | 'failed', the one drawn last at the end
   let active = 0;
+  let gone = false; // closed: whatever still arrives is dropped
+  const inSight = new Set(); // the pictures of the last paint
 
   const readParse = parse ?? ((html, base) => blocksFromDocument(new DOMParser().parseFromString(html, 'text/html'), base));
 
@@ -59,11 +67,20 @@ export function createReader({ url, host, parse }) {
       const type = res.headers.get('content-type') ?? '';
       if (!/html/i.test(type)) throw new Error('That is not a web page.');
       const html = (await res.text()).slice(0, MAX_BYTES);
+      if (gone) return;
       page = readParse(html, final.href);
-      // An app or a VR scene has almost no words of its own on its page: say so, so the empty page is not a mystery.
+      const name = lesson ?? page.guide;
+      if (name && host.guides) {
+        guide = createGuide({
+          lesson: name, store: host.guides,
+          changed: () => { if (gone) return; laid = null; host.repaint(); },
+          open: (g) => host.open(new URL(g.url, final.href).href, { read: true, lesson: g.id }),
+        });
+      }
+      // An app or a scene has almost no words of its own on its page: say so, so the empty page is not a mystery.
       const chars = page.blocks.reduce((n, b) => n + (b.text?.length ?? b.title?.length ?? 0), 0);
-      if (chars < 300) {
-        page.blocks.push({ t: 'p', text: 'Only a few words of this page can be shown here: it is an app, or a VR scene, that runs on its own page. "Open in the Quest Browser" below opens it there, and Back returns you to the Academy.', links: [] });
+      if (chars < 300 && name !== CATALOG) {
+        page.blocks.push({ t: 'p', text: `Only a few words of this page can be shown here: it is ${{ vr: 'a VR scene', model: 'a live model' }[sceneOf(final)] ?? 'an app'} that runs on its own page. The button on the right below opens it in the Quest Browser, and Back there returns you to the Academy.`, links: [] });
       }
       state = 'ready';
     } catch (err) {
@@ -75,7 +92,12 @@ export function createReader({ url, host, parse }) {
   load();
 
   async function loadPicture(src) {
-    if (pictures.has(src) || pictures.size >= 14) return;
+    if (pictures.has(src)) return;
+    for (const [old, bmp] of pictures) {
+      if (pictures.size < MAX_PICTURES) break;
+      if (bmp !== 'loading' && !inSight.has(old)) { bmp?.close?.(); pictures.delete(old); }
+    }
+    if (pictures.size >= MAX_PICTURES) return; // all of them are on the panel or on their way: this one is asked for again at the next paint
     let u;
     try { u = new URL(src); } catch { return; }
     if (u.protocol !== 'https:' || !isLabHost(u)) { pictures.set(src, 'failed'); return; }
@@ -87,8 +109,10 @@ export function createReader({ url, host, parse }) {
       if (!res.ok) throw new Error(String(res.status));
       const blob = await res.blob();
       if (blob.size > 12_000_000) throw new Error('too large');
-      // Decoded at a size the panel can use: a 6144-pixel picture would take a headset's memory for nothing.
-      pictures.set(src, await createImageBitmap(blob, { resizeWidth: 1100, resizeQuality: 'medium' }));
+      // Decoded at a size the panel can use: a 6144-pixel picture would take a headset's memory for nothing. (A small file is small already.)
+      const bmp = await (blob.size < 200_000 ? createImageBitmap(blob) : createImageBitmap(blob, { resizeWidth: 1100, resizeQuality: 'medium' }));
+      if (gone) { bmp.close(); return; }
+      pictures.set(src, bmp);
     } catch {
       pictures.set(src, 'failed');
     } finally {
@@ -102,8 +126,17 @@ export function createReader({ url, host, parse }) {
   function ensureLayout(ctx, width) {
     if (laid && laidWidth === width) return;
     const measure = (text, font) => { ctx.font = font; return ctx.measureText(text).width; };
-    laid = layout(page.blocks, { width, measure, style: STYLE });
+    // a lesson's guide first, then what is written on its page
+    const lead = guide?.blocks() ?? [];
+    const between = lead.length && page.blocks.length ? [{ t: 'rule' }, { t: 'eyebrow', text: 'On the lesson’s page' }] : [];
+    laid = layout([...lead, ...between, ...page.blocks], { width, measure, style: STYLE });
     laidWidth = width;
+  }
+
+  // Something of the guide was pressed.
+  function act(name) {
+    host.sound?.select?.();
+    if (guide.act(name) === 'top') wanted = 0;
   }
 
   // One region for a thing you can tap. Dragging it moves the page instead (a tap is a press that hardly moves).
@@ -134,7 +167,8 @@ export function createReader({ url, host, parse }) {
         const ascent = it.lh * 0.74;
         if (it.mark) {
           ctx.fillStyle = COLORS.gold;
-          ctx.fillText(it.mark, x - 40, y + ascent);
+          // a bullet is drawn: the typeface's own is a speck at reading distance
+          if (it.mark === '•') { ctx.beginPath(); ctx.arc(x - 26, y + ascent - it.lh * 0.2, 5, 0, Math.PI * 2); ctx.fill(); } else ctx.fillText(it.mark, x - 40, y + ascent);
           ctx.fillStyle = it.color;
         }
         if (it.key === 'quote') { ctx.fillStyle = COLORS.gold; ctx.fillRect(x - 24, y + 4, 4, it.h - 8); ctx.fillStyle = it.color; }
@@ -160,26 +194,27 @@ export function createReader({ url, host, parse }) {
       }
       case 'chips':
         for (const c of it.chips) {
-          const id = `rd-chip-${c.href}`;
+          const id = c.act ? `rd-act-${c.act}` : `rd-chip-${c.href}`;
           const lit = ui.isHover(id);
           ctx.save();
           roundRect(ctx, ox + c.x, y, c.w, it.h, it.h / 2);
           ctx.fillStyle = lit ? 'rgba(232,185,100,0.28)' : 'rgba(201,163,106,0.12)';
           ctx.fill();
-          ctx.lineWidth = lit ? 3 : 2;
-          ctx.strokeStyle = lit ? COLORS.bright : COLORS.gold;
+          if (c.on) { ctx.globalAlpha = 0.34; ctx.fillStyle = c.color ?? COLORS.gold; ctx.fill(); ctx.globalAlpha = 1; }
+          ctx.lineWidth = lit || c.on ? 3 : 2;
+          ctx.strokeStyle = lit ? COLORS.bright : c.color ?? COLORS.gold;
           ctx.stroke();
-          ctx.font = STYLE.chip.font;
-          ctx.fillStyle = lit ? COLORS.bright : COLORS.cream;
+          ctx.font = it.font;
+          ctx.fillStyle = lit || c.on ? COLORS.bright : COLORS.cream;
           ctx.textBaseline = 'middle';
-          ctx.fillText(c.text.length > 40 ? `${c.text.slice(0, 39)}…` : c.text, ox + c.x + STYLE.chip.padX, y + it.h / 2 + 1);
+          ctx.fillText(c.text, ox + c.x + it.padX, y + it.h / 2 + 1);
           ctx.restore();
-          view.hit(id, ox + c.x, y, c.w, it.h, () => host.open(c.href));
+          view.hit(id, ox + c.x, y, c.w, it.h, c.act ? () => act(c.act) : () => host.open(c.href));
         }
         break;
       case 'card': {
         const s = it.style;
-        const id = `rd-card-${it.href}`;
+        const id = `rd-card-${it.act ?? it.href}`;
         const lit = ui.isHover(id);
         ctx.save();
         roundRect(ctx, ox, y, view.colW, it.h, 22);
@@ -214,22 +249,28 @@ export function createReader({ url, host, parse }) {
         ctx.textBaseline = 'middle';
         ctx.fillText('›', ox + view.colW - 26, y + it.h / 2);
         ctx.restore();
-        view.hit(id, ox, y, view.colW, it.h, () => host.open(it.href));
+        view.hit(id, ox, y, view.colW, it.h, it.act ? () => act(it.act) : () => host.open(it.href));
         break;
       }
       case 'img': {
         const bmp = pictures.get(it.src);
+        inSight.add(it.src);
         if (bmp === undefined) loadPicture(it.src);
+        else { pictures.delete(it.src); pictures.set(it.src, bmp); } // seen just now: the last to make room
+        const ready = bmp && bmp !== 'loading' && bmp !== 'failed';
+        // the frame is as wide as the picture is, once it is there
+        const s = ready ? Math.min(view.colW / bmp.width, it.h / bmp.height) : 0;
+        const w = ready ? bmp.width * s : view.colW;
+        const h = ready ? bmp.height * s : it.h;
+        const px = ox + (view.colW - w) / 2;
+        const py = y + (it.h - h) / 2;
         ctx.save();
-        roundRect(ctx, ox, y, view.colW, it.h, 16);
+        roundRect(ctx, px, py, w, h, 16);
         ctx.clip();
         ctx.fillStyle = 'rgba(24,26,30,0.6)';
-        ctx.fillRect(ox, y, view.colW, it.h);
-        if (bmp && bmp !== 'loading' && bmp !== 'failed') {
-          const s = Math.min(view.colW / bmp.width, it.h / bmp.height);
-          const w = bmp.width * s, h = bmp.height * s;
-          ctx.drawImage(bmp, ox + (view.colW - w) / 2, y + (it.h - h) / 2, w, h);
-        } else {
+        ctx.fillRect(px, py, w, h);
+        if (ready) ctx.drawImage(bmp, px, py, w, h);
+        else {
           ctx.fillStyle = COLORS.muted;
           ctx.font = `24px ${FONT.sans}`;
           ctx.textAlign = 'center';
@@ -274,11 +315,13 @@ export function createReader({ url, host, parse }) {
   }
 
   const view = {
-    get title() { return page?.title ?? (state === 'error' ? 'This page' : 'Loading…'); },
+    get title() { return (lesson && guide?.title) || (page?.title ?? (state === 'error' ? 'This page' : 'Loading…')); },
     get subtitle() { return `${url.hostname}${url.pathname === '/' ? '' : url.pathname}`; },
     get ready() { return state === 'ready'; },
     get failed() { return state === 'error'; },
     get scrollTop() { return scroll; },
+    get guide() { return guide; },
+    get laid() { return laid; }, // for tests
     scrollBy(dy) { wanted += dy; host.repaint(); },
     scroll(d) { wanted += d * host.area.h * 0.45; },
     draw(ctx, ui) {
@@ -313,6 +356,7 @@ export function createReader({ url, host, parse }) {
           if (y1 > y0) tappable(id, x, y0, w, y1 - y0, onTap);
         },
       };
+      inSight.clear();
       for (const it of laid.items) if (visible(it)) drawItem(ctx, ui, it, ox, top, v);
       ctx.restore();
       if (max > 0) { // where you are on the page
@@ -329,7 +373,7 @@ export function createReader({ url, host, parse }) {
         ctx.restore();
       }
     },
-    destroy() { for (const b of pictures.values()) b?.close?.(); pictures.clear(); },
+    destroy() { gone = true; for (const b of pictures.values()) b?.close?.(); pictures.clear(); },
   };
   return view;
 }
