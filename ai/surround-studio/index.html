@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="googlebot" content="noindex, nofollow">
+<title>Surround Studio · Hive Academy</title>
+<meta name="description" content="Place the parts of a song in the air around you. Grab the drums, the bass or the voice, move them in 3D or in VR, record the moves and save the result for headphones.">
+<meta name="theme-color" content="#111216">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/montserrat-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="studio.css">
+<script type="importmap">
+{ "imports": { "three": "/science/matter/optics/vendor/three-0.160.0/three.module.min.js" } }
+</script>
+</head>
+<body class="studio">
+<a class="skip" href="#content">Skip to the studio</a>
+<!-- chl-bc -->
+<nav class="bc" aria-label="Breadcrumb">
+  <div class="bc__in">
+    <ol class="bc__list" id="bc">
+      <li class="bc__item bc__item--home"><a href="https://codex-hive.com" aria-label="Codex Hive Labs, codex-hive.com"><picture><source type="image/webp" srcset="/chl-assets/codex-hive-mark-1x.webp 1x, /chl-assets/codex-hive-mark-2x.webp 2x, /chl-assets/codex-hive-mark-3x.webp 3x"><img src="/chl-assets/codex-hive-mark-1x.png" srcset="/chl-assets/codex-hive-mark-1x.png 1x, /chl-assets/codex-hive-mark-2x.png 2x, /chl-assets/codex-hive-mark-3x.png 3x" width="26" height="32" alt="" decoding="async"></picture><span class="bc__t">Codex Hive <span class="bc__labs">Labs</span></span></a></li>
+      <li class="bc__item bc__item--academy"><a href="/" aria-label="Hive Academy"><span class="bc__t">Hive Academy</span><span class="bc__dots" aria-hidden="true">…</span></a></li>
+      <li class="bc__item bc__item--module"><a href="/ai/">AI &amp; Creativity</a></li>
+      <li class="bc__item bc__item--extra"><span class="cur" aria-current="page">Surround studio</span></li>
+    </ol>
+    <span class="bc__badge">Preview</span>
+  </div>
+</nav>
+<!-- /chl-bc --><nav class="subnav" aria-label="AI and Creativity labs"><div class="subnav__in"><a href="/ai/">Overview</a><a href="/ai/story-machine/">Story machine</a><a href="/ai/teach-a-machine/">Teach a machine</a><a href="/ai/noise-to-picture/">Picture from noise</a><a href="/ai/surround-studio/" aria-current="page">Surround studio</a></div></nav>
+
+<main id="content" class="st">
+  <header class="st-head">
+    <h1>Surround <span class="gold">Studio</span></h1>
+    <p>Every ball is one part of the song. Grab it, and hear it move around your head.</p>
+  </header>
+  <noscript><p class="st-says">Surround Studio needs JavaScript. Everything runs on your device.</p></noscript>
+  <div class="st-grid">
+    <section class="st-view" id="view" aria-label="The space around you">
+      <div class="st-top">
+        <p class="st-song"><strong id="song-name">Loading</strong><span class="st-rec">Recording</span></p>
+        <div class="st-views" role="group" aria-label="Look from"><button type="button" data-view="behind" aria-pressed="true">Behind</button><button type="button" data-view="above" aria-pressed="false">Above</button><button type="button" data-view="ears" aria-pressed="false">My ears</button></div>
+      </div>
+      <div class="st-canvas"><canvas id="scene" tabindex="0" role="application" aria-label="3D stage. Number keys choose a part. Arrow keys move it left, right, up and down. Plus and minus change the distance. M mutes it. The sliders do the same." aria-describedby="says"></canvas>
+        <div class="st-busy" id="busy" hidden><p id="busy-text" role="status"></p><progress id="busy-bar" max="1" value="0" aria-labelledby="busy-text"></progress><button type="button" class="st-btn" id="busy-stop" hidden>Stop</button></div></div>
+      <div class="st-time"><span id="now">0:00</span><input id="time" type="range" min="0" max="48" step="0.1" value="0" aria-label="Place in the song"><span id="song-length">0:48</span></div>
+      <div class="st-bar"><button type="button" class="st-btn st-btn--gold" id="play" aria-pressed="false">Play</button><button type="button" class="st-btn st-btn--rec" id="record" aria-pressed="false">Record my moves</button><button type="button" class="st-btn" id="undo" disabled>Undo</button><button type="button" class="st-btn" id="flat" aria-pressed="false">Compare: plain stereo</button><button type="button" class="st-btn st-btn--vr" id="enter" hidden>Enter VR</button></div>
+      <p class="st-says" id="says" role="status">Loading the song.</p>
+    </section>
+    <div class="st-side">
+      <section class="st-card" aria-labelledby="h-song"><h2 id="h-song">Your song</h2>
+        <div class="st-row"><button type="button" class="st-btn" id="open-split">Split a finished song</button><button type="button" class="st-btn" id="open-tracks">Open separate tracks</button><button type="button" class="st-btn" id="demo">Our song</button></div>
+        <p class="st-note">Splitting makes four parts: vocals, drums, bass and the rest. The first time, it downloads 48 MB. Your music stays on this device. Use music you made or have the right to use.</p>
+        <input type="file" id="file-tracks" accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg" multiple hidden><input type="file" id="file-split" accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg" hidden>
+        <ul class="st-stems" id="stems" aria-label="Parts of the song"></ul>
+      </section>
+      <section class="st-card st-one" id="stem-card" aria-labelledby="stem-title"><h2 id="stem-title">Part</h2>
+        <div class="st-row" id="moves" role="group" aria-label="How it moves"></div>
+        <div class="st-slide" id="period-row" hidden><label for="s-period">Speed</label><output id="o-s-period" for="s-period"></output><input id="s-period" type="range" min="3" max="30" step="1"></div>
+        <div class="st-two"><div class="st-slide"><label for="s-az">Direction</label><output id="o-s-az" for="s-az"></output><input id="s-az" type="range" min="-180" max="180" step="1"></div><div class="st-slide"><label for="s-el">Height</label><output id="o-s-el" for="s-el"></output><input id="s-el" type="range" min="-85" max="85" step="1"></div><div class="st-slide"><label for="s-r">Distance</label><output id="o-s-r" for="s-r"></output><input id="s-r" type="range" min="0.35" max="8" step="0.05"></div><div class="st-slide"><label for="s-vol">Volume</label><output id="o-s-vol" for="s-vol"></output><input id="s-vol" type="range" min="0" max="1.5" step="0.01"></div></div>
+        <div class="st-slide" id="width-row"><label for="s-width">Stereo width</label><output id="o-s-width" for="s-width"></output><input id="s-width" type="range" min="0" max="120" step="1"></div>
+      </section>
+      <section class="st-card" aria-labelledby="h-all"><h2 id="h-all">The whole song</h2>
+        <div class="st-row" id="scenes" role="group" aria-label="Ready-made places"></div>
+        <div class="st-slide"><label for="room">Room echo</label><output id="o-room" for="room"></output><input id="room" type="range" min="0" max="1" step="0.01" value="0.25"></div>
+        <div class="st-row"><button type="button" class="st-btn st-btn--gold" id="save-ears">Save for headphones</button><button type="button" class="st-btn" id="save-five">Save 5.1 surround</button><button type="button" class="st-btn" id="again">Start over</button></div>
+      </section>
+    </div>
+  </div>
+
+  <div class="st-copy">
+    <section><h2>How to use it</h2>
+      <ul><li><strong>Wear headphones.</strong> Each ear needs its own sound, so loudspeakers spoil the effect.</li><li><strong>Drag a ball</strong> to move it around you. Hold Shift while dragging to move it up and down, or use the Height slider.</li><li><strong>Throw it</strong> sideways and it starts to circle.</li><li><strong>Record my moves</strong> keeps what your hand does and plays it with the song.</li></ul>
+      <h3>In a VR headset</h3>
+      <ul><li>Open this page in the headset’s browser and press Enter VR.</li><li>Hold the grip (middle finger) or the trigger to grab a ball. Point at far ones.</li><li>While you hold it, the stick moves it nearer or farther, and makes it louder or softer.</li><li>A quick trigger tap mutes it. A or X plays. B or Y records. Pressing the stick centers the stage on you.</li></ul>
+    </section>
+    <section><h2>How your ears find a sound</h2>
+      <p>A sound from the right reaches your right ear first, by up to about 0.7 thousandths of a second. Your head also makes it softer at the left ear. The shape of your outer ear changes the tone, which helps you tell up from down and front from back.</p>
+      <p>The studio copies these three clues with a head model that is built into your browser. That is all “8D audio” is: ordinary two-channel sound with those clues added and moving. There are still only three dimensions.</p>
+      <p>The sand uses shapes from the <a href="/science/sand-sphere/">Sand Sphere</a>. Here it is a picture of loudness: when a part plays, its sand gathers.</p>
+    </section>
+    <section><h2>Good to know</h2>
+      <ul><li>The head model fits an average head, not yours. Left and right are easy. Up, down, front and back can be harder to tell. Turning your head in VR helps.</li><li>Splitting is a good guess, not magic. Bits of one part leak into another.</li><li>The 5.1 file has no height, because those speakers all stand at one level. It is not Dolby Atmos.</li><li>Your places and moves are remembered on this device. The music itself is not, so open the same files again to go on.</li></ul>
+      <h3>Sources</h3>
+      <ul><li><a href="https://www.cochlea.eu/en/sound/psychoacoustics/localisation/">How we locate sounds</a>, Journey into the World of Hearing</li><li><a href="https://www.w3.org/TR/webaudio-1.1/">Web Audio</a>, W3C: the head model and distance</li><li><a href="https://www.itu.int/rec/R-REC-BS.775/en">ITU-R BS.775</a>: where 5.1 speakers stand</li><li><a href="https://doi.org/10.21105/joss.02154">Spleeter</a>, Deezer, 2020: the splitter (<a href="split/LICENSES.txt">licenses</a>)</li></ul>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot__inner">
+    <div class="foot__brand">
+      <img src="/assets/brand/academy-wordmark-dark-360.webp" width="240" height="35" alt="Hive Academy, a Codex Hive division" loading="eager">
+    </div>
+    <p>© 2026 Codex Hive Labs LLC · <a href="https://codex-hive.com">codex-hive.com</a></p>
+  </div>
+</footer>
+<script src="/ai/offline.js" defer></script>
+<script type="module" src="studio.mjs"></script>
+</body>
+</html>
