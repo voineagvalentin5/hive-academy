@@ -1,6 +1,6 @@
 [
   {"file": "assets/cards/earth-atmosphere.webp", "page": "/science/atmosphere/", "guide": "atmosphere", "scene": ".globe"},
-  {"file": "assets/cards/sci-sand-sphere.webp", "page": "/science/sand-sphere/", "scene": ".ss-canvas-wrap", "motion": true, "settle": 14000, "run": "await card.click('[data-preset=\\"cube\\"]');await card.click('#outline')", "css": ".ss-canvas-wrap{background:radial-gradient(circle at 50% 46%,#142130 0,#0a1119 42%,#04060a 78%)!important}"},
+  {"file": "assets/cards/sci-sand-sphere.webp", "page": "/science/sand-sphere/", "scene": ".ss-canvas-wrap", "motion": true, "settle": 14000, "run": "await card.click('[data-preset=\"cube\"]');await card.click('#outline')", "css": ".ss-canvas-wrap{background:radial-gradient(circle at 50% 46%,#142130 0,#0a1119 42%,#04060a 78%)!important}"},
   {"file": "assets/cards/earth-geology.webp", "page": "/science/geology/", "guide": "geology", "scene": ".globe"},
   {"file": "assets/cards/earth-oceans.webp", "page": "/science/oceans/", "guide": "oceans", "scene": ".globe"},
   {"file": "assets/cards/earth-aqueduct.webp", "page": "/science/aqueduct/", "guide": "aqueduct", "scene": ".holo__stage", "wait": 8000, "run": "await card.click('[data-part=\"tier:1\"]')", "settle": 8000, "css": ".holo__stage canvas{transform:translateY(9%) scale(1.16)}"},
