@@ -27,27 +27,32 @@ async function loadDemo() {
   load('Loading the song'); try { let n = 0; const parts = await Promise.all(DEMO.parts.map(async ([name, file]) => { const r = await fetch(`song/${file}.mp3`); if (!r.ok) throw Error('missing'); const buffer = await engine.decode(await r.arrayBuffer()); step(++n / 6); return { name, buffer }; })); const back = setSong(DEMO.title, DEMO.seconds, parts, 'demo'); say(back ? 'Your places and moves from last time are back. Press Play.' : 'Put on headphones and press Play. Then grab a ball and move it.'); } catch (e) { say('The song could not be loaded. Check your connection, or open your own tracks.'); } load(null);
 }
 const nameOf = (f) => f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim().slice(0, 28) || 'Track';
+const show = () => { const r = $('view').getBoundingClientRect(); if (r.top < -40 || r.top > innerHeight * 0.5) $('view').scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' }); };      // on a phone the buttons are below the picture
 async function openTracks(files) {
-  const list = [...files].filter((f) => !f.type || /^(audio|video)\//.test(f.type)).slice(0, MOST); if (!list.length) return say('Those files are not sound files.'); engine.pause(); load('Opening your tracks'); const parts = [], bad = [];
+  const all = [...files], list = all.slice(0, MOST); if (!list.length) return; engine.pause(); load('Opening your tracks'); show(); const parts = [], bad = [];
   for (const f of list) { try { parts.push({ name: nameOf(f), buffer: await engine.decode(await f.arrayBuffer()) }); } catch (e) { bad.push(f.name); } step((parts.length + bad.length) / list.length); }
-  load(null); if (!parts.length) return say('This browser could not read those files. Try WAV or MP3.'); const seconds = Math.max(...parts.map((p) => p.buffer.duration)); for (const p of parts) p.buffer = await fill(p.buffer, seconds);
-  setSong(parts.length === 1 ? parts[0].name : 'My song', seconds, parts, 'tracks'); say([`${parts.length} ${parts.length === 1 ? 'track is' : 'tracks are'} ready. They stay on this device.`, files.length > MOST ? `Only the first ${MOST} were opened.` : '', bad.length ? `Could not read: ${bad.join(', ')}.` : ''].join(' ').trim());
+  load(null); if (!parts.length) return say(cannot(bad)); const seconds = Math.max(...parts.map((p) => p.buffer.duration)); for (const p of parts) p.buffer = await fill(p.buffer, seconds);
+  setSong(parts.length === 1 ? parts[0].name : 'My song', seconds, parts, 'tracks'); say([parts.length === 1 ? 'Your track is ready. Press Play. To move its drums, bass and voice apart, use “Split a finished song” instead.' : `Your ${parts.length} tracks are ready. Press Play.`, all.length > MOST ? `Only the first ${MOST} were opened.` : '', bad.length ? `Could not read: ${bad.join(', ')}.` : ''].join(' ').trim());
 }
+const cannot = (names) => `This browser could not read ${names.join(', ')}, so “${look.title}” is still loaded. Try an MP3 or WAV file. Songs from a streaming app are locked and cannot be opened.`;
+// Your song is there and plays at once, as one ball. The four parts take its place, at the same moment of the song, when they are ready.
 async function split(file) {
-  engine.pause(); const stop = new AbortController(); load('Reading the song', () => stop.abort()); const t0 = performance.now();
+  engine.pause(); const stop = new AbortController(); load('Reading your song'); show(); let song; try { song = await engine.decode(await file.arrayBuffer()); } catch (e) { load(null); return say(cannot([file.name])); }
+  const title = nameOf(file); setSong(title, song.duration, [{ name: 'Whole song', buffer: song }], 'whole'); const cancel = () => stop.abort();
   try {
-    let song; try { song = await engine.decode(await file.arrayBuffer()); } catch (e) { throw Error('This browser could not read that file. Try WAV or MP3.'); } const { LONGEST, splitSong } = await import('./split/split.mjs'); if (song.duration > LONGEST) throw Error(`That is ${clock(song.duration)} long. The splitter takes up to ${LONGEST / 60} minutes.`);
-    const parts = await splitSong(song, { signal: stop.signal, onStep: (k, text) => { const took = (performance.now() - t0) / 1000, left = k > 0.25 ? Math.ceil(took / (k - 0.12) * (1 - k)) : 0; load(text + (left ? ` · about ${left < 90 ? left + ' s' : Math.round(left / 60) + ' min'} left` : ''), () => stop.abort()); step(k); } });
-    setSong(nameOf(file), song.duration, parts, 'split'); say('Split into four parts. Play each one alone to hear how clean it is; some sounds end up in the wrong part.');
-  } catch (e) { say(e.name === 'AbortError' ? 'Stopped. Your song was not changed.' : e.message); } load(null);
+    const { LONGEST, splitSong } = await import('./split/split.mjs'); if (song.duration > LONGEST) throw Error(`It is ${clock(song.duration)} long, and the splitter takes up to ${LONGEST / 60} minutes.`);
+    load('Getting the splitter ready', cancel, true); say('This is your song, still in one piece. You can play it now. The four parts take its place when they are ready.'); let t0 = 0, k0 = 0;
+    const parts = await splitSong(song, { signal: stop.signal, gentle: matchMedia('(pointer: coarse)').matches || !!xr?.supported || navigator.deviceMemory < 8, onStep: (k, text) => { if (!t0 || k < k0) { t0 = performance.now(); k0 = k; } const took = (performance.now() - t0) / 1000, left = k - k0 > 0.1 ? Math.ceil(took / (k - k0) * (1 - k)) : 0; load(text + (left ? ` · about ${left < 90 ? left + ' s' : Math.round(left / 60) + ' min'} left` : ''), cancel, true); step(k); } });
+    const t = engine.now(), on = engine.playing; finishTakes(); setSong(title, song.duration, parts, 'split'); engine.seek(t); if (on) await engine.play(look.stems); say('Your song is now in four parts. Grab one and move it. Press Solo to hear how clean it is; some sounds end up in the wrong part.');
+  } catch (e) { say(e.name === 'AbortError' ? 'Stopped. Your song stays in one piece, and you can still move it.' : `Your song could not be split, so it stays in one piece. ${e.message}`); } load(null);
 }
-function load(text, cancel) { busy = text; $('busy').hidden = !text; if (text) { if ($('busy-text').textContent !== text) $('busy-text').textContent = text; $('busy-stop').hidden = !cancel; $('busy-stop').onclick = cancel || null; } else step(0); for (const id of ['demo', 'open-tracks', 'open-split', 'save-ears', 'save-five']) $(id).disabled = !!text; $('demo').disabled = !!text || look.source === 'demo'; }
-const step = (k) => { $('busy-bar').value = k; };
+let done = 0; function load(message, cancel, aside) { busy = message; $('busy').hidden = !message; $('busy').classList.toggle('is-aside', !!aside); if (message) { text($('busy-text'), message); $('busy-stop').hidden = !cancel; $('busy-stop').onclick = cancel || null; } else step(0); for (const id of ['demo', 'open-tracks', 'open-split', 'save-ears', 'save-five']) $(id).disabled = !!message; $('demo').disabled = !!message || look.source === 'demo'; }
+const step = (k) => { done = k; $('busy-bar').value = k; };
 
 // ---- what the page, the mouse and the headset can do ----
 const setFlat = (on) => { look.flat = on; engine.flat(on); $('flat').setAttribute('aria-pressed', String(on)); };
 const app = {
-  say, undo, state: () => ({ title: look.title, now: engine.now(), song: look.song, playing: engine.playing, recording: look.recording, selected: look.selected, stem: look.stems[look.selected] }),
+  say, undo, state: () => ({ busy, done, title: look.title, now: engine.now(), song: look.song, playing: engine.playing, recording: look.recording, selected: look.selected, stem: look.stems[look.selected] }),
   async toggle() { if (!look.ready) return; if (engine.playing) { finishTakes(); look.recording = false; engine.pause(); } else { await engine.play(look.stems); if (look.flat) engine.flat(true); } dirty = true; },
   async record() { if (!look.ready) return; if (look.recording) { finishTakes(); look.recording = false; say('Recording is off. Your moves play with the song.'); } else { setFlat(false); look.recording = true; if (!engine.playing) await engine.play(look.stems); say('Recording: grab a ball and move it. It will move like that every time.'); } dirty = true; },
   select(i) { if (look.stems[i] && look.selected !== i) { look.selected = i; dirty = true; } },

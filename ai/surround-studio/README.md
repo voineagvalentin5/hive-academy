@@ -35,7 +35,7 @@ Grip (middle finger) or trigger grabs a ball, near or by pointing. While holding
 
     node ai/surround-studio/studio.test.mjs
     python3 -m http.server 8000 &
-    node ai/surround-studio/browser_check.cjs          # or one part: layout, controls, sound, split, vr
+    node ai/surround-studio/browser_check.cjs          # or one part: layout, controls, sound, upload, split, vr
 
 The browser check needs Playwright with Chromium. `vr` also needs `STUDIO_IWER`, the path of `iwer.min.js`.
 

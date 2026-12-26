@@ -13,10 +13,14 @@ export function readStem(buffer) {
 export function makeUnet(tf, data) {
   const load = (b) => ({ k: tf.tensor4d(b.w, b.shape), b: tf.tensor1d(b.bias), out: b.shape[2], ...(b.mul ? { mul: tf.tensor1d(b.mul), add: tf.tensor1d(b.add) } : {}) });
   const down = data.down.map(load), up = data.up.map(load), last = load(data.last), norm = (x, l) => tf.add(tf.mul(x, l.mul), l.add);
-  return (magnitude) => tf.tidy(() => {                                          // FRAMES x BANDS x 2 numbers in, the same out
+  // Every step gives back its scratch memory, and each layer is dropped once nothing needs it, so phones can run this.
+  const step = (drop, f) => { const y = tf.tidy(f); tf.dispose(drop); return y; };
+  const run = (magnitude) => {                                                    // FRAMES x BANDS x 2 numbers in, the same out
     const input = tf.tensor4d(magnitude, [1, FRAMES, BANDS, 2]), raw = []; let x = input;
-    for (const l of down) { const c = tf.add(tf.conv2d(x, l.k, 2, 'same'), l.b); raw.push(c); x = raw.length < 6 ? tf.elu(norm(c, l)) : c; }
-    up.forEach((l, i) => { const [, h, w] = x.shape; x = norm(tf.elu(tf.add(tf.conv2dTranspose(x, l.k, [1, h * 2, w * 2, l.out], 2, 'same'), l.b)), l); if (i < 5) x = tf.concat([raw[4 - i], x], 3); });
-    return tf.mul(tf.sigmoid(tf.add(tf.conv2d(x, last.k, 1, 'same', 'NHWC', 2), last.b)), input).dataSync();
-  });
+    for (const l of down) { const c = step(raw.length ? [x] : [], () => tf.add(tf.conv2d(x, l.k, 2, 'same'), l.b)); raw.push(c); x = raw.length < 6 ? tf.tidy(() => tf.elu(norm(c, l))) : c; }
+    up.forEach((l, i) => { const [, h, w] = x.shape, from = x; x = step([from], () => tf.conv2dTranspose(from, l.k, [1, h * 2, w * 2, l.out], 2, 'same')); const y = x; x = step([y], () => norm(tf.elu(tf.add(y, l.b)), l)); if (i < 5) { const skip = raw[4 - i], z = x; x = step([skip, z], () => tf.concat([skip, z], 3)); } });
+    const out = step([x, input], () => tf.mul(tf.sigmoid(tf.add(tf.conv2d(x, last.k, 1, 'same', 'NHWC', 2), last.b)), input)), numbers = out.dataSync(); out.dispose(); return numbers;
+  };
+  run.end = () => [...down, ...up, last].forEach((l) => tf.dispose([l.k, l.b, l.mul, l.add].filter(Boolean)));
+  return run;
 }
