@@ -1,0 +1,37 @@
+name: Sand Sphere lab
+on:
+  pull_request:
+    paths:
+      - 'science/sand-sphere/**'
+      - 'science/lab-core/**'
+      - 'science/index.html'
+      - 'explore/index.html'
+      - 'learning/academy.json'
+      - 'README.md'
+      - '.github/workflows/science-sand-sphere.yml'
+permissions:
+  contents: read
+jobs:
+  sand-sphere:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check the cavity model and grain drift
+        run: node science/sand-sphere/sand-core.test.mjs
+      - name: Check the music mapping
+        run: node science/sand-sphere/sand-audio.test.mjs
+      - name: Install the test browser outside the site tree
+        run: |
+          npm install --prefix "$RUNNER_TEMP/sand-test" --no-package-lock playwright@1.56.1
+          "$RUNNER_TEMP/sand-test/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Fit the sphere, play a tone, and check the linked pages
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 >/tmp/sand-http.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8000/science/sand-sphere/ >/dev/null && break; sleep 1; done
+          SAND_SHOTS="$RUNNER_TEMP/sand-shots" SAND_PLAYWRIGHT="$RUNNER_TEMP/sand-test/node_modules/playwright" node science/sand-sphere/browser_check.cjs
