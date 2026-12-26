@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="googlebot" content="noindex, nofollow">
 <title>Sand Sphere · Science · Hive Academy</title>
-<meta name="description" content="A glass sphere of sand in zero gravity. Play a note and watch the grains drift into standing-wave patterns. Pitch alone does not choose a cube.">
+<meta name="description" content="A glass sphere of floating sand. Play a note, place the speakers and watch sound push the grains into balls, rings, a hexagon and a cube.">
 <meta name="theme-color" content="#07090d">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png">
@@ -48,7 +48,7 @@
   <header class="ss-head">
     <p class="ss-kicker">Science · Sound and waves</p>
     <h1>Sand shaped by a note</h1>
-    <p class="ss-lede">Fine sand floats in a glass sphere. A steady tone makes standing waves in the air. The grains drift toward the quiet places and can gather into a pattern.</p>
+    <p class="ss-lede">Fine sand floats in a glass sphere. Play the right note and the sound pushes the grains into a ball, a hexagon or the twelve edges of a cube.</p>
     <div class="ss-modes" role="group" aria-label="Lab mode">
       <button type="button" class="ss-btn" id="mode-notes" aria-pressed="true">Notes</button>
       <button type="button" class="ss-btn" id="mode-music" aria-pressed="false">Color and music</button>
@@ -59,124 +59,126 @@
     <div class="ss-view" id="view">
       <h2 id="stage-title" class="ss-sr">Glass sphere of sand</h2>
       <div class="ss-hud">
-        <p><span>Shape</span><strong id="shape-name">Cloud</strong></p>
+        <p class="ss-hud__shape"><span id="shape-count">Shape</span><strong id="shape-name">Loose cloud</strong></p>
         <p><span>Tone</span><strong id="freq-read">silent</strong></p>
-        <p><span>Nearest note</span><strong id="note-read">—</strong></p>
-        <p id="color-read" hidden><span>Color shows</span><strong id="color-meaning">Pitch</strong></p>
+        <p><span>Note</span><strong id="note-read">—</strong></p>
+        <p class="ss-hud__ring"><span>Sphere rings</span><strong id="ring-read">—</strong><i class="ss-meter" aria-hidden="true"><b id="ring-bar"></b></i></p>
       </div>
       <div class="ss-canvas-wrap">
-        <canvas id="scene" tabindex="0" aria-label="Interactive 3D glass sphere of sand. Drag to orbit, scroll or pinch to zoom, arrow keys to rotate."></canvas>
-        <p class="ss-boot" id="boot">Loading the sphere. If WebGL is unavailable, the lesson below still lists the frequencies and the idea.</p>
+        <canvas id="scene" tabindex="0" role="img" aria-label="Glass sphere of sand with speakers on the glass. Drag sideways or use the arrow keys to turn it, pinch or scroll to zoom."></canvas>
+        <p class="ss-boot" id="boot">Loading the sphere…</p>
+        <button type="button" class="ss-reset" id="reset-view">Reset view</button>
+        <p class="ss-key-map" id="map-key" hidden><i class="is-gold"></i>fast air: sand is pulled in <i class="is-blue"></i>loud, still air: sand is pushed out</p>
       </div>
-      <div class="ss-view-foot">
-        <p class="ss-time" id="time-note">Time is sped up so the drift can be watched.</p>
-        <div class="ss-ref" aria-hidden="true">
-          <canvas id="ref-solid" width="160" height="160"></canvas>
-          <p id="ref-label">No solid</p>
-        </div>
-      </div>
+      <p class="ss-says" id="shape-says" aria-live="polite">No sound. The sand just floats.</p>
     </div>
 
-    <aside class="ss-panel" id="notes-panel">
-      <h2>Play a tone</h2>
-      <p class="ss-note">Sound starts only after you press a key or Play. Volume stays low. Mute and Stop are always there.</p>
+    <aside class="ss-panel" id="notes-panel" aria-label="Notes controls">
+      <h2>Shapes</h2>
+      <div class="ss-presets" id="presets" role="group" aria-label="Shapes"></div>
       <div class="ss-row">
-        <button type="button" class="ss-btn ss-btn--gold" id="play-tone">Play tone</button>
-        <button type="button" class="ss-btn" id="stop-tone">Stop</button>
+        <button type="button" class="ss-btn" id="release">Shake loose</button>
+        <button type="button" class="ss-btn" id="autoplay" aria-pressed="false">Guided tour</button>
+      </div>
+      <label class="ss-check"><input type="checkbox" id="sound-map"> Show why the sand goes there</label>
+      <label class="ss-check"><input type="checkbox" id="outline"> Outline the shape</label>
+      <label class="ss-check"><input type="checkbox" id="gravity"> Turn gravity on</label>
+
+      <h2>Play a note</h2>
+      <div class="ss-row">
+        <button type="button" class="ss-btn ss-btn--gold" id="play-tone" aria-pressed="false">Play tone</button>
+        <button type="button" class="ss-btn" id="stop-tone" disabled>Stop</button>
         <button type="button" class="ss-btn" id="mute-tone" aria-pressed="false">Mute</button>
       </div>
-      <label for="pitch">Pitch <output id="pitch-out">3047 Hz</output></label>
-      <input id="pitch" type="range" min="400" max="4800" step="1" value="3047">
+      <label for="pitch">Pitch <output id="pitch-out" for="pitch">517 Hz</output></label>
+      <input id="pitch" type="range" min="400" max="4200" step="1" value="517">
       <div class="ss-piano" id="piano" role="group" aria-label="Piano keyboard"></div>
-      <p class="ss-note" id="drive-note">A preset uses a speaker pattern that matches the shape. One speaker at a random spot usually makes a mixed pattern.</p>
+      <p class="ss-note" id="drive-note">A gold dot marks a key that makes the sphere ring with the speakers you have chosen.</p>
 
-      <h2>Shapes this sphere can hold</h2>
-      <div class="ss-presets" id="presets" role="group" aria-label="Shape presets"></div>
-      <div class="ss-row">
-        <button type="button" class="ss-btn" id="release">Release to cloud</button>
-        <button type="button" class="ss-btn" id="autoplay">Guided tour</button>
+      <h2>Speakers</h2>
+      <div class="ss-presets" id="layouts" role="group" aria-label="Speakers on the glass"></div>
+      <p class="ss-note">Taking turns means gold speakers push in while blue ones pull back.</p>
+      <div id="aim">
+        <label for="spk-yaw">Move it around <output id="spk-yaw-out" for="spk-yaw">0°</output></label>
+        <input id="spk-yaw" type="range" min="0" max="360" step="1" value="0">
+        <label for="spk-pitch">Move it up and down <output id="spk-pitch-out" for="spk-pitch">90°</output></label>
+        <input id="spk-pitch" type="range" min="-90" max="90" step="1" value="90">
       </div>
-      <label class="ss-check"><input type="checkbox" id="overlay"> Overlay the reference solid</label>
-      <label class="ss-check"><input type="checkbox" id="gravity"> Gravity on: sand falls</label>
-      <label for="speed">Time <output id="speed-out">1× sped up</output></label>
-      <input id="speed" type="range" min="0.4" max="3" step="0.1" value="1">
 
-      <h2>Speaker direction</h2>
-      <p class="ss-note">In a perfect sphere, several patterns share one pitch. Move the speaker and the mixture changes.</p>
-      <label for="spk-yaw">Around <output id="spk-yaw-out">20°</output></label>
-      <input id="spk-yaw" type="range" min="0" max="360" step="1" value="20">
-      <label for="spk-pitch">Up and down <output id="spk-pitch-out">18°</output></label>
-      <input id="spk-pitch" type="range" min="-80" max="80" step="1" value="18">
-      <label class="ss-check"><input type="checkbox" id="one-speaker"> Drive with one speaker only</label>
+      <h2>Time</h2>
+      <label for="speed">Playback <output id="speed-out" for="speed">1.0×</output></label>
+      <input id="speed" type="range" min="0.3" max="3" step="0.1" value="1">
+      <p class="ss-note">Real sand would take minutes to hours. The lab speeds that up.</p>
     </aside>
 
-    <aside class="ss-panel" id="music-panel" hidden>
-      <h2>Color and music</h2>
-      <p class="ss-note">This mode is extra. Notes stays the single-tone lab. Music has many pitches at once, and real grains take time to settle. Here the strongest pitch is folded into the sphere’s range and matched to the nearest pattern. The pattern is held long enough for sand to gather. Loudness, bass and beats change the motion and the glow. That mapping is sped up, and part of it is artistic.</p>
-      <p class="ss-listen" id="listen-state">Not listening. Files and the microphone stay on this device. Nothing is uploaded or recorded.</p>
+    <aside class="ss-panel" id="music-panel" aria-label="Color and music controls" hidden>
+      <h2>Music</h2>
+      <p class="ss-note">The lab finds the strongest pitch, moves it by whole octaves into the sphere’s range and shows a shape the nearest ringing pitch can hold.</p>
       <div class="ss-row">
         <button type="button" class="ss-btn ss-btn--gold" id="music-demo">Play demo</button>
         <button type="button" class="ss-btn" id="music-file-btn">Choose a file</button>
         <button type="button" class="ss-btn" id="music-mic">Use microphone</button>
       </div>
       <input id="music-file" type="file" accept="audio/*" hidden>
+      <p class="ss-listen" id="listen-state" role="status">Not listening. Files and the microphone stay on this device. Nothing is uploaded or recorded.</p>
       <div class="ss-row">
         <button type="button" class="ss-btn" id="music-play">Play</button>
         <button type="button" class="ss-btn" id="music-pause">Pause</button>
         <button type="button" class="ss-btn" id="music-stop">Stop</button>
       </div>
-      <label for="music-volume">Volume <output id="music-volume-out">Low</output></label>
+      <p class="ss-note" id="music-map-read">Waiting for a sound.</p>
+      <label for="music-volume">Volume <output id="music-volume-out" for="music-volume">Medium</output></label>
       <input id="music-volume" type="range" min="0" max="0.2" step="0.01" value="0.06">
-      <label for="music-sensitivity">Sensitivity <output id="music-sensitivity-out">1.0</output></label>
+      <label for="music-sensitivity">Sensitivity <output id="music-sensitivity-out" for="music-sensitivity">1.0</output></label>
       <input id="music-sensitivity" type="range" min="0.4" max="2.2" step="0.1" value="1">
 
-      <h2>Sand color</h2>
-      <p class="ss-note" id="palette-note">Color shows the pitch that is driving the pattern. Tan is the natural sand.</p>
-      <div class="ss-presets" id="palettes" role="group" aria-label="Sand palettes"></div>
-      <div class="ss-presets" id="color-by" role="group" aria-label="What color shows">
+      <h2>Color</h2>
+      <div class="ss-presets" id="palettes" role="group" aria-label="Palettes"></div>
+      <p class="ss-note" id="palette-note"></p>
+      <div class="ss-presets" id="color-by" role="group" aria-label="What the color shows">
         <button type="button" class="ss-chip" data-colorby="pitch" aria-pressed="true">Pitch</button>
-        <button type="button" class="ss-chip" data-colorby="radius" aria-pressed="false">Distance from centre</button>
-        <button type="button" class="ss-chip" data-colorby="speed" aria-pressed="false">Grain speed</button>
+        <button type="button" class="ss-chip" data-colorby="radius" aria-pressed="false">Distance from the middle</button>
+        <button type="button" class="ss-chip" data-colorby="speed" aria-pressed="false">Speed</button>
       </div>
-      <p class="ss-note" id="music-map-read">Waiting for a sound.</p>
     </aside>
   </section>
 
   <section class="ss-copy" aria-labelledby="why-title">
-    <h2 id="why-title">Does one note draw a cube?</h2>
-    <p>Only under conditions. This model uses a round glass sphere, 22 cm in inner radius, filled with dry air at 20 °C. The cube shown here belongs to a family of thirteen waves that share one pitch, about 3047 Hz. Pitch picks that family. The placement of the speakers picks which mixture is loud. A single speaker at a random spot usually does not draw a clean cube.</p>
-    <p>The dodecahedron is a different shape, from a family of twenty-one waves near 4213 Hz. A degree-6 icosahedral mixture at the cube pitch draws round cells, which is why this preset uses the higher family. Speaker placement, not the pitch alone, still chooses the mixture inside each family. The spherical shell sits near 1115 Hz. That shell pitch is very close to the tetrahedron family, about 1120 Hz, so a slider can slide from one into the other. An older cubic family, nine waves near 2442 Hz, is a real tone of this sphere too. Its sand draws a square frame and a ring, which is why the cube preset uses the 3047 Hz combination.</p>
-    <p>These hertz values are computed for this stated sphere and gas. They are not copied from any video. A different size or a warmer room would move every pitch.</p>
+    <h2 id="why-title">Why does the sand go there?</h2>
+    <p>Sound bounces around inside the glass. At a ringing pitch the echoes line up into a standing wave. In some places the air squeezes hard but hardly moves. In others it rushes back and forth but stays quiet. A heavy grain is pushed out of the loud places and pulled to where the air moves fastest. Turn on <b>Show why the sand goes there</b> to see both.</p>
+    <h2>Can one note draw a cube?</h2>
+    <p>Not on its own. The <b>pitch</b> decides which waves ring. The <b>speakers</b> decide how they mix. The rings and the square share one pitch, 829 Hz, and so do the hexagon and the cube, at 1120 Hz. Only the speakers differ. One speaker alone always makes round patterns, wherever you put it.</p>
+    <p>The cube is a cage, not a solid. The sand gathers at the middle of each of its twelve edges. Turn on <b>Outline the shape</b> to see the edges.</p>
+    <p>These pitches are for this sphere: 22 cm from the middle to the glass, filled with air at 20 °C. A bigger sphere would ring lower.</p>
   </section>
 
   <section class="ss-copy" aria-labelledby="table-title">
-    <h2 id="table-title">Computed pitches</h2>
-    <div class="ss-table-wrap">
+    <h2 id="table-title">Shapes, speakers and pitches</h2>
+    <div class="ss-table-wrap" tabindex="0" role="region" aria-labelledby="table-title">
     <table class="ss-table" id="mode-table">
-      <caption>Rigid-wall modes for a 22 cm sphere of dry air at 20 °C, c = 343 m/s.</caption>
-      <thead><tr><th>Pattern</th><th>Mode</th><th>Shared waves</th><th>Frequency</th><th>Nearest note</th></tr></thead>
+      <thead><tr><th scope="col">Shape</th><th scope="col">Speakers</th><th scope="col">Wave family</th><th scope="col">Pitch</th><th scope="col">Nearest note</th></tr></thead>
       <tbody></tbody>
     </table>
     </div>
+    <p class="ss-note">In a wave family, l counts how often the wave changes around the sphere, and n counts which ringing pitch it is.</p>
   </section>
 
-  <section class="ss-fallback" id="fallback" hidden>
-    <h2>Text lesson</h2>
-    <p>Without a 3D view you can still use the table. A standing wave has quiet places and loud places. Sand in air tends to gather in the quiet places. Gravity pulls the same sand to the bottom, which is why the floating patterns need free fall or orbit.</p>
+  <section class="ss-copy" id="fallback" hidden>
+    <h2>Without the 3D view</h2>
+    <p>Imagine sand floating in a glass ball. At 517 Hz one speaker gathers it into a ball in the middle. At 829 Hz it splits into two rings. Four speakers taking turns at the same pitch turn those rings into four clumps.</p>
   </section>
 
   <section class="ss-copy" aria-labelledby="limits-title">
     <h2 id="limits-title">What this lab leaves out</h2>
     <ul>
-      <li>The glass is perfectly round and perfectly rigid. A real sphere has a neck, a seam and a little flex.</li>
-      <li>Grain collisions, static charge and the slow real settling time are not solved. The motion is sped up.</li>
-      <li>Grains are drawn larger than real sand so the cloud can be seen.</li>
-      <li>The cube uses a cubic combination of the l = 6 family, second radial order, near 3047 Hz. That tone has a nodal sphere inside the glass. Sand gathers where that sphere meets the cubic nodal curves, so the grains draw rounded square faces rather than a filled solid. The curves lie on a sphere, so they are not straight machined edges, and a tilted view opens them into loops. Pressure is also small near the centre of this high-degree wave, so some grains gather there. The lowest cubic family, l = 4 near 2442 Hz, is still a real tone of this sphere. Its nodes project as a square frame and a ring, which does not read as a cube, so the preset does not use it. The first radial cubic order has no nodal sphere: its nodal sheets run through the centre and project as spokes. A fuller Gor'kov force, which also follows the air's velocity, gathers grains into isolated traps and does not draw a clearer cube, so the lab keeps the pressure-node drift. The dodecahedron uses an icosahedral combination of the l = 10 family, second radial order, near 4213 Hz. The degree-6 icosahedral pattern shares the cube pitch, but its nodes are round cells. Degree 10 closes those nodes into pentagonal cells on a sphere. Those cells are curved, not flat faces. For this high-degree wave the pressure stays small through a wide region around the centre, so a clump of sand gathers there as well as on the cage. A third radial order, near 5160 Hz, still leaves that quiet centre, so the preset stays on the second order. The pattern is a cage rather than a solid dodecahedron.</li>
-      <li>Color and music is a separate mode. A song has many pitches at once, so the lab follows the strongest pitch, folds it by octaves into this sphere’s range, and holds the nearest pattern long enough for the sand to gather. Beats and loudness change motion and glow. Real sand would settle more slowly. The single-note mode is unchanged.</li>
-      <li>A chosen music file and the microphone are processed on this device only. They are not uploaded, and the microphone is not recorded. Microphone sound is never played through the speakers.</li>
-      <li>Nothing here is a healing frequency or a special musical claim. It is a wave pattern in a cavity.</li>
+      <li>It is a calculation, not a filmed experiment. The glass is perfectly round and hard, and the air is still.</li>
+      <li>Real glass rings much more sharply, so nearby notes would hardly move the sand.</li>
+      <li>Grains do not bump into each other here. Clumps only grow to the size that much sand would fill.</li>
+      <li>On Earth the sand would fall. Holding it up would take about 175 decibels, which is dangerous. Never try that.</li>
+      <li>Music has many pitches at once, so <b>Color and music</b> follows only the strongest one. That choice is for fun, not a measurement.</li>
+      <li>These are waves in a ball of air. They are not healing frequencies.</li>
     </ul>
-    <p>Related: the <a href="/science/matter/atomic/Quantum_Atomic_Explorer.html">Quantum Atomic Atlas</a> uses the same spherical harmonics for hydrogen clouds, and the <a href="/science/matter/optics/diffraction.html">diffraction lab</a> shows waves adding and cancelling.</p>
+    <p>Related: the <a href="/science/matter/atomic/Quantum_Atomic_Explorer.html">Quantum Atomic Atlas</a> uses the same wave shapes for electrons, and the <a href="/science/matter/optics/diffraction.html">diffraction lab</a> shows waves adding and cancelling.</p>
     <div id="evidence"></div>
   </section>
 </main>

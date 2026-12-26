@@ -2,15 +2,18 @@
 // The browser measures pitch, loudness, bass and beats. This module turns
 // those measurements into a sphere pattern, a held drive, and a safe glow.
 
-import { PRESETS, modeFrequency, nearestNote } from './sand-core.mjs';
+import { modeFrequency, nearestNote, presetById } from './sand-core.mjs';
 
-export const MUSIC_PATTERNS = PRESETS.filter((preset) => preset.kind !== 'cloud').map((preset) => ({
-  id: preset.id,
-  name: preset.name,
-  freqHz: modeFrequency(preset.l, preset.n)
-}));
+// The sphere's ringing pitches and the shapes each one can hold. Where a pitch holds more than one, the lab takes turns.
+export const MUSIC_PATTERNS = Object.freeze([
+  { freqHz: modeFrequency(1, 1), shapes: ['ball'] },
+  { freqHz: modeFrequency(2, 1), shapes: ['rings', 'square'] },
+  { freqHz: modeFrequency(3, 1), shapes: ['cube', 'hexagon', 'shell'] },
+  { freqHz: modeFrequency(4, 1), shapes: ['squares'] },
+  { freqHz: modeFrequency(6, 1), shapes: ['sixty'] }
+]);
 
-export function foldPitch(freqHz, low = 450, high = 4500) {
+export function foldPitch(freqHz, low = 450, high = 2100) {
   if (!(freqHz > 0) || !Number.isFinite(freqHz)) return 0;
   let hz = freqHz;
   while (hz < low) hz *= 2;
@@ -21,16 +24,9 @@ export function foldPitch(freqHz, low = 450, high = 4500) {
 export function nearestPattern(freqHz) {
   const folded = foldPitch(freqHz);
   if (!(folded > 0)) return null;
-  let best = MUSIC_PATTERNS[0];
-  let bestDist = Infinity;
-  for (const pattern of MUSIC_PATTERNS) {
-    const dist = Math.abs(Math.log2(folded / pattern.freqHz));
-    if (dist < bestDist) {
-      best = pattern;
-      bestDist = dist;
-    }
-  }
-  return { ...best, foldedHz: folded, heardNote: nearestNote(freqHz).name };
+  let family = 0;
+  for (let i = 1; i < MUSIC_PATTERNS.length; i++) if (Math.abs(Math.log2(folded / MUSIC_PATTERNS[i].freqHz)) < Math.abs(Math.log2(folded / MUSIC_PATTERNS[family].freqHz))) family = i;
+  return { family, freqHz: MUSIC_PATTERNS[family].freqHz, shapes: MUSIC_PATTERNS[family].shapes, foldedHz: folded, heardNote: nearestNote(freqHz).name };
 }
 
 export function rms(samples) {
@@ -127,7 +123,9 @@ export function createMusicMapper({ holdSeconds = 1.8, sensitivity = 1 } = {}) {
     holdSeconds,
     sensitivity,
     patternId: 'cloud',
-    candidateId: 'cloud',
+    family: -1,
+    candidate: -1,
+    turns: MUSIC_PATTERNS.map(() => 0),
     candidateAge: 0,
     heldFor: 0,
     pitchHz: 0,
@@ -169,16 +167,12 @@ export function stepMusicMapper(mapper, sample, dt) {
   }
 
   const quiet = mapper.energy < 0.045;
-  let wanted = quiet ? 'cloud' : mapper.patternId;
-  if (!quiet && mapper.pitchHz > 0) {
-    const nearest = nearestPattern(mapper.pitchHz);
-    if (nearest) wanted = nearest.id;
-  } else if (!quiet && mapper.patternId === 'cloud') {
-    wanted = 'belt';
-  }
+  let wanted = quiet ? -1 : mapper.family;
+  if (!quiet && mapper.pitchHz > 0) wanted = nearestPattern(mapper.pitchHz).family;
+  else if (!quiet && mapper.family < 0) wanted = 1;
 
-  if (wanted !== mapper.candidateId) {
-    mapper.candidateId = wanted;
+  if (wanted !== mapper.candidate) {
+    mapper.candidate = wanted;
     mapper.candidateAge = 0;
   } else {
     mapper.candidateAge += step;
@@ -186,10 +180,15 @@ export function stepMusicMapper(mapper, sample, dt) {
 
   mapper.heldFor += step;
   const ready = mapper.candidateAge >= (quiet ? 0.35 : 0.28);
-  const heldLongEnough = mapper.heldFor >= mapper.holdSeconds || mapper.patternId === 'cloud' || quiet;
-  if (ready && heldLongEnough && mapper.candidateId !== mapper.patternId) {
-    mapper.patternId = mapper.candidateId;
+  const heldLongEnough = mapper.heldFor >= mapper.holdSeconds || mapper.family < 0 || quiet;
+  if (ready && heldLongEnough && mapper.candidate !== mapper.family) {
+    mapper.family = mapper.candidate;
     mapper.heldFor = 0;
+    if (mapper.family < 0) mapper.patternId = 'cloud';
+    else {
+      const { shapes } = MUSIC_PATTERNS[mapper.family];
+      mapper.patternId = shapes[mapper.turns[mapper.family]++ % shapes.length];
+    }
   }
 
   const glowTarget = 0.32 + mapper.energy * 0.28 + mapper.beat * 0.08;
@@ -204,16 +203,17 @@ export function stepMusicMapper(mapper, sample, dt) {
 // Original demo, generated from this score. Pitches sit on the sphere's own
 // modes so each held note can gather a pattern. A soft pulse marks the beat.
 export const DEMO_BPM = 96;
+const note = (at, dur, id) => { const p = presetById(id); return { at, dur, freqHz: modeFrequency(p.l, p.n), name: id }; };
 export const DEMO_SCORE = Object.freeze([
-  { at: 0.0, dur: 0.7, freqHz: 0, name: 'rest' },
-  { at: 0.7, dur: 3.3, freqHz: modeFrequency(0, 1), name: 'shell' },
-  { at: 4.0, dur: 3.4, freqHz: modeFrequency(6, 2), name: 'cube' },
-  { at: 7.4, dur: 2.8, freqHz: modeFrequency(1, 1), name: 'dipole' },
-  { at: 10.2, dur: 2.8, freqHz: modeFrequency(2, 1), name: 'belt' },
-  { at: 13.0, dur: 3.0, freqHz: modeFrequency(3, 1), name: 'tetra' },
-  { at: 16.0, dur: 3.6, freqHz: modeFrequency(10, 2), name: 'dodeca' },
-  { at: 19.6, dur: 2.6, freqHz: modeFrequency(6, 2), name: 'cube' },
-  { at: 22.2, dur: 2.4, freqHz: modeFrequency(0, 1), name: 'shell' }
+  { at: 0, dur: 0.7, freqHz: 0, name: 'rest' },
+  note(0.7, 3.6, 'ball'),
+  note(4.3, 3.8, 'rings'),
+  note(8.1, 4.0, 'cube'),
+  note(12.1, 3.8, 'squares'),
+  note(15.9, 3.8, 'square'),
+  note(19.7, 4.0, 'hexagon'),
+  note(23.7, 4.4, 'sixty'),
+  note(28.1, 3.8, 'shell')
 ]);
 
 export function demoDuration() {

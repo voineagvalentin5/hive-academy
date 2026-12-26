@@ -52,15 +52,10 @@ const heardHigh = detectPitch(high, sampleRate);
 assert.ok(Math.abs(heardHigh - 880) < 20, `pitch change should read near 880 Hz, got ${heardHigh}`);
 
 assert.ok(Math.abs(foldPitch(220) - 880) < 1e-6);
-assert.ok(Math.abs(foldPitch(8800) - 4400) < 1e-6);
+assert.ok(Math.abs(foldPitch(8800) - 1100) < 1e-6);
 
-const shell = nearestPattern(modeFrequency(0, 1));
-const cube = nearestPattern(modeFrequency(6, 2));
-const dodeca = nearestPattern(modeFrequency(10, 2));
-assert.equal(shell.id, 'shell');
-assert.equal(cube.id, 'cube');
-assert.equal(dodeca.id, 'dodeca');
-assert.equal(nearestPattern(220).id, nearestPattern(440).id);
+for (const [l, n, id] of [[1, 1, 'ball'], [2, 1, 'square'], [3, 1, 'cube'], [4, 1, 'squares'], [6, 1, 'sixty']]) assert.ok(nearestPattern(modeFrequency(l, n)).shapes.includes(id), id);
+assert.equal(nearestPattern(220).family, nearestPattern(440).family, 'octaves share a shape');
 
 const mapper = createMusicMapper({ holdSeconds: 1.2 });
 for (let i = 0; i < 20; i++) stepMusicMapper(mapper, { pitchHz: 0, energy: 0, bass: 0 }, 0.05);
@@ -74,13 +69,15 @@ for (let i = 0; i < 40; i++) {
   glowMin = Math.min(glowMin, mapper.glow);
   glowMax = Math.max(glowMax, mapper.glow);
 }
-assert.equal(mapper.patternId, 'shell', 'a steady shell pitch should choose the sphere pattern');
+assert.equal(mapper.patternId, 'cube', 'a steady 1115 Hz should choose a shape that rings there');
 
 const before = mapper.patternId;
-stepMusicMapper(mapper, { pitchHz: modeFrequency(6, 2), energy: 0.2, bass: 0.05 }, 0.05);
+stepMusicMapper(mapper, { pitchHz: modeFrequency(6, 1), energy: 0.2, bass: 0.05 }, 0.05);
 assert.equal(mapper.patternId, before, 'a sudden pitch change should not jump the pattern immediately');
-for (let i = 0; i < 40; i++) stepMusicMapper(mapper, { pitchHz: modeFrequency(6, 2), energy: 0.22, bass: 0.05 }, 0.05);
-assert.equal(mapper.patternId, 'cube', 'a held new pitch should change the pattern');
+for (let i = 0; i < 40; i++) stepMusicMapper(mapper, { pitchHz: modeFrequency(6, 1), energy: 0.22, bass: 0.05 }, 0.05);
+assert.equal(mapper.patternId, 'sixty', 'a held new pitch should change the pattern');
+for (let i = 0; i < 60; i++) stepMusicMapper(mapper, { pitchHz: modeFrequency(3, 1), energy: 0.22, bass: 0.05 }, 0.05);
+assert.equal(mapper.patternId, 'hexagon', 'a pitch that holds more than one shape takes turns');
 
 const beatMapper = createMusicMapper();
 const beats = synthBeatTrain(sampleRate, 1.2, 120);
@@ -104,9 +101,9 @@ for (let i = 0; i < 30; i++) {
 }
 assert.ok(fastest <= 0.56, `glow must not flash, fastest change ${fastest} per second`);
 
-assert.ok(demoDuration() >= 20 && demoDuration() <= 30, `demo length ${demoDuration()}`);
+assert.ok(demoDuration() >= 20 && demoDuration() <= 34, `demo length ${demoDuration()}`);
 assert.equal(demoFreqAt(0.1), 0);
-assert.ok(Math.abs(demoFreqAt(1.2) - modeFrequency(0, 1)) < 1e-6);
+assert.ok(Math.abs(demoFreqAt(1.2) - modeFrequency(1, 1)) < 1e-6);
 assert.ok(DEMO_SCORE.some((note) => note.name === 'cube'));
 assert.ok(Math.abs(renderDemoSample(0.2)) < 0.4);
 assert.ok(Number.isFinite(renderDemoSample(5)));

@@ -1,329 +1,93 @@
 import assert from 'node:assert/strict';
-import {
-  FACTS,
-  sphericalBessel,
-  sphericalBesselPrime,
-  rigidSphereRoot,
-  frequencyHz,
-  modeFrequency,
-  nearestNote,
-  degeneracy,
-  harmonicPolynomial,
-  patternPressure,
-  realSphericalHarmonic,
-  speakerWeights,
-  resonanceWeight,
-  modeTable,
-  presetFrequency,
-  presetById,
-  buildPotentialGrid,
-  makeCloud,
-  stepGrains,
-  stepRadialShell,
-  shellCoverage,
-  cloudSpread,
-  meanRadius,
-  sampleGrid,
-  PRESETS
-} from './sand-core.mjs';
+import { AIR, F1, F2, LAYOUTS, SAND, besselRow, forceGrid, frequencyHz, kRadius, makeEvaluator, potential, ringingRoot, soundField, soundSlice } from './cavity.mjs';
+import { fallSand, gatheringSpots, makeSand, shakeLoose, stepSand } from './grains.mjs';
+import { EVIDENCE, PRESETS, modeFrequency, modeTable, nearestNote, outlineOf, presetById, presetFrequency, pushShare, shapeOf, shownPull, speakerDirection } from './sand-core.mjs';
+import { validateManifest } from '../lab-core/evidence.mjs';
 
-assert.ok(Math.abs(sphericalBessel(0, 1e-12) - 1) < 1e-9);
-assert.ok(Math.abs(sphericalBessel(0, Math.PI) ) < 1e-12);
-assert.ok(Math.abs(sphericalBessel(1, Math.PI) - 1 / Math.PI) < 1e-9);
+const close = (a, b, tol, what) => assert.ok(Math.abs(a - b) <= tol, `${what}: ${a} should be within ${tol} of ${b}`);
+const angle = (a, b) => Math.acos(Math.min(1, (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / Math.hypot(...a) / Math.hypot(...b))) * 180 / Math.PI;
+const settle = (spec, { grains = 9000, seconds = 7, size = 56, seed = 5 } = {}) => { const g = forceGrid(spec, size), s = makeSand(grains, seed); for (let i = 0; i < seconds * 60; i++) stepSand(s, g, 1 / 60); return s; };
+const clumps = (s) => { const all = gatheringSpots(s, 0.08); return all.filter((c) => c.share > 0.25 * all[0].share); };
 
-const j1zero = 4.493409457909064;
-assert.ok(Math.abs(sphericalBessel(1, j1zero)) < 1e-8);
-
-const roots = {
-  '0,1': 4.493409,
-  '1,1': 2.081576,
-  '2,1': 3.342094,
-  '3,1': 4.514100,
-  '4,1': 5.646704,
-  '4,2': 9.840446,
-  '6,1': 7.851078,
-  '6,2': 12.279334,
-  '10,2': 16.977550,
-  '0,2': 7.725252
-};
-for (const [key, expected] of Object.entries(roots)) {
-  const [l, n] = key.split(',').map(Number);
-  const z = rigidSphereRoot(l, n);
-  assert.ok(Math.abs(z - expected) < 2e-5, `${key} root ${z} vs ${expected}`);
-  assert.ok(Math.abs(sphericalBesselPrime(l, z)) < 1e-8, `${key} wall slope`);
+// ---- Bessel functions against closed forms, and the ringing pitches against published zeros of j_l'.
+for (const x of [0.3, 1.7, 4.4934, 7.85, 16.2]) {
+  const j = besselRow(6, x), s = Math.sin(x), c = Math.cos(x);
+  close(j[0], s / x, 1e-12, 'j0'); close(j[1], s / x ** 2 - c / x, 1e-12, 'j1'); close(j[2], (3 / x ** 2 - 1) * s / x - 3 * c / x ** 2, 1e-11, 'j2');
 }
+for (const [l, n, root] of [[0, 1, 4.493409], [1, 1, 2.081576], [2, 1, 3.342094], [3, 1, 4.514100], [4, 1, 5.646704]]) close(ringingRoot(l, n), root, 2e-6, `root ${l},${n}`);
+close(modeFrequency(1, 1), 516.52, 0.02, 'one ball'); close(modeFrequency(6, 1), 1948.14, 0.05, 'twelve pentagons');
+close(frequencyHz(kRadius(1234)), 1234, 1e-9, 'pitch and wave number');
 
-assert.equal(degeneracy(0), 1);
-assert.equal(degeneracy(4), 9);
-assert.equal(degeneracy(6), 13);
-
-const cubeHz = modeFrequency(6, 2);
-const dodecaHz = modeFrequency(10, 2);
-const squareFrameHz = modeFrequency(4, 2);
-const cubeFirstHz = modeFrequency(4, 1);
-const roundCellHz = modeFrequency(6, 2);
-const shellHz = modeFrequency(0, 1);
-assert.ok(Math.abs(cubeHz - frequencyHz(roots['6,2'])) < 0.05);
-assert.ok(Math.abs(dodecaHz - frequencyHz(roots['10,2'])) < 0.05);
-assert.ok(cubeHz > 3000 && cubeHz < 3100);
-assert.ok(dodecaHz > 4150 && dodecaHz < 4280);
-assert.ok(Math.abs(presetFrequency('cube') - cubeHz) < 1e-9);
-assert.ok(Math.abs(presetFrequency('dodeca') - dodecaHz) < 1e-9);
-assert.ok(Math.abs(roundCellHz - cubeHz) < 1e-9, 'the degree-6 icosahedral pattern shares the cube pitch');
-assert.ok(squareFrameHz > 2400 && squareFrameHz < 2480, 'the lowest cubic family stays a real cavity tone');
-assert.ok(cubeFirstHz > 1350 && cubeFirstHz < 1450, 'the first cubic order stays a real cavity tone');
-assert.equal(presetById('cube').l, 6);
-assert.equal(presetById('cube').n, 2);
-assert.equal(presetById('dodeca').l, 10);
-assert.equal(presetById('dodeca').n, 2);
-assert.ok(shellHz > 1080 && shellHz < 1150);
-const tetraHz = modeFrequency(3, 1);
-const radialHz = modeFrequency(0, 1);
-assert.ok(Math.abs(tetraHz - shellHz) < 12, 'radial shell and tetrahedron sit close in this sphere');
-assert.ok(Math.abs(tetraHz - radialHz) < 12, 'l=0 and l=3 first modes nearly share a pitch');
-
-const table = modeTable();
-assert.equal(table.length, PRESETS.length - 1);
-for (const row of table) {
-  assert.ok(row.freqHz > 0);
-  assert.equal(row.degeneracy, 2 * row.l + 1);
-  const note = nearestNote(row.freqHz);
-  assert.equal(note.name, row.note);
-}
-
-assert.equal(presetFrequency('cloud'), 0);
-assert.ok(Math.abs(presetFrequency('cube') - cubeHz) < 1e-9);
-
-// Degree-6 cubic harmonic: a face axis and a corner share one sign, an edge midpoint the other.
-const face = harmonicPolynomial('cube', 1, 0, 0);
-const edge = harmonicPolynomial('cube', Math.SQRT1_2, Math.SQRT1_2, 0);
-const corner = harmonicPolynomial('cube', 1 / Math.sqrt(3), 1 / Math.sqrt(3), 1 / Math.sqrt(3));
-assert.ok(face > 0);
-assert.ok(corner > 0);
-assert.ok(edge < 0);
-
-// Degree-10 icosahedral harmonic peaks on icosahedron vertices, and its
-// Laplacian stays near zero so the pattern is a real cavity harmonic.
-const icoVertex = [0, 1 / Math.hypot(1, (1 + Math.sqrt(5)) / 2), ((1 + Math.sqrt(5)) / 2) / Math.hypot(1, (1 + Math.sqrt(5)) / 2)];
-const ico = harmonicPolynomial('dodeca', ...icoVertex);
-const axis = harmonicPolynomial('dodeca', 0, 0, 1);
-assert.ok(Math.abs(ico) > Math.abs(axis));
-function dodecaLaplacian(x, y, z) {
-  const e = 1e-3;
-  const f = (a, b, c) => harmonicPolynomial('dodeca', a, b, c);
-  return (f(x + e, y, z) + f(x - e, y, z) + f(x, y + e, z) + f(x, y - e, z) + f(x, y, z + e) + f(x, y, z - e) - 6 * f(x, y, z)) / (e * e);
-}
-assert.ok(Math.abs(dodecaLaplacian(0.2, 0.3, 0.4)) < 2e-5, 'dodecahedral polynomial must be harmonic');
-assert.ok(Math.abs(dodecaLaplacian(-0.4, 0.5, -0.3)) < 2e-5, 'dodecahedral polynomial must be harmonic');
-
-// Pressure vanishes in the sense of the wall slope, not necessarily p=0.
-const kR = rigidSphereRoot(6, 2);
-const pWall = patternPressure('cube', 6, 2, 0, 0, 1);
-const pIn = patternPressure('cube', 6, 2, 0, 0, 0.7);
-assert.ok(Number.isFinite(pWall) && Number.isFinite(pIn));
-
-const y00 = realSphericalHarmonic(0, 0, 0.3, 0.4);
-assert.ok(Math.abs(y00 - 0.5 / Math.sqrt(Math.PI)) < 1e-12);
-const y10 = realSphericalHarmonic(1, 0, 0, 0);
-assert.ok(y10 > 0);
-
-const wA = speakerWeights(4, { x: 0, y: 0, z: 1 });
-const wB = speakerWeights(4, { x: 1, y: 0.2, z: 0.1 });
-assert.equal(wA.length, 9);
-assert.ok(Math.abs(Math.hypot(...wA) - 1) < 1e-9);
-const same = wA.every((v, i) => Math.abs(v - wB[i]) < 1e-6);
-assert.equal(same, false, 'two speaker directions excite different l=4 mixtures');
-
-assert.ok(resonanceWeight(cubeHz, cubeHz) > 0.99);
-assert.ok(resonanceWeight(cubeHz * 1.08, cubeHz) < 0.2);
-
-const grid = buildPotentialGrid({
-  freqHz: cubeHz,
-  drive: 1,
-  pattern: 'cube',
-  l: 6,
-  n: 2
-}, { size: 32 });
-// cube drive uses the second radial order of the l=6 family
-assert.equal(grid.n, 32);
-assert.ok(grid.peak > 0);
-assert.ok(grid.modes.some((m) => m.l === 6 && m.n === 2));
-
-function meanAbsPressure(pos, fieldGrid) {
-  const n = pos.length / 3;
-  let s = 0;
-  for (let i = 0; i < n; i++) s += Math.abs(sampleGrid(fieldGrid, fieldGrid.pressure, pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]));
-  return s / n;
-}
-
-const cloud = makeCloud(400, 7);
-assert.equal(cloud.length, 1200);
-let maxAbs = 0, maxR = 0, cornerish = 0, sumR = 0;
-for (let i = 0; i < 400; i++) {
-  const x = cloud[i * 3], y = cloud[i * 3 + 1], z = cloud[i * 3 + 2];
-  const r = Math.hypot(x, y, z);
-  maxAbs = Math.max(maxAbs, Math.abs(x), Math.abs(y), Math.abs(z));
-  maxR = Math.max(maxR, r);
-  sumR += r;
-  if (Math.abs(x) > 0.62 && Math.abs(y) > 0.62 && Math.abs(z) > 0.62) cornerish++;
-}
-assert.ok(maxR < 0.94, 'cloud stays inside the glass');
-assert.ok(maxR > 0.86, 'cloud reaches the outer part of the sphere');
-assert.ok(sumR / 400 > 0.55 && sumR / 400 < 0.78, 'cloud fills the ball instead of a shell or a point');
-assert.ok(cornerish < 8, 'cloud is round, not a square block with filled corners');
-const kept = makeCloud(300, 4);
-const beforeMean = meanRadius(kept);
-stepGrains(kept, null, -0.02, { drive: 0, noise: 0.02, seed: 2, time: 0 });
-assert.ok(Math.abs(meanRadius(kept) - beforeMean) < 1e-6, 'a negative time step must leave the round cloud unchanged');
-let keptCorner = 0;
-for (let i = 0; i < 300; i++) {
-  if (Math.abs(kept[i * 3]) > 0.7 && Math.abs(kept[i * 3 + 1]) > 0.7) keptCorner++;
-}
-assert.ok(keptCorner < 6, 'a negative time step must not rebuild the cloud as a square');
-assert.ok(maxAbs < 0.94);
-const p0 = meanAbsPressure(cloud, grid);
-for (let t = 0; t < 50; t++) {
-  stepGrains(cloud, grid, 0.06, { drive: 1, noise: 0.002, seed: 3, time: t * 0.06, mobility: 0.45 });
-}
-const p1 = meanAbsPressure(cloud, grid);
-assert.ok(p1 < p0 * 0.72, `cube drive should move grains toward quieter pressure, ${p0} -> ${p1}`);
-assert.ok(cloudSpread(cloud) > 0.25, 'the gathered cube should still fill a visible volume');
-const settledCube = makeCloud(500, 11);
-for (let t = 0; t < 140; t++) {
-  stepGrains(settledCube, grid, 0.05, { drive: 1, noise: 0.002, seed: 5, time: t * 0.05, mobility: 1.6 });
-}
-let shell = 0, radiusSum = 0;
-for (let i = 0; i < 500; i++) {
-  const r = Math.hypot(settledCube[i * 3], settledCube[i * 3 + 1], settledCube[i * 3 + 2]);
-  radiusSum += r;
-  if (r > 0.74 && r < 0.92) shell++;
-}
-assert.ok(shell > 180, `cube grains should gather on the nodal shell, only ${shell}`);
-assert.ok(radiusSum / 500 > 0.55, 'the cubic pattern should still fill a visible volume');
-
-function cubicNodeScore(pos) {
-  const n = pos.length / 3;
-  let h = 0, ratio = 0, used = 0, planar = 0;
-  for (let i = 0; i < n; i++) {
-    const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2];
-    const r = Math.hypot(x, y, z);
-    if (r < 0.2) continue;
-    h += Math.abs(harmonicPolynomial('cube', x / r, y / r, z / r));
-    const rad = Math.hypot(x, y);
-    if (rad > 0.15) {
-      ratio += Math.max(Math.abs(x), Math.abs(y)) / rad;
-      planar++;
-    }
-    used++;
+// ---- The sound must obey the wave equation, and its slope must match its own pressure (checked numerically, not with the same formula).
+for (const [layout, hz, direction] of [['one', 700, [0.3, 0.5, -0.8]], ['eight', 1120, null], ['twelve', 1948, null], ['hexagon', 1500, null]]) {
+  const f = soundField({ freqHz: hz, layout, direction }), at = makeEvaluator(f), h = 1e-2, p = (x, y, z) => at(x, y, z)[0];
+  let worst = 0, worstSlope = 0, size = 0; const pts = [[0.21, -0.33, 0.4], [0.55, 0.12, -0.3], [-0.4, 0.5, 0.31]];
+  for (const [x, y, z] of pts) size = Math.max(size, Math.abs(p(x, y, z)), Math.hypot(...[2, 4, 6].map((i) => at(x, y, z)[i])) / f.kR);
+  for (const [x, y, z] of pts) {
+    const lap = (p(x + h, y, z) + p(x - h, y, z) + p(x, y + h, z) + p(x, y - h, z) + p(x, y, z + h) + p(x, y, z - h) - 6 * p(x, y, z)) / h ** 2;
+    worst = Math.max(worst, Math.abs(lap + f.kR ** 2 * p(x, y, z)) / f.kR ** 2 / size);
+    const e = Array.from(at(x, y, z)), d = [(p(x + h, y, z) - p(x - h, y, z)) / 2 / h, (p(x, y + h, z) - p(x, y - h, z)) / 2 / h, (p(x, y, z + h) - p(x, y, z - h)) / 2 / h];
+    worstSlope = Math.max(worstSlope, ...d.map((v, i) => Math.abs(v - e[2 + 2 * i]) / f.kR / size));
   }
-  return { meanH: h / Math.max(1, used), meanRatio: ratio / Math.max(1, planar), used };
+  assert.ok(worst < 0.01 && worstSlope < 0.01, `${layout} at ${hz} Hz breaks the wave equation: ${worst}, slope ${worstSlope}`);
 }
 
-const cubeCage = cubicNodeScore(settledCube);
-assert.ok(cubeCage.used > 300, 'enough grains to judge the cube');
-assert.ok(cubeCage.meanH < 0.012, `settled cube grains should sit on the cubic nodes, mean |H| ${cubeCage.meanH}`);
+// ---- The push must match the textbook result for a flat standing wave: contrast factor f1/3 + f2/2.
+close(F1, 1, 1e-4, 'f1 for quartz in air'); close(F2, 1, 1e-3, 'f2 for quartz in air');
+{ const k = 7, wave = (x) => [Math.cos(k * x), 0, -k * Math.sin(k * x), 0, 0, 0, 0, 0], x = 0.31, h = 1e-5, push = -(potential(wave(x + h), k) - potential(wave(x - h), k)) / 2 / h;
+  close(push, 3 * (F1 / 3 + F2 / 2) * k * Math.sin(2 * k * x), 1e-4, 'flat standing wave'); }
 
-// Face-on, the cubic nodes should outline rounded square faces, not fill a disk
-// and not collapse to one outer square frame.
-let faceBand = 0, faceCore = 0, outerOnly = 0;
-for (let i = 0; i < 500; i++) {
-  const x = settledCube[i * 3], y = settledCube[i * 3 + 1], z = settledCube[i * 3 + 2];
-  const r = Math.hypot(x, y, z);
-  if (r < 0.62 || Math.abs(z) < 0.2) continue;
-  const ax = Math.abs(x), ay = Math.abs(y);
-  if (ax < 0.34 && ay > 0.18 && ay < 0.62) faceBand++;
-  if (ax < 0.16 && ay < 0.16) faceCore++;
-  if (Math.max(ax, ay) > 0.7) outerOnly++;
-}
-assert.ok(faceBand > faceCore, `face-on cube sand should outline the square faces, band ${faceBand} core ${faceCore}`);
-assert.ok(faceBand > 12, `enough face-edge grains to read a cube, only ${faceBand}`);
-assert.ok(outerOnly < faceBand * 3, 'the cube should not be only an outer square frame');
-
-const dodecaGrid = buildPotentialGrid({
-  freqHz: dodecaHz,
-  drive: 1,
-  pattern: 'dodeca',
-  l: 10,
-  n: 2
-}, { size: 36 });
-assert.ok(dodecaGrid.modes.some((m) => m.l === 10 && m.n === 2), 'the dodecahedron drive must include the l = 10 mode');
-const settledDodeca = makeCloud(700, 13);
-for (let t = 0; t < 160; t++) {
-  stepGrains(settledDodeca, dodecaGrid, 0.05, { drive: 1, noise: 0.002, seed: 8, time: t * 0.05, mobility: 1.6 });
-}
-let dodecaShell = 0, dodecaNode = 0, dodecaUsed = 0;
-for (let i = 0; i < 700; i++) {
-  const x = settledDodeca[i * 3], y = settledDodeca[i * 3 + 1], z = settledDodeca[i * 3 + 2];
-  const r = Math.hypot(x, y, z);
-  if (r > 0.78 && r < 0.95) dodecaShell++;
-  if (r < 0.25) continue;
-  dodecaUsed++;
-  if (Math.abs(harmonicPolynomial('dodeca', x / r, y / r, z / r)) < 0.004) dodecaNode++;
-}
-assert.ok(dodecaShell > 280, `dodecahedron grains should gather on the nodal shell, only ${dodecaShell}`);
-assert.ok(dodecaNode > dodecaUsed * 0.45, `dodecahedron grains should sit on the icosahedral nodes, ${dodecaNode} of ${dodecaUsed}`);
-
-const firstGrid = buildPotentialGrid({
-  freqHz: cubeFirstHz,
-  drive: 1,
-  pattern: 'cube',
-  l: 4,
-  n: 1
-}, { size: 28 });
-assert.ok(firstGrid.peak > 0);
-
-const fallen = makeCloud(200, 9);
-for (let t = 0; t < 30; t++) {
-  stepGrains(fallen, null, 0.08, { drive: 0, gravity: 1.6, noise: 0.002, seed: 4, time: t * 0.08 });
-}
-assert.ok(meanRadius(fallen) > 0);
-let meanY = 0;
-for (let i = 0; i < 200; i++) meanY += fallen[i * 3 + 1];
-meanY /= 200;
-assert.ok(meanY < -0.2, 'gravity should drop sand toward the bottom');
-
-function settlePattern(id, count, seed) {
-  const preset = presetById(id);
-  const pos = makeCloud(count, seed);
-  if (preset.kind === 'cloud') return pos;
-  if (preset.kind === 'radial') {
-    for (let t = 0; t < 70; t++) stepRadialShell(pos, 0.08, { drive: 1, wander: 0.22, seed: 19, time: t * 0.05 });
-    return pos;
+// ---- Grid against exact math, and a finer grid must be closer.
+{ const spec = { freqHz: presetFrequency('sixty'), layout: 'twelve' }, f = soundField(spec), at = makeEvaluator(f), U = (x, y, z) => potential(at(x, y, z), f.kR), h = 1e-3, err = [];
+  for (const size of [40, 58, 80]) {
+    const g = forceGrid(spec, size), s = makeSand(400, 2), bad = []; let dot = 0, gg = 0; const pairs = [];
+    for (let i = 0; i < 400; i++) { const [x, y, z] = s.pos.subarray(i * 3, i * 3 + 3); if (Math.hypot(x, y, z) > 0.9) continue; const exact = [U(x - h, y, z) - U(x + h, y, z), U(x, y - h, z) - U(x, y + h, z), U(x, y, z - h) - U(x, y, z + h)].map((v) => v / 2 / h), c = (v) => (v + g.half) * (size - 1) / 2 / g.half, a = [c(x), c(y), c(z)], o = a.map(Math.floor), got = [0, 0, 0];
+      for (let m = 0; m < 8; m++) { const w = [0, 1, 2].reduce((q, d) => q * ((m >> d) & 1 ? a[d] - o[d] : 1 - a[d] + o[d]), 1), q = ((o[2] + (m >> 2 & 1)) * size + o[1] + (m >> 1 & 1)) * size + o[0] + (m & 1); for (let d = 0; d < 3; d++) got[d] += w * g.force[q * 3 + d]; }
+      pairs.push([exact, got]); for (let d = 0; d < 3; d++) { dot += exact[d] * got[d]; gg += exact[d] ** 2; } }
+    const scale = dot / gg; let e2 = 0, n2 = 0; for (const [a, b] of pairs) for (let d = 0; d < 3; d++) { e2 += (b[d] - scale * a[d]) ** 2; n2 += (scale * a[d]) ** 2; } err.push(Math.sqrt(e2 / n2));
   }
-  const field = buildPotentialGrid({
-    freqHz: presetFrequency(id),
-    drive: 1,
-    pattern: preset.kind,
-    l: preset.l,
-    n: preset.n
-  }, { size: 32 });
-  for (let t = 0; t < 90; t++) stepGrains(pos, field, 0.06, { drive: 1, noise: 0.0024, seed: 19, time: t * 0.05, mobility: 1.7 });
-  return pos;
+  assert.ok(err[0] > err[1] && err[1] > err[2] && err[1] < 0.09 && err[2] < 0.05, `grid errors ${err.map((v) => v.toFixed(3))}`); console.log('push, grid against exact math: off by', err.map((v) => (v * 100).toFixed(1) + '%').join(', '), 'at 40, 58 and 80 points'); }
+
+// ---- Every named shape, grown from loose sand, on two grids.
+for (const p of PRESETS.filter((q) => q.clumps)) for (const size of [48, 66]) {
+  const s = settle({ freqHz: presetFrequency(p.id), layout: p.layout }, { size, grains: p.clumps > 30 ? 16000 : 9000 }), c = clumps(s);
+  assert.equal(c.length, p.clumps, `${p.name} on a ${size} grid`);
+  if (p.at) for (const q of c) close(Math.hypot(q.x, q.y, q.z), p.at, 0.02, `${p.name} distance from the middle`);
+  const spots = c.map((q) => [q.x, q.y, q.z]);
+  if (p.id === 'cube') for (const v of spots) { const m = v.map(Math.abs).sort((a, b) => a - b); assert.ok(angle(m, [0, 1, 1]) < 2.5, `cube clump off its edge middle: ${v}`); }
+  if (p.id === 'sixty') for (const v of LAYOUTS.twelve.at) assert.equal(spots.filter((q) => angle(q, v) < 22).length, 5, 'five clumps around each speaker');
+  if (p.id === 'squares') for (const v of LAYOUTS.six.at) assert.equal(spots.filter((q) => angle(q, v) < 31).length, 4, 'four clumps in front of each speaker');
+  const loops = outlineOf(p.id).filter((l) => l.length > 2);
+  if (p.id === 'cube') for (const v of spots) { const h = p.at / Math.SQRT2; assert.ok(v.filter((x) => Math.abs(Math.abs(x) - h) < 0.05).length === 2 && v.filter((x) => Math.abs(x) < 0.05).length === 1); }
+  else if (loops.length) for (const v of spots) assert.ok(loops.flat().some((q) => Math.hypot(q[0] - v[0], q[1] - v[1], q[2] - v[2]) < 0.05), `${p.name}: the outline misses a clump`);
 }
+{ const s = settle({ freqHz: presetFrequency('shell'), layout: 'six' }); let r = 0, out = 0; for (let i = 0; i < s.count; i++) { const d = Math.hypot(...s.pos.subarray(i * 3, i * 3 + 3)); r += d / s.count; if (Math.abs(d - 0.586) < 0.05) out++; } close(r, presetById('shell').at, 0.02, 'hollow ball radius'); assert.ok(out > 0.9 * s.count); }
+{ const s = settle({ freqHz: presetFrequency('rings'), layout: 'one', direction: [0, 1, 0] }); let on = 0; for (let i = 0; i < s.count; i++) { const [x, y, z] = s.pos.subarray(i * 3, i * 3 + 3); if (Math.hypot(Math.hypot(x, z) - 0.545, Math.abs(y) - 0.478) < 0.07) on++; } assert.ok(on > 0.93 * s.count, `two rings hold ${on / s.count}`); }
 
-const shapeIds = PRESETS.filter((preset) => preset.kind !== 'cloud').map((preset) => preset.id);
-for (const from of shapeIds) {
-  const grains = settlePattern(from, 700, 21);
-  for (let t = 0; t < 80; t++) stepRadialShell(grains, 0.08, { drive: 1, wander: 0.22, seed: 19, time: 8 + t * 0.05 });
-  const cover = shellCoverage(grains);
-  assert.ok(cover.onShell > 0.92, `sphere after ${from} should be a shell, on-shell ${cover.onShell}`);
-  assert.ok(cover.even, `sphere after ${from} should cover the shell evenly, sectors ${cover.minSector}-${cover.maxSector}`);
-  assert.ok(Math.abs(cover.meanRadius - 0.70) < 0.04, `sphere after ${from} mean radius ${cover.meanRadius}`);
-}
+// ---- One speaker can only make round patterns, and the pattern turns with the speaker.
+{ const d = speakerDirection(40, 25), f = soundField({ freqHz: 1900, layout: 'one', direction: d }), at = makeEvaluator(f), side = Math.hypot(d[1], d[2]), e = [0, d[2] / side, -d[1] / side], g = [d[1] * e[2] - d[2] * e[1], d[2] * e[0] - d[0] * e[2], d[0] * e[1] - d[1] * e[0]], u = [];
+  for (let i = 0; i < 9; i++) { const t = i * 0.7, q = [0, 1, 2].map((k) => 0.3 * d[k] + 0.55 * (Math.cos(t) * e[k] + Math.sin(t) * g[k])); u.push(potential(at(...q), f.kR)); }
+  assert.ok(Math.max(...u) - Math.min(...u) < 1e-9 * Math.abs(u[0]) + 1e-12, 'one speaker is not round'); close(angle(d, [0, 1, 0]), 65, 1e-6, 'speaker height'); }
 
-const fromShell = settlePattern('shell', 700, 8);
-const cubeAgain = buildPotentialGrid({ freqHz: cubeHz, drive: 1, pattern: 'cube', l: 6, n: 2 }, { size: 32 });
-for (let t = 0; t < 120; t++) stepGrains(fromShell, cubeAgain, 0.05, { drive: 1, noise: 0.0024, seed: 5, time: t * 0.05, mobility: 1.6 });
-let cubeAgainShell = 0;
-for (let i = 0; i < 700; i++) {
-  const r = Math.hypot(fromShell[i * 3], fromShell[i * 3 + 1], fromShell[i * 3 + 2]);
-  if (r > 0.74 && r < 0.92) cubeAgainShell++;
-}
-assert.ok(cubeAgainShell > 240, `cube after the sphere should gather again, only ${cubeAgainShell}`);
+// ---- Same pitch, different speakers, different shape. Between ringing pitches the push is weak but still moves the sand.
+assert.equal(presetFrequency('rings'), presetFrequency('square')); assert.equal(presetFrequency('hexagon'), presetFrequency('cube'));
+for (const p of PRESETS.filter((q) => q.layout)) assert.ok(pushShare({ freqHz: presetFrequency(p.id), layout: p.layout }) > 0.9, `${p.name} should ring`);
+{ const weak = { freqHz: 659.26, layout: 'one' }, share = pushShare(weak); assert.ok(share < 0.1, `E5 should be weak, got ${share}`); assert.ok(shownPull(share) >= 0.3 && shownPull(1) === 1);
+  const s = makeSand(4000, 5), was = s.pos.slice(), g = forceGrid(weak, 48); for (let i = 0; i < 240; i++) stepSand(s, g, 1 / 60, { pull: shownPull(share) }); let moved = 0; for (let i = 0; i < s.count; i++) if (Math.hypot(s.pos[i * 3] - was[i * 3], s.pos[i * 3 + 1] - was[i * 3 + 1], s.pos[i * 3 + 2] - was[i * 3 + 2]) > 0.1) moved++; assert.ok(moved > 0.7 * s.count, `a weak note moved only ${moved} of ${s.count} grains`); }
 
-assert.equal(FACTS.radiusM, 0.22);
-assert.equal(FACTS.soundSpeedMps, 343);
-assert.ok(FACTS.timeNote.includes('sped up'));
+// ---- Labels come from the speakers and the pitch, not from the last button.
+assert.equal(shapeOf({ on: true, layout: 'eight', freqHz: presetFrequency('cube') }).id, 'cube'); assert.equal(shapeOf({ on: true, layout: 'one', freqHz: presetFrequency('cube') }).name, 'Rings');
+assert.equal(shapeOf({ on: true, layout: 'eight', freqHz: 659.26 }).name, 'Mixed pattern'); assert.equal(shapeOf({ on: false, layout: 'eight', freqHz: presetFrequency('cube') }).id, 'cloud');
 
+// ---- Sand: amount, walls, gravity, and a fresh start that does not remember the last pattern.
+{ const s = settle({ freqHz: presetFrequency('ball'), layout: 'one' }, { seconds: 10 }), r = []; for (let i = 0; i < s.count; i++) r.push(Math.hypot(...s.pos.subarray(i * 3, i * 3 + 3))); r.sort((a, b) => a - b); close(r[Math.floor(s.count * 0.9)], Math.cbrt(0.0045) * Math.cbrt(0.9), 0.025, 'size of one ball');
+  const t = makeSand(s.count, 9); for (let i = 0; i < 40; i++) { shakeLoose(s, 1 / 60); shakeLoose(t, 1 / 60); } let far = 0; for (let i = 0; i < s.count * 3; i++) far = Math.max(far, Math.abs(s.pos[i] - t.pos[i])); assert.ok(far < 0.02, `shaken sand still remembers: ${far}`);
+  for (let i = 0; i < 240; i++) fallSand(s, 1 / 60, i / 60); let low = 0; for (let i = 0; i < s.count; i++) { const [x, y, z] = s.pos.subarray(i * 3, i * 3 + 3); assert.ok(Number.isFinite(x + y + z) && Math.hypot(x, y, z) < 1); low += y / s.count; } assert.ok(low < -0.93, `sand should lie at the bottom, mean height ${low}`); }
+
+// ---- Sound map, table, notes, evidence.
+{ const c = soundSlice({ freqHz: presetFrequency('cube'), layout: 'eight' }), v = c.values.filter(Number.isFinite); assert.ok(Math.min(...v) < -0.3 && Math.max(...v) > 0.3, 'the map should show both pushes'); }
+assert.equal(modeTable().length, 8); assert.equal(nearestNote(440).name, 'A4'); assert.equal(nearestNote(presetFrequency('rings')).name, 'G♯5');
+assert.throws(() => soundField({ freqHz: -3 })); assert.throws(() => stepSand(makeSand(3), forceGrid(null, 8), -1));
+validateManifest(EVIDENCE); assert.ok(EVIDENCE.sources.every((s) => !s.url.includes('0041-624X(62)')));
+{ const k = 2 * Math.PI * 1120 / AIR.speed, pa = Math.sqrt(SAND.density * 9.81 * AIR.density * AIR.speed ** 2 * 8 / 5 / k); close(20 * Math.log10(pa / Math.SQRT2 / 2e-5), 175, 3, 'decibels to hold sand up on Earth'); }
 console.log('sand-core tests passed');
-console.log(table.map((r) => `${r.name} ${r.freqHz.toFixed(2)} Hz ${r.note}`).join('\n'));

@@ -5176,87 +5176,123 @@
   "vocabulary": [
    "standing wave",
    "frequency",
-   "node",
+   "resonance",
    "sphere",
-   "gravity",
-   "speaker"
+   "speaker",
+   "gravity"
   ],
   "levels": [
    {
     "title": "Sand can float",
-    "explanation": "In this glass sphere the sand is floating, as if there were no gravity. A steady note can make the grains drift and gather.",
-    "example": "Dust in a sunbeam hangs in the air. This sand hangs in the sphere until a tone gathers it.",
+    "explanation": "In this glass ball the sand floats, as if it were on a space station. When a note plays, the sound pushes the grains together into shapes.",
+    "example": "Dust in a sunbeam hangs in the air. This sand hangs too, until a sound gathers it.",
     "words": [
-     ["sand", "tiny hard grains"],
-     ["float", "stay up instead of falling"]
+     [
+      "sand",
+      "tiny hard grains"
+     ],
+     [
+      "float",
+      "stay up instead of falling"
+     ]
     ],
-    "quest": "Press Release to cloud, then choose Cube. What happens to the loose sand?",
-    "answer": "The grains drift and start to gather into a pattern."
+    "quest": "Press Loose cloud, then press One ball. What does the sand do?",
+    "answer": "It gathers into one ball in the middle."
    },
    {
-    "title": "Quiet places and loud places",
-    "explanation": "A standing sound wave has quiet places, called nodes, and louder places. In air, heavy sand tends to gather in the quiet places.",
-    "example": "On a shaken plate, sand often jumps away from the parts that move most and sits on the still lines.",
+    "title": "Loud places and fast places",
+    "explanation": "Sound makes air squeeze and move. Inside the ball some places are loud, and in others the air rushes back and forth. The sand is pushed out of the loud places and gathers where the air moves fastest.",
+    "example": "On a swing you move fastest at the bottom and stop for a moment at the top. Air in a sound wave has fast places and still places too.",
     "words": [
-     ["node", "a quiet place in a standing wave"],
-     ["tone", "a sound with one main pitch"]
+     [
+      "loud",
+      "where the air squeezes hardest"
+     ],
+     [
+      "push",
+      "what moves the sand"
+     ]
     ],
     "quest": "Turn gravity on. Where does the sand go?",
-    "answer": "It falls to the bottom of the sphere."
+    "answer": "It falls and makes a pool at the bottom."
    },
    {
-    "title": "A pitch picks a family",
-    "explanation": "The sphere has special pitches set by its size and by the air inside. Each pitch belongs to a family of wave shapes. The cube shown here belongs to a family of thirteen waves that share one pitch.",
-    "example": "Two children can sing the same note and still make different patterns if they stand in different places.",
+    "title": "A ringing note",
+    "explanation": "A glass sings when you tap it, because it likes certain notes. This sphere does too. At a ringing note the push is strong. Between those notes it is weak. Shapes come from two things: the note, and where the speakers are.",
+    "example": "The rings and the square use the same note, 829 Hz. Only the speakers differ.",
     "words": [
-     ["frequency", "how many times a second the air shakes, in hertz"],
-     ["family", "waves that share one pitch in this sphere"]
+     [
+      "ring",
+      "shake strongly at certain notes"
+     ],
+     [
+      "speaker",
+      "a part that pushes the air to make sound"
+     ]
     ],
-    "quest": "Read the table. About what frequency does this model give for the cube?",
-    "answer": "About 3047 Hz."
+    "quest": "Choose Two rings, then Square. Watch the pitch. Does it change?",
+    "answer": "No. It stays at 829 Hz. The speakers change from one to four."
    },
    {
     "title": "Measure the pitches",
-    "explanation": "For a 22 cm sphere of dry air at 20 °C, the model gives about 3047 Hz for the cube and about 4213 Hz for the dodecahedron, and 1115 Hz for a spherical shell. The shell and the tetrahedron, about 1120 Hz, are close. Inside one family, the same pitch can draw different shapes, depending on the speakers.",
-    "example": "If the sphere were larger, every pitch would be lower, because the wave would have farther to travel.",
+    "explanation": "For a sphere 22 cm from the middle to the glass, filled with air at 20 °C, the first ringing pitches are 517, 829, 1115, 1120 and 1401 hertz. The gold dots on the piano mark keys close to a ringing pitch.",
+    "example": "A larger sphere rings lower, because the sound has farther to travel.",
     "words": [
-     ["hertz", "cycles per second"],
-     ["radius", "the distance from the centre to the glass"]
+     [
+      "hertz",
+      "shakes per second"
+     ],
+     [
+      "resonance",
+      "shaking strongly at a natural pitch"
+     ]
     ],
-    "quest": "Which two patterns in the table have the closest frequencies?",
-    "answer": "The spherical shell near 1115 Hz and the tetrahedron near 1120 Hz."
+    "quest": "Play E5 with one speaker, then C♯7. How do the Sphere rings numbers compare?",
+    "answer": "E5 falls between ringing pitches and rings at only about 1%. C♯7 rings close to 100%."
    },
    {
-    "title": "Calculate a cavity pitch",
-    "explanation": "The frequency is f = c × (kR) / (2 π R). Here c is 343 m/s and R is 0.22 m. For the cube pattern, kR is the second root of the slope of the spherical Bessel function of order 6, about 12.2793.",
-    "example": "343 × 12.2793 / (2 π × 0.22) is about 3047 Hz.",
+    "title": "Calculate a ringing pitch",
+    "explanation": "The pitch is f = c × kR ÷ (2πR). Here c is 343 m/s and R is 0.22 m. For the cube, kR is 4.514, the first place where the slope of the spherical Bessel function of order 3 is zero.",
+    "example": "343 × 4.514 ÷ (2π × 0.22) is about 1120 Hz.",
     "words": [
-     ["Bessel function", "a radial wave shape that fits a sphere"],
-     ["root", "a value that makes the wall condition true"]
+     [
+      "Bessel function",
+      "a wave shape that fits inside a sphere"
+     ],
+     [
+      "wave number",
+      "how tightly a wave is packed, written k"
+     ]
     ],
-    "quest": "If the radius doubles and the air stays the same, what happens to the cube pitch?",
-    "answer": "It halves, to about 1523 Hz."
+    "quest": "If the radius doubles, what happens to the pitch of the cube?",
+    "answer": "It halves, to about 560 Hz."
    },
    {
-    "title": "Pitch alone is not enough",
-    "explanation": "In a perfect sphere, several patterns share one frequency. Speaker placement chooses the mixture. A slightly uneven sphere can split those shared pitches. This lab uses an ideal cavity, sped-up drift, and larger drawn grains. The hertz values are computed for the stated sphere, not taken from a video.",
-    "example": "One loudspeaker at a random spot can excite the cube family and still fail to draw a clean cube.",
+    "title": "Two parts of one push",
+    "explanation": "For a grain much smaller than the wave, Gor’kov’s formula gives a potential U that grows with the mean square pressure and falls with the mean square speed of the air. Sand is much heavier than air, so the speed part matters even more than the pressure part. That is why the sand does not simply sit on every quiet surface. It gathers at single points on them.",
+    "example": "In a flat standing wave the push is proportional to 1/3 + 1/2 for heavy, stiff grains: a third from pressure and a half from motion.",
     "words": [
-     ["degeneracy", "different patterns sharing one frequency"],
-     ["ideal model", "a simpler stand-in that states what it leaves out"]
+     [
+      "potential",
+      "a landscape whose slope gives the push"
+     ],
+     [
+      "ideal model",
+      "a simpler stand-in that says what it leaves out"
+     ]
     ],
-    "quest": "Turn on one speaker and move its direction while the cube pitch plays. Does the pattern stay a perfect cube?",
-    "answer": "Usually no. The mixture changes with the speaker direction."
+    "quest": "Choose Cube and turn on Show why the sand goes there. Then use one speaker at the same pitch. Why can’t one speaker make the cube?",
+    "answer": "The sound from one speaker is the same all the way around its own axis, so it can only make round patterns."
    }
   ],
   "sources": [
    {
-    "label": "Spherical Bessel functions, NIST DLMF",
-    "url": "https://dlmf.nist.gov/10.47"
+    "label": "Settnes & Bruus (2012), forces on a small particle in sound",
+    "url": "https://arxiv.org/abs/1110.6037"
    },
    {
-    "label": "Gor'kov acoustic radiation force",
-    "url": "https://doi.org/10.1016/0041-624X(62)90000-0"
+    "label": "Spherical Bessel functions, NIST DLMF",
+    "url": "https://dlmf.nist.gov/10.47"
    }
   ]
  }

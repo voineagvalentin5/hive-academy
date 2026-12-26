@@ -1,46 +1,45 @@
 # Sand Sphere
 
-`/science/sand-sphere/` is a 3D laboratory: fine sand floats in a glass sphere, and a steady tone can gather the grains into a pattern.
+`/science/sand-sphere/` is a 3D laboratory. Fine sand floats in a glass sphere, and sound pushes the grains into shapes.
 
 ## Model
 
-The cavity is a rigid sphere of inner radius 22 cm, filled with dry air at 20 °C. The speed of sound is taken as 343 m/s. Standing waves are spherical Bessel functions times spherical harmonics, or a symmetry combination of those harmonics. The wall condition is that the radial slope of the pressure is zero.
+The sphere is 22 cm from the middle to the glass, hard-walled, and filled with dry air at 20 °C (343 m/s). Small round speakers sit on the wall. The visitor chooses the pitch and the speakers; every shape follows from those two choices.
 
-Computed teaching pitches for this sphere:
+- **Sound (`cavity.mjs`).** The pressure is the exact series for a sphere driven by patches of its wall: spherical Bessel functions times Legendre polynomials around each speaker. A small wall loss (0.02) keeps it finite and lets nearby notes work. Real glass would ring much more sharply.
+- **Push.** Gor'kov's potential for a grain much smaller than the wave, `U ~ f1 <p²> / (ρc²) − (3/2) f2 ρ <v²>`. Sand in air has f1 ≈ f2 ≈ 1, so both parts matter. Earlier drafts used only the pressure part on a coarse grid, which drew lines that exact math does not support.
+- **Grains (`grains.mjs`).** Each grain drifts down the push, sped up. A grain keeps a small fixed offset from the spot it is pulled to, and the offsets grow until the sand is no denser than its share of the sphere (0.45%) allows. That is why clumps have a size.
+- **Between ringing pitches** the true push can be a hundred times weaker. The page shows the true share under "Sphere rings" and speeds time up more, so the pattern can still be watched.
 
-| Pattern | Mode | Shared waves | Frequency |
-| --- | --- | --- | --- |
-| Two lobes | l=1, n=1 | 3 | 516.52 Hz |
-| Belt | l=2, n=1 | 5 | 829.30 Hz |
-| Tetrahedron | l=3, n=1 | 7 | 1120.12 Hz |
-| Sphere shell | l=0, n=1 | 1 | 1114.98 Hz |
-| Cube | l=6, n=2 | 13 | 3046.96 Hz |
-| Dodecahedron | l=10, n=2 | 21 | 4212.76 Hz |
+| Shape | Speakers | Pitch |
+| --- | --- | --- |
+| One ball | one | 516.5 Hz |
+| Two rings | one | 829.3 Hz |
+| Square, 4 clumps | four around the middle, taking turns | 829.3 Hz |
+| Hexagon, 6 clumps | six around the middle, taking turns | 1120.1 Hz |
+| Hollow ball | six, together | 1115.0 Hz |
+| Cube, 12 clumps | eight at a cube's corners, taking turns | 1120.1 Hz |
+| Six squares, 24 clumps | six, together | 1401.2 Hz |
+| Twelve pentagons, 60 clumps | twelve, together | 1948.1 Hz |
 
-In a perfect sphere, pitch does not choose a cube. The cube belongs to the l = 6 family, thirteen waves at one pitch. A cubic picture needs a drive that matches that symmetry. One speaker at a random spot usually makes a mixture.
+One speaker can only make round patterns, because its sound is the same all the way around its own axis.
 
-Grains drift down a pressure-node acoustic potential, the dense-sand limit of a Gor'kov-style force. Time is sped up. Gravity, when switched on, drops the sand to the bottom.
+## Files
 
-The cube shown here is a cubic combination of the l = 6 family, second radial order, about 3047 Hz. That mode has a nodal sphere, and the cubic nodal curves lie on it. Face-on, those curves close into rounded square faces. The curves lie on a sphere, so they are not straight machined edges, and a tilted camera opens them into loops. Pressure is small near the centre of this high-degree wave, so some grains gather there. The lowest cubic family, about 2442 Hz, draws a square frame and a ring, which is why the preset does not use it. The first radial cubic order has no nodal sphere: sand on those sheets fills the volume and projects as spokes. The dodecahedron is the icosahedral combination of the l = 10 family, second radial order, about 4213 Hz. The degree-6 icosahedral pattern shares the cube pitch, but its nodes are round cells. Degree 10 closes those nodes into pentagonal cells on a sphere.
+`sand-core.mjs` holds the shapes, labels and evidence. `field-worker.mjs` works out the sound off the main thread; the page falls back to doing it itself. `look.mjs` draws grains and glass and takes `THREE` as an argument, so Surround Studio uses it too. `stage.mjs` is the 3D stage, `sand.mjs` the page, `music.mjs` and `sand-audio.mjs` the music mode.
 
-A fuller Gor'kov potential, including the air-velocity term for dense sand, was checked on the same modes. For this cubic field that term gathers grains into isolated traps instead of the nodal square, so the displayed drift stays on the pressure-node potential.
+## Sound and privacy
 
-The camera fits the glass sphere to both the width and the height of the canvas, and it refits when the canvas, the window, or the orientation changes. A visitor who has orbited or zoomed keeps that view.
-
-The page opens in the single-note mode, with natural tan sand. Color and music is a separate mode. In that mode the strongest pitch is folded by octaves into the sphere’s range and matched to the nearest pattern, then held long enough for sand to gather. Loudness, bass and beats change motion and glow. A built-in demo is generated in the page. A chosen file and the microphone stay on the device. The microphone is asked for only when that button is pressed, and it is never played through the speakers.
-
-The sphere preset uses the radial pressure itself, so a previous pattern can spread into a full shell. A Cartesian sample of that radial field slowly pulled grains toward the grid axes.
+Nothing plays until a key, **Play tone** or a music button is pressed. The tone and the music pause while the tab is hidden or the sphere is scrolled away. The microphone is asked for only when its button is pressed, is never played back or recorded, and is turned off by Pause, Stop, leaving the mode, hiding the tab or scrolling away. No analytics, no CDN.
 
 ## Checks
 
-`node science/sand-sphere/sand-core.test.mjs`
-
-`node science/sand-sphere/sand-audio.test.mjs`
-
-Serve the repository root on port 8000, then `node science/sand-sphere/browser_check.cjs`. The browser check needs Playwright and a WebGL-capable Chromium.
-
-The page reuses the pinned Three.js r160 and OrbitControls from Optics, plus `science/lab-core` pixel-ratio and evidence helpers. No analytics, no CDN.
+- `node science/sand-sphere/sand-core.test.mjs`: Bessel zeros against published values, the wave equation, the textbook push in a flat standing wave, the grid against exact math at three sizes, and every shape grown from loose sand on two grids.
+- `node science/sand-sphere/sand-audio.test.mjs`: pitch detection, shape matching, beats, and a limit on how fast the glow may change.
+- `node science/sand-sphere/browser_check.cjs [layout|controls|sound|links]`: needs Playwright, a Chromium with WebGL, and the repository served on port 8000 (or `SAND_BASE`).
 
 ## Limits
 
-The sphere is an ideal cavity, not a measured glass vessel. Grain collisions and real settling times are omitted. Drawn grains are larger than sand. Browser frame rates are not phone-hardware measurements.
+This is a calculation, not a measured glass sphere. Grains do not collide, still air does not start to flow, and drawn dots stand for many real grains. On Earth, holding the sand up would take about 175 dB, which is dangerous.
+
+Source for the push: Settnes and Bruus, *Forces acting on a small particle in an acoustical field in a viscous fluid*, Phys. Rev. E 85, 016327 (2012), https://arxiv.org/abs/1110.6037.
