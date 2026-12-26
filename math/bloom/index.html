@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="googlebot" content="noindex, nofollow">
+<title>Bloom · Geometry · Hive Academy</title>
+<meta name="description" content="Explore the Flower of Life, vector equilibrium and star tetrahedra in two and three dimensions.">
+<meta name="theme-color" content="#111216">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/brand/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/montserrat-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<style>
+html{color-scheme:dark}
+body{height:100vh;height:100dvh;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 350px;padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
+.bc{grid-column:1/-1}
+main{position:relative;min-height:0;overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+main header,main footer{position:absolute;left:var(--gutter);pointer-events:none}
+main header{top:var(--gutter)}
+main .eyebrow,aside .eyebrow{margin:0;line-height:1.3}
+main h1{margin:6px 0 0;font-size:clamp(32px,4vw,54px)}
+main footer{bottom:16px;font:400 14px/1.4 var(--body);color:#d5d1c9}
+aside{background:radial-gradient(110% 190px at 15% 0%,rgba(201,154,75,.12),transparent 70%),linear-gradient(var(--panel),var(--bg2));border-left:1px solid var(--line);padding:var(--gutter);overflow:auto;display:flex;flex-direction:column;justify-content:safe center;gap:18px}
+aside>*{flex:none}
+aside div{display:flex;align-items:center;gap:9px}
+button,select{min-width:0;flex:1;font:650 14px/1.25 var(--head);cursor:pointer;color:var(--text);border:1px solid var(--line);border-radius:8px;background:var(--bg2);min-height:46px;touch-action:manipulation;padding:0 4px}
+select{width:100%;flex:none;padding:0 24px 0 10px;appearance:none;background:linear-gradient(45deg,transparent 50%,var(--gold2) 50%) right 16px center/6px 6px no-repeat,linear-gradient(135deg,var(--gold2) 50%,transparent 50%) right 10px center/6px 6px no-repeat,var(--bg2)}
+button.active{background:linear-gradient(180deg,#e2b768,#c99a4b);color:#16130d;border-color:var(--gold2);box-shadow:0 4px 16px rgba(201,154,75,.18)}
+#save{justify-content:center;padding:0 4px;font-size:14px}
+button:disabled{opacity:.45}
+button:enabled:hover,select:hover{border-color:var(--gold2)}
+main :focus-visible,aside :focus-visible{outline:2px solid var(--goldhi);outline-offset:2px}
+#stats,output{font:650 12px/1.4 var(--head);letter-spacing:.13em;color:var(--gold2)}
+#stats{display:block;text-align:center}
+output{float:right;font-size:14px;letter-spacing:0}
+input{display:block;width:100%;accent-color:var(--gold2);margin:0;height:36px}
+label{display:block;font:550 14px/1.4 var(--body)}
+#info{color:var(--muted);font:400 15px/1.55 var(--body);margin:0}
+#focus{position:absolute;right:var(--gutter);top:var(--gutter);width:46px;font-size:24px;color:var(--gold2);display:grid;place-items:center}
+#adjust{display:none}
+#settings,.choices{display:grid;gap:9px;grid-template-columns:minmax(0,1fr)}
+body.focus{display:block}
+body.focus main{height:100%}
+body.focus :is(nav,aside,footer,header){display:none}
+@media(orientation:portrait),(max-width:720px){
+ body{grid-template:auto minmax(0,1fr) auto/100%}
+ aside{padding:12px var(--gutter) max(12px,env(safe-area-inset-bottom));max-height:53dvh;border:0;border-top:1px solid var(--line);gap:9px}
+ aside div{gap:8px}
+ main header{top:8px;display:flex;align-items:center;flex-direction:row-reverse;gap:12px;height:46px}
+ main h1{margin:0;font-size:clamp(26px,7.8vw,34px)}
+ main .eyebrow{letter-spacing:.13em;font-size:clamp(10px,2.85vw,12px)}
+ main footer{bottom:8px;font-size:13px}
+ #focus{top:8px}
+ #settings{gap:0}
+ #stats{order:-1}
+}
+@media(orientation:landscape) and (max-height:540px){
+ body{grid-template:0 minmax(0,1fr)/1fr 310px}
+ .bc{visibility:hidden}
+ aside{padding:12px;gap:9px;max-height:100dvh}
+ main h1{font-size:26px}
+ main .eyebrow,main footer{display:none}
+}
+@media(orientation:portrait),(max-width:720px),(max-height:540px){
+ aside>.eyebrow,#info,#settings.collapsed{display:none}
+ #adjust{display:block}
+ .choices{grid-template-columns:minmax(0,1.34fr) minmax(0,1fr)}
+}
+@media(max-width:370px),(max-height:540px){
+ .choices select{font-size:12px;padding-left:5px;padding-right:19px;background-position:right 12px center,right 6px center,center}
+ main .eyebrow .dot{display:none}
+ button,#save{font-size:13px}
+}
+@media(max-width:345px){main .eyebrow{letter-spacing:.06em}main header{gap:8px}}
+@media(max-height:650px) and (orientation:portrait){main header{top:0}main footer{bottom:2px}main .eyebrow{display:none}}
+</style></head><body>
+<nav class="bc" aria-label="Breadcrumb">
+  <div class="bc__in">
+    <ol class="bc__list" id="bc">
+      <li class="bc__item bc__item--home"><a href="https://codex-hive.com" aria-label="Codex Hive Labs, codex-hive.com"><picture><source type="image/webp" srcset="/chl-assets/codex-hive-mark-1x.webp 1x, /chl-assets/codex-hive-mark-2x.webp 2x, /chl-assets/codex-hive-mark-3x.webp 3x"><img src="/chl-assets/codex-hive-mark-1x.png" srcset="/chl-assets/codex-hive-mark-1x.png 1x, /chl-assets/codex-hive-mark-2x.png 2x, /chl-assets/codex-hive-mark-3x.png 3x" width="26" height="32" alt="" decoding="async"></picture><span class="bc__t">Codex Hive <span class="bc__labs">Labs</span></span></a></li>
+      <li class="bc__item bc__item--academy"><a href="/" aria-label="Hive Academy"><span class="bc__t">Hive Academy</span><span class="bc__dots" aria-hidden="true">…</span></a></li>
+      <li class="bc__item bc__item--module"><a href="/math/">Math</a></li><li class="bc__item bc__item--module"><span class="cur" aria-current="page">Bloom</span></li>
+    </ol>
+    <span class="bc__badge">Preview</span>
+  </div>
+</nav>
+
+<main><canvas aria-label="Rotatable sacred geometry"></canvas><header><small class="eyebrow"><span class="dot" aria-hidden="true"></span>Sacred geometry</small><h1>Bloom</h1></header><button id="focus" aria-label="Expand view">⛶</button><footer>Drag to rotate · Pinch to zoom</footer></main>
+<noscript>Enable JavaScript to explore the three-dimensional lattice.</noscript>
+<aside><small class="eyebrow"><span class="dot" aria-hidden="true"></span>Geometry</small>
+<div class="choices"><select aria-label="Pattern" id="pattern"><option>Flower of Life</option><option>Vector equilibrium</option><option>Star tetrahedra</option></select><select id="material" aria-label="Surface style"><option>Wireframe</option><option selected>Crystal</option><option>Holographic</option><option>Solid</option></select></div>
+<div><button id="flat">2D slice</button><button id="volume" class="active">3D volume</button></div>
+<section id="settings" class="collapsed"><label>Growth rings <output></output><input type=range min=1 max=4 value=2></label>
+<label>Layer spacing <output></output><input type=range min=50 max=200 value=100></label>
+<label>Zoom <output></output><input type=range min=40 max=320 value=100></label>
+</section><div><button id="spin">Pause</button><button id="adjust" aria-expanded="false">Adjust</button><button id="reset">Reset</button><button class="btn btn--gold" id="save">Save</button></div>
+<small id="stats"></small><p id="info"></p></aside>
+<script>
+const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),[rings,gap,zoom]=document.querySelectorAll('input'),pat=$('#pattern')
+let plane=false,auto=!matchMedia('(prefers-reduced-motion: reduce)').matches,a=.32,b=.49,P=[],E=[],R,W,H,dirty=true
+const material=$('#material')
+material.onchange=()=>dirty=true
+let faces=[]
+function triangulate(){
+ faces=[]
+ const neighbors=new Map()
+ for(const [p,q] of E){
+ if(!neighbors.has(p))neighbors.set(p,new Set())
+ neighbors.get(p).add(q)
+ }
+ for(const [p,q] of E)for(const r of neighbors.get(q)||[])if(neighbors.get(p).has(r))faces.push([p,q,r])
+}
+// Bake a view-space light field once. Each disc samples the front hemisphere.
+function sphereTexture(mode){
+ const tile=document.createElement('canvas'),N=384
+ tile.width=tile.height=N
+ const ctx=tile.getContext('2d'),im=ctx.createImageData(N,N)
+ for(let i=0;i<N*N;i++){
+ const x=2*(i%N+.5)/N-1,y=2*(Math.floor(i/N)+.5)/N-1,t=1-x*x-y*y
+ if(t<0)continue
+ const z=Math.sqrt(t),rim=(1-z)**2.5,L=Math.max(0,.68*z-.42*x-.6*y)
+ const shine=Math.max(0,.884*z-.26*x-.39*y)**85
+ const caustic=Math.exp(-100*(z-.32)**2)*Math.max(0,x*.5+y*.8)
+ const f=mode===2?1:0
+ const rgb=mode===3?[9+60*L,23+111*L,41+138*L]:[22+48*L+55*f,64+111*L,114+128*L]
+ for(let j=0;j<3;j++)im.data[4*i+j]=rgb[j]+rim*145+shine*195+caustic*[195,119,38][j]
+ im.data[4*i+3]=mode===3?255:255*(.085+.24*L**3+.72*rim+.68*shine+.37*caustic)
+ }
+ ctx.putImageData(im,0,0);return tile
+}
+const textures=[null,sphereTexture(1),sphereTexture(2),sphereTexture(3)]
+function build(){
+ P=[];E=[];let n=+rings.value,m=pat.selectedIndex
+ for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++)for(let k=-n;k<=n;k++){
+ let s=i+j+k
+ if(s%2||Math.abs(i)+Math.abs(j)+Math.abs(k)>2*n||plane&&s)continue
+ P.push([(i-j)/2,(i+j-2*k)/Math.sqrt(12),s/Math.sqrt(6)])
+ }
+ if(m===1)for(let [i,p] of P.entries())for(let q of P.slice(i+1))if(Math.hypot(...p.map((v,h)=>v-q[h]))<1.01)E.push([p,q])
+ if(m===2)for(let p of P){
+ let V=[]
+ for(let x of [-1,1])for(let y of [-1,1])for(let z of [-1,1])V.push([p[0]+.25*(x-y),p[1]+.25*(x+y-2*z)/Math.sqrt(3),p[2]+.25*(x+y+z)*Math.sqrt(2/3),x*y*z])
+ for(let [i,v] of V.entries())for(let w of V.slice(i+1))if(v[3]==w[3])E.push([v,w])
+ }
+ triangulate()
+ R=Math.max(...P.map(p=>Math.hypot(p[0],p[1],p[2]*gap.value/100)))+[1,.25,.65][m]
+ $('#stats').textContent=P.length+' CENTERS · '+new Set(P.map(p=>p[2])).size+(plane?' LAYER':' LAYERS')
+ $('#info').textContent=['Each sphere passes through its nearest neighboring centers at 100% spacing. The middle layer traces the Flower of Life.','Twelve nearest neighbors surround each interior center, forming a cuboctahedron at 100% spacing.','Two interlocking tetrahedra repeat at each lattice point. The slice shows their top projection.'][m]
+ document.querySelectorAll('output').forEach((o,i)=>o.value=[rings.value,gap.value+'%',zoom.value+'%'][i])
+ dirty=true
+}
+function draw(){
+ let D=Math.min(W,Math.max(H*.65,H-95)),scale=.442*D/R*zoom.value/100,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b)
+ function project([x,y,z]){
+ z*=gap.value/100
+ let u=x*ca+z*sa,v=z*ca-x*sa,d=y*sb+v*cb,f=plane||pat.selectedIndex===0?1:1/(1-d/(5*R))
+ return [W/2+scale*f*u,H/2+9+scale*f*(y*cb-v*sb),d/R,scale*f]
+ }
+ let bg=g.createRadialGradient(W/2,H/2,0,W/2,H/2,D*.72)
+ bg.addColorStop(0,'#192e40');bg.addColorStop(1,'#090c10');g.fillStyle=bg;g.fillRect(0,0,W,H)
+ let radius=D*.479
+ g.save();g.translate(W/2,H/2+9)
+ g.strokeStyle='#90c4dc33';g.lineWidth=.75;g.beginPath();g.arc(0,0,radius,0,Math.PI*2);g.stroke()
+ for(let i=0;i<120;i++){
+ g.fillStyle=i%10?'#97ccef55':'#f9c978bd';g.fillRect(-.5,radius+2,1,i%10?3:8);g.rotate(Math.PI/60)
+ }
+ g.restore()
+ let m=pat.selectedIndex
+ const mode=material.selectedIndex,solid=mode===3,holo=mode===2
+ const points=P.map(project).sort((p,q)=>p[2]-q[2])
+ const density=Math.min(1,55/P.length)**.62
+ if(mode){
+ g.save()
+ if(holo)g.globalCompositeOperation='lighter'
+ if(!m){
+ for(const [x,y,d,r] of points){
+ g.globalAlpha=solid?1:Math.min(1,(.51+.69*d)*density*(holo?.44:1))
+ g.drawImage(textures[mode],x-r,y-r,2*r,2*r)
+ }
+ // Nearest-neighbor intersection circles around the central sphere.
+ if(!plane&&!solid&&P.length<=55){
+ g.lineWidth=.9;g.strokeStyle=holo?'#9dfaff':'#ffdf9d';g.globalAlpha=.34
+ for(let [x,y,z] of P){
+ if(Math.abs(Math.hypot(x,y,z)-1)>1e-5)continue
+ z*=gap.value/100
+ let len=Math.hypot(x,y,z),u=x*ca+z*sa,v=z*ca-x*sa,w=y*cb-v*sb,k=y*sb+v*cb
+ let rad=Math.sqrt(1-len*len/4)*scale
+ g.beginPath();g.ellipse(W/2+scale*u/2,H/2+9+scale*w/2,rad,rad*Math.abs(k/len),Math.atan2(w,u)+Math.PI/2,0,Math.PI*2);g.stroke()
+ }
+ }
+ }else{
+ const projected=new Map()
+ function lookup(p){if(!projected.has(p))projected.set(p,project(p));return projected.get(p)}
+ const triangles=faces.map(f=>{let [p,q,r]=f.map(lookup);return [p,q,r,(p[2]+q[2]+r[2])/3]}).sort((a,b)=>a[3]-b[3])
+ for(const [p,q,r,d] of triangles){
+ let [x,y,z]=q.map((v,i)=>v-p[i]),[u,v,w]=r.map((val,i)=>val-p[i])
+ z*=scale*R;w*=scale*R
+ let X=y*w-z*v,Y=z*u-x*w,Z=x*v-y*u
+ let L=Math.abs((-.42*X-.6*Y+.68*Z)/(Math.hypot(X,Y,Z)||1))
+ g.globalAlpha=solid?1:(.18+.14*d)*density*(holo?.45:1)
+ g.fillStyle='rgb('+(12+L*65)+','+(28+L*133)+','+(52+L*177)+')'
+ g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.lineTo(r[0],r[1]);g.closePath();g.fill()
+ }
+ }
+ g.restore()
+ }
+ g.save()
+ if(holo){g.globalCompositeOperation='lighter';if(P.length<=55){g.shadowBlur=7;g.shadowColor='#46baff'}}
+ for(let [p,q] of E){
+ let x=project(p),y=project(q),d=(x[2]+y[2])/2
+ g.strokeStyle=holo?(d>0?'#73faff':'#987bff'):d>0?'#ffcf83':'#63d3ef';g.globalAlpha=Math.max(.08,Math.min(.9,(solid?.35+.35*d:.52+.45*d)*Math.min(1,550/E.length)**.55))
+ g.lineWidth=1.25;g.beginPath();g.moveTo(...x.slice(0,2));g.lineTo(...y.slice(0,2));g.stroke()
+ }
+ for(let [x,y,d,r] of points){
+ let col=holo?(d<0?'#9572ff':'#62f2ff'):d<-.05?'#6ddcff':'#ffcf81'
+ if(!m){
+ g.globalAlpha=Math.max(.09,solid?.32+.45*d:.56+.58*d)*Math.min(1,65/P.length)**.58
+ g.beginPath();g.arc(x,y,r,0,7);g.strokeStyle=col;g.lineWidth=Math.max(.7,1.2+d);g.stroke()
+
+ }
+ if(mode&&P.length<160){let halo=g.createRadialGradient(x,y,0,x,y,11);halo.addColorStop(0,col+'aa');halo.addColorStop(1,col+'00');g.fillStyle=halo;g.fillRect(x-11,y-11,22,22)}
+ g.globalAlpha=Math.min(1,.8+.6*d)*(solid&&d<0?.25:1);g.fillStyle=col;g.beginPath();g.arc(x,y,Math.max(1.1,Math.min(4,r*.04)+d),0,7);g.fill()
+ }
+ g.restore();g.globalAlpha=1
+}
+function play(v){auto=v;$('#spin').textContent=v?'Pause':'Rotate';$('#spin').disabled=plane}
+function view(v){plane=v;a=v?0:.32;b=v?0:.49;gap.disabled=v;$('#flat').setAttribute('aria-pressed',v);$('#volume').setAttribute('aria-pressed',!v);$('footer').textContent=v?'Center layer · Pinch to zoom':'Drag to rotate · Pinch to zoom';$('#flat').classList.toggle('active',v);$('#volume').classList.toggle('active',!v);play(!v&&!matchMedia('(prefers-reduced-motion: reduce)').matches);build()}
+$('#flat').onclick=()=>view(true);$('#volume').onclick=()=>view(false);$('#spin').onclick=()=>play(!auto)
+$('#reset').onclick=()=>{zoom.value=gap.value=100;view(plane)}
+$('#adjust').onclick=()=>{let panel=$('#settings');let closed=panel.classList.toggle("collapsed");$('#adjust').textContent=closed?'Adjust':'Done';$('#adjust').setAttribute('aria-expanded',!closed)}
+$('#save').onclick=async()=>{draw();let file=new File([await new Promise(resolve=>c.toBlob(resolve))],'Bloom.png',{type:'image/png'});if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}let l=document.createElement('a');l.href=c.toDataURL();l.download='Bloom.png';l.click()}
+for(let el of [pat,gap,zoom,rings])el.oninput=build
+let fingers=new Map(),dist=()=>{let [p,q]=fingers.values();return Math.hypot(p.x-q.x,p.y-q.y)}
+c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);fingers.set(e.pointerId,e);play(false)}
+c.onpointermove=e=>{let p=fingers.get(e.pointerId);if(!p)return;let old=fingers.size===2&&dist();fingers.set(e.pointerId,e);if(old){zoom.value*=dist()/old;dirty=true;zoom.previousElementSibling.value=zoom.value+"%"}else if(!plane){a+=(e.x-p.x)*.01;b-=(e.y-p.y)*.01;dirty=true}}
+c.onpointerup=c.onpointercancel=e=>fingers.delete(e.pointerId)
+c.onwheel=e=>{e.preventDefault();zoom.value*=Math.exp(-e.deltaY*.001);build()}
+new ResizeObserver(()=>{let s=Math.min(devicePixelRatio,2);W=c.clientWidth;H=c.clientHeight;c.width=W*s;c.height=H*s;g.scale(s,s);dirty=true}).observe(c)
+pat.onchange=build;function focusMode(){
+ let full=document.body.classList.toggle('focus')
+ $('#focus').textContent=full?'×':'⛶'
+ $('#focus').setAttribute('aria-label',full?'Close expanded view':'Expand view')
+}
+$('#focus').onclick=focusMode
+document.onkeydown=e=>{if(e.key==='Escape'&&document.body.classList.contains('focus'))focusMode()}
+view(false);let last=0
+function frame(t){if(W&&H&&(dirty||auto&&t-last>30)){if(auto)a+=Math.min(60,t-last)*.00022;last=t;draw();dirty=false}requestAnimationFrame(frame)}frame(0)
+</script>
+</body></html>
