@@ -4,6 +4,7 @@
 // place behind it does. Everything it shows comes from the scene (scenes.js status()), and what you press goes back to it.
 import { COLORS, FONT } from '../ui.js';
 import { drawDeskPanel } from './desk-panel.js';
+import { drawDistrictPanel } from './district-panel.js';
 
 const SMALL = `600 22px ${FONT.sans}`;
 
@@ -22,6 +23,7 @@ const label = (ui, text, x, y) => ui.text(text.toUpperCase(), x, y, { font: SMAL
  */
 export function drawScenePanel(ctx, ui, { W, H, status, scenes, leave, readPage, sounds }) {
   if (status.mode === 'desk') { drawDeskPanel(ctx, ui, { W, H, status, scenes, leave, sounds }); return; } // a desk (the scribe's table) has its own panel
+  if (status.district) { drawDistrictPanel(ctx, ui, { W, H, status, scenes, leave, readPage, sounds }); return; } // so has a district
   const left = 56;
   const colW = 670;
   const x = 790;
@@ -30,7 +32,7 @@ export function drawScenePanel(ctx, ui, { W, H, status, scenes, leave, readPage,
   // --- the right: what you are reading ---------------------------------------------------------------------------------
   if (status.state === 'loading') {
     ui.text('Building the walk…', x, 260, { font: `46px ${FONT.serif}`, color: COLORS.bright, maxWidth: w });
-    ui.para('The model of the place is being read from the Academy site, and put at full size around you. The HUD stays with you.', x, 330, w, { font: `29px ${FONT.sans}`, color: COLORS.white, lineHeight: 41, maxLines: 4 });
+    ui.para(status.built ? 'The place is being built at full size around you. The HUD stays with you.' : 'The model of the place is being read from the Academy site, and put at full size around you. The HUD stays with you.', x, 330, w, { font: `29px ${FONT.sans}`, color: COLORS.white, lineHeight: 41, maxLines: 4 });
   } else if (status.state === 'problem' || status.problem) {
     ui.text('The walk did not start', x, 260, { font: `46px ${FONT.serif}`, color: COLORS.bright, maxWidth: w });
     ui.para(status.problem ?? '', x, 330, w, { font: `29px ${FONT.sans}`, color: COLORS.white, lineHeight: 41, maxLines: 5 });
@@ -64,11 +66,13 @@ export function drawScenePanel(ctx, ui, { W, H, status, scenes, leave, readPage,
   spots.forEach((s, i) => {
     ui.button(`sc-go-${s.key}`, left, 224 + i * 80, colW, 68, s.label, () => { scenes.goto(s.key); sounds.select(); }, { size: 26, disabled: status.state !== 'on' });
   });
-  const lookY = 224 + Math.max(spots.length, 1) * 80 + 28;
-  label(ui, 'Look', left + 8, lookY);
-  const half = (colW - 16) / 2;
-  ui.button('sc-look-solid', left, lookY + 24, half, 66, 'Solid', () => { scenes.setLook('solid'); sounds.select(); }, { size: 26, active: status.look === 'solid', disabled: status.state !== 'on' });
-  ui.button('sc-look-holo', left + half + 16, lookY + 24, half, 66, 'Hologram', () => { scenes.setLook('holo'); sounds.select(); }, { size: 26, active: status.look === 'holo', disabled: status.state !== 'on' });
+  if (!status.built) {
+    const lookY = 224 + Math.max(spots.length, 1) * 80 + 28;
+    label(ui, 'Look', left + 8, lookY);
+    const half = (colW - 16) / 2;
+    ui.button('sc-look-solid', left, lookY + 24, half, 66, 'Solid', () => { scenes.setLook('solid'); sounds.select(); }, { size: 26, active: status.look === 'solid', disabled: status.state !== 'on' });
+    ui.button('sc-look-holo', left + half + 16, lookY + 24, half, 66, 'Hologram', () => { scenes.setLook('holo'); sounds.select(); }, { size: 26, active: status.look === 'holo', disabled: status.state !== 'on' });
+  }
 
   if (readPage) ui.button('sc-page', left, H - 188, colW, 64, 'Read the lesson page', readPage, { size: 24 });
   ui.button('sc-leave', left, H - 108, colW, 64, status.state === 'loading' ? 'Cancel' : status.state === 'on' ? 'Leave the scene' : 'Close', leave, { size: 26, active: true });

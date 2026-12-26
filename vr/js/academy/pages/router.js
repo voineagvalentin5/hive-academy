@@ -53,12 +53,20 @@ export function resolve(href, base = ACADEMY) {
 /** True when the page can be shown without leaving the session. */
 export const canOpenInVr = (href, base = ACADEMY) => resolve(href, base).kind !== 'external';
 
-// Pages that are WebXR scenes of their own (the History walks, the tour, the Earth and ocean labs). The reader can show what is written
-// on them, but the scene itself runs in its own session, so the reader says so and offers the Quest Browser for it.
-const OWN_SCENE = [
-  /^\/tour\//, /^\/walkthrough\//, /^\/science\/earth\//, /^\/science\/oceans\/(digital-ocean|immersion|immersive-ocean)/,
-  /^\/history\/[^/]+\//, /^\/science\/aqueduct\//,
+// Pages whose main thing the reader cannot show, because it runs on the page itself: a VR scene with a session of its own, or a model in 3D
+// or on a canvas. The reader shows the lesson's guide and what is written on the page, says so, and offers the Quest Browser for the rest.
+const VR_SCENE = [
+  /^\/(tour|walkthrough)\//, /^\/history\/(?!ancient-israel\/)[^/]+\//, /^\/science\/(aqueduct|earth)\//,
+  /^\/science\/oceans\/(digital-ocean|immersion|immersive-ocean)\b/, /^\/science\/biology\/cellular-atlas\b/, /^\/science\/matter\/optics\/[a-z]+\.html$/,
+  /^\/math\/[a-z-]+\/[a-z]+3d\b/, /^\/ai\/surround-studio\//,
 ];
-export function hasOwnScene(url) {
-  return url.hostname === ACADEMY_HOST && OWN_SCENE.some((re) => re.test(url.pathname));
+const LIVE_MODEL = [
+  /^\/science\/(structures|honeycomb|geology|atmosphere|oceans|biology|sand-sphere)\//, /^\/science\/matter\/[^/]+\//, /^\/languages\/cuneiform\//, /^\/math\/bloom\//,
+];
+
+/** 'vr' for a page with a VR scene of its own, 'model' for one with a live model, null for a page that is words and pictures. */
+export function sceneOf(url) {
+  if (url.hostname !== ACADEMY_HOST) return null;
+  if (VR_SCENE.some((re) => re.test(url.pathname))) return 'vr';
+  return LIVE_MODEL.some((re) => re.test(url.pathname)) ? 'model' : null;
 }
