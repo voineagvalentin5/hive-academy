@@ -77,6 +77,14 @@ body.focus :is(nav,aside,footer,header){display:none}
 }
 @media(max-width:345px){main .eyebrow{letter-spacing:.06em}main header{gap:8px}}
 @media(max-height:650px) and (orientation:portrait){main header{top:0}main footer{bottom:2px}main .eyebrow{display:none}}
+[hidden]{display:none!important}
+#recursionControls{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:8px}
+#sectionControls{padding:4px 0}
+#advanced{gap:8px}
+#advanced button,#flat,#volume{min-height:44px}
+#recursionControls p{font-size:12px;line-height:1.45;color:var(--muted);margin:0}
+#stats{min-height:18px}
+@media(max-width:720px){aside{justify-content:flex-start}#advanced button{font-size:12px}#stats{font-size:11px;letter-spacing:.09em}}
 </style></head><body>
 <nav class="bc" aria-label="Breadcrumb">
   <div class="bc__in">
@@ -94,13 +102,22 @@ body.focus :is(nav,aside,footer,header){display:none}
 <aside><small class="eyebrow"><span class="dot" aria-hidden="true"></span>Geometry</small>
 <div class="choices"><select aria-label="Pattern" id="pattern"><option>Flower of Life</option><option>Vector equilibrium</option><option>Star tetrahedra</option></select><select id="material" aria-label="Surface style"><option>Wireframe</option><option selected>Crystal</option><option>Holographic</option><option>Solid</option></select></div>
 <div><button id="flat">2D slice</button><button id="volume" class="active">3D volume</button></div>
+<div id="advanced"><button id="fractal" aria-pressed="false">Sphere recursion</button><button id="section" aria-pressed="false">Cross-section</button></div>
+<label id="sectionControls" hidden>Cut depth <output id="cutValue">0%</output><input id="cut" type="range" min="-100" max="100" step="1" value="0"></label>
 <section id="settings" class="collapsed"><label>Growth rings <output></output><input type=range min=1 max=4 value=2></label>
 <label>Layer spacing <output></output><input type=range min=50 max=200 value=100></label>
-<label>Zoom <output></output><input type=range min=40 max=320 value=100></label>
+<label><span id="zoomLabel">Zoom</span> <output></output><input type=range id="zoom" min=40 max=320 value=100></label>
+<section id="recursionControls" hidden>
+<label>Recursive levels <output id="depthValue">2</output><input id="depth" type="range" min="1" max="4" step="1" value="2"></label>
+<label>Scale ratio <output id="ratioValue">2.000</output></label>
+<select id="ratio" aria-label="Scale ratio"><option value="2">2 · Binary</option><option value="1.618033988749895">φ · Golden ratio</option><option value="2.718281828459045">e · Euler (FTF comparison)</option><option value="custom">Custom ratio</option></select>
+<label id="customRow" hidden>Custom ratio<input id="customRatio" type="range" min="1.5" max="4" step=".01" value="2.25"></label>
+<p>Each sphere contains a scaled 13-sphere motif. Pinch to zoom through up to four levels. Ratios illustrate mathematical scaling only.</p>
+</section>
 </section><div><button id="spin">Pause</button><button id="adjust" aria-expanded="false">Adjust</button><button id="reset">Reset</button><button class="btn btn--gold" id="save">Save</button></div>
 <small id="stats"></small><p id="info"></p></aside>
 <script>
-const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),[rings,gap,zoom]=document.querySelectorAll('input'),pat=$('#pattern')
+const $=s=>document.querySelector(s),c=$('canvas'),g=c.getContext('2d'),[rings,gap,zoom]=document.querySelectorAll('#settings > label > input'),pat=$('#pattern')
 let plane=false,auto=!matchMedia('(prefers-reduced-motion: reduce)').matches,a=.32,b=.49,P=[],E=[],R,W,H,dirty=true
 const material=$('#material')
 material.onchange=()=>dirty=true
@@ -133,6 +150,168 @@ function sphereTexture(mode){
  ctx.putImageData(im,0,0);return tile
 }
 const textures=[null,sphereTexture(1),sphereTexture(2),sphereTexture(3)]
+// The same twelve FCC neighbor directions used for the original lattice.
+const motif=[[0,0,0]]
+for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(let k=-1;k<=1;k++){
+ if(Math.abs(i)+Math.abs(j)+Math.abs(k)===2)motif.push([(i-j)/2,(i+j-2*k)/Math.sqrt(12),(i+j+k)/Math.sqrt(6)])
+}
+function children(s,ratio){
+ const [x,y,z,r,l]=s,child=r/ratio,offset=r-child
+ return motif.map(([dx,dy,dz])=>[x+dx*offset,y+dy*offset,z+dz*offset,child,l+1])
+}
+function cutRadius(z,r,cut){
+ const delta=Math.abs(z-cut)
+ return delta>=r-1e-10?0:Math.sqrt(Math.max(0,r*r-delta*delta))
+}
+// Work only on visible branches. Retain complete sibling groups and cap frame work.
+function visibleSpheres(base,depth,ratio,visible,maxCount=1800,score=()=>0){
+ let all=base.filter(visible),front=all.slice(),limited=false
+ for(let level=0;level<depth;level++){
+  let next=[],budget=Math.floor((maxCount-all.length)/(depth-level))
+  front.sort((p,q)=>score(p)-score(q))
+  for(const parent of front){
+   const group=children(parent,ratio).filter(visible)
+   if(next.length+group.length>budget){limited=true;break}
+   next.push(...group)
+  }
+  all.push(...next);front=next
+  if(!front.length)break
+ }
+ return {all,limited}
+}
+// Intersect the triangular surface geometry with an XY plane.
+function triangleSection(vertices,z){
+ const points=[]
+ const add=p=>{if(!points.some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<1e-8))points.push(p)}
+ if(vertices.every(p=>Math.abs(p[2]-z)<1e-8))return vertices
+ for(let i=0;i<3;i++){
+  let a=vertices[i],b=vertices[(i+1)%3],da=a[2]-z,db=b[2]-z
+  if(Math.abs(da)<1e-8)add(a)
+  if(da*db<0){let t=da/(da-db);add([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1]),z])}
+ }
+ return points
+}
+const fractal=$('#fractal'),sectionButton=$('#section'),depthInput=$('#depth'),ratioSelect=$('#ratio'),customRatio=$('#customRatio'),cutInput=$('#cut')
+let recursive=false,section=false,zoomScale=100,sectionExtent=1
+function ratio(){return ratioSelect.value==='custom'?Number(customRatio.value):Number(ratioSelect.value)}
+function depth(){return Number(depthInput.value)}
+function zoomMax(){return recursive?320*ratio()**depth():320}
+function zoomPercent(){return zoomScale}
+function syncZoom(){
+ if(recursive){zoom.min=0;zoom.max=1000;zoom.step=1;zoom.value=Math.round(1000*Math.log(zoomScale/40)/Math.log(zoomMax()/40))}
+ else{zoom.min=40;zoom.max=320;zoom.step=1;zoom.value=Math.round(zoomScale)}
+ zoom.previousElementSibling.value=Math.round(zoomScale)+'%'
+}
+function setZoom(v){zoomScale=Math.max(40,Math.min(zoomMax(),v));syncZoom();dirty=true}
+function settingsOpen(){
+ const panel=$('#settings')
+ panel.classList.remove('collapsed');$('#adjust').textContent='Done';$('#adjust').setAttribute('aria-expanded','true')
+}
+function syncAdvanced(){
+ if(pat.selectedIndex!==0)recursive=false
+ fractal.disabled=pat.selectedIndex!==0
+ fractal.title=fractal.disabled?"Recursive spheres are available in Flower of Life":""
+ fractal.setAttribute('aria-pressed',recursive);fractal.classList.toggle('active',recursive)
+ sectionButton.setAttribute('aria-pressed',section);sectionButton.classList.toggle('active',section)
+ $('#recursionControls').hidden=!recursive
+ $('#customRow').hidden=ratioSelect.value!=='custom'
+ $('#sectionControls').hidden=!section
+ $('#depthValue').value=depth()
+ $('#ratioValue').value=ratio().toFixed(3)
+ $('#cutValue').value=(+cutInput.value>0?'+':'')+cutInput.value+'%'
+ $('#zoomLabel').textContent=recursive?'Scale journey':'Zoom'
+ $('#flat').classList.toggle('active',plane&&!section)
+ $('#volume').classList.toggle('active',!plane&&!section)
+ $('#volume').setAttribute('aria-pressed',!plane&&!section)
+ $('#flat').setAttribute('aria-pressed',plane&&!section)
+ $('#spin').disabled=plane||section
+ setZoom(zoomScale)
+}
+fractal.onclick=()=>{
+ if(pat.selectedIndex!==0)return
+ recursive=!recursive
+ if(recursive){
+  if(plane)view(false)
+  settingsOpen()
+  setZoom(Math.max(zoomScale,145))
+ }
+ syncAdvanced();build()
+}
+sectionButton.onclick=()=>{
+ section=!section
+ if(section){plane=false;a=b=0;play(false);gap.disabled=false}
+ else{a=.32;b=.49;play(!matchMedia('(prefers-reduced-motion: reduce)').matches)}
+ syncAdvanced();build()
+}
+depthInput.oninput=ratioSelect.onchange=customRatio.oninput=()=>{syncAdvanced();build()}
+cutInput.oninput=()=>{syncAdvanced();dirty=true}
+zoom.oninput=()=>setZoom(recursive?40*(zoomMax()/40)**(+zoom.value/1000):+zoom.value)
+
+// Separate advanced rendering keeps the original three patterns and four materials intact.
+function drawAdvanced(scale,m,mode,ca,sa,cb,sb){
+ const holo=mode===2,solid=mode===3,rho=ratio(),levels=recursive?depth():0
+ const cx=W/2,cy=H/2+9,cut=(+cutInput.value/100)*sectionExtent
+ function projectWorld(x,y,z){
+  if(section)return [cx+x*scale,cy+y*scale,z]
+  let u=x*ca+z*sa,v=z*ca-x*sa
+  return [cx+scale*u,cy+scale*(y*cb-v*sb),y*sb+v*cb]
+ }
+ if(m===0){
+  const base=P.map(([x,y,z])=>[x,y,z*gap.value/100,1,0])
+  const visible=s=>{
+   const [x,y,z,r]=s
+   if(section&&Math.abs(z-cut)>=r)return false
+   let [px,py]=projectWorld(x,y,z),pr=scale*r
+   return (s[4]===0||pr>=4)&&px+pr>=0&&px-pr<=W&&py+pr>=0&&py-pr<=H
+  }
+  const {all,limited}=visibleSpheres(base,levels,rho,visible,W<560?1000:1800,s=>{let [x,y]=projectWorld(...s);return Math.hypot(x-cx,y-cy)+Math.abs(s[2]-(section?cut:0))*scale*.15})
+  // Descendants of a sphere fully outside the viewport or plane are also outside.
+  const circles=all.map(([x,y,z,r,l])=>[...projectWorld(x,y,z),scale*(section?cutRadius(z,r,cut):r),l]).filter(p=>p[3]>0)
+  circles.sort((p,q)=>p[2]-q[2]||p[4]-q[4])
+  const count=circles.length,density=Math.min(1,150/Math.max(1,count))**.42
+  // Softened parent shells allow zooming through a nested volume.
+  if(mode){
+   g.save();if(holo)g.globalCompositeOperation='lighter'
+   for(const [x,y,z,r,l] of circles){
+    const fit=Math.min(1,Math.min(W,H)*.5/r)
+    if(r<5||fit<.1)continue
+    g.globalAlpha=section?(solid?.88:.27*density):solid?(l===levels?1:.15*fit):(.30+.12*l)*density*fit*(holo?.55:1)
+    g.drawImage(textures[mode],x-r,y-r,2*r,2*r)
+   }
+   g.restore()
+  }
+  g.save();if(holo)g.globalCompositeOperation='lighter'
+  for(const [x,y,z,r,l] of circles){
+   const fit=Math.min(1,Math.min(W,H)*.62/r)
+   g.globalAlpha=Math.min(.94,(.53+.13*l)*density*fit)
+   g.strokeStyle=holo?(l%2?'#987bff':'#73faff'):l%2?'#8dddff':'#ffcf83'
+   g.lineWidth=l===0?1.2:.85
+   g.beginPath();g.arc(x,y,r,0,2*Math.PI);g.stroke()
+  }
+  g.restore()
+  const summary=section?count+' SECTION CIRCLES':count+' VISIBLE SPHERES'
+  const stat=summary+(recursive?' · '+levels+' LEVEL'+(levels===1?'':'S'):'')+(limited?' · DETAIL LIMIT':'')
+  if($('#stats').textContent!==stat)$('#stats').textContent=stat
+ }else if(section){
+  const zScale=+gap.value/100,seen=new Set()
+  let n=0
+  for(const tri of faces){
+   const pts=triangleSection(tri.map(p=>[p[0],p[1],p[2]*zScale]),cut)
+   if(pts.length<2)continue
+   for(let i=0;i<(pts.length===3?3:1);i++){
+    const a=pts[i],b=pts[(i+1)%pts.length],key=[a,b].map(p=>p.slice(0,2).map(x=>x.toFixed(6)).join(',')).sort().join('|')
+    if(seen.has(key))continue
+    seen.add(key);n++
+    const p=projectWorld(...a),q=projectWorld(...b)
+    g.strokeStyle=holo?'#73faff':'#ffcf83';g.globalAlpha=.88;g.lineWidth=1.4
+    g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke()
+   }
+  }
+  g.globalAlpha=1
+  $('#stats').textContent=n+' SECTION SEGMENTS'
+ }
+}
+
 function build(){
  P=[];E=[];let n=+rings.value,m=pat.selectedIndex
  for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++)for(let k=-n;k<=n;k++){
@@ -147,14 +326,17 @@ function build(){
  for(let [i,v] of V.entries())for(let w of V.slice(i+1))if(v[3]==w[3])E.push([v,w])
  }
  triangulate()
+ sectionExtent=m===0?Math.max(...P.map(p=>Math.abs(p[2]*gap.value/100)))+1:Math.max(.1,...E.map(e=>Math.max(...e.map(p=>Math.abs(p[2]*gap.value/100)))))
  R=Math.max(...P.map(p=>Math.hypot(p[0],p[1],p[2]*gap.value/100)))+[1,.25,.65][m]
  $('#stats').textContent=P.length+' CENTERS · '+new Set(P.map(p=>p[2])).size+(plane?' LAYER':' LAYERS')
  $('#info').textContent=['Each sphere passes through its nearest neighboring centers at 100% spacing. The middle layer traces the Flower of Life.','Twelve nearest neighbors surround each interior center, forming a cuboctahedron at 100% spacing.','Two interlocking tetrahedra repeat at each lattice point. The slice shows their top projection.'][m]
- document.querySelectorAll('output').forEach((o,i)=>o.value=[rings.value,gap.value+'%',zoom.value+'%'][i])
+ document.querySelectorAll('#settings > label > output').forEach((o,i)=>o.value=[rings.value,gap.value+'%',Math.round(zoomPercent())+'%'][i])
+ if(recursive||section)$('#info').textContent=section?'A planar intersection at the chosen depth through the full volume.':'A finite self-similar sphere hierarchy. Pinch to move between scales.'
+ $('footer').textContent=section?'Move Cut depth · Pinch to zoom':recursive?'Drag to rotate · Pinch through scales':plane?'Center layer · Pinch to zoom':'Drag to rotate · Pinch to zoom'
  dirty=true
 }
 function draw(){
- let D=Math.min(W,Math.max(H*.65,H-95)),scale=.442*D/R*zoom.value/100,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b)
+ let D=Math.min(W,Math.max(H*.65,H-95)),scale=.442*D/R*zoomPercent()/100,ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b)
  function project([x,y,z]){
  z*=gap.value/100
  let u=x*ca+z*sa,v=z*ca-x*sa,d=y*sb+v*cb,f=plane||pat.selectedIndex===0?1:1/(1-d/(5*R))
@@ -170,6 +352,7 @@ function draw(){
  }
  g.restore()
  let m=pat.selectedIndex
+ if(recursive||section){drawAdvanced(scale,m,material.selectedIndex,ca,sa,cb,sb);return}
  const mode=material.selectedIndex,solid=mode===3,holo=mode===2
  const points=P.map(project).sort((p,q)=>p[2]-q[2])
  const density=Math.min(1,55/P.length)**.62
@@ -178,7 +361,7 @@ function draw(){
  if(holo)g.globalCompositeOperation='lighter'
  if(!m){
  for(const [x,y,d,r] of points){
- g.globalAlpha=solid?1:Math.min(1,(.51+.69*d)*density*(holo?.44:1))
+ g.globalAlpha=solid?1:Math.max(0,Math.min(1,(.51+.69*d)*density*(holo?.44:1)))
  g.drawImage(textures[mode],x-r,y-r,2*r,2*r)
  }
  // Nearest-neighbor intersection circles around the central sphere.
@@ -201,7 +384,7 @@ function draw(){
  z*=scale*R;w*=scale*R
  let X=y*w-z*v,Y=z*u-x*w,Z=x*v-y*u
  let L=Math.abs((-.42*X-.6*Y+.68*Z)/(Math.hypot(X,Y,Z)||1))
- g.globalAlpha=solid?1:(.18+.14*d)*density*(holo?.45:1)
+ g.globalAlpha=solid?1:Math.max(0,Math.min(1,(.18+.14*d)*density*(holo?.45:1)))
  g.fillStyle='rgb('+(12+L*65)+','+(28+L*133)+','+(52+L*177)+')'
  g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.lineTo(r[0],r[1]);g.closePath();g.fill()
  }
@@ -218,29 +401,29 @@ function draw(){
  for(let [x,y,d,r] of points){
  let col=holo?(d<0?'#9572ff':'#62f2ff'):d<-.05?'#6ddcff':'#ffcf81'
  if(!m){
- g.globalAlpha=Math.max(.09,solid?.32+.45*d:.56+.58*d)*Math.min(1,65/P.length)**.58
+ g.globalAlpha=Math.min(1,Math.max(.09,solid?.32+.45*d:.56+.58*d)*Math.min(1,65/P.length)**.58)
  g.beginPath();g.arc(x,y,r,0,7);g.strokeStyle=col;g.lineWidth=Math.max(.7,1.2+d);g.stroke()
 
  }
  if(mode&&P.length<160){let halo=g.createRadialGradient(x,y,0,x,y,11);halo.addColorStop(0,col+'aa');halo.addColorStop(1,col+'00');g.fillStyle=halo;g.fillRect(x-11,y-11,22,22)}
- g.globalAlpha=Math.min(1,.8+.6*d)*(solid&&d<0?.25:1);g.fillStyle=col;g.beginPath();g.arc(x,y,Math.max(1.1,Math.min(4,r*.04)+d),0,7);g.fill()
+ g.globalAlpha=Math.max(0,Math.min(1,.8+.6*d))*(solid&&d<0?.25:1);g.fillStyle=col;g.beginPath();g.arc(x,y,Math.max(1.1,Math.min(4,r*.04)+d),0,7);g.fill()
  }
  g.restore();g.globalAlpha=1
 }
-function play(v){auto=v;$('#spin').textContent=v?'Pause':'Rotate';$('#spin').disabled=plane}
-function view(v){plane=v;a=v?0:.32;b=v?0:.49;gap.disabled=v;$('#flat').setAttribute('aria-pressed',v);$('#volume').setAttribute('aria-pressed',!v);$('footer').textContent=v?'Center layer · Pinch to zoom':'Drag to rotate · Pinch to zoom';$('#flat').classList.toggle('active',v);$('#volume').classList.toggle('active',!v);play(!v&&!matchMedia('(prefers-reduced-motion: reduce)').matches);build()}
+function play(v){auto=v&&!section&&!plane;$('#spin').textContent=auto?'Pause':'Rotate';$('#spin').disabled=plane||section}
+function view(v){section=false;if(v)recursive=false;plane=v;a=v?0:.32;b=v?0:.49;gap.disabled=v;$('#flat').setAttribute('aria-pressed',v);$('#volume').setAttribute('aria-pressed',!v);$('footer').textContent=v?'Center layer · Pinch to zoom':'Drag to rotate · Pinch to zoom';$('#flat').classList.toggle('active',v);$('#volume').classList.toggle('active',!v);play(!v&&!matchMedia('(prefers-reduced-motion: reduce)').matches);syncAdvanced();build()}
 $('#flat').onclick=()=>view(true);$('#volume').onclick=()=>view(false);$('#spin').onclick=()=>play(!auto)
-$('#reset').onclick=()=>{zoom.value=gap.value=100;view(plane)}
+$('#reset').onclick=()=>{gap.value=100;cutInput.value=0;setZoom(100);if(section){syncAdvanced();build()}else view(plane)}
 $('#adjust').onclick=()=>{let panel=$('#settings');let closed=panel.classList.toggle("collapsed");$('#adjust').textContent=closed?'Adjust':'Done';$('#adjust').setAttribute('aria-expanded',!closed)}
 $('#save').onclick=async()=>{draw();let file=new File([await new Promise(resolve=>c.toBlob(resolve))],'Bloom.png',{type:'image/png'});if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}let l=document.createElement('a');l.href=c.toDataURL();l.download='Bloom.png';l.click()}
-for(let el of [pat,gap,zoom,rings])el.oninput=build
+for(let el of [gap,rings])el.oninput=build
 let fingers=new Map(),dist=()=>{let [p,q]=fingers.values();return Math.hypot(p.x-q.x,p.y-q.y)}
 c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);fingers.set(e.pointerId,e);play(false)}
-c.onpointermove=e=>{let p=fingers.get(e.pointerId);if(!p)return;let old=fingers.size===2&&dist();fingers.set(e.pointerId,e);if(old){zoom.value*=dist()/old;dirty=true;zoom.previousElementSibling.value=zoom.value+"%"}else if(!plane){a+=(e.x-p.x)*.01;b-=(e.y-p.y)*.01;dirty=true}}
+c.onpointermove=e=>{let p=fingers.get(e.pointerId);if(!p)return;let old=fingers.size===2&&dist();fingers.set(e.pointerId,e);if(old){setZoom(zoomPercent()*dist()/old)}else if(!plane&&!section){a+=(e.x-p.x)*.01;b-=(e.y-p.y)*.01;dirty=true}}
 c.onpointerup=c.onpointercancel=e=>fingers.delete(e.pointerId)
-c.onwheel=e=>{e.preventDefault();zoom.value*=Math.exp(-e.deltaY*.001);build()}
-new ResizeObserver(()=>{let s=Math.min(devicePixelRatio,2);W=c.clientWidth;H=c.clientHeight;c.width=W*s;c.height=H*s;g.scale(s,s);dirty=true}).observe(c)
-pat.onchange=build;function focusMode(){
+c.onwheel=e=>{e.preventDefault();setZoom(zoomPercent()*Math.exp(-e.deltaY*.001))}
+new ResizeObserver(()=>{let s=Math.min(devicePixelRatio,2);W=c.clientWidth;H=c.clientHeight;c.width=Math.round(W*s);c.height=Math.round(H*s);g.scale(s,s);dirty=true}).observe(c)
+pat.onchange=()=>{syncAdvanced();build()};function focusMode(){
  let full=document.body.classList.toggle('focus')
  $('#focus').textContent=full?'×':'⛶'
  $('#focus').setAttribute('aria-label',full?'Close expanded view':'Expand view')
@@ -248,6 +431,6 @@ pat.onchange=build;function focusMode(){
 $('#focus').onclick=focusMode
 document.onkeydown=e=>{if(e.key==='Escape'&&document.body.classList.contains('focus'))focusMode()}
 view(false);let last=0
-function frame(t){if(W&&H&&(dirty||auto&&t-last>30)){if(auto)a+=Math.min(60,t-last)*.00022;last=t;draw();dirty=false}requestAnimationFrame(frame)}frame(0)
+function frame(t){if(W&&H&&(dirty||auto&&t-last>(recursive?42:30))){if(auto)a+=Math.min(60,t-last)*.00022;last=t;draw();dirty=false}requestAnimationFrame(frame)}frame(0)
 </script>
 </body></html>
