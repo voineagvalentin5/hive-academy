@@ -3,7 +3,7 @@ on:
   push:
     branches: [academy-science-lab-core]
   pull_request:
-    paths: ['science/lab-core/**','science/oceans/light-*','science/atmosphere/app.js']
+    paths: ['science/lab-core/**','science/oceans/light-*','science/atmosphere/app.js','history/red-sea/**']
 permissions:
   contents: read
 jobs:
@@ -16,6 +16,7 @@ jobs:
         with:
           node-version: '22'
       - run: node science/lab-core/runtime.test.mjs
+      - run: node --test history/red-sea/crossing-model.test.mjs
       - run: |
           npm install --prefix "$RUNNER_TEMP/ocean-test" --no-package-lock playwright@1.56.1
           "$RUNNER_TEMP/ocean-test/node_modules/.bin/playwright" install --with-deps chromium
@@ -24,6 +25,7 @@ jobs:
           export OCEAN_PLAYWRIGHT="$RUNNER_TEMP/ocean-test/node_modules/playwright"
           node science/oceans/tests/light-penetration-browser.cjs
           node science/lab-core/atmosphere-smoke.cjs
+          node history/red-sea/crossing-browser.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -31,4 +33,5 @@ jobs:
           path: |
             light-penetration-*.png
             academy-atmosphere-*.png
+            red-sea-*.png
           if-no-files-found: ignore

@@ -5295,5 +5295,137 @@
     "url": "https://dlmf.nist.gov/10.47"
    }
   ]
+ },
+ {
+  "id": "red-sea",
+  "title": "Through the Red Sea",
+  "url": "/history/red-sea/",
+  "subject": "History",
+  "vocabulary": [
+   "deliverance",
+   "crossing",
+   "east wind",
+   "transect",
+   "conservation",
+   "shallow-water model"
+  ],
+  "levels": [
+   {
+    "title": "God makes a way",
+    "explanation": "The Bible tells how God made a way through the sea for Moses and the people of Israel. They walked on dry ground.",
+    "example": "Imagine standing at the shore and seeing a path open.",
+    "words": [
+     [
+      "sea",
+      "a great body of water"
+     ],
+     [
+      "trust",
+      "believing God even when we are afraid"
+     ]
+    ],
+    "quest": "Open the sea. What appears in the middle?",
+    "answer": "A dry path."
+   },
+   {
+    "title": "The people cross",
+    "explanation": "Exodus 14 says a strong east wind blew all night. The people went through the sea on dry ground, with water on either side.",
+    "example": "Choose the Crossing chapter and look down the path.",
+    "words": [
+     [
+      "deliverance",
+      "being rescued from danger"
+     ],
+     [
+      "east wind",
+      "wind coming from the east"
+     ]
+    ],
+    "quest": "Which direction did the wind come from?",
+    "answer": "The east (Exodus 14:21)."
+   },
+   {
+    "title": "Water has to go somewhere",
+    "explanation": "The model moves water away from the centre into two raised shoulders. It doesn't make water vanish. The Bible does not tell us the water height or the width of the path.",
+    "example": "Move the separation slider and compare peak depth with dry width.",
+    "words": [
+     [
+      "conservation",
+      "keeping the total amount the same"
+     ],
+     [
+      "depth",
+      "distance from the bed to the water surface"
+     ]
+    ],
+    "quest": "What quantity stays almost the same as the model opens?",
+    "answer": "The total volume of water per metre of length."
+   },
+   {
+    "title": "Calculate the water cross-section",
+    "explanation": "The teaching transect starts 240 metres wide and 8 metres deep. Its water cross-sectional area is 1,920 square metres. The area stays constant when the model redistributes water.",
+    "example": "A dry strip 24 metres wide at initial depth 8 metres displaces about 192 square metres of water area.",
+    "words": [
+     [
+      "transect",
+      "a line across a region used for a cross-section"
+     ],
+     [
+      "cross-sectional area",
+      "area of a slice through an object or region"
+     ]
+    ],
+    "quest": "What is the initial area of the 240 m by 8 m model?",
+    "answer": "1,920 square metres, equivalent to 1,920 cubic metres per metre of length."
+   },
+   {
+    "title": "Why the water returns",
+    "explanation": "After release, differences in water depth create pressure gradients that drive the shallow-water equations. A numerical flux moves water and momentum between adjacent cells. The model has closed boundaries, so integral water volume remains constant.",
+    "example": "Release the water and watch the profile instead of estimating the result from the 3D view.",
+    "words": [
+     [
+      "discharge",
+      "water flux per unit width"
+     ],
+     [
+      "pressure gradient",
+      "spatial change in pressure that drives a flow"
+     ]
+    ],
+    "quest": "Why can a model retain its total volume while the dry path disappears?",
+    "answer": "Water redistributes between cells without entering or leaving the closed boundaries."
+   },
+   {
+    "title": "Model assumptions and evidence",
+    "explanation": "The imposed opening conserves volume but is not a solution to wind stress. The subsequent return uses a one-dimensional finite-volume shallow-water solver with a Rusanov flux and an adaptive CFL-limited step. It omits longitudinal flow, nonhydrostatic effects and breaking waves. Scripture establishes the narrative; the numerical model does not establish a geography or physical mechanism for the miracle.",
+    "example": "Compare the live dry width and volume error at full opening and during release, and read the evidence panel.",
+    "words": [
+     [
+      "CFL condition",
+      "restriction on the numerical time step according to cell size and wave speed"
+     ],
+     [
+      "finite volume",
+      "update of a conserved quantity by fluxes through the boundaries of cells"
+     ]
+    ],
+    "quest": "What evidence would be necessary to use this model to evaluate a proposed crossing location?",
+    "answer": "Independent geography and bathymetry, defensible boundary and initial conditions, observations or historical evidence, and a model appropriate to the hypothesized dynamics. The current lesson does not supply these."
+   }
+  ],
+  "sources": [
+   {
+    "label": "Exodus 14 · Scribe",
+    "url": "https://scribe.codex-hive.com/#exod.14.1"
+   },
+   {
+    "label": "Exodus 15 · Scribe",
+    "url": "https://scribe.codex-hive.com/#exod.15.1"
+   },
+   {
+    "label": "Scripture Atlas · Exodus journey",
+    "url": "https://atlas.codex-hive.com/exodus.html"
+   }
+  ]
  }
 ]
