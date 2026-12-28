@@ -5295,5 +5295,137 @@
     "url": "https://dlmf.nist.gov/10.47"
    }
   ]
+ },
+ {
+  "id": "jericho",
+  "title": "The walls of Jericho",
+  "url": "/history/jericho/",
+  "subject": "History",
+  "vocabulary": [
+   "Jericho",
+   "faith",
+   "patience",
+   "mudbrick",
+   "archaeology",
+   "fortification"
+  ],
+  "levels": [
+   {
+    "title": "God asks us to trust",
+    "explanation": "In Joshua, the people wait and obey God. Rahab also shows faith. Look at the big wall and think about trusting God when something feels hard.",
+    "example": "Stand near the modeled wall and compare it with a person.",
+    "words": [
+     [
+      "wall",
+      "a tall barrier made of stone or brick"
+     ],
+     [
+      "faith",
+      "trust in God"
+     ]
+    ],
+    "quest": "Who showed faith in the story?",
+    "answer": "Rahab."
+   },
+   {
+    "title": "Seven days",
+    "explanation": "Joshua 6 describes one circuit per day for six days and seven circuits on the seventh day. The people had to wait and follow through.",
+    "example": "Select each day and move the circuit counter.",
+    "words": [
+     [
+      "circuit",
+      "one complete trip around something"
+     ],
+     [
+      "patience",
+      "waiting without giving up"
+     ]
+    ],
+    "quest": "How many circuits are described on day seven?",
+    "answer": "Seven."
+   },
+   {
+    "title": "City construction",
+    "explanation": "Ancient fortified settlements could use earth, stone and mudbrick. The wall in this teaching model has a stone base and upper mudbrick courses, but Joshua does not give its precise construction.",
+    "example": "Choose Hologram, then Wall layers and Mudbrick.",
+    "words": [
+     [
+      "mudbrick",
+      "a block of shaped earth that has been dried"
+     ],
+     [
+      "fortification",
+      "a structure built to protect a settlement"
+     ]
+    ],
+    "quest": "Which part of the illustrated wall is stone?",
+    "answer": "The broad lower base."
+   },
+   {
+    "title": "Measure and compare",
+    "explanation": "The illustrative wall is 8 metres tall and the reference person is 1.7 metres tall. Dividing 8 by 1.7 gives about 4.7. The model wall looks large beside a person.",
+    "example": "Compare ground-level and aerial views. Perspective changes apparent size, not actual model height.",
+    "words": [
+     [
+      "ratio",
+      "comparison of two quantities by division"
+     ],
+     [
+      "scale",
+      "relationship between model and physical dimensions"
+     ]
+    ],
+    "quest": "About how many times the reference person's height is the model wall?",
+    "answer": "About 4.7 times."
+   },
+   {
+    "title": "The pattern of thirteen",
+    "explanation": "Six days each have one circuit, and the seventh has seven: 6 × 1 + 7 = 13. An invented exercise distance of 200 metres per circuit gives 2,600 metres, not a measurement of the biblical journey.",
+    "example": "Use the day counters to see cumulative totals.",
+    "words": [
+     [
+      "sum",
+      "the result of addition"
+     ],
+     [
+      "cumulative",
+      "a total that builds as more values are added"
+     ]
+    ],
+    "quest": "What is 13 × 200 metres in kilometres?",
+    "answer": "2.6 kilometres."
+   },
+   {
+    "title": "Text, material evidence, and interpretation",
+    "explanation": "Joshua supplies the biblical narrative. UNESCO describes several occupation phases at Tell es-Sultan; Neolithic construction and Bronze Age fortifications must not be treated as one moment in time. The illustrative collapse changes prescribed model geometry and supplies no structural or acoustic mechanism, date, or archaeological identification.",
+    "example": "Compare the source panel with the 3D model, and separate the textual details from invented teaching dimensions.",
+    "words": [
+     [
+      "stratigraphy",
+      "the study of successive layers of deposits"
+     ],
+     [
+      "provenance",
+      "where information or material came from"
+     ]
+    ],
+    "quest": "What would be needed to connect a specific excavated layer to a proposed historical event?",
+    "answer": "Independent dating, excavated context, material evidence and defensible historical interpretation. This lesson does not establish such an identification."
+   }
+  ],
+  "sources": [
+   {
+    "label": "Joshua 2 · Scribe",
+    "url": "https://scribe.codex-hive.com/#josh.2.1"
+   },
+   {
+    "label": "Joshua 6 · Scribe",
+    "url": "https://scribe.codex-hive.com/#josh.6.1"
+   },
+   {
+    "label": "UNESCO · Ancient Jericho/Tell es-Sultan",
+    "url": "https://whc.unesco.org/en/list/1687/"
+   }
+  ]
  }
 ]

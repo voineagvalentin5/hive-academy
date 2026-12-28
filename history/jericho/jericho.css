@@ -1,0 +1,21 @@
+.jr-stage{position:relative;width:100%;max-width:100%;isolation:isolate;overflow:hidden;border:1px solid var(--line);border-radius:18px;background:#071321;aspect-ratio:16/9;min-height:300px;max-height:72svh}
+.jr-stage>img,.jr-stage>canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;touch-action:none}
+[hidden]{display:none!important}
+.jr-stagebar{position:absolute;inset:12px 12px auto;display:flex;align-items:center;justify-content:space-between;gap:8px;pointer-events:none}.jr-stagebar button{pointer-events:auto;min-height:44px;background:#111216e8}
+.jr-tag{display:inline-block;color:#e9cf9c;background:#111216d9;border:1px solid #d7ae6540;border-radius:6px;padding:5px 8px;font-size:12px;letter-spacing:.065em;text-transform:uppercase}
+.jr-caption{position:absolute;bottom:0;left:0;right:0;padding:32px 18px 14px;background:linear-gradient(transparent,#090f18e8);pointer-events:none}.jr-caption strong{display:block;font:650 clamp(18px,3vw,28px)/1.2 var(--head);color:#fff2d7;margin-top:8px}.jr-caption p{font-size:14px;margin:4px 0;color:#e3e3e3}
+.jr-stage.jr-expanded{position:fixed;inset:0;z-index:1000;max-width:none;width:auto;max-height:none;border-radius:0;aspect-ratio:auto;min-height:0}.jr-stage.jr-expanded .jr-stagebar{top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right))}.jr-stage.jr-expanded .jr-caption{padding-bottom:max(18px,env(safe-area-inset-bottom))}
+.jr-controls{margin-top:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:14px;display:grid;gap:12px}
+.jr-toolrow,.jr-days{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.jr-controls .chip{min-height:44px;line-height:1.15;justify-content:center;font-size:14px}.jr-controls .chip:disabled{opacity:.4;cursor:not-allowed}.jr-toolrow .hint{flex:1 1 150px}
+.jr-timeline{padding:14px 0;border-block:1px solid var(--line)}.jr-timeline h2{font-size:20px;margin:0 0 6px}.jr-timeline p{margin:0 0 12px}.jr-days{margin:10px 0 14px}
+.jr-range-label{font:650 14px var(--head);color:var(--muted);display:flex;justify-content:space-between;gap:12px;align-items:center}.jr-range-label output{color:var(--goldhi);font-variant-numeric:tabular-nums}#jr-laps{width:100%;accent-color:var(--gold);height:32px;margin:3px 0;cursor:pointer}
+.jr-count{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:4px;margin:7px 0 16px}.jr-count span{height:12px;background:#35383b;border:1px solid #c99a4b44;border-radius:3px}.jr-count span.done{background:#d6aa59;border-color:#d6aa59}
+.jr-study{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:14px 0}.jr-study .btn{flex-shrink:0;min-height:44px}
+.jr-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.jr-metrics>div{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:12px}.jr-metrics span{display:block;color:var(--muted);font-size:13px}.jr-metrics strong{display:block;font:650 clamp(16px,2vw,23px) var(--head);color:var(--gold2);font-variant-numeric:tabular-nums}
+.jr-scale{height:235px;display:flex;align-items:flex-end;justify-content:center;gap:58px;padding:28px 26px 16px;background:#101c29;border-radius:8px;border-bottom:2px solid #c99a4b}
+.jr-wall-diagram{height:180px;width:100px;background:repeating-linear-gradient(0deg,#a37b4e 0 17px,#705339 17px 19px);border:2px solid #c69e6d;position:relative}
+.jr-person-diagram{height:38.25px;width:13px;background:#d7c8ab;border-radius:9px 9px 3px 3px;position:relative}
+.jr-scale span{position:absolute;top:-25px;left:50%;transform:translateX(-50%);white-space:nowrap;color:#f0d5a2;font-size:14px}
+.jr-noscript{position:absolute;bottom:0;left:0;background:#111216;padding:10px;color:#fff}
+@media(max-width:620px){.jr-stage{aspect-ratio:4/3;min-height:260px;max-height:65svh}.jr-study{flex-direction:column;align-items:stretch}.jr-study .btn{justify-content:center}.jr-metrics{grid-template-columns:1fr 1fr}.jr-controls{padding:11px}.jr-days .chip{flex:1 1 20%;padding:9px 7px}.jr-stagebar{inset:8px 8px auto}.jr-caption{padding:24px 12px 10px}}
+@media(prefers-reduced-motion:reduce){.jr-stage *{transition:none!important}html{scroll-behavior:auto}}

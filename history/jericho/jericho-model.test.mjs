@@ -1,0 +1,7 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {chapterCount,countProgress,perimeter,ringPoint,wallPose,A,B} from './jericho-model.mjs';
+test('Joshua 6 counting: once on each of six days, seven on the seventh',()=>{assert.equal(Array.from({length:7},(_,i)=>chapterCount(i+1).today).reduce((a,b)=>a+b),13);assert.equal(chapterCount(7).before,6);assert.equal(chapterCount(7).total,13);for(let i=1;i<=6;i++)assert.equal(chapterCount(i).total,i)});
+test('progress remains bounded and monotone for every chapter',()=>{for(let i=1;i<8;i++){let prev=0;for(let p=0;p<=100;p++){const v=countProgress(i,p/100);assert.ok(v>=prev&&v<=chapterCount(i).total);prev=v}assert.equal(prev,chapterCount(i).total)}});
+test('polygon perimeter converges to the illustrative ellipse',()=>{assert.ok(perimeter(64)>190&&perimeter(64)<205);assert.ok(perimeter(64)>perimeter(32));assert.ok(perimeter(128)-perimeter(64)<.2);assert.equal(ringPoint(0).x,A);assert.equal(ringPoint(Math.PI/2).z,B)});
+test('illustrative wall animation is bounded and resets',()=>{assert.deepEqual(wallPose(0,.2),{e:0,vertical:1});assert.deepEqual(wallPose(1,.2),{e:1,vertical:0});for(let n=0;n<=100;n++){let p=wallPose(n/100,.2);assert.ok(p.e>=0&&p.e<=1);assert.ok(Math.abs(p.e+p.vertical-1)<1e-12)}});
+test('invalid data rejected',()=>{assert.throws(()=>chapterCount(0));assert.throws(()=>chapterCount(8));assert.throws(()=>countProgress(2,NaN));assert.throws(()=>perimeter(2))});
