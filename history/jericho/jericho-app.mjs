@@ -14,6 +14,7 @@ const pressed=(attr,value)=>document.querySelectorAll('[data-'+attr+']').forEach
 for(let i=0;i<13;i++)$('jr-count').append(document.createElement('span'));
 function renderUI(){
  const d=chapterCount(day),total=countProgress(day,fraction),today=total-d.before;
+ $('jr-play').textContent=reduced?'Count this day':fraction===1?'Replay march':'Start march';
  $('jr-laps').max=d.today;$('jr-laps').value=today;$('jr-laps-value').textContent=today+' / '+d.today;
  $('jr-count').setAttribute('aria-label',total+' of 13 circuits completed');[...$('jr-count').children].forEach((e,i)=>e.classList.toggle('done',i<total));
  $('jr-play').disabled=playing;$('jr-pause').disabled=!playing&&!paused;$('jr-pause').textContent=paused?'Resume':'Pause';$('jr-pause').setAttribute('aria-pressed',String(paused));
@@ -26,19 +27,19 @@ function renderUI(){
  $('jr-reading').textContent=wallGoal?'Scripture describes the walls falling. The picture shows an illustrative change, not a scientific explanation.':day===7?'The text records seven circuits on this day. How many are described across all seven days?':'Read how long the people waited. What would patience and obedience look like in our own lives?';
  $('jr-scribe').href='https://scribe.codex-hive.com/#josh.6.'+(wallGoal?'20':day===7?'15':'3');
 }
-function draw(){if(world)try{world.update(collapse)}catch(e){fallback(e)}}
+function draw(){if(world)try{world.update(collapse,fraction*chapterCount(day).today)}catch(e){fallback(e)}}
 function selectView(v){view=v;pressed('view',v);$('jr-walk').hidden=v!=='ground';$('jr-inspector').hidden=v!=='inspect';$('jr-zoom-in').disabled=$('jr-zoom-out').disabled=!world||v==='ground';if(world){if(v==='inspect')world.setPart(part);else world.setView(v)}renderUI()}
 function chooseDay(n){day=n;fraction=0;playing=paused=false;wallGoal=collapse=0;pressed('day',n);renderUI();draw();clock.sync()}
 function wallChoice(goal){playing=paused=false;wallGoal=goal;if(reduced||!world)collapse=goal;if(view==='inspect')selectView('aerial');renderUI();draw();clock.sync()}
-function fallback(err){if(failed)return;failed=true;console.warn('Jericho 3D unavailable; study and counting remain active',err);world?.dispose();world=null;canvas.hidden=true;poster.hidden=false;$('jr-mode').textContent='Static illustration';for(const id of ['jr-back','jr-forward','jr-zoom-in','jr-zoom-out'])$(id).disabled=true;collapse=wallGoal;renderUI();clock.sync()}
-const clock=createClock({enabled:()=>playing||(!paused&&Math.abs(collapse-wallGoal)>1e-5),minInterval:.065,maxStep:.15,step(dt){if(playing){fraction=Math.min(1,fraction+dt/(chapterCount(day).today*1.0));if(fraction===1)playing=false}if(collapse!==wallGoal&&!paused){let old=collapse;collapse=clamp(collapse+Math.sign(wallGoal-collapse)*dt*.47,0,1);if(collapse!==old)draw()}renderUI()}});
+function fallback(err){if(failed)return;failed=true;console.warn('Jericho 3D unavailable; study and counting remain active',err);world?.dispose();world=null;canvas.hidden=true;poster.hidden=false;$('jr-mode').textContent='Static illustration';for(const b of document.querySelectorAll('[data-view],[data-light]'))b.disabled=true;for(const id of ['jr-back','jr-forward','jr-zoom-in','jr-zoom-out'])$(id).disabled=true;collapse=wallGoal;renderUI();clock.sync()}
+const clock=createClock({enabled:()=>playing||(!paused&&Math.abs(collapse-wallGoal)>1e-5),minInterval:.065,maxStep:.15,step(dt){if(playing){fraction=Math.min(1,fraction+dt/(chapterCount(day).today*5));draw();if(fraction===1)playing=false}if(collapse!==wallGoal&&!paused){let old=collapse;collapse=clamp(collapse+Math.sign(wallGoal-collapse)*dt*.47,0,1);if(collapse!==old)draw()}renderUI()}});
 document.addEventListener('visibilitychange',()=>clock.sync());
 document.querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click',()=>chooseDay(Number(b.dataset.day))));
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>selectView(b.dataset.view)));
 document.querySelectorAll('[data-part]').forEach(b=>b.addEventListener('click',()=>{part=b.dataset.part;pressed('part',part);$('jr-part-text').textContent=details[part];world?.setPart(part);renderUI()}));
 document.querySelectorAll('[data-light]').forEach(b=>b.addEventListener('click',()=>{light=b.dataset.light;pressed('light',light);world?.setLight(light)}));
-$('jr-laps').addEventListener('input',e=>{playing=paused=false;fraction=Number(e.target.value)/chapterCount(day).today;renderUI();clock.sync()});
-$('jr-play').addEventListener('click',()=>{if(fraction===1)fraction=0;paused=false;if(reduced){fraction=1;playing=false}else playing=true;renderUI();clock.sync()});
+$('jr-laps').addEventListener('input',e=>{playing=paused=false;fraction=Number(e.target.value)/chapterCount(day).today;draw();renderUI();clock.sync()});
+$('jr-play').addEventListener('click',()=>{if(view==='inspect')selectView('aerial');if(wallGoal)wallChoice(0);if(fraction===1)fraction=0;paused=false;if(reduced){fraction=1;playing=false}else playing=true;draw();renderUI();clock.sync()});
 $('jr-pause').addEventListener('click',()=>{paused=!paused;playing=!paused;renderUI();clock.sync()});
 $('jr-reset').addEventListener('click',()=>{selectView('aerial');chooseDay(1)});
 $('jr-before').addEventListener('click',()=>wallChoice(0));$('jr-after').addEventListener('click',()=>wallChoice(1));

@@ -54,7 +54,22 @@ export function createWorld(canvas,onLost){
  const people=new T.Group();
  const robeMats=[0x9a6040,0x697b73,0xd5c0a1,0x546674,0xac8764].map(color=>new T.MeshStandardMaterial({color,roughness:.9}));
  const headG=new T.SphereGeometry(.115,8,6),bodyG=new T.CylinderGeometry(.16,.28,1.26,8),skin=new T.MeshStandardMaterial({color:0xb8865c,roughness:.9}),scarf=new T.MeshStandardMaterial({color:0xd9c3a1,roughness:.9});
- for(let i=0;i<32;i++){let x=(i%8-3.5)*1.2+(rnd()-.5)*.5,z=42+Math.floor(i/8)*1.5+rnd()*.5,y=elev(x,z);const body=new T.Mesh(bodyG,robeMats[i%5]);body.position.set(x,y+.68,z);people.add(body);const head=new T.Mesh(headG,skin);head.position.set(x,y+1.45,z);people.add(head);const hood=new T.Mesh(new T.SphereGeometry(.132,8,6,0,Math.PI*2,0,Math.PI*.63),scarf);hood.position.copy(head.position);people.add(hood)}world.add(people);
+ const hoodG=new T.SphereGeometry(.132,8,6,0,Math.PI*2,0,Math.PI*.63);
+ const marchers=Array.from({length:32},(_,i)=>{
+  const g=new T.Group();
+  const body=new T.Mesh(bodyG,robeMats[i%5]),head=new T.Mesh(headG,skin),hood=new T.Mesh(hoodG,scarf);
+  body.position.y=.68;head.position.y=hood.position.y=1.45;g.add(body,head,hood);people.add(g);
+  return {g,offset:Math.floor(i/4)*.046+rnd()*.007,lane:(i%4-1.5)*1.1};
+ });
+ world.add(people);
+ function march(laps){
+  for(const {g,offset,lane} of marchers){
+   const a=1.12+(laps%1)*Math.PI*2-offset,x=(A+11+lane)*Math.cos(a),z=(B+11+lane)*Math.sin(a);
+   g.position.set(x,elev(x,z)+.045*Math.abs(Math.sin((laps-offset)*Math.PI*32)),z);
+   g.rotation.y=-a;
+  }
+ }
+ march(0);
  // Palms and oasis gardens: original low-poly palm shapes, terrain landmarks.
  const trunkG=new T.CylinderGeometry(.15,.31,1,7),leafMat=new T.MeshStandardMaterial({color:0x49603a,side:T.DoubleSide,roughness:.96});
  function palm(x,z,h){const group=new T.Group();group.position.set(x,elev(x,z),z);const trunk=new T.Mesh(trunkG,wood);trunk.scale.y=h;trunk.position.y=h*.5;group.add(trunk);
@@ -82,7 +97,7 @@ export function createWorld(canvas,onLost){
  const unbind=bindOrbit(canvas,{move(dx,dy){yaw-=dx*.007;pitch=clamp(pitch+dy*.006,view==='ground'?-.45:.06,view==='ground'?.45:1.2);look();render()},reset(){setView(view)}});
  function step(d){if(view==='ground'){walkAngle+=d*.13;look();render()}}
  function magnify(d){if(view==='ground')return;zoom=clamp(zoom*d,.6,1.7);look();render()}
- function update(progress){if(progress!==last){wall(progress);last=progress}render()}
+ function update(progress,laps=0){march(laps);if(progress!==last){wall(progress);last=progress}render()}
  const lost=e=>{e.preventDefault();onLost()};canvas.addEventListener('webglcontextlost',lost);wall(0);holograms.wall.visible=true;setView('aerial');
  function dispose(){unbind();canvas.removeEventListener('webglcontextlost',lost);scene.traverse(o=>{o.geometry?.dispose();if(o.material){for(const m of Array.isArray(o.material)?o.material:[o.material])m.dispose()}});for(const t of [stoneTex,mudTex,sandTex,plasterTex])t.dispose();r.dispose()}
  return {setView,setPart,step,magnify,setLight:light,update,render,dispose};
