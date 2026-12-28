@@ -19,3 +19,7 @@
 .jr-noscript{position:absolute;bottom:0;left:0;background:#111216;padding:10px;color:#fff}
 @media(max-width:620px){.jr-stage{aspect-ratio:4/3;min-height:260px;max-height:65svh}.jr-study{flex-direction:column;align-items:stretch}.jr-study .btn{justify-content:center}.jr-metrics{grid-template-columns:1fr 1fr}.jr-controls{padding:11px}.jr-days .chip{flex:1 1 20%;padding:9px 7px}.jr-stagebar{inset:8px 8px auto}.jr-caption{padding:24px 12px 10px}}
 @media(prefers-reduced-motion:reduce){.jr-stage *{transition:none!important}html{scroll-behavior:auto}}
+
+#jr-watch{position:absolute;right:12px;bottom:max(14px,env(safe-area-inset-bottom));z-index:2;min-height:44px;background:#f2c572;color:#17130b;font-size:14px}
+.jr-stage:has(#jr-watch:not([hidden])) .jr-caption{padding-right:158px}
+@media(max-width:620px){.jr-stage:has(#jr-watch:not([hidden])) .jr-caption strong,.jr-stage:has(#jr-watch:not([hidden])) .jr-caption .jr-tag{display:none}.jr-stagebar .jr-tag{font-size:10px}.jr-stagebar button{padding:8px}}

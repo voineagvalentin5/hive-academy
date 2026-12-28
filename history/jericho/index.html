@@ -6,7 +6,7 @@
 <title>Jericho · Ancient Israel · Hive Academy</title>
 <meta name="description" content="Explore an illustrative ancient fortified city, Joshua 2 and 6, the seven days, and the archaeology of Tell es-Sultan.">
 <meta name="theme-color" content="#111216"><link rel="icon" href="/favicon.ico">
-<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/lesson.css"><link rel="stylesheet" href="/learning/depth.css"><link rel="stylesheet" href="./jericho.css">
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/lesson.css"><link rel="stylesheet" href="/learning/depth.css"><link rel="stylesheet" href="./jericho.css?v=3">
 <script type="importmap">{"imports":{"three":"/tour/vendor/build/three.module.js"}}</script>
 <script src="/learning/depth.js" defer></script><script src="/frame.js" defer></script>
 </head>
@@ -23,6 +23,7 @@
 <img id="jr-poster" src="./jericho.webp" alt="Illustrative fortified city with earthen walls, flat-roofed houses, palms and hills" width="1280" height="800">
 <canvas id="jr-canvas" tabindex="0" aria-label="Interactive 3D city. Drag or use arrow keys to look around. Home resets the view." hidden></canvas>
 <div class="jr-stagebar"><span class="jr-tag" id="jr-mode">Illustrative model</span><button class="chip" id="jr-expand" type="button" aria-pressed="false">Expand view</button></div>
+<button type="button" class="chip" id="jr-watch" hidden>Play march</button>
 <div class="jr-caption"><span class="jr-tag" id="jr-verse">Joshua 6:1–5</span><strong id="jr-scene-title">Jericho before the walls fell</strong><p id="jr-status">Loading interactive model…</p></div>
 <noscript><p class="jr-noscript">Interactive controls require JavaScript. The illustration and complete study remain available.</p></noscript>
 </div>
@@ -33,7 +34,7 @@
 <div class="jr-toolrow" role="group" aria-label="Lighting"><button class="chip" data-light="dawn" aria-pressed="true">Dawn</button><button class="chip" data-light="day" aria-pressed="false">Day</button><button class="chip" data-light="night" aria-pressed="false">Night</button></div>
 <div class="jr-timeline"><h2>Seven days of waiting</h2><p class="hint">Joshua 6:3–5 describes six days with one circuit each, then seven circuits on the seventh day. Count the pattern, not a historical distance.</p>
 <div class="jr-days" role="group" aria-label="Select a day"><button class="chip" data-day="1" aria-pressed="true">Day 1</button><button class="chip" data-day="2" aria-pressed="false">Day 2</button><button class="chip" data-day="3" aria-pressed="false">Day 3</button><button class="chip" data-day="4" aria-pressed="false">Day 4</button><button class="chip" data-day="5" aria-pressed="false">Day 5</button><button class="chip" data-day="6" aria-pressed="false">Day 6</button><button class="chip" data-day="7" aria-pressed="false">Day 7</button></div>
-<label class="jr-range-label" for="jr-laps">Circuits completed today <output id="jr-laps-value">0 / 1</output></label><input id="jr-laps" type="range" min="0" max="1" step="1" value="0">
+<label class="jr-range-label" for="jr-laps">March progress today <output id="jr-laps-value">0 / 1</output></label><input id="jr-laps" type="range" min="0" max="1" step="0.01" value="0">
 <div id="jr-count" class="jr-count" aria-label="0 of 13 circuits completed"></div>
 <div class="jr-toolrow"><button class="chip" id="jr-play">Count this day</button><button class="chip" id="jr-pause" disabled>Pause</button><button class="chip" id="jr-reset">Reset</button></div></div>
 <div class="jr-toolrow jr-wall-ctl" role="group" aria-label="Wall illustration"><button class="chip" id="jr-before" aria-pressed="true">Walls standing</button><button class="chip" id="jr-after" aria-pressed="false">Walls fallen</button><span class="hint">Before/after illustration · not a structural model.</span></div>
@@ -60,4 +61,4 @@
 <div class="q" data-answer="2" data-right="The model is an illustration. Its dimensions do not come from the biblical text or a survey."><p class="q__text">What does the 8 m wall tell us about ancient Jericho?</p><div class="q__opts"><button class="chip">Its measured height</button><button class="chip">Its exact date</button><button class="chip">Neither; it is a model choice</button></div><p class="q__fb" aria-live="polite"></p></div></section>
 <section class="sources wrap"><h2>Continue studying</h2><ul><li><a href="https://scribe.codex-hive.com/#josh.2.1">Joshua 2</a> and <a href="https://scribe.codex-hive.com/#josh.6.1">Joshua 6</a> · scriptural narrative.</li><li><a href="https://whc.unesco.org/en/list/1687/">UNESCO · Ancient Jericho/Tell es-Sultan</a> · archaeological context.</li><li><a href="https://atlas.codex-hive.com/#place-jericho">Scripture Atlas · Jericho</a> · geographic study.</li></ul><a class="nextcard" href="/history/jerusalem/"><p class="eyebrow">Continue through Ancient Israel</p><h3>Jerusalem Through Time</h3><p>Compare a city across six historical eras.</p><span class="gold">Open lesson</span></a></section>
 </main><footer class="foot"><div class="wrap foot__inner"><img src="/assets/brand/academy-wordmark-dark-360.webp" width="240" height="35" alt="Hive Academy"><p>© 2026 Codex Hive Labs LLC · <a href="https://codex-hive.com">codex-hive.com</a></p></div></footer>
-<script src="/lesson.js" defer></script><script src="/feedback.js" defer></script><script type="module" src="./jericho-app.mjs"></script></body></html>
+<script src="/lesson.js" defer></script><script src="/feedback.js" defer></script><script type="module" src="./jericho-app.mjs?v=3"></script></body></html>

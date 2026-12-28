@@ -58,16 +58,29 @@ export function createWorld(canvas,onLost){
  const marchers=Array.from({length:32},(_,i)=>{
   const g=new T.Group();
   const body=new T.Mesh(bodyG,robeMats[i%5]),head=new T.Mesh(headG,skin),hood=new T.Mesh(hoodG,scarf);
-  body.position.y=.68;head.position.y=hood.position.y=1.45;g.add(body,head,hood);people.add(g);
+  body.scale.y=.86;body.position.y=.78;head.position.y=hood.position.y=1.45;g.add(body,head,hood);people.add(g);
   return {g,offset:Math.floor(i/4)*.046+rnd()*.007,lane:(i%4-1.5)*1.1};
  });
  world.add(people);
+ const legs=new T.InstancedMesh(box,wood,64);
+ legs.frustumCulled=false;people.add(legs);
  function march(laps){
+  let i=0;
   for(const {g,offset,lane} of marchers){
    const a=1.12+(laps%1)*Math.PI*2-offset,x=(A+11+lane)*Math.cos(a),z=(B+11+lane)*Math.sin(a);
    g.position.set(x,elev(x,z)+.045*Math.abs(Math.sin((laps-offset)*Math.PI*32)),z);
    g.rotation.y=-a;
+   const stride=Math.sin(2*Math.PI*(laps*17-offset*3-lane*.21));
+   g.children[0].rotation.z=.09*stride;
+   for(const side of [-1,1]){
+    ob.position.copy(g.position);
+    ob.position.x+=side*(.105*Math.cos(a)-.15*stride*Math.sin(a));
+    ob.position.z+=side*(.105*Math.sin(a)+.15*stride*Math.cos(a));
+    ob.position.y+=.18;ob.rotation.set(0,-a,.64*stride*side,'YXZ');
+    ob.scale.set(.105,.39,.11);ob.updateMatrix();legs.setMatrixAt(i++,ob.matrix);
+   }
   }
+  legs.instanceMatrix.needsUpdate=true;
  }
  march(0);
  // Palms and oasis gardens: original low-poly palm shapes, terrain landmarks.
@@ -92,12 +105,25 @@ export function createWorld(canvas,onLost){
   else{const rad=89*zoom;camera.position.set(Math.sin(yaw)*rad*Math.cos(pitch),5+Math.sin(pitch)*rad,Math.cos(yaw)*rad*Math.cos(pitch));camera.lookAt(0,3,0)}}
  function render(){if(fitViewport(r,canvas,camera)){camera.updateProjectionMatrix();r.render(scene,camera)}}
  function light(value){daylight=value;const night=value==='night',angle=value==='dawn'?22:night?18:43,az=value==='dawn'?-1.0:-.6,dir=new T.Vector3(Math.sin(az)*Math.cos(angle*Math.PI/180),Math.sin(angle*Math.PI/180),-Math.cos(az)*Math.cos(angle*Math.PI/180));sun.position.copy(dir).multiplyScalar(120);su.sunPosition.value.copy(dir);sun.color.set(night?0x99bafa:value==='dawn'?0xffc18a:0xfff1dd);sun.intensity=night?1.15:3.1;hemi.intensity=night?.95:2.55;scene.background=new T.Color(view==='inspect'?0x071725:night?0x14243b:0xc4c9c6);scene.fog.color.set(view==='inspect'?0x071725:night?0x263d59:0xc9ad8d);sky.visible=!night&&view!=='inspect';render()}
- function setView(v){view=v;world.visible=v!=='inspect';inspect.visible=v==='inspect';zoom=1;yaw=v==='ground'?0:.56;pitch=v==='ground'?0:v==='inspect'?.36:.47;look();light(daylight)}
+ function setView(v){track=true;view=v;world.visible=v!=='inspect';inspect.visible=v==='inspect';zoom=1;yaw=v==='ground'?0:.56;pitch=v==='ground'?0:v==='inspect'?.36:.47;look();light(daylight)}
  function setPart(p){part=p;for(const [id,g] of Object.entries(holograms))g.visible=id===p;setView('inspect')}
- const unbind=bindOrbit(canvas,{move(dx,dy){yaw-=dx*.007;pitch=clamp(pitch+dy*.006,view==='ground'?-.45:.06,view==='ground'?.45:1.2);look();render()},reset(){setView(view)}});
+ const unbind=bindOrbit(canvas,{move(dx,dy){track=false;yaw-=dx*.007;pitch=clamp(pitch+dy*.006,view==='ground'?-.45:.06,view==='ground'?.45:1.2);look();render()},reset(){setView(view)}});
  function step(d){if(view==='ground'){walkAngle+=d*.13;look();render()}}
  function magnify(d){if(view==='ground')return;zoom=clamp(zoom*d,.6,1.7);look();render()}
- function update(progress,laps=0){march(laps);if(progress!==last){wall(progress);last=progress}render()}
+ let lastFollow=false,track=true;
+ function update(progress,laps=0,following=false){
+  march(laps);
+  if(view==='aerial'&&following&&track){
+   // Keep the procession on the near side of the wall through a full circuit.
+   const a=1.12+(laps%1)*Math.PI*2-.16+.18*Math.sin(laps*2*Math.PI);
+   yaw=Math.PI/2-a;pitch=.52;
+   const cx=A*Math.cos(a),cz=B*Math.sin(a);
+   camera.position.set(cx+34*zoom*Math.cos(a),13*zoom,cz+34*zoom*Math.sin(a));
+   camera.lookAt(cx+6*Math.cos(a),2.1,cz+6*Math.sin(a));
+  }
+  if(view==='aerial'&&!following&&lastFollow)setView('aerial');
+  lastFollow=following;
+  if(progress!==last){wall(progress);last=progress}render()}
  const lost=e=>{e.preventDefault();onLost()};canvas.addEventListener('webglcontextlost',lost);wall(0);holograms.wall.visible=true;setView('aerial');
  function dispose(){unbind();canvas.removeEventListener('webglcontextlost',lost);scene.traverse(o=>{o.geometry?.dispose();if(o.material){for(const m of Array.isArray(o.material)?o.material:[o.material])m.dispose()}});for(const t of [stoneTex,mudTex,sandTex,plasterTex])t.dispose();r.dispose()}
  return {setView,setPart,step,magnify,setLight:light,update,render,dispose};
