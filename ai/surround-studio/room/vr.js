@@ -1,27 +1,11 @@
+import {furnish} from './space.js'
 import * as T from '/science/matter/optics/vendor/three-0.160.0/three.module.min.js'
 export async function enter(session,tracks,ac,live,update,toggle){
  const r=new T.WebGLRenderer({antialias:true}),s=new T.Scene(),camera=new T.PerspectiveCamera(),ray=new T.Raycaster()
  r.xr.enabled=true;r.xr.setReferenceSpaceType('local')
- const box=new T.BoxGeometry(),orb=new T.SphereGeometry(.17,32,20)
- function mesh(g,color,x,y,z,lit=false){
-  let m=new T.Mesh(g,lit?new T.MeshBasicMaterial({color}):new T.MeshStandardMaterial({color}))
-  m.position.set(x,y,z);s.add(m);return m
- }
- function block(x,y,z,w,h,d,color,lit=false){let m=mesh(box,color,x,y,z,lit);m.scale.set(w,h,d);return m}
- const dark=0x1f2123,wood=0x805233,gold=0xffcd83,cyan=0x81f4ff
- s.background=new T.Color(dark);s.add(new T.HemisphereLight(0xffedd3,0x665544,1.7))
- let l=new T.PointLight(0xffcd88,14);l.position.set(0,1,-2);s.add(l)
- for(let i of [-1,1]){
-  block(0,0,i*4,6,4,.1,dark);block(i*3,0,0,.1,4,8,dark)
-  block(0,1.87*i,0,6,.1,8,wood)
-  for(let j=-36;j<=36;j++)block(i*2.9,0,j*.11,.08,3.7,.064,wood)
-  block(i*2.75,1.7,0,.04,.04,8,gold,true)
-  block(i*1.1,-.22,-3,.32,.55,.3,dark)
-  block(i*.5,-.22,-3,.93,.52,.1,0x153546)
-  for(let j=0;j<16;j++)block(i*(.1+j*.05),-.28,-2.94,.02,.1+.16*Math.abs(Math.sin(j)),.01,cyan,true)
- }
- block(0,-.55,-3,3,.12,.95,wood)
- for(let i of [-1,1])block(i*1.3,-1.2,-3,.08,1.3,.85,dark)
+ const orb=new T.SphereGeometry(.17,32,20),gold=0xffcd83,cyan=0x81f4ff
+ const studio=furnish(s);studio.root.position.y=-1.55
+ function mesh(g,color){const m=new T.Mesh(g,new T.MeshBasicMaterial({color}));s.add(m);return m}
  function tag(text,x,y,z){
   const a=document.createElement('canvas');a.width=512;a.height=100
   const c=a.getContext('2d');c.font='bold 44px system-ui';c.textAlign='center';c.fillStyle='#ffedc5';c.fillText(text,256,64,500)
@@ -55,7 +39,7 @@ export async function enter(session,tracks,ac,live,update,toggle){
     t.x=T.MathUtils.clamp(tmp.x/3,-.88,.88);t.y=T.MathUtils.clamp(.5-tmp.y/2,.23,.62);t.z=T.MathUtils.clamp(-tmp.z/3.5,-1,1);update()
    }
    objects.forEach(({m,label,torus},i)=>{const t=tracks[i];m.position.set(t.x*3,(.5-t.y)*2,-t.z*3.5);label.position.copy(m.position);label.position.y+=.26;torus.position.copy(m.position);m.scale.setScalar(live()?1.05:1)})
-   r.render(s,camera)
+   studio.refresh(performance.now(),tracks,live());r.render(s,camera)
    const cam=r.xr.getCamera();cam.getWorldQuaternion(q);listen(cam.getWorldPosition(tmp),new T.Vector3(0,0,-1).applyQuaternion(q),new T.Vector3(0,1,0).applyQuaternion(q))
   })
   await done

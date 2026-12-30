@@ -3,12 +3,18 @@ const $=id=>document.getElementById(id),click=(id,fn)=>$(id).onclick=fn,status=s
 const canvas=$('field'),c=canvas.getContext('2d'),colors=['#96f7ff','#ffd38a','#96caff','#80ffe9','#ffdb9e']
 let ac,tracks=[],selected=0,live,start=0,pos=0,length=0,visible=true,busy=false,kind='Loop',width,height,points=[]
 let bpm=96,root=0,minor=true,steps=['1000001010000010','1010101010101010','1000100010001000','0010010000100100','1000000010000000'].map(s=>[...s].map(Number))
-if(location.hash==='#lab'||location.hash==='#history')$('back').href='https://codex-hive.com/study/'+location.hash
+if(['#lab','#history','#library'].includes(location.hash))$('back').href='https://codex-hive.com/study/'+location.hash
 function audio(){ac??=new AudioContext({sampleRate:44100});if(ac.state==='suspended')ac.resume();return ac}
 function popup(title,html){$('title').textContent=title;$('body').innerHTML=html;$('modal').showModal()}
+let room,opened=false
+function expand(v){opened=v;$('dock').hidden=!v;document.body.classList.toggle('expanded',v);$('tools').textContent=v?'Hide tools':'Tools'}
+click('tools',()=>expand(!opened))
+click('labels',()=>$('labels').setAttribute('aria-pressed',document.body.classList.toggle('labels')))
+click('focus',()=>{setView(false);$('focus').textContent=room.focus()?'Step back':'Approach desk'})
 function position(){return live?Math.max(0,ac.currentTime-start):pos}
 function pause(){if(live){pos=position()%length;live.stop();live=null}$('play').textContent='Play'}
 function play(){
+ $('transport').hidden=false
  if(!tracks.length)build()
  const t=audio().currentTime+.05;start=t-pos;live=graph(ac,tracks,pos,t);$('play').textContent='Pause'
 }
@@ -18,7 +24,7 @@ function load(bufs,labels,type){
  pause();pos=0;kind=type;length=Math.max(...bufs.map(b=>b.duration))
  tracks=bufs.map((buf,i)=>({buf,label:labels[i],x:bufs.length===1?0:(i/(bufs.length-1)-.5)*1.48,y:[.48,.32,.51,.35,.49][i],z:.5,vol:1,loop:type==='Loop'}))
  $('channels').replaceChildren(...tracks.map((t,i)=>{const b=document.createElement('button');b.textContent=t.label.slice(0,16);b.style.color=colors[i];b.onclick=()=>select(i);return b}))
- $('strip').hidden=true;$('transport').hidden=false;setView(true);selected=0
+ $('strip').hidden=true;$('transport').hidden=false;setView(!room||type!=="Loop");selected=0
  status(type==='Loop'?bpm+' BPM · Drag a sound to place it':type==='Split'?'Estimated layers · Some bleed is expected':'Aligned at 0:00 · Drag sounds to place them')
 }
 function build(){load(compose(audio(),bpm,root,minor,steps),names,'Loop')}
@@ -32,9 +38,9 @@ for(const [id,k] of [['level','vol'],['pan','x'],['depth','z']])$(id).oninput=()
 for(let k of ['mute','solo'])click(k,()=>{let t=tracks[selected];t[k]=!t[k];sync()})
 click('hide',()=>$('strip').hidden=true)
 $('seek').oninput=()=>{const was=!!live;pause();pos=length*Math.min(.999,$('seek').value/1000);if(was)play()}
-function setView(v){visible=v;$('view').textContent=v?'Room only':'Show mixer';if(!v)$('strip').hidden=true}
-click('view',()=>setView(!visible))
-click('help',()=>popup('Working in Studio','<p>Play the starter loop or use Compose to edit five instruments. Tap a sphere for its fader, solo or dry WAV. Drag to pan and change height. Behind / front moves through the listening position. Headphones work best.</p><p>Surround Studio uses four local networks for vocals, drums, bass and other sounds. Motion studio copies the dry tracks to the original 3D editor for movement recording. Quick split estimates center, attacks, bass, highs and stereo sides. It cannot isolate singers or instruments reliably. Mono has no sides. Load stems accepts up to five separate tracks at the same starting point. New sessions replace the current one. Export before leaving.</p><p>Audio stays in this tab. Mix WAV renders the whole session, or one loop. VR needs a WebXR headset. Use a controller trigger to grab a sound. Release to place it.</p>'))
+function setView(v){visible=v;if(v){room?.overview();$('focus').textContent='Approach desk'}$('channels').hidden=!v;$('view').textContent=v?'Room only':'Show mixer';if(!v)$('strip').hidden=true}
+click('view',()=>{if(!tracks.length)build();setView(!visible);expand(visible)})
+click('help',()=>popup('Working in Studio','<p>Drag to look around. Pinch to zoom. Tap the sign for light, left speaker to play, right speaker for the spatial mixer, screens for splitting and motion, keyboard to compose, left pads to load and right pads to export. Drag faders vertically. Play the starter loop or use Compose to edit five instruments. Tap a sphere for its fader, solo or dry WAV. Drag to pan and change height. Behind / front moves through the listening position. Headphones work best.</p><p>Surround Studio uses four local networks for vocals, drums, bass and other sounds. Motion studio copies the dry tracks to the original 3D editor for movement recording. Quick split estimates center, attacks, bass, highs and stereo sides. It cannot isolate singers or instruments reliably. Mono has no sides. Load stems accepts up to five separate tracks at the same starting point. New sessions replace the current one. Export before leaving.</p><p>Audio stays in this tab. Mix WAV renders the whole session, or one loop. VR needs a WebXR headset. Use a controller trigger to grab a sound. Release to place it.</p>'))
 click('make',()=>{
  let draft=steps.map(a=>a.slice())
  popup('Compose a loop','<div class=row><label>BPM <input type=number id=tempo min=40 max=240 value='+bpm+'></label><select id=key aria-label=Key>'+('C C♯ D E♭ E F F♯ G A♭ A B♭ B').split(' ').map(k=>'<option>'+k+'</option>').join('')+'</select><select id=mode aria-label=Scale><option>Major</option><option>Minor</option></select></div><p>16 steps · Keys / Drums / Bass / Lead / Air</p><div id=pattern></div><button id=apply class=primary>Replace session & play</button> <button id=clear>Clear steps</button>')
@@ -94,7 +100,7 @@ function frame(ms){
  requestAnimationFrame(frame);let t=position()
  if(live&&kind!=='Loop'&&t>=length){pause();pos=t=0}
  if(length){$('seek').value=t%length/length*1000;$('time').textContent=clock(t%length)+' / '+clock(length)}
- c.clearRect(0,0,width,height);if(!visible)return
+ if(room)return;c.clearRect(0,0,width,height);if(!visible)return
  const W=width,H=height,cx=W/2,cy=H*.71,R=Math.min(W*.37,H*.48),compact=W<620
  for(let i=-8;i<=8;i++)line(cx+i*R*.09,cy-H*.085,cx+i*R*.19,cy+H*.16,'#8aedff30')
  for(let i=-4;i<=6;i++)line(cx-R*(1+i*.057),cy+i*.02*H,cx+R*(1+i*.057),cy+i*.02*H,'#8aedff27')
@@ -128,7 +134,7 @@ canvas.onlostpointercapture=canvas.onpointercancel=()=>drag=-1
 click('vr',()=>run(async()=>{
  if(!navigator.xr||!await navigator.xr.isSessionSupported('immersive-vr')){popup('Headset required','<p>Open this page in a WebXR headset browser. The spatial mixer also works here with headphones.</p>');return}
  const session=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']})
- try{if(!tracks.length)build();$('strip').hidden=true;audio();const {enter}=await import('./vr.js');await enter(session,tracks,ac,()=>live,()=>live?.update(),toggle)}finally{try{await session.end()}catch{}}
+ try{if(!tracks.length)build();$('strip').hidden=true;audio();const {enter}=await import('./vr.js?v=walk2');await enter(session,tracks,ac,()=>live,()=>live?.update(),toggle)}finally{try{await session.end()}catch{}}
 }))
 
 click('motion',()=>run(async()=>{
@@ -157,3 +163,26 @@ click('motion',()=>run(async()=>{
   await done
  }finally{frame.remove();close.remove()}
 }))
+
+function act(k){
+ if(k==='lights'){room.lights();return}
+ if(/^[sf]\d$/.test(k)){if(tracks[+k[1]])select(+k[1]);return}
+ $(k).click()
+}
+function adjust(k,x,y,dy){
+ const t=tracks[+k[1]]
+ if(!t)return
+ if(k[0]==='f')t.vol=clamp(t.vol-dy*.012,0,1.5)
+ else{t.x=clamp((x/innerWidth-.5)*2,-1,1);t.y=clamp(y/innerHeight,.23,.62)}
+ if(!$('strip').hidden)select(+k[1]);else live?.update()
+}
+$('focus').disabled=true
+import('./walk.js?v=2').then(({walk})=>{
+ room=walk({canvas:$('room3d'),tracks:()=>tracks,live:()=>live,act,adjust,isMix:()=>visible})
+ document.body.classList.add('real')
+ build();setView(false);$('focus').disabled=false
+ status('Drag to look around · Tap a gold point · Pinch to move closer');$('transport').hidden=true
+}).catch(e=>{
+ console.warn(e);$('room3d').hidden=true;$('focus').hidden=$('labels').hidden=true;expand(true)
+ status('3D unavailable · Using the accessible mixer')
+})
