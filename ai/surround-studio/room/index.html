@@ -22,13 +22,13 @@ body.real #field{display:none}body.real{background:#131415}
 #saves section{display:flex;gap:6px;align-items:center;margin:8px 0;border-top:1px solid #fff2;padding-top:8px}#saves section span{flex:1;overflow-wrap:anywhere;white-space:pre-line}
 #saves,#diskMsg,#installHint{font-size:13px;line-height:1.5}#diskMsg{color:var(--gold)}#projectPanel a{display:inline-block;padding:12px 0;font-size:14px;letter-spacing:0}
 @media(max-width:420px){#walkbar button{padding:6px;font-size:11px}}@media(max-height:510px){#walkbar{position:static}}
-</style>
+#channels{display:flex;flex-wrap:nowrap;max-width:95vw;overflow-x:auto;justify-content:flex-start;margin-inline:auto;width:fit-content}#channels button{flex:none}#pack{max-height:36dvh;overflow:auto}#pack label{display:flex;align-items:center;gap:10px;padding:9px;overflow-wrap:anywhere;border-bottom:1px solid #ffffff24}#pack input{width:20px;height:20px;flex:none;accent-color:var(--ice)}#name{overflow-wrap:anywhere}</style>
 <main><canvas id=room3d></canvas><canvas id=field aria-label="Spatial mixer. Drag a sound to change its position."></canvas>
 <div id=points></div><header><div><a href="https://codex-hive.com/study/" id=back>‹ THE STUDY</a><h1>Surround Studio</h1></div><nav><button id=view>Spatial mix</button><button id=vr>Enter VR</button><button id=help aria-label="Studio help">?</button></nav></header>
 <footer><nav id=walkbar><button id=focus>Approach desk</button><button id=labels>Labels</button><button id=projects>Projects</button><button id=tools>Tools</button></nav><nav id=channels></nav><div id=transport hidden><input type=range id=seek aria-label="Play position" min=0 max=1000 value=0><span id=time></span></div>
 <div id=status role=status>Build a loop or bring in your own audio.</div>
-<nav id=dock hidden><button id=play class=primary>Play loop</button><button id=make>Compose</button><button id=split>Split song</button><button id=add>Load stems</button><button id=motion>Motion studio</button><button id=cancel hidden>Cancel split</button><button id=mix>Mix WAV</button></nav></footer>
+<nav id=dock hidden><button id=play class=primary>Play loop</button><button id=make>Compose</button><button id=add>Load stems</button><button id=motion>Motion studio</button><button id=mix>Mix WAV</button></nav></footer>
 <aside hidden id=strip><button class=x id=hide>×</button><small id=num></small><h2 id=name></h2><label>Level <output id=db></output><input id=level type=range min=0 max=150></label><label>Left / right<input id=pan type=range min=-100 max=100></label><label>Behind / front<input id=depth type=range min=-100 max=100></label><nav><button id=mute>Mute</button><button id=solo>Solo</button><button id=dry>Stem WAV</button></nav></aside></main>
-<input hidden type=file accept="audio/*" id=song><input hidden type=file accept="audio/*" multiple id=files>
+<input hidden type=file accept="audio/*,.wav,.mp3,.flac,.m4a,.zip,application/zip" multiple id=files>
 <dialog id=modal><button class=x onclick="this.parentElement.close()">×</button><h2 id=title></h2><div id=body></div></dialog>
-<script type=module src="./studio.js?v=projects1"></script></html>
+<script type=module src="./studio.js?v=pack1"></script></html>

@@ -3,7 +3,7 @@ import { createEngine } from './engine.mjs';
 import { handSpeed, inReach, MOVES, pointOf, punchIn, sceneFor, SCENES, throwSpin, toAngles, toPoint } from './moves.mjs';
 import { COLORS, createStage } from './stage.mjs';
 import { setupXR } from './xr.mjs';
-const $ = (id) => document.getElementById(id), engine = createEngine(), still = matchMedia('(prefers-reduced-motion: reduce)').matches, clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`, MOST = 8;
+const $ = (id) => document.getElementById(id), engine = createEngine(), still = matchMedia('(prefers-reduced-motion: reduce)').matches, clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`, MOST = 12;
 const DEMO = { title: 'Six Lanterns', seconds: 48, parts: [['Drums', 'drums'], ['Bass', 'bass'], ['Keys', 'keys'], ['Plucks', 'plucks'], ['Lead', 'lead'], ['Choir', 'choir']] };
 const look = { title: '', song: 1, stems: [], room: 0.25, selected: 0, recording: false, flat: false, ready: false, saving: false, source: '' }; let stage = null, xr = null, past = [], takes = new Map(), dirty = true, busy = null;
 const say = (t) => { $('says').textContent = t; };
@@ -28,20 +28,12 @@ async function loadDemo() {
 }
 const nameOf = (f) => f.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim().slice(0, 28) || 'Track';
 async function openTracks(files) {
-  const list = [...files].filter((f) => !f.type || /^(audio|video)\//.test(f.type)).slice(0, MOST); if (!list.length) return say('Those files are not sound files.'); engine.pause(); load('Opening your tracks'); const parts = [], bad = [];
+  if(files.length>MOST)return say('Choose up to 12 tracks.'); const list = [...files].filter((f) => !f.type || /^(audio|video)\//.test(f.type)).slice(0, MOST); if (!list.length) return say('Those files are not sound files.'); engine.pause(); load('Opening your tracks'); const parts = [], bad = [];
   for (const f of list) { try { parts.push({ name: nameOf(f), buffer: await engine.decode(await f.arrayBuffer()) }); } catch (e) { bad.push(f.name); } step((parts.length + bad.length) / list.length); }
-  load(null); if (!parts.length) return say('This browser could not read those files. Try WAV or MP3.'); const seconds = Math.max(...parts.map((p) => p.buffer.duration)); for (const p of parts) p.buffer = await fill(p.buffer, seconds);
+  load(null); if(bad.length)return say('Could not open '+bad.join(', ')+'. Your session is unchanged.'); if (!parts.length) return say('This browser could not read those files. Try WAV or MP3.'); const seconds = Math.max(...parts.map((p) => p.buffer.duration)); for (const p of parts) p.buffer = await fill(p.buffer, seconds);
   setSong(parts.length === 1 ? parts[0].name : 'My song', seconds, parts, 'tracks'); say([`${parts.length} ${parts.length === 1 ? 'track is' : 'tracks are'} ready. They stay on this device.`, files.length > MOST ? `Only the first ${MOST} were opened.` : '', bad.length ? `Could not read: ${bad.join(', ')}.` : ''].join(' ').trim());
 }
-async function split(file) {
-  engine.pause(); const stop = new AbortController(); load('Reading the song', () => stop.abort()); const t0 = performance.now();
-  try {
-    let song; try { song = await engine.decode(await file.arrayBuffer()); } catch (e) { throw Error('This browser could not read that file. Try WAV or MP3.'); } const { LONGEST, splitSong } = await import('./split/split.mjs'); if (song.duration > LONGEST) throw Error(`That is ${clock(song.duration)} long. The splitter takes up to ${LONGEST / 60} minutes.`);
-    const parts = await splitSong(song, { signal: stop.signal, onStep: (k, text) => { const took = (performance.now() - t0) / 1000, left = k > 0.25 ? Math.ceil(took / (k - 0.12) * (1 - k)) : 0; load(text + (left ? ` · about ${left < 90 ? left + ' s' : Math.round(left / 60) + ' min'} left` : ''), () => stop.abort()); step(k); } });
-    setSong(nameOf(file), song.duration, parts, 'split'); say('Split into four parts. Play each one alone to hear how clean it is; some sounds end up in the wrong part.');
-  } catch (e) { say(e.name === 'AbortError' ? 'Stopped. Your song was not changed.' : e.message); } load(null);
-}
-function load(text, cancel) { busy = text; $('busy').hidden = !text; if (text) { if ($('busy-text').textContent !== text) $('busy-text').textContent = text; $('busy-stop').hidden = !cancel; $('busy-stop').onclick = cancel || null; } else step(0); for (const id of ['demo', 'open-tracks', 'open-split', 'save-ears', 'save-five']) $(id).disabled = !!text; $('demo').disabled = !!text || look.source === 'demo'; }
+function load(text, cancel) { busy = text; $('busy').hidden = !text; if (text) { if ($('busy-text').textContent !== text) $('busy-text').textContent = text; $('busy-stop').hidden = !cancel; $('busy-stop').onclick = cancel || null; } else step(0); for (const id of ['demo', 'open-tracks', 'save-ears', 'save-five']) $(id).disabled = !!text; $('demo').disabled = !!text || look.source === 'demo'; }
 const step = (k) => { $('busy-bar').value = k; };
 
 // ---- what the page, the mouse and the headset can do ----
@@ -101,7 +93,7 @@ canvas.addEventListener('keydown', (e) => { const f = { ArrowLeft: () => nudge('
 addEventListener('keydown', (e) => { if (e.ctrlKey || e.metaKey) { if (e.key === 'z' && !e.shiftKey && !/^(INPUT|TEXTAREA)$/.test(document.activeElement?.type === 'range' ? '' : document.activeElement?.tagName)) { e.preventDefault(); undo(); } return; } const free = !document.activeElement || document.activeElement === document.body || document.activeElement === canvas; if (!free || e.altKey) return; if (e.key === ' ') { e.preventDefault(); app.toggle(); } else if (/^[1-8]$/.test(e.key)) app.select(+e.key - 1); });
 $('play').onclick = () => app.toggle(); $('record').onclick = () => app.record(); $('undo').onclick = undo; $('flat').onclick = () => { setFlat(!look.flat); say(look.flat ? 'This is the plain stereo song, without places. Press again for 3D.' : 'Back in 3D.'); }; $('enter').onclick = () => xr?.enter();
 $('time').addEventListener('input', () => { finishTakes(); engine.seek(+$('time').value); }); document.querySelectorAll('[data-view]').forEach((b) => { b.onclick = () => { stage?.setView(b.dataset.view); document.querySelectorAll('[data-view]').forEach((o) => press(o, o === b)); if (b.dataset.view === 'ears') say('You are between the ears now. Drag to turn your head: the sound turns with it.'); }; });
-$('demo').onclick = loadDemo; $('open-tracks').onclick = () => $('file-tracks').click(); $('open-split').onclick = () => $('file-split').click(); $('file-tracks').onchange = (e) => { if (e.target.files.length) openTracks(e.target.files); e.target.value = ''; }; $('file-split').onchange = (e) => { if (e.target.files[0]) split(e.target.files[0]); e.target.value = ''; };
+$('demo').onclick = loadDemo; $('open-tracks').onclick = () => $('file-tracks').click();  $('file-tracks').onchange = (e) => { if (e.target.files.length) openTracks(e.target.files); e.target.value = ''; }; 
 $('again').onclick = () => { if (!look.ready) return; remember(); look.stems.forEach((s) => Object.assign(s, { volume: 1, mute: false, solo: false, width: 40, path: null })); look.room = 0.25; engine.room(0.25); applyScene(look.source === 'demo' ? 'planets' : 'around'); dirty = true; keep(); say('Everything is back to the start. Undo brings your places back.'); };
 async function save(kind) {
   if (!look.ready || busy) return; finishTakes(); load('Making the file'); try { const f = await engine.render(look.stems, kind, step), url = URL.createObjectURL(new Blob([f.buffer], { type: 'audio/wav' })), a = document.createElement('a'); a.href = url; a.download = `${look.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'song'}-${kind === 'five' ? '5-1' : '8d'}.wav`; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 60000); window.__studioSaved = { ...f, name: a.download }; say(`${a.download} is saved (${(f.buffer.byteLength / 1048576).toFixed(0)} MB). ${kind === 'five' ? 'Play it on a 5.1 speaker set.' : 'Listen to it with headphones.'}`); } catch (e) { say('The file could not be made. The song may be too long for this device.'); } load(null);
@@ -120,4 +112,4 @@ async function begin() {
   try { if (!sand) throw Error('no sand'); stage = createStage(canvas, { sand, mobile: matchMedia('(pointer: coarse)').matches, still, onLost: () => { stage = null; document.body.classList.add('no-3d'); say('The 3D picture stopped. The sound and the sliders still work; reload to get the picture back.'); } }); stage.renderer.setAnimationLoop(frame); xr = setupXR(stage, app, { onChange: () => { $('enter').hidden = !xr?.supported; text($('enter'), xr?.presenting ? 'Leave VR' : 'Enter VR'); } }); } catch (e) { stage = null; document.body.classList.add('no-3d'); say('This browser cannot draw the 3D picture. The sound and the sliders still work.'); }
   const spare = (ms) => { if (!stage) frame(ms); requestAnimationFrame(spare); }; requestAnimationFrame(spare); await loadDemo();
 }
-window.__studio = { look, engine, app, get stage() { return stage; }, get xr() { return xr; }, toPoint, openTracks, split }; begin();
+window.__studio = { look, engine, app, get stage() { return stage; }, get xr() { return xr; }, toPoint, openTracks }; begin();

@@ -1,10 +1,10 @@
 import * as T from '/science/matter/optics/vendor/three-0.160.0/three.module.min.js'
-import {furnish} from './space.js'
+import {furnish} from './space.js?v=pack'
 export function walk({canvas,tracks,live,act,isMix,adjust}){
  const r=new T.WebGLRenderer({canvas,antialias:true}),s=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.03,30),stage=furnish(s)
  s.background=new T.Color(0x151719)
  const group=new T.Group();s.add(group)
- const colors=[0x9effff,0xffbf68,0x7bcaff,0x98ffed,0xffda86]
+ const colors=[0x9effff,0xffbf68,0x7bcaff,0x98ffed,0xffda86,0xd4baff,0xaaffcf,0xffab93,0x89ddff,0xf5c5e7,0xa3ffc5,0xffe59a]
  const grid=new T.GridHelper(4,22,0xffde80,0x80ecff);grid.material.transparent=true;grid.material.opacity=.22;grid.position.set(0,.05,-.4);group.add(grid)
  const stems=colors.map((color,i)=>{
   const p=new T.Group();group.add(p);p.userData={key:'s'+i,label:''}
@@ -46,7 +46,7 @@ export function walk({canvas,tracks,live,act,isMix,adjust}){
   const dx=e.clientX-held.x,dy=e.clientY-held.y
   if(Math.hypot(dx,dy)<5&&!held.drag)return
   held.drag=true
-  if(held.key?.match(/^[fs]\d$/))adjust(held.key,e.clientX,e.clientY,e.movementY||dy-(held.last||0)),held.last=dy
+  if(held.key?.match(/^[fs]\d+$/))adjust(held.key,e.clientX,e.clientY,e.movementY||dy-(held.last||0)),held.last=dy
   else{turn=T.MathUtils.clamp(held.turn-dx/innerWidth*2,-1.16,1.16);tilt=T.MathUtils.clamp(held.tilt+dy/innerHeight,-.38,.47)}
  }
  function up(e){
@@ -73,8 +73,8 @@ export function walk({canvas,tracks,live,act,isMix,adjust}){
   })
   r.render(s,cam)
   all.forEach((o,i)=>{
-   const b=buttons[i],k=o.userData.key,orb=k[0]==='s'&&k.length===2,fader=/^f\d$/.test(k)
-   const label=fader?tracks()[+k[1]]?.label:o.userData.label
+   const b=buttons[i],k=o.userData.key,orb=/^s\d+$/.test(k),fader=/^f\d+$/.test(k)
+   const label=fader?tracks()[+k.slice(1)]?.label:o.userData.label
    if(fader&&current<.43||!label||orb!==group.visible||!o.visible){b.hidden=true;return}
    if(b.getAttribute('aria-label')!==label){b.setAttribute('aria-label',label);b.dataset.label=label}
    v.copy(o.position);if(fader||k==='make'||k==='mix'||k==='add')v.y+=.09

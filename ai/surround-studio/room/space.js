@@ -44,7 +44,7 @@ export function furnish(scene){
     disk(speaker,0,y,.208-k*.02,r*k,.018,color).rotation.x=Math.PI/2
    }
   }
-  const screen=group(sign*.558,1.43,-2.44,sign<0?'split':'motion',sign<0?'Split a song':'Motion studio');screen.rotation.y=-sign*.14
+  const screen=group(sign*.558,1.43,-2.44,sign<0?'add':'motion',sign<0?'Import stems':'Motion studio');screen.rotation.y=-sign*.14
   box(screen,0,-.24,0,.085,.4,.06,steel);box(screen,0,0,0,1.088,.631,.072,black)
   const el=document.createElement('canvas');el.width=640;el.height=360
   const map=new T.CanvasTexture(el);map.colorSpace=T.SRGBColorSpace
@@ -93,12 +93,12 @@ export function furnish(scene){
   faders.forEach((o,i)=>{const t=tracks[i];o.position.z=.232-(t?.vol||0)*.19;leds[i].visible=!!t&&!t.mute})
   screens.forEach(({g,map},side)=>{
    g.fillStyle='#061521';g.fillRect(0,0,640,360)
-   g.fillStyle='#ffe4ac';g.font='bold 24px system-ui';g.fillText(side?'02     /     MOTION STUDIO':'01     /     STEM SEPARATION',24,46)
+   g.fillStyle='#ffe4ac';g.font='bold 24px system-ui';g.fillText(side?'02     /     MOTION STUDIO':'01     /     STEM IMPORT',24,46)
    tracks.forEach((t,i)=>{
-    const y=88+i*54,n=live?.nodes[i];if(n)n.meter.getFloatTimeDomainData(n.samples)
-    g.fillStyle=i%2?'#ffc779':'#83ecef';g.font='20px system-ui';g.fillText(t.label.slice(0,12),24,y+8)
+    const y=82+i*Math.min(54,265/tracks.length),n=live?.nodes[i];if(n)n.meter.getFloatTimeDomainData(n.samples)
+    g.fillStyle=i%2?'#ffc779':'#83ecef';g.font='20px system-ui';g.fillText(t.label.slice(-12),24,y+8,145)
     if(side){g.fillRect(180,y,410,2);g.beginPath();g.arc(385+190*t.x,y,10,0,7);g.fill()}
-    else for(let k=0;k<106;k++){const h=Math.min(24,1+Math.abs(n?n.samples[k]:t.buf.getChannelData(0)[Math.floor(k*t.buf.length/106)])*95);g.fillRect(180+k*4,y-h,2,2*h)}
+    else for(let k=0;k<106;k++){const h=Math.min(130/tracks.length,24,1+Math.abs(n?n.samples[k]:t.buf.getChannelData(0)[Math.floor(k*t.buf.length/106)])*95);g.fillRect(180+k*4,y-h,2,2*h)}
    });map.needsUpdate=true
   })
  }

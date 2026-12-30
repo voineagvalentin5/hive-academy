@@ -13,18 +13,18 @@ export function encode({tracks,...settings}){
 export async function decode(file,ctx){
  const check=v=>{if(!v)throw Error('Invalid or incomplete Studio project.')}
  const range=(n,min,max)=>Number.isFinite(n)&&min<=n&&n<=max
- check(file&&file.size>=4&&file.size<=350000000)
+ check(file&&file.size>=4&&file.size<=1600100000)
  const len=new DataView(await file.slice(0,4).arrayBuffer()).getUint32(0,true)
  check(len>0&&len<65536)
  let offset=4+len
  const p=JSON.parse(await file.slice(4,offset).text())
  check(p.format==='surround-1'&&types.includes(p.kind)&&Number.isInteger(p.bpm)&&range(p.bpm,40,240)&&Number.isInteger(p.root)&&range(p.root,0,11)&&[0,1,false,true].includes(p.minor))
  check(Array.isArray(p.steps)&&p.steps.length===5&&p.steps.every(row=>Array.isArray(row)&&row.length===16&&row.every(v=>v===1||v===0)))
- check(Array.isArray(p.parts)&&range(p.parts.length,1,5))
+ check(Array.isArray(p.parts)&&range(p.parts.length,1,12))
  let total=offset
  for(const t of p.parts){
   check(typeof t.label==='string'&&t.label.length<=512&&range(t.x,-1,1)&&range(t.z,-1,1)&&range(t.y,0,1)&&range(t.vol,0,1.5)&&typeof t.solo==='boolean'&&typeof t.mute==='boolean')
-  check([1,2].includes(t.ch)&&[44100,48000].includes(t.rate)&&Number.isInteger(t.n)&&range(t.n,1,t.rate*90))
+  check([1,2].includes(t.ch)&&[44100,48000].includes(t.rate)&&Number.isInteger(t.n)&&range(t.n,1,t.rate*600))
   total+=t.n*t.ch*4
  }
  check(total===file.size)
