@@ -1,4 +1,4 @@
-import {furnish} from './space.js?v=pack'
+import {furnish} from './space.js?v=seat1'
 import * as T from '/science/matter/optics/vendor/three-0.160.0/three.module.min.js'
 export async function enter(session,tracks,ac,live,update,toggle){
  const r=new T.WebGLRenderer({antialias:true}),s=new T.Scene(),camera=new T.PerspectiveCamera(),ray=new T.Raycaster()
