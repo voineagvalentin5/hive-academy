@@ -1,6 +1,6 @@
 import {compose,graph,names,wav} from './audio.js'
 const $=id=>document.getElementById(id),click=(id,fn)=>$(id).onclick=fn,status=s=>$('status').textContent=s,clamp=(x,a,b)=>Math.min(b,Math.max(a,x))
-const canvas=$('field'),c=canvas.getContext('2d'),colors=['#96f7ff','#ffd38a','#96caff','#80ffe9','#ffdb9e']
+const canvas=$('field'),c=canvas.getContext('2d'),colors=['#96f7ff','#ffd38a','#96caff','#80ffe9','#ffdb9e','#d4baff','#aaffcf','#ffab93','#89ddff','#f5c5e7','#a3ffc5','#ffe59a']
 let ac,tracks=[],selected=0,live,start=0,pos=0,length=0,visible=true,busy=false,kind='Loop',width,height,points=[]
 let bpm=96,root=0,minor=true,steps=['1000001010000010','1010101010101010','1000100010001000','0010010000100100','1000000010000000'].map(s=>[...s].map(Number))
 if(['#lab','#history','#library'].includes(location.hash))$('back').href='https://codex-hive.com/study/'+location.hash
@@ -23,13 +23,13 @@ function toggle(){live?pause():play()}
 click('play',toggle)
 function load(bufs,labels,type){
  pause();pos=0;kind=type;length=Math.max(...bufs.map(b=>b.duration))
- tracks=bufs.map((buf,i)=>({buf,label:labels[i],x:bufs.length===1?0:(i/(bufs.length-1)-.5)*1.48,y:[.48,.32,.51,.35,.49][i],z:.5,vol:1,loop:type==='Loop'}))
- $('channels').replaceChildren(...tracks.map((t,i)=>{const b=document.createElement('button');b.textContent=t.label.slice(0,16);b.style.color=colors[i];b.onclick=()=>select(i);return b}))
+ tracks=bufs.map((buf,i)=>({buf,label:labels[i],x:bufs.length>5?(i%4-1.5)*.49:bufs.length===1?0:(i/(bufs.length-1)-.5)*1.48,y:bufs.length>5?.26+Math.floor(i/4)*.17:[.48,.32,.51,.35,.49][i],z:.5,vol:1,loop:type==='Loop'}))
+ $('channels').replaceChildren(...tracks.map((t,i)=>{const b=document.createElement('button');b.title=t.label;b.textContent=(i+1)+' · '+t.label.slice(-16);b.style.color=colors[i];b.onclick=()=>select(i);return b}))
  $('strip').hidden=true;$('transport').hidden=false;setView(!room||type!=="Loop");selected=0
  status(type==='Loop'?bpm+' BPM · Drag a sound to place it':type==='Split'?'Estimated layers · Some bleed is expected':'Aligned at 0:00 · Drag sounds to place them')
 }
 function build(){load(compose(audio(),bpm,root,minor,steps),names,'Loop')}
-function select(i){selected=i;$('strip').hidden=false;const t=tracks[i];$('name').textContent=t.label;$('num').textContent='STEM 0'+(i+1);$('level').value=t.vol*100;$('pan').value=t.x*100;$('depth').value=t.z*100;sync()}
+function select(i){selected=i;$('strip').hidden=false;const t=tracks[i];$('name').textContent=t.label;$('num').textContent='STEM '+String(i+1).padStart(2,'0');$('level').value=t.vol*100;$('pan').value=t.x*100;$('depth').value=t.z*100;sync()}
 function sync(){
  const t=tracks[selected];$('db').textContent=t.vol?(20*Math.log10(t.vol)).toFixed(1)+' dB':'−∞'
  for(let k of ['solo','mute'])$(k).setAttribute('aria-pressed',!!t[k])
@@ -41,7 +41,7 @@ click('hide',()=>$('strip').hidden=true)
 $('seek').oninput=()=>{const was=!!live;pause();pos=length*Math.min(.999,$('seek').value/1000);if(was)play()}
 function setView(v){visible=v;if(v){room?.overview();$('focus').textContent='Approach desk'}$('channels').hidden=!v;$('view').textContent=v?'Room only':'Show mixer';if(!v)$('strip').hidden=true}
 click('view',()=>{if(!tracks.length)build();setView(!visible);expand(visible)})
-click('help',()=>popup('Working in Studio','<p>Drag to look around. Pinch to zoom. Tap the sign for light, left speaker to play, right speaker for the spatial mixer, screens for splitting and motion, keyboard to compose, left pads to load and right pads to export. Drag faders vertically. Play the starter loop or use Compose to edit five instruments. Tap a sphere for its fader, solo or dry WAV. Drag to pan and change height. Behind / front moves through the listening position. Headphones work best.</p><p>Surround Studio uses four local networks for vocals, drums, bass and other sounds. Motion studio copies the dry tracks to the original 3D editor for movement recording. Quick split estimates center, attacks, bass, highs and stereo sides. It cannot isolate singers or instruments reliably. Mono has no sides. Load stems accepts up to five separate tracks at the same starting point. New sessions replace the current one. Save a version in Projects before leaving.</p><p>Saved versions stay in this browser. Mix WAV renders the whole session, or one loop. VR needs a WebXR headset. Use a controller trigger to grab a sound. Release to place it.</p>'))
+click('help',()=>popup('Working in Studio','<p>Drag to look around. Pinch to zoom. Tap the sign for light, left speaker to play, right speaker for the spatial mixer, screens for stem import and motion, keyboard to compose, left pads to load and right pads to export. Drag faders vertically. Play the starter loop or use Compose to edit five instruments. Tap a sphere for its fader, solo or dry WAV. Drag to pan and change height. Behind / front moves through the listening position. Headphones work best.</p><p>Import a ZIP or up to 12 aligned audio files. Motion Studio copies the dry tracks to the movement editor. New sessions replace the current one. Save a version in Projects before leaving.</p><p>Saved versions stay in this browser. Mix WAV renders the whole session, or one loop. VR needs a WebXR headset. Use a controller trigger to grab a sound. Release to place it.</p>'))
 click('make',()=>{
  let draft=steps.map(a=>a.slice())
  popup('Compose a loop','<div class=row><label>BPM <input type=number id=tempo min=40 max=240 value='+bpm+'></label><select id=key aria-label=Key>'+('C C♯ D E♭ E F F♯ G A♭ A B♭ B').split(' ').map(k=>'<option>'+k+'</option>').join('')+'</select><select id=mode aria-label=Scale><option>Major</option><option>Minor</option></select></div><p>16 steps · Keys / Drums / Bass / Lead / Air</p><div id=pattern></div><button id=apply class=primary>Replace session & play</button> <button id=clear>Clear steps</button>')
@@ -50,40 +50,55 @@ click('make',()=>{
  draw();click('clear',()=>{draft.forEach(r=>r.fill(0));draw()})
  click('apply',()=>{if(!$('tempo').value||!$('tempo').reportValidity())return;steps=draft;bpm=+$('tempo').value;root=$('key').selectedIndex;minor=$('mode').selectedIndex;$('modal').close();build();play()})
 })
-function lock(v){busy=v;for(const id of ['make','split','add','motion','mix','vr','projects'])$(id).disabled=v}
+function lock(v){busy=v;for(const id of ['make','add','motion','mix','vr','projects'])$(id).disabled=v}
 async function run(fn){if(busy)return;lock(true);try{await fn()}catch(e){status(e.message||'Audio unavailable. Try WAV or MP3.')}finally{lock(false)}}
-let neural=true
-click('split',()=>{popup('Split a recording','<p><select id=method aria-label="Splitter"><option>Surround · 4 stems</option><option>Quick · 5 spectral layers</option></select></p><p>Vocals, drums, bass and other sounds. First use downloads 48 MB. Quick mode estimates frequency and stereo layers instead. Bleed is possible. Audio stays here. Up to 90 seconds per clip. Replaces this session.</p><button class=primary id=choose>Choose audio</button> <button id=demo>Split current mix</button>');click('demo',()=>{neural=$('method').selectedIndex===0;$('modal').close();run(async()=>{if(!tracks.length)build();pause();status('Rendering…');await separate(await renderMix())})});click('choose',()=>{neural=$('method').selectedIndex===0;$('modal').close();audio();$('song').click()})})
-click('add',()=>{audio();$('files').click()})
-for(const id of ['song','files'])$(id).onchange=()=>run(async()=>{
- const files=[...$(id).files];$(id).value='';if(!files.length)return
- if(files.length>5||files.reduce((n,f)=>n+f.size,0)>80000000)throw Error('Choose up to five tracks totaling 80 MB or less.')
- pause();status('Decoding audio locally…')
- const buffers=[]
- for(const f of files){const b=await ac.decodeAudioData(await f.arrayBuffer());if(b.duration>90||b.numberOfChannels>2)throw Error('Use mono or stereo clips up to 90 seconds.');buffers.push(b)}
- if(id==='files')return load(buffers,files.map(f=>f.name.replace(/\.[^.]+$/,'')),'Tracks')
- await separate(buffers[0])
-})
-async function separate(b){
- if(neural){
-  const stop=new AbortController()
-  $('cancel').hidden=false;click('cancel',()=>stop.abort())
+import {collect,decodeStems} from './stems.js'
+click('add',()=>{
+ popup('Import stems','<p>Select a Suno ZIP or separate audio files from one export. Use WAV for best alignment. MP3 and other formats depend on your browser. All tracks start at 0:00. A full mix opens as one track.</p><p>Up to 12 mono or stereo tracks, 10 minutes each. Large sessions need more memory. Save your current project before replacing it.</p><button class=primary id=choose>Choose ZIP or tracks</button><div id=review></div>')
+ const panel=$('review')
+ click('choose',()=>{audio();$('files').click()})
+ $('files').onchange=()=>run(async()=>{
+  const files=[...$('files').files];$('files').value=''
+  if(!files.length)return
+  panel.textContent='Reading files…'
   try{
-   status('Loading Surround Studio…')
-   const {splitSong}=await import('../split/split.mjs')
-   const parts=await splitSong(b,{signal:stop.signal,onStep:(v,msg)=>status(msg+' · '+Math.round(v*100)+'%')})
-   load(parts.map(t=>t.buffer),parts.map(t=>t.name),'Split')
-  }catch(e){status(stop.signal.aborted?'Split canceled':(e.message||'Model unavailable')+' · Try Quick mode.')}
-  finally{$('cancel').hidden=true}
-  return
- }
- const input=Array.from({length:b.numberOfChannels},(_,i)=>b.getChannelData(i).slice())
- const w=new Worker('./split.js')
- try{
- const out=await new Promise((ok,no)=>{w.onerror=()=>no(Error('Split failed. Try a shorter file.'));w.onmessage=({data})=>data.out?ok(data.out):status('Splitting · '+Math.round(data.progress*100)+'%');w.postMessage({input,rate:b.sampleRate},input.map(a=>a.buffer))})
- load(out.map(ch=>{let a=ac.createBuffer(ch.length,b.length,b.sampleRate);ch.forEach((v,i)=>a.copyToChannel(v,i));return a}),['Center','Attacks','Bass','Highs','Sides'],'Split')
- }finally{w.terminate()}
-}
+   const rows=await collect(files)
+   panel.innerHTML='<p>Leave out the master mix and duplicate formats. Uncheck any tracks you do not want.</p><section id=pack></section><p id=count role=status></p><button id=usePack class=primary>Replace session</button>'
+   if(!panel.isConnected)return
+   const use=$('usePack'),msg=$('count')
+   const inputs=rows.map(row=>{
+    const label=document.createElement('label'),input=document.createElement('input')
+    input.type='checkbox';input.checked=rows.length<=12
+    label.append(input,document.createTextNode(row.path))
+    $('pack').append(label);return input
+   })
+   const chosen=()=>rows.filter((r,i)=>inputs[i].checked)
+   function count(){
+    const list=chosen(),mb=Math.ceil(list.reduce((s,f)=>s+f.size,0)/1e6)
+    msg.textContent=list.length+' of '+rows.length+' selected · '+mb+' MB'+(list.length>12?' · Choose up to 12':'')
+    use.disabled=!list.length||list.length>12
+   }
+   count();$('pack').onchange=count
+   use.onclick=()=>run(async()=>{
+    const list=chosen()
+    const controls=[use,$('choose'),...inputs]
+    controls.forEach(el=>el.disabled=true)
+    try{
+     const {buffers,labels}=await decodeStems(list,audio(),(i,n)=>{
+      if(!panel.isConnected||!$('modal').open)throw Error('Canceled')
+      msg.textContent='Decoding '+i+' of '+n+'…'
+     })
+     if(!panel.isConnected||!$('modal').open)return
+     const times=buffers.map(b=>b.duration),different=Math.max(...times)-Math.min(...times)>.1
+     if(different&&!confirm('Lengths differ. Shorter tracks will end early. Keep all starts at 0:00?'))return
+     load(buffers,labels,'Tracks');expand(true);$('modal').close()
+     status(labels.length+' tracks · Start 0:00 · '+clock(length)+(different?' · Unequal lengths':''))
+    }catch(e){msg.textContent=e.message}
+    finally{controls.forEach(el=>el.disabled=false)}
+   })
+  }catch(e){panel.textContent=e.message}
+ })
+})
 function renderMix(){const ctx=new OfflineAudioContext(2,Math.round(length*ac.sampleRate),ac.sampleRate);graph(ctx,tracks,0,0);return ctx.startRendering()}
 function save(buf,name){
  const a=document.createElement('a');a.href=URL.createObjectURL(wav(buf));a.download=name+'.wav';a.textContent='Save '+a.download
@@ -110,7 +125,7 @@ function frame(ms){
  points=(tracks.length?tracks:names.map((label,i)=>({label,x:(i-2)*.37,y:[.48,.32,.51,.35,.49][i],z:.25}))).map((o,i)=>{
   const x=cx+o.x*W*.47,y=o.y*H,co=colors[i],floor=cy+(.5-o.z)*R*.23
   const n=live?.nodes[i];if(n)n.meter.getFloatTimeDomainData(n.samples)
-  const amp=n?Math.max(...n.samples):0,r=Math.min(W*.069,H*.067)*(1.21-Math.abs(o.z)*.42+amp*.5)
+  const amp=n?Math.max(...n.samples):0,r=Math.min(W*.069,H*.067)*(tracks.length>5?.64:1)*(1.21-Math.abs(o.z)*.42+amp*.5)
   c.save();c.globalAlpha=o.mute||tracks.some(a=>a.solo)&&!o.solo?.35:1;c.shadowColor=co
   line(x,y+r,x,floor,co+'90');ring(x,floor,r,.23*r,co);ring(x,floor,4,2,co)
   let g=c.createRadialGradient(x,y,0,x,y,r*1.55)
@@ -135,7 +150,7 @@ canvas.onlostpointercapture=canvas.onpointercancel=()=>drag=-1
 click('vr',()=>run(async()=>{
  if(!navigator.xr||!await navigator.xr.isSessionSupported('immersive-vr')){popup('Headset required','<p>Open this page in a WebXR headset browser. The spatial mixer also works here with headphones.</p>');return}
  const session=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor']})
- try{if(!tracks.length)build();$('strip').hidden=true;audio();const {enter}=await import('./vr.js?v=walk2');await enter(session,tracks,ac,()=>live,()=>live?.update(),toggle)}finally{try{await session.end()}catch{}}
+ try{if(!tracks.length)build();$('strip').hidden=true;audio();const {enter}=await import('./vr.js?v=pack');await enter(session,tracks,ac,()=>live,()=>live?.update(),toggle)}finally{try{await session.end()}catch{}}
 }))
 
 click('motion',()=>run(async()=>{
@@ -167,18 +182,18 @@ click('motion',()=>run(async()=>{
 
 function act(k){
  if(k==='lights'){room.lights();return}
- if(/^[sf]\d$/.test(k)){if(tracks[+k[1]])select(+k[1]);return}
+ if(/^[sf]\d+$/.test(k)){if(tracks[+k.slice(1)])select(+k.slice(1));return}
  $(k).click()
 }
 function adjust(k,x,y,dy){
- const t=tracks[+k[1]]
+ const t=tracks[+k.slice(1)]
  if(!t)return
  if(k[0]==='f')t.vol=clamp(t.vol-dy*.012,0,1.5)
  else{t.x=clamp((x/innerWidth-.5)*2,-1,1);t.y=clamp(y/innerHeight,.23,.62)}
- if(!$('strip').hidden)select(+k[1]);else live?.update()
+ if(!$('strip').hidden)select(+k.slice(1));else live?.update()
 }
 $('focus').disabled=true
-import('./walk.js?v=2').then(({walk})=>{
+import('./walk.js?v=pack').then(({walk})=>{
  room=walk({canvas:$('room3d'),tracks:()=>tracks,live:()=>live,act,adjust,isMix:()=>visible})
  document.body.classList.add('real')
  if(!tracks.length)build();setView(false);$('focus').disabled=false
@@ -188,12 +203,12 @@ import('./walk.js?v=2').then(({walk})=>{
  status('3D unavailable · Using the accessible mixer')
 })
 
-import {encode,decode,library} from './projects.js'
+import {encode,decode,library} from './projects.js?v=pack'
 let promptInstall, projectTitle='',offline=false
 const installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone
 function installUI(){
  if(!$('installHint'))return
- $('installHint').textContent=(installed()?'App installed. ':promptInstall?'Install for quick access. ':'On iPhone, use Safari → Share → Add to Home Screen. On desktop, use the browser’s install menu. ')+(offline?'Core mixer ready offline. ':'Open online once to prepare offline use. ')+'Motion Studio and AI splitting may need internet.'
+ $('installHint').textContent=(installed()?'App installed. ':promptInstall?'Install for quick access. ':'On iPhone, use Safari → Share → Add to Home Screen. On desktop, use the browser’s install menu. ')+(offline?'Core mixer ready offline. ':'Open online once to prepare offline use. ')+'Motion Studio may need internet.'
  $('installApp').hidden=installed()||!promptInstall
 }
 addEventListener('beforeinstallprompt',event=>{event.preventDefault();promptInstall=event;installUI()})
