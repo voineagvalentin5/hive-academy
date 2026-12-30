@@ -25,16 +25,73 @@ export function furnish(scene){
  root.add(new T.HemisphereLight(0xffe8cc,0x758699,1.04))
  const lamp=new T.PointLight(0xffcb84,17,7);lamp.position.set(0,2.47,-1.58);root.add(lamp)
  const glow=new T.PointLight(0x81dfff,1.7,3);glow.position.set(0,1.45,-1.53);root.add(glow)
- box(root,0,1.7,-3.45,7,3.6,.12,0x302e2c);box(root,0,1.7,5,7,3.6,.12,black)
+ // Bake soft contact shadows, wall washes and fabric weave into shared maps once.
+ function surface(w,h,paint){
+  const sheet=document.createElement('canvas');sheet.width=w;sheet.height=h
+  paint(sheet.getContext('2d'),w,h)
+  const map=new T.CanvasTexture(sheet);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
+  return new T.MeshBasicMaterial({map})
+ }
+ function pool(g,x,y,w,h,color){
+  g.save();g.translate(x,y);g.scale(w,h)
+  const gradient=g.createRadialGradient(0,0,0,0,0,1)
+  gradient.addColorStop(0,color);gradient.addColorStop(1,'transparent')
+  g.fillStyle=gradient;g.fillRect(-1,-1,2,2);g.restore()
+ }
+ const rug=surface(768,768,(g,w,h)=>{
+  g.fillStyle='#19191b';g.fillRect(0,0,w,h)
+  pool(g,384,20,500,495,'#98765688')
+  pool(g,384,420,390,345,'#24394c99')
+  for(let i=0;i<26000;i++){
+   g.fillStyle=i%2?'#00000022':'#ffffff0c';g.fillRect(Math.random()*w,Math.random()*h,3,2)
+  }
+  for(let j of [7,14,31,35]){g.strokeStyle='#b6925e75';g.strokeRect(j,j,w-j*2,h-j*2)}
+  for(let x of [148,620])pool(g,x,32,120,161,'#000000ef')
+ })
+ const fabric=surface(256,512,(g,w,h)=>{
+  g.fillStyle='#14161a';g.fillRect(0,0,w,h)
+  pool(g,128,0,245,380,'#d7974a63')
+  for(let i=0;i<h;i+=3){g.fillStyle='#00000030';g.fillRect(0,i,w,1)}
+  for(let i=0;i<w;i+=3){g.fillStyle='#ffffff07';g.fillRect(i,0,1,h)}
+  for(let j=0;j<9;j++){g.strokeStyle='#00000012';g.strokeRect(j,j,w-j*2,h-j*2)}
+ })
+ const rear=surface(1024,512,(g,w,h)=>{
+  g.fillStyle='#101319';g.fillRect(0,0,w,h)
+  for(const x of [190,512,834])pool(g,x,36,260,420,'#ffc37aa6')
+  pool(g,512,395,460,180,'#46738377')
+ })
+ box(root,0,1.7,4.94,7,3.6,.12,rear)
+ box(root,0,3.12,4.72,6.16,.024,.05,gold,true)
+ // Rear listening bench and a staggered walnut diffuser.
+ for(let i=-10;i<=10;i++){
+  const depth=.09+((i*i+7)%13)*.017
+  box(root,i*.153,2.07,4.84-depth/2,.143,1.52,depth,i%4?wood:oak)
+ }
+ for(const side of [-1,1]){
+  box(root,side*2.36,1.9,4.72,.9,2.37,.17,fabric)
+  box(root,side*1.8,1.92,4.68,.016,2.32,.045,ice,true)
+  box(root,side*1.77,.56,4,.2,.68,.98,wood)
+ }
+ box(root,0,.24,4,3.42,.34,.94,black)
+ box(root,0,.29,3.51,3.32,.014,.02,gold,true)
+ for(let i=-1;i<=1;i++){
+  box(root,i*1.1,.5,3.95,1.085,.19,.87,fabric)
+  box(root,i*1.1,.86,4.32,1.085,.63,.2,fabric).rotation.x=.12
+ }
+ for(let z of [-2,0,2,4]){
+  box(root,0,3.35,z,6.3,.12,.14,black)
+  for(let x of [-2.2,2.2])disk(root,x,3.278,z,.105,.025,gold).material=mat(gold,true)
+ }
+ box(root,0,1.7,-3.45,7,3.6,.12,0x302e2c)
  box(root,0,3.44,.8,7,.1,8.6,0x100f0e,true);for(let j=-15;j<=15;j++)box(root,j*.156,3.305,-.7,.083,.15,4.72,0x382418,true)
  for(let i=-10;i<=10;i++)box(root,i*.332,-.045,.8,.33,.09,8.6,wood)
- box(root,0,.005,.55,4.65,.02,4.8,0x222327)
- for(let i=-3;i<=3;i++)box(root,i*.835,1.9,-3.32,.77,2.01,.14,0x171819)
+ box(root,0,.005,.55,4.65,.02,4.8,rug)
+ for(let i=-3;i<=3;i++)box(root,i*.835,1.9,-3.32,.77,2.01,.14,fabric)
  box(root,0,3.12,-3.24,6.4,.025,.06,gold,true)
  for(let sign of [-1,1]){
   box(root,sign*3.26,1.7,.8,.1,3.5,8.5,black)
   for(let j=0;j<44;j++)box(root,sign*3.16,1.7,-3.2+j*.181,.11,3.4,.102,j%3?oak:0x65391f)
-  for(let j=0;j<3;j++)box(root,sign*3,1.78,-1.95+j*2.12,.18,1.86,.97,black)
+  for(let j=0;j<3;j++)box(root,sign*3,1.78,-1.95+j*2.12,.18,1.86,.97,fabric)
   box(root,sign*3,3.13,.6,.05,.04,8,gold,true)
   box(root,sign*1.43,.44,-2.09,.12,.88,1.38,black)
   const speaker=group(sign*1.37,1.37,-2.52,sign===1?'view':'play',sign===1?'Spatial mix':'Play / pause');speaker.rotation.y=-sign*.29
