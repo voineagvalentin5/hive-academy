@@ -14,6 +14,7 @@ click('focus',()=>{setView(false);$('focus').textContent=room.focus()?'Step back
 function position(){return live?Math.max(0,ac.currentTime-start):pos}
 function pause(){if(live){pos=position()%length;live.stop();live=null}$('play').textContent='Play'}
 function play(){
+ audio()
  $('transport').hidden=false
  if(!tracks.length)build()
  const t=audio().currentTime+.05;start=t-pos;live=graph(ac,tracks,pos,t);$('play').textContent='Pause'
@@ -40,7 +41,7 @@ click('hide',()=>$('strip').hidden=true)
 $('seek').oninput=()=>{const was=!!live;pause();pos=length*Math.min(.999,$('seek').value/1000);if(was)play()}
 function setView(v){visible=v;if(v){room?.overview();$('focus').textContent='Approach desk'}$('channels').hidden=!v;$('view').textContent=v?'Room only':'Show mixer';if(!v)$('strip').hidden=true}
 click('view',()=>{if(!tracks.length)build();setView(!visible);expand(visible)})
-click('help',()=>popup('Working in Studio','<p>Drag to look around. Pinch to zoom. Tap the sign for light, left speaker to play, right speaker for the spatial mixer, screens for splitting and motion, keyboard to compose, left pads to load and right pads to export. Drag faders vertically. Play the starter loop or use Compose to edit five instruments. Tap a sphere for its fader, solo or dry WAV. Drag to pan and change height. Behind / front moves through the listening position. Headphones work best.</p><p>Surround Studio uses four local networks for vocals, drums, bass and other sounds. Motion studio copies the dry tracks to the original 3D editor for movement recording. Quick split estimates center, attacks, bass, highs and stereo sides. It cannot isolate singers or instruments reliably. Mono has no sides. Load stems accepts up to five separate tracks at the same starting point. New sessions replace the current one. Export before leaving.</p><p>Audio stays in this tab. Mix WAV renders the whole session, or one loop. VR needs a WebXR headset. Use a controller trigger to grab a sound. Release to place it.</p>'))
+click('help',()=>popup('Working in Studio','<p>Drag to look around. Pinch to zoom. Tap the sign for light, left speaker to play, right speaker for the spatial mixer, screens for splitting and motion, keyboard to compose, left pads to load and right pads to export. Drag faders vertically. Play the starter loop or use Compose to edit five instruments. Tap a sphere for its fader, solo or dry WAV. Drag to pan and change height. Behind / front moves through the listening position. Headphones work best.</p><p>Surround Studio uses four local networks for vocals, drums, bass and other sounds. Motion studio copies the dry tracks to the original 3D editor for movement recording. Quick split estimates center, attacks, bass, highs and stereo sides. It cannot isolate singers or instruments reliably. Mono has no sides. Load stems accepts up to five separate tracks at the same starting point. New sessions replace the current one. Save a version in Projects before leaving.</p><p>Saved versions stay in this browser. Mix WAV renders the whole session, or one loop. VR needs a WebXR headset. Use a controller trigger to grab a sound. Release to place it.</p>'))
 click('make',()=>{
  let draft=steps.map(a=>a.slice())
  popup('Compose a loop','<div class=row><label>BPM <input type=number id=tempo min=40 max=240 value='+bpm+'></label><select id=key aria-label=Key>'+('C C♯ D E♭ E F F♯ G A♭ A B♭ B').split(' ').map(k=>'<option>'+k+'</option>').join('')+'</select><select id=mode aria-label=Scale><option>Major</option><option>Minor</option></select></div><p>16 steps · Keys / Drums / Bass / Lead / Air</p><div id=pattern></div><button id=apply class=primary>Replace session & play</button> <button id=clear>Clear steps</button>')
@@ -49,7 +50,7 @@ click('make',()=>{
  draw();click('clear',()=>{draft.forEach(r=>r.fill(0));draw()})
  click('apply',()=>{if(!$('tempo').value||!$('tempo').reportValidity())return;steps=draft;bpm=+$('tempo').value;root=$('key').selectedIndex;minor=$('mode').selectedIndex;$('modal').close();build();play()})
 })
-function lock(v){busy=v;for(const id of ['make','split','add','motion','mix','vr'])$(id).disabled=v}
+function lock(v){busy=v;for(const id of ['make','split','add','motion','mix','vr','projects'])$(id).disabled=v}
 async function run(fn){if(busy)return;lock(true);try{await fn()}catch(e){status(e.message||'Audio unavailable. Try WAV or MP3.')}finally{lock(false)}}
 let neural=true
 click('split',()=>{popup('Split a recording','<p><select id=method aria-label="Splitter"><option>Surround · 4 stems</option><option>Quick · 5 spectral layers</option></select></p><p>Vocals, drums, bass and other sounds. First use downloads 48 MB. Quick mode estimates frequency and stereo layers instead. Bleed is possible. Audio stays here. Up to 90 seconds per clip. Replaces this session.</p><button class=primary id=choose>Choose audio</button> <button id=demo>Split current mix</button>');click('demo',()=>{neural=$('method').selectedIndex===0;$('modal').close();run(async()=>{if(!tracks.length)build();pause();status('Rendering…');await separate(await renderMix())})});click('choose',()=>{neural=$('method').selectedIndex===0;$('modal').close();audio();$('song').click()})})
@@ -180,9 +181,87 @@ $('focus').disabled=true
 import('./walk.js?v=2').then(({walk})=>{
  room=walk({canvas:$('room3d'),tracks:()=>tracks,live:()=>live,act,adjust,isMix:()=>visible})
  document.body.classList.add('real')
- build();setView(false);$('focus').disabled=false
+ if(!tracks.length)build();setView(false);$('focus').disabled=false
  status('Drag to look around · Tap a gold point · Pinch to move closer');$('transport').hidden=true
 }).catch(e=>{
  console.warn(e);$('room3d').hidden=true;$('focus').hidden=$('labels').hidden=true;expand(true)
  status('3D unavailable · Using the accessible mixer')
+})
+
+import {encode,decode,library} from './projects.js'
+let promptInstall, projectTitle='',offline=false
+const installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone
+function installUI(){
+ if(!$('installHint'))return
+ $('installHint').textContent=(installed()?'App installed. ':promptInstall?'Install for quick access. ':'On iPhone, use Safari → Share → Add to Home Screen. On desktop, use the browser’s install menu. ')+(offline?'Core mixer ready offline. ':'Open online once to prepare offline use. ')+'Motion Studio and AI splitting may need internet.'
+ $('installApp').hidden=installed()||!promptInstall
+}
+addEventListener('beforeinstallprompt',event=>{event.preventDefault();promptInstall=event;installUI()})
+addEventListener('appinstalled',()=>{promptInstall=null;installUI()})
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./offline.js',{scope:'./'}).then(async reg=>{
+ const worker=reg.installing||reg.waiting||reg.active
+ function update(){offline=!!reg.active&&reg.active.state==='activated';installUI()}
+ worker?.addEventListener('statechange',update);update()
+}).catch(()=>{})
+click('projects',()=>{
+ if(busy)return
+ pause()
+ if(!tracks.length)build()
+ popup('Projects',`<div id=projectPanel>
+ <label>Project name<input id=projectName maxlength=64></label>
+ <nav><button class=primary id=saveVersion>Save version</button><button id=downloadSession>Prepare file</button><button id=openSession>Import file</button></nav>
+ <input id=sessionFile type=file accept=".surround,application/octet-stream" hidden>
+ <p id=diskMsg role=status></p><div id=ready></div>
+ <p>Versions include audio, stem settings and loop patterns. They stay in this browser. Download a .surround file before clearing data or switching devices. Save motion recordings in Motion Studio.</p>
+ <small>ON THIS DEVICE</small><div id=saves></div>
+ <p id=installHint></p><button id=installApp hidden>Install Surround Studio</button></div>`)
+ const input=$('projectName'),msg=$('diskMsg'),list=$('saves'),panel=$('projectPanel')
+ input.value=projectTitle||kind+' · '+new Date().toLocaleDateString()
+ let pending=false,url
+ function cleanup(){if(url)URL.revokeObjectURL(url)}
+ $('modal').addEventListener('close',cleanup,{once:true})
+ const name=()=>input.value.trim()||'Untitled'
+ const snapshot=()=>encode({tracks,kind,bpm,root,minor,steps})
+ const task=async fn=>{
+  if(pending)return
+  pending=true;msg.textContent='Working…'
+  try{await fn()}catch(e){msg.textContent=e.name==='QuotaExceededError'?'Device storage full. Use Prepare file instead.':e.message||'Could not complete that action.'}
+  finally{pending=false}
+ }
+ async function restore(file,title){
+  const p=await decode(file,audio())
+  if(!panel.isConnected||!$('modal').open)return
+  load(p.buffers,p.parts.map(t=>t.label),p.kind)
+  tracks.forEach((t,i)=>{const {x,y,z,vol,solo,mute}=p.parts[i];Object.assign(t,{x,y,z,vol,solo,mute})})
+  bpm=p.bpm;root=p.root;minor=p.minor;steps=p.steps;projectTitle=title
+  $('modal').close();expand(true);status('Opened · '+title)
+ }
+ const open=(file,title)=>{if(confirm('Replace the current mix? Save any unsaved edits first.'))task(async()=>restore(await file(),title))}
+ async function show(){
+  try{
+   const rows=await library('list');list.replaceChildren()
+   if(!rows.length)list.textContent='No saved versions yet.'
+   for(const row of rows.sort((a,b)=>b.date-a.date)){
+    const section=document.createElement('section'),text=document.createElement('span'),read=document.createElement('button'),del=document.createElement('button')
+    text.textContent=row.name+'\n'+new Date(row.date).toLocaleString()+' · '+(row.size/1048576).toFixed(1)+' MB'
+    read.textContent='Open';read.onclick=()=>open(()=>library('open',row.id),row.name)
+    del.textContent='Delete';del.onclick=()=>{if(confirm('Permanently delete this saved version of '+row.name+'?'))task(async()=>{await library('remove',row.id);msg.textContent='Version deleted';await show()})}
+    section.append(text,read,del);list.append(section)
+   }
+  }catch{list.textContent='Local storage unavailable. Use Prepare file to keep a copy.'}
+ }
+ click('saveVersion',()=>task(async()=>{
+  const file=snapshot(),date=Date.now(),id=crypto.randomUUID(),title=name()
+  await library('save',id,{id,name:title,file,date,size:file.size})
+  projectTitle=title;msg.textContent='Version saved on this device.';await show()
+ }))
+ click('downloadSession',()=>task(async()=>{
+  cleanup();url=URL.createObjectURL(snapshot());const a=document.createElement('a')
+  a.href=url;a.download=name().replace(/[^a-z0-9 _-]/gi,'_')+'.surround';a.textContent='Download '+a.download
+  $('ready').replaceChildren(a);msg.textContent='File ready. Tap the link to save it.'
+ }))
+ click('openSession',()=>$('sessionFile').click())
+ $('sessionFile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)open(()=>f,f.name.replace(/\.surround$/i,''))}
+ click('installApp',async()=>{const event=promptInstall;if(event){promptInstall=null;await event.prompt();installUI()}})
+ installUI();show()
 })
