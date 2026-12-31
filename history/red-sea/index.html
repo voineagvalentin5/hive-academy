@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en" data-lesson="history">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>The Crossing of the Red Sea · History · Hive Academy</title>
+<meta name="description" content="Explore Exodus 14 and 15 with an interactive 3D crossing, a conserved-volume water model, and a Bible study.">
+<meta name="theme-color" content="#111216">
+<link rel="icon" href="/favicon.ico">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/lesson.css">
+<link rel="stylesheet" href="/learning/depth.css">
+<link rel="stylesheet" href="./crossing.css">
+<script type="importmap">{"imports":{"three":"/tour/vendor/build/three.module.js","three/addons/":"/tour/vendor/jsm/"}}</script>
+<script src="/learning/depth.js" defer></script><script src="/frame.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to lesson</a>
+<nav class="bc bc--deep bc--deeper" aria-label="Breadcrumb"><div class="bc__in"><ol class="bc__list" id="bc">
+<li class="bc__item bc__item--home"><a href="https://codex-hive.com" aria-label="Codex Hive Labs"><img src="/chl-assets/codex-hive-mark-1x.webp" width="26" height="32" alt=""><span class="bc__t">Codex Hive <span class="bc__labs">Labs</span></span></a></li>
+<li class="bc__item bc__item--academy"><a href="/">Hive Academy</a></li>
+<li class="bc__item bc__item--module"><a href="/history/">History</a></li>
+<li class="bc__item bc__item--extra"><a href="/history/ancient-israel/">Ancient Israel</a></li>
+<li class="bc__item bc__item--extra"><span class="cur" aria-current="page">Red Sea</span></li></ol><span class="bc__badge">Preview</span></div></nav>
+<nav class="subnav" aria-label="Ancient Israel lessons"><div class="subnav__in"><a href="/history/">Overview</a><a href="/history/ancient-israel/">Ancient Israel</a><a href="/history/red-sea/" aria-current="page">Red Sea</a><a href="/history/tabernacle/">Tabernacle</a><a href="/history/jerusalem/">Jerusalem</a><a href="/history/solomons-temple/">Solomon’s Temple</a></div></nav>
+<section class="hive-depth" id="hive-depth" data-lesson="red-sea" aria-label="Learning depth"><p class="hd-kicker">HIVE ACADEMY · UNIVERSAL LEARNING</p><p>Loading six learning depths. <a href="/learning/">Explore all guides.</a></p></section><div id="hive-original-lesson"></div>
+<main id="content">
+<header class="pagehead wrap"><div class="pagehead__intro"><div class="pagehead__copy">
+<p class="eyebrow"><span class="dot" aria-hidden="true"></span>History · Ancient Israel</p>
+<h1>Through the <span class="gold">Red Sea.</span></h1>
+<p class="lede">Follow the crossing in Exodus 14–15. Stand on the shore, watch the waters separate, walk the exposed path and explore what happens when the water returns.</p></div><img class="pagehead__badge" src="/assets/badges/history-256.webp" width="256" height="256" alt="Hive Academy History badge"></div>
+<p class="note">Scripture supplies the story; the landscape, dimensions and water motion are illustrative model choices. This is neither an archaeological reconstruction nor a scientific explanation of a miracle.</p>
+</header>
+<section class="wrap rs-experience" aria-label="Interactive crossing">
+<div id="rs-stage" class="rs-stage">
+<img id="rs-poster" src="./crossing.webp" alt="Illustrative view of a dry passage between rising water walls in a desert landscape" width="1278" height="818">
+<canvas id="rs-canvas" tabindex="0" aria-label="3D sea scene. Drag or use arrow keys to look around. Home resets the view." hidden></canvas>
+<div class="rs-stagebar"><span class="rs-tag" id="rs-mode">Illustrative model</span><button class="chip" id="rs-expand" type="button" aria-pressed="false">Expand view</button></div>
+<div class="rs-caption"><span class="rs-tag" id="rs-verse">Exodus 14:21–22</span><strong id="rs-scene-title">A way through the sea</strong><p id="rs-scene-status">Loading interactive model…</p></div>
+<noscript><p class="rs-noscript">Interactive controls need JavaScript. The illustration and complete reading lesson remain available.</p></noscript>
+</div>
+<div class="rs-controls">
+<div class="rs-timeline" role="group" aria-label="Story chapters">
+<button class="chip" data-chapter="0" aria-pressed="true">Stand still</button><button class="chip" data-chapter="1" aria-pressed="false">The pillar</button><button class="chip" data-chapter="2" aria-pressed="false">The east wind</button><button class="chip" data-chapter="3" aria-pressed="false">Crossing</button><button class="chip" data-chapter="4" aria-pressed="false">Waters return</button><button class="chip" data-chapter="5" aria-pressed="false">The song</button>
+</div>
+<div class="rs-workspace">
+<div class="rs-panel"><label class="rs-range-label" for="rs-part">Sea separation <output id="rs-part-value">0%</output></label><input type="range" id="rs-part" min="0" max="100" step="1" value="0">
+<div class="rs-buttons"><button class="chip" id="rs-play" type="button">Open the sea</button><button class="chip" id="rs-release" type="button">Release water</button><button class="chip" id="rs-pause" type="button">Pause</button><button class="chip" id="rs-reset" type="button">Reset</button></div>
+<p class="hint" id="rs-action-note">Opening is prescribed; release solves a simplified gravity-driven return.</p></div>
+<div class="rs-panel"><div class="rs-range-label">Viewpoint</div><div class="rs-buttons" role="group" aria-label="Camera">
+<button class="chip" data-view="shore" aria-pressed="true">Shore</button><button class="chip" data-view="aerial" aria-pressed="false">Aerial</button><button class="chip" data-view="walk" aria-pressed="false" id="rs-walk" disabled>Walk through</button></div>
+<div class="rs-buttons" role="group" aria-label="Walking controls" id="rs-steps" hidden><button class="chip" id="rs-back" type="button">← Back</button><button class="chip" id="rs-forward" type="button">Forward →</button></div>
+<div class="rs-buttons" role="group" aria-label="Lighting"><button class="chip" data-light="dawn" aria-pressed="false">Dawn</button><button class="chip" data-light="night" aria-pressed="true">Night</button><button class="chip" data-light="day" aria-pressed="false">Day</button></div></div>
+</div>
+</div>
+<div class="rs-study glass"><div><p class="eyebrow" id="rs-reading-ref">Exodus 14:13–14</p><h2 id="rs-reading-title">Stand still</h2><p id="rs-reading">Moses tells the people not to fear and to see the salvation of the LORD.</p></div><a class="btn btn--ghost" id="rs-scribe" href="https://scribe.codex-hive.com/#exod.14.13">Read in Scribe →</a></div>
+</section>
+<section class="wrap prose" aria-labelledby="model-title">
+<h2 id="model-title" class="section-title"><span class="hex" aria-hidden="true"></span>Explore the water</h2>
+<p>The live cross-section shows water depth along an idealized 240 m-wide flat-bed transect. The displaced water is moved into two shoulders, so the model does not remove water to open the path.</p>
+<figure class="figure rs-profile"><canvas id="rs-profile" width="720" height="260" role="img" aria-label="Water depth cross-section, initially eight metres"></canvas><figcaption id="rs-profile-caption">Horizontal axis: distance across the model. Vertical axis: water depth in metres.</figcaption></figure>
+<div class="rs-metrics"><div><span>Dry path</span><strong id="rs-dry">0 m</strong></div><div><span>Peak depth</span><strong id="rs-peak">8.0 m</strong></div><div><span>Water volume / metre</span><strong id="rs-volume">1,920 m³/m</strong></div><div><span>Volume change</span><strong id="rs-error">0.000%</strong></div></div>
+<div class="callout"><p><strong>Math challenge:</strong> 240 m × 8 m = 1,920 m² of cross-sectional water area. If 24 m of the centre is dry, where must the displaced water go? Compare the two shoulder depths and the total volume before and after release.</p></div>
+<div id="rs-evidence"><p>Model limits: uniform flat bed, one spatial dimension, closed ends, prescribed opening, no resolved breaking waves or wind-driven opening. Surface texture, lighting, people and terrain are illustrative.</p></div>
+</section>
+<section class="wrap prose" aria-labelledby="story-title">
+<h2 id="story-title" class="section-title"><span class="hex" aria-hidden="true"></span>The story in Scripture</h2>
+<article class="lesson"><h3>1 · Stand still</h3><p><a href="https://scribe.codex-hive.com/#exod.14.13">Exodus 14:13–14</a> — With the sea before them, Moses calls the people to trust the LORD. What is the difference between fear and trust?</p></article>
+<article class="lesson"><h3>2 · The pillar</h3><p><a href="https://scribe.codex-hive.com/#exod.14.19">Exodus 14:19–20</a> — The angel of God and pillar of cloud move behind Israel, separating the camps. Note how the text describes darkness and light.</p></article>
+<article class="lesson"><h3>3 · The east wind</h3><p><a href="https://scribe.codex-hive.com/#exod.14.21">Exodus 14:21</a> — Moses stretches his hand over the sea; the LORD causes the sea to go back by a strong east wind all night. The text does not specify wind speed, depth or width.</p></article>
+<article class="lesson"><h3>4 · The crossing</h3><p><a href="https://scribe.codex-hive.com/#exod.14.22">Exodus 14:22</a> — Israel enters the midst of the sea on dry ground, with water on their right and left. Use Walk through when the model path is dry.</p></article>
+<article class="lesson"><h3>5 · The waters return</h3><p><a href="https://scribe.codex-hive.com/#exod.14.26">Exodus 14:26–28</a> — The LORD tells Moses to stretch his hand over the sea; the waters return. Release the model water and watch the dry path disappear. The simulation is not the biblical event itself.</p></article>
+<article class="lesson"><h3>6 · The song</h3><p><a href="https://scribe.codex-hive.com/#exod.15.1">Exodus 15:1–2</a> — Moses and Israel sing to the LORD after deliverance. How does remembering what God has done help us respond to fear?</p></article>
+</section>
+<section class="check wrap" aria-labelledby="check-title"><h2 id="check-title" class="section-title"><span class="hex" aria-hidden="true"></span>Check yourself</h2>
+<div class="q" data-answer="1" data-right="Exodus 14:21 describes a strong east wind all night."><p class="q__text">What did Exodus say blew all night?</p><div class="q__opts"><button class="chip">A north wind</button><button class="chip">An east wind</button><button class="chip">A west wind</button></div><p class="q__fb" aria-live="polite"></p></div>
+<div class="q" data-answer="0" data-right="The cross-section conserves water volume per metre of length."><p class="q__text">When the model path opens, what is conserved?</p><div class="q__opts"><button class="chip">Water volume</button><button class="chip">Water height everywhere</button><button class="chip">The width of the dry path</button></div><p class="q__fb" aria-live="polite"></p></div>
+<div class="q" data-answer="2" data-right="The Bible does not specify an exact location or a surveyed transect shape; the model illustrates the story."><p class="q__text">What does this simulation establish about the crossing site?</p><div class="q__opts"><button class="chip">The exact location</button><button class="chip">The exact wall height</button><button class="chip">Neither of these</button></div><p class="q__fb" aria-live="polite"></p></div></section>
+<section class="sources wrap"><h2>Read further</h2><ul><li><a href="https://scribe.codex-hive.com/#exod.14.1">Exodus 14</a> and <a href="https://scribe.codex-hive.com/#exod.15.1">Exodus 15</a> · biblical narrative.</li><li><a href="https://atlas.codex-hive.com/exodus.html">Scripture Atlas · Exodus journey</a> · explore the journey and geographical uncertainty.</li><li><a href="/science/oceans/">Academy Ocean Science</a> · wave and optical models reused for illustrative surface detail.</li></ul><p>The numerical dimensions are teaching parameters, not measurements. Many locations have been proposed for the crossing; this experience does not choose between them.</p>
+<a class="nextcard" href="/history/tabernacle/"><p class="eyebrow">Next experience · Ancient Israel</p><h3>The Tabernacle</h3><p>Continue into the wilderness and explore the tent of worship.</p><span class="gold">Open lesson →</span></a></section>
+</main>
+<footer class="foot"><div class="wrap foot__inner"><img src="/assets/brand/academy-wordmark-dark-360.webp" width="240" height="35" alt="Hive Academy"><p>© 2026 Codex Hive Labs LLC · <a href="https://codex-hive.com">codex-hive.com</a></p></div></footer>
+<script src="/lesson.js" defer></script><script src="/feedback.js" defer></script><script type="module" src="./crossing-app.mjs"></script>
+</body></html>
