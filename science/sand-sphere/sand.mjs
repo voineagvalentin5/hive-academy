@@ -156,7 +156,7 @@ function tick(dt) {
   else if (state.shake > 0) { state.shake -= dt; shakeLoose(sand, dt, { count }); }
   else { const sixty = shapeOf(state).id === 'sixty'; stepSand(sand, grid, simDt, { count, pull: state.on ? shownPull(state.share) * (sixty ? 1.35 : 1) : 0, jitter: state.on ? (sixty ? 0.00055 : 0.0022) : 0.0032, tight: sixty ? 0.18 : 1 }); state.calmFor += simDt; }
   if (state.on && state.calmFor > 3 && state.time > state.countAt) { state.countAt = state.time + 1.5; const n = countClumps(); if (n === state.clumps) $('shape-count').textContent = n > 1 ? `Shape · ${n} clumps` : 'Shape'; state.clumps = n; }   // shown once two counts agree
-  if (stage) stage.draw(dt, state.time, { count, ringing: state.on ? 1 : 0, colorBy: state.colorBy, pitch, glow: glow + beat * 0.85, many: state.mode === 'music' && state.palette !== 'tan' ? 1 : 0, focus: shapeOf(state).id === 'sixty' ? 1 : 0, beat: state.mode === 'music' ? beat : 0 });
+  if (stage) stage.draw(dt, state.time, { count, ringing: state.on ? 1 : 0, colorBy: state.colorBy, pitch, glow: glow + beat * 0.18, many: state.mode === 'music' && state.palette !== 'tan' ? 1 : 0, focus: shapeOf(state).id === 'sixty' ? 1 : 0, beat: state.mode === 'music' ? beat : 0 });
 }
 function adapt() { const floor = shapeOf(state).id === 'sixty' ? Math.max(LEAST, mobile ? 14000 : 24000) : LEAST; if (fps < 34 && state.count > floor) { state.count = Math.max(floor, Math.round(state.count * (fps < 20 ? 0.68 : 0.85))); } else if (fps > 54 && state.count < MOST) state.count = Math.min(MOST, state.count + 600); }
 function frame(now) {

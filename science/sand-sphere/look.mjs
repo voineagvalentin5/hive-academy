@@ -11,7 +11,7 @@ void main(){
   vRad = length(position);
   float node = smoothstep(0.84, 0.93, vRad);
   float size = uSize * (0.82 + 0.4 * tint) * uScale / -mv.z * mix(1.0, 0.04 + 5.4 * node, step(0.5, uFocus));
-  gl_PointSize = max(1.5, size * (1.0 + uBeat * 0.7));
+  gl_PointSize = max(1.5, size * (1.0 + uBeat * 0.28));
   vClump = normalize(normalMatrix * off); vDeep = length(off); vPacked = smoothstep(0.012, 0.045, room); vTint = tint;
   vec4 mid = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0); vFar = clamp((mid.z - mv.z) / length(modelViewMatrix[0].xyz) * 0.5 + 0.5, 0.0, 1.0);
   float local = uBy < 0.5 ? uPitch : (uBy < 1.5 ? vRad / 0.96 : clamp(speed * 1.6, 0.0, 1.0));
@@ -38,7 +38,7 @@ void main(){
   float lift = mix(1.0, 0.015 + 1.7 * node, step(0.5, uFocus));
   vec3 c = base * (0.24 + 1.05 * key * vec3(1.0, 0.96, 0.88) + 0.26 * fill * vec3(0.6, 0.78, 1.0)) * shade * lift;
   c += pow(max(0.0, N.z * 0.6 + key * 0.5), 18.0) * 0.12;
-  c *= mix(mix(1.08, 0.5, vFar), mix(1.28, 0.86, vFar), step(0.5, uMany)) * uGlow * (1.0 + uBeat * 0.95);
+  c *= mix(mix(1.08, 0.5, vFar), mix(1.28, 0.86, vFar), step(0.5, uMany)) * uGlow * (1.0 + uBeat * 0.22);
   gl_FragColor = vec4(c, 1.0);
 }`;
 

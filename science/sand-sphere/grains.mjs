@@ -94,7 +94,7 @@ export function stepSand(sand, grid, dt, { count = sand.count, pull = 1, jitter 
 // A beat swells the sand outward, then the usual pull gathers it back into the pattern.
 export function pulseSand(sand, amount, { count = sand.count } = {}) {
   if (!(amount > 0)) return;
-  const { pos, speed } = sand, grow = 1 + Math.min(0.13, amount * 0.13);
+  const { pos, speed } = sand, grow = 1 + Math.min(0.22, amount * 0.22);
   for (let i = 0; i < count; i++) {
     const p = i * 3; let x = pos[p] * grow, y = pos[p + 1] * grow, z = pos[p + 2] * grow;
     const R = Math.hypot(x, y, z); if (R > WALL) { const s = WALL / R; x *= s; y *= s; z *= s; }

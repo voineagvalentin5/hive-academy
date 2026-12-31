@@ -100,7 +100,7 @@ stepMusicMapper(flashMapper, { pitchHz: 517, energy: 0.2, bass: 0.02 }, 0.05);
 const beforeFlash = flashMapper.glow;
 stepMusicMapper(flashMapper, { pitchHz: 517, energy: 0.25, bass: 0.4 }, 0.05);
 assert.ok(flashMapper.beat > 0.8, 'a kick should register as a beat');
-assert.ok(flashMapper.glow > beforeFlash + 0.15, 'a beat should brighten the sand');
+assert.ok(flashMapper.glow > beforeFlash + 0.08, 'a beat should brighten the sand');
 for (let i = 0; i < 8; i++) stepMusicMapper(flashMapper, { pitchHz: 517, energy: 0.2, bass: 0.03 }, 0.05);
 assert.ok(flashMapper.glow < 0.85, 'the beat flash should settle instead of staying bright');
 
@@ -125,6 +125,13 @@ for (let i = 0; i < demo.length; i++) {
   if (t > 1 && t < 1.4) phraseBand += sample * sample;
 }
 assert.ok(kickBand > 0.02 && phraseBand > 0.01, 'the demo groove and the held phrase should both be audible');
+let lateKick = 0, lateGap = 0;
+for (let i = 0; i < demo.length; i++) {
+  const t = i / sampleRate, sample = demo[i];
+  if (t > 9 && t < 9.08) lateKick += sample * sample;
+  if (t > 9.28 && t < 9.36) lateGap += sample * sample;
+}
+assert.ok(lateKick > lateGap * 1.15, 'a later kick should still land in the low groove');
 
 console.log('sand-audio tests passed');
 console.log(`demo ${demoDuration().toFixed(1)} s, pitch ${heard.toFixed(1)} then ${heardHigh.toFixed(1)} Hz, beats ${beatHits}`);
