@@ -1,7 +1,7 @@
 // Sand Sphere: the page. One state says what the speakers do; the sound, the sand and every label follow from it.
 import { mountEvidence } from '../lab-core/evidence.mjs';
 import { LAYOUTS, forceGrid, kRadius, soundSlice } from './cavity.mjs';
-import { fallSand, gatheringSpots, makeSand, pulseSand, shakeLoose, stepSand } from './grains.mjs';
+import { fallSand, gatheringSpots, makeSand, shakeLoose, shiftSandRadius, stepSand } from './grains.mjs';
 import { EVIDENCE, PRESETS, clamp, modeTable, nearestNote, noteHz, noteName, outlineOf, presetById, presetFrequency, pushShare, shapeOf, shownPull, speakerDirection } from './sand-core.mjs';
 import { PALETTES } from './look.mjs';
 import { createStage } from './stage.mjs';
@@ -147,16 +147,35 @@ try {
 } catch { $('boot').textContent = 'This browser cannot show the 3D view. The table and the text below still work.'; $('fallback').hidden = false; }
 
 let prev = performance.now(), frames = 0, watched = 0, fps = 0, hidden = document.hidden, seen = true, lastBeat = 0;
+let burstAge = 1, burstAmp = 0, burstShown = 0, flash = 0;
+const burstTarget = () => {
+  if (burstAge >= 0.33 || !(burstAmp > 0)) return 0;
+  if (burstAge < 0.07) { const u = burstAge / 0.07; return burstAmp * (1 - (1 - u) * (1 - u)); }
+  return burstAmp * Math.max(0, 1 - (burstAge - 0.07) / 0.26);
+};
+function startBurst(strength) {
+  burstAmp = 0.08 + 0.04 * Math.max(0, Math.min(1, strength));
+  burstAge = 0; flash = 1;
+}
 function tick(dt) {
   state.time += dt; const simDt = dt * state.speed, count = state.count; let glow = 1, pitch = clamp(Math.log2(state.freqHz / 500) / Math.log2(2000 / 500), 0, 1);
   let beat = 0;
-  if (state.mode === 'music') { const m = music.update(dt); glow = 0.92 + m.glow * 0.7; beat = m.beat; if (m.beat > 0.82 && lastBeat <= 0.82 && !still) pulseSand(sand, m.beat, { count }); lastBeat = m.beat; } else lastBeat = 0;
+  if (state.mode === 'music') {
+    const m = music.update(dt); glow = 0.92 + m.glow * 0.7; beat = m.beat;
+    if (!still && m.demoKick > 0) startBurst(m.demoKick);
+    else if (!still && m.kind !== 'demo' && m.beat > 0.82 && lastBeat <= 0.82) startBurst(m.beat);
+    lastBeat = m.beat;
+  } else { lastBeat = 0; flash = 0; }
   if (state.tour) { state.tourFor += dt; if (state.tourFor > 9) { state.tourFor = 0; const i = TOUR.indexOf(shapeOf(state).id); showShape(TOUR[(i + 1) % TOUR.length]); } }
   if (state.gravity) { state.fallFor += simDt; fallSand(sand, simDt, state.fallFor, { count }); }
   else if (state.shake > 0) { state.shake -= dt; shakeLoose(sand, dt, { count }); }
   else { const sixty = shapeOf(state).id === 'sixty'; stepSand(sand, grid, simDt, { count, pull: state.on ? shownPull(state.share) * (sixty ? 1.35 : 1) : 0, jitter: state.on ? (sixty ? 0.00055 : 0.0022) : 0.0032, tight: sixty ? 0.18 : 1 }); state.calmFor += simDt; }
+  if (state.mode === 'music' && !still) {
+    burstAge += dt; flash = Math.max(0, flash - dt * 3.2);
+    const target = burstTarget(); shiftSandRadius(sand, target - burstShown, { count }); burstShown = target;
+  } else if (burstShown) { shiftSandRadius(sand, -burstShown, { count }); burstShown = 0; burstAmp = 0; }
   if (state.on && state.calmFor > 3 && state.time > state.countAt) { state.countAt = state.time + 1.5; const n = countClumps(); if (n === state.clumps) $('shape-count').textContent = n > 1 ? `Shape · ${n} clumps` : 'Shape'; state.clumps = n; }   // shown once two counts agree
-  if (stage) stage.draw(dt, state.time, { count, ringing: state.on ? 1 : 0, colorBy: state.colorBy, pitch, glow: glow + beat * 0.18, many: state.mode === 'music' && state.palette !== 'tan' ? 1 : 0, focus: shapeOf(state).id === 'sixty' ? 1 : 0, beat: state.mode === 'music' ? beat : 0 });
+  if (stage) stage.draw(dt, state.time, { count, ringing: state.on ? 1 : 0, colorBy: state.colorBy, pitch, glow: glow + flash * 0.22, many: state.mode === 'music' && state.palette !== 'tan' ? 1 : 0, focus: shapeOf(state).id === 'sixty' ? 1 : 0, beat: state.mode === 'music' ? flash : 0 });
 }
 function adapt() { const floor = shapeOf(state).id === 'sixty' ? Math.max(LEAST, mobile ? 14000 : 24000) : LEAST; if (fps < 34 && state.count > floor) { state.count = Math.max(floor, Math.round(state.count * (fps < 20 ? 0.68 : 0.85))); } else if (fps > 54 && state.count < MOST) state.count = Math.min(MOST, state.count + 600); }
 function frame(now) {

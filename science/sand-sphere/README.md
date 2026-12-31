@@ -26,7 +26,7 @@ One speaker can only make round patterns, because its sound is the same all the 
 
 ## Files
 
-`sand-core.mjs` holds the shapes, labels and evidence. `field-worker.mjs` works out the sound off the main thread; the page falls back to doing it itself. `look.mjs` draws grains and glass and takes `THREE` as an argument, so Surround Studio uses it too. `stage.mjs` is the 3D stage, `sand.mjs` the page, `music.mjs` and `sand-audio.mjs` the music mode. The built-in demo is a 24-second tune generated in the page, with a melody, chords and a soft drum groove. In Color and music, the sand shows several palette colors at once, and a kick makes the grains jump and brighten.
+`sand-core.mjs` holds the shapes, labels and evidence. `field-worker.mjs` works out the sound off the main thread; the page falls back to doing it itself. `look.mjs` draws grains and glass and takes `THREE` as an argument, so Surround Studio uses it too. `stage.mjs` is the 3D stage, `sand.mjs` the page, `music.mjs` and `sand-audio.mjs` the music mode. The built-in demo is a 24-second tune generated in the page, with a melody, chords and a soft drum groove. In Color and music, the sand shows several palette colors at once. A demo kick follows the song clock and pushes the grains outward by about a tenth of the sphere, then they spring back. A file or the microphone still uses the heard beat. Reduced motion skips that jump.
 
 ## Sound and privacy
 
