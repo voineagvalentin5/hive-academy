@@ -1796,6 +1796,89 @@
   ]
  },
  {
+  "id": "meeting-at-the-well",
+  "title": "Meeting at the Well",
+  "url": "/history/meeting-at-the-well/",
+  "subject": "History",
+  "vocabulary": [
+   "well",
+   "journey",
+   "draw",
+   "betrothal",
+   "kindness",
+   "living water"
+  ],
+  "source": "King James Version, quoted word for word from the passage file supplied for this preview.",
+  "levels": [
+   {
+    "title": "A well that stays",
+    "explanation": "People in the Bible meet at wells and fountains. This story thread keeps one well on the screen while you move from meeting to meeting.",
+    "example": "Genesis 16:7 says: \"And the angel of the LORD found her by a fountain of water in the wilderness, by the fountain in the way to Shur.\"",
+    "words": [
+     ["well", "a deep hole where people draw water"],
+     ["fountain", "a spring of water"]
+    ],
+    "quest": "Find Hagar’s meeting. What does Genesis 16:7 say happened at the fountain?",
+    "answer": "And the angel of the LORD found her by a fountain of water in the wilderness, by the fountain in the way to Shur."
+   },
+   {
+    "title": "Five steps",
+    "explanation": "Several well stories share five steps: a journey, a meeting at a well, water drawn, news carried home, and a meal and betrothal. Not every scene has every step.",
+    "example": "In Genesis 24:20 Rebekah drew for all the camels. In Genesis 29:10 Jacob watered the flock.",
+    "words": [
+     ["journey", "going from one place to another"],
+     ["draw", "to bring water up from a well"]
+    ],
+    "quest": "Open Rebekah’s meeting. Which step lights up, and who drew the water?",
+    "answer": "Water drawn lights up. Rebekah drew for all his camels."
+   },
+   {
+    "title": "The steps can change",
+    "explanation": "The same five steps stay on screen. At each meeting, one step that changes lights up. A step can be present, different, or not in the scene.",
+    "example": "Exodus 2:16 says the seven daughters drew water. Exodus 2:17 says Moses watered their flock.",
+    "words": [
+     ["different", "the step happens, but not in the same way"],
+     ["absent", "the text does not tell that step here"]
+    ],
+    "quest": "Open Zipporah’s meeting. Who drew first?",
+    "answer": "The seven daughters came and drew water first. Then Moses watered their flock."
+   },
+   {
+    "title": "Check two passages",
+    "explanation": "A comparison you can check sets two verses side by side. You can open both passages and see whether the wording matches the claim.",
+    "example": "Genesis 16:14 names Beer-lahai-roi. Genesis 24:62 says Isaac came from the way of the well Lahai-roi.",
+    "words": [
+     ["comparison", "two passages set side by side"],
+     ["Lahai-roi", "the well named in Genesis 16:14"]
+    ],
+    "quest": "Compare Hagar and Rebekah. Which well-name appears in both stories?",
+    "answer": "Beer-lahai-roi in Genesis 16:14, and Lahai-roi in Genesis 24:62."
+   },
+   {
+    "title": "Kindness, and a later reading",
+    "explanation": "The Hebrew word translated kindness in Genesis 24:12 and 24:14 is chesed. Robert Alter applied the term type-scene to these betrothal stories in 1981. He borrowed the term from Homer scholarship.",
+    "example": "Genesis 24:12: \"And he said, O LORD God of my master Abraham, I pray thee, send me good speed this day, and shew kindness unto my master Abraham.\"",
+    "words": [
+     ["chesed", "the Hebrew word translated kindness in Genesis 24:12 and 24:14"],
+     ["type-scene", "a repeated story pattern; Alter applied this term to the Bible"]
+    ],
+    "quest": "Open the deeper note on Rebekah’s meeting. What is the Hebrew word for kindness there?",
+    "answer": "chesed (חֶסֶד)."
+   },
+   {
+    "title": "Keep the three kinds of lines apart",
+    "explanation": "What the text says is Scripture. A comparison you can check sets passages side by side. Interpretation is a reading. John 4 never says that the meeting is a betrothal scene. Many people discuss that reading.",
+    "example": "John 4:12: \"Art thou greater than our father Jacob, which gave us the well, and drank thereof himself, and his children, and his cattle?\"",
+    "words": [
+     ["interpretation", "a reading that the text does not itself state"],
+     ["living water", "the water Jesus offers in John 4:10"]
+    ],
+    "quest": "Open the Samaritan woman’s meeting. Does John 4 say this is a betrothal scene?",
+    "answer": "No. John never says that. The page labels that reading as interpretation."
+   }
+  ]
+ },
+ {
   "id": "ratios",
   "title": "Stretch the recipe",
   "url": "/math/ratios/",
