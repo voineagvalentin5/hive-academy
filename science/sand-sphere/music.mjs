@@ -1,6 +1,6 @@
 // Sand Sphere: color and music. Hears a demo, a file or the microphone, finds the strongest pitch and picks a shape for it.
 // Nothing is uploaded or recorded, and the microphone is never played back.
-import { createMusicMapper, setSensitivity, stepMusicMapper, detectPitch, peakFrequency, rms, bandEnergy, renderDemoSample, demoDuration } from './sand-audio.mjs';
+import { createMusicMapper, setSensitivity, stepMusicMapper, detectPitch, peakFrequency, rms, bandEnergy, lowEnergy, renderDemoBuffer } from './sand-audio.mjs';
 import { nearestNote, presetById } from './sand-core.mjs';
 
 const $ = (id) => document.getElementById(id);
@@ -13,7 +13,7 @@ export function createMusic({ onPattern, still = false }) {
     if (m.ctx) return m.ctx;
     const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return null;
     m.ctx = new Ctx(); m.gain = m.ctx.createGain(); m.gain.gain.value = m.volume; m.gain.connect(m.ctx.destination);
-    m.ears = m.ctx.createAnalyser(); m.ears.fftSize = 2048;                 // the analyser never reaches the speakers
+    m.ears = m.ctx.createAnalyser(); m.ears.fftSize = 2048; m.ears.smoothingTimeConstant = 0.15; // the analyser never reaches the speakers
     m.wave = new Float32Array(2048); m.bins = new Float32Array(1024);
     return m.ctx;
   }
@@ -32,7 +32,7 @@ export function createMusic({ onPattern, still = false }) {
   }
   function playDemo() {
     const ctx = context(); if (!ctx) { say('This browser cannot play sound.'); return; }
-    if (!m.demo) { const n = Math.floor(demoDuration() * ctx.sampleRate); m.demo = ctx.createBuffer(1, n, ctx.sampleRate); const d = m.demo.getChannelData(0); for (let i = 0; i < n; i++) d[i] = renderDemoSample(i / ctx.sampleRate); }
+    if (!m.demo) { const d = renderDemoBuffer(ctx.sampleRate); m.demo = ctx.createBuffer(1, d.length, ctx.sampleRate); m.demo.getChannelData(0).set(d); }
     playBuffer('demo');
   }
   async function playFile(file) {
@@ -75,7 +75,9 @@ export function createMusic({ onPattern, still = false }) {
     if (m.test) return m.test;
     if (!m.playing || !m.ears) return null;
     m.ears.getFloatTimeDomainData(m.wave); m.ears.getFloatFrequencyData(m.bins); const rate = m.ctx.sampleRate;
-    return { pitchHz: peakFrequency(m.bins, rate, 2048) || detectPitch(m.wave, rate), energy: rms(m.wave), bass: bandEnergy(m.bins, rate, 2048, 40, 180) };
+    // Drums sit in the low band. Pitch is read above them, so a kick does not steal the note.
+    const bass = Math.max(bandEnergy(m.bins, rate, 2048, 40, 180), lowEnergy(m.wave, rate, 180));
+    return { pitchHz: peakFrequency(m.bins, rate, 2048, { minHz: 180, maxHz: 4200 }) || detectPitch(m.wave, rate, { minHz: 180, maxHz: 4200 }), energy: rms(m.wave), bass };
   }
   function update(dt) {
     const heard = hear(); if (!heard) return m.mapper;
@@ -99,6 +101,6 @@ export function createMusic({ onPattern, still = false }) {
   return {
     update, sleep, wake, stop,
     test(sample) { m.test = sample; },
-    snapshot: () => ({ kind: m.kind, playing: m.playing, asleep: m.asleep, micLive: !!(m.stream && m.stream.getTracks().some((t) => t.readyState === 'live')), sound: m.ctx ? m.ctx.state : 'none', patternId: m.mapper.patternId, pitchHz: m.mapper.pitchHz, energy: m.mapper.energy, glow: m.mapper.glow })
+    snapshot: () => ({ kind: m.kind, playing: m.playing, asleep: m.asleep, micLive: !!(m.stream && m.stream.getTracks().some((t) => t.readyState === 'live')), sound: m.ctx ? m.ctx.state : 'none', patternId: m.mapper.patternId, pitchHz: m.mapper.pitchHz, energy: m.mapper.energy, glow: m.mapper.glow, beat: m.mapper.beat, bass: m.mapper.bass })
   };
 }

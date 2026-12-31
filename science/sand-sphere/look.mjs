@@ -3,41 +3,50 @@
 
 const GRAIN_VERTEX = `
 attribute vec3 off; attribute float tint; attribute float room; attribute float speed;
-uniform float uSize, uScale, uBy, uPitch;
-varying vec3 vClump; varying float vPacked, vDeep, vTint, vT, vFar;
+uniform float uSize, uScale, uBy, uPitch, uMany, uFocus, uBeat;
+varying vec3 vClump; varying float vPacked, vDeep, vTint, vT, vFar, vRad;
 void main(){
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
   gl_Position = projectionMatrix * mv;
-  gl_PointSize = max(1.5, uSize * (0.82 + 0.4 * tint) * uScale / -mv.z);
+  vRad = length(position);
+  float node = smoothstep(0.84, 0.93, vRad);
+  float size = uSize * (0.82 + 0.4 * tint) * uScale / -mv.z * mix(1.0, 0.04 + 5.4 * node, step(0.5, uFocus));
+  gl_PointSize = max(1.5, size * (1.0 + uBeat * 0.7));
   vClump = normalize(normalMatrix * off); vDeep = length(off); vPacked = smoothstep(0.012, 0.045, room); vTint = tint;
   vec4 mid = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0); vFar = clamp((mid.z - mv.z) / length(modelViewMatrix[0].xyz) * 0.5 + 0.5, 0.0, 1.0);
-  vT = uBy < 0.5 ? uPitch : (uBy < 1.5 ? length(position) / 0.96 : clamp(speed * 1.6, 0.0, 1.0));
+  float local = uBy < 0.5 ? uPitch : (uBy < 1.5 ? vRad / 0.96 : clamp(speed * 1.6, 0.0, 1.0));
+  float band = fract(atan(position.z, position.x) * 0.318 + position.y * 0.92 + local * 0.18);
+  vT = uMany > 0.5 ? band : local;
 }`;
 
 const GRAIN_FRAGMENT = `
 precision highp float;
-uniform vec3 uA, uB, uC; uniform float uPaint, uGlow;
-varying vec3 vClump; varying float vPacked, vDeep, vTint, vT, vFar;
+uniform vec3 uA, uB, uC; uniform float uPaint, uGlow, uMany, uFocus, uBeat;
+varying vec3 vClump; varying float vPacked, vDeep, vTint, vT, vFar, vRad;
 void main(){
   vec2 q = gl_PointCoord * 2.0 - 1.0; float r2 = dot(q, q); if (r2 > 1.0) discard;
+  if (uFocus > 0.5 && vRad < 0.72) discard;
   vec3 n = vec3(q.x, -q.y, sqrt(1.0 - r2));
   vec3 N = normalize(n * 0.75 + vClump * vPacked * 1.15);
   float key = max(0.0, dot(N, normalize(vec3(-0.5, 0.78, 0.5)))), fill = max(0.0, dot(N, normalize(vec3(0.8, -0.25, 0.45))));
   float shade = mix(1.0, smoothstep(0.1, 1.0, vDeep), vPacked * 0.55);
   vec3 sand = mix(vec3(0.97, 0.80, 0.52), vec3(0.74, 0.53, 0.31), vTint); sand = mix(sand, vec3(1.0, 0.95, 0.85), step(0.9, vTint));
   float t = clamp(vT, 0.0, 1.0); vec3 paint = t < 0.5 ? mix(uA, uB, t * 2.0) : mix(uB, uC, t * 2.0 - 1.0);
-  vec3 base = mix(sand, paint * (0.86 + 0.28 * vTint), uPaint);
-  vec3 c = base * (0.24 + 1.05 * key * vec3(1.0, 0.96, 0.88) + 0.26 * fill * vec3(0.6, 0.78, 1.0)) * shade;
+  vec3 bright = paint * (1.18 + 0.42 * vTint);
+  vec3 base = mix(sand, mix(paint * (0.86 + 0.28 * vTint), bright, step(0.5, uMany)), uPaint);
+  float node = smoothstep(0.84, 0.93, vRad);
+  float lift = mix(1.0, 0.015 + 1.7 * node, step(0.5, uFocus));
+  vec3 c = base * (0.24 + 1.05 * key * vec3(1.0, 0.96, 0.88) + 0.26 * fill * vec3(0.6, 0.78, 1.0)) * shade * lift;
   c += pow(max(0.0, N.z * 0.6 + key * 0.5), 18.0) * 0.12;
-  c *= mix(1.08, 0.5, vFar) * uGlow;
+  c *= mix(mix(1.08, 0.5, vFar), mix(1.28, 0.86, vFar), step(0.5, uMany)) * uGlow * (1.0 + uBeat * 0.95);
   gl_FragColor = vec4(c, 1.0);
 }`;
 
 export const PALETTES = Object.freeze({
   tan: { name: 'Sand', paint: 0, stops: [[0.92, 0.72, 0.38], [0.98, 0.82, 0.48], [1, 0.92, 0.68]] },
-  tide: { name: 'Tide', paint: 1, stops: [[0.16, 0.46, 1], [0.2, 0.86, 0.92], [1, 0.66, 0.16]] },
-  dusk: { name: 'Dusk', paint: 1, stops: [[0.66, 0.38, 1], [1, 0.46, 0.54], [1, 0.82, 0.34]] },
-  grove: { name: 'Grove', paint: 1, stops: [[0.2, 0.78, 0.44], [0.76, 0.92, 0.34], [1, 0.82, 0.34]] }
+  tide: { name: 'Tide', paint: 1, stops: [[0.12, 0.52, 1], [0.18, 0.94, 0.98], [1, 0.72, 0.12]] },
+  dusk: { name: 'Dusk', paint: 1, stops: [[0.78, 0.42, 1], [1, 0.42, 0.62], [1, 0.88, 0.28]] },
+  grove: { name: 'Grove', paint: 1, stops: [[0.18, 0.92, 0.48], [0.86, 0.98, 0.28], [1, 0.78, 0.22]] }
 });
 
 // The diameter each dot needs so that "count" dots hold this much sand, in sphere radii.
@@ -50,7 +59,7 @@ export function makeGrains(THREE, sand, { size = grainSize(sand.count) } = {}) {
   g.setAttribute('off', new THREE.BufferAttribute(sand.off, 3)); g.setAttribute('tint', new THREE.BufferAttribute(tint, 1));
   g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1.05);
   const s = PALETTES.tan.stops, m = new THREE.ShaderMaterial({ vertexShader: GRAIN_VERTEX, fragmentShader: GRAIN_FRAGMENT, uniforms: {
-    uSize: { value: size }, uScale: { value: 600 }, uBy: { value: 0 }, uPitch: { value: 0.4 }, uPaint: { value: 0 }, uGlow: { value: 1 },
+    uSize: { value: size }, uScale: { value: 600 }, uBy: { value: 0 }, uPitch: { value: 0.4 }, uPaint: { value: 0 }, uGlow: { value: 1 }, uMany: { value: 0 }, uFocus: { value: 0 }, uBeat: { value: 0 },
     uA: { value: new THREE.Vector3(...s[0]) }, uB: { value: new THREE.Vector3(...s[1]) }, uC: { value: new THREE.Vector3(...s[2]) } } });
   return new THREE.Points(g, m);
 }

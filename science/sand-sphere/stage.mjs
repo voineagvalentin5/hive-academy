@@ -76,10 +76,10 @@ export function createStage(canvas, { sand, mobile = false, still = false, onLos
 
   function turn(dx, dy) { takeOver(); const s = new THREE.Spherical().setFromVector3(camera.position); s.theta += dx; s.phi = Math.max(0.12, Math.min(Math.PI - 0.12, s.phi + dy)); camera.position.setFromSpherical(s); controls.update(); }
 
-  function draw(dt, time, { count, ringing = 0, colorBy = 'pitch', pitch = 0.4, glow = 1 } = {}) {
+  function draw(dt, time, { count, ringing = 0, colorBy = 'pitch', pitch = 0.4, glow = 1, many = 0, focus = 0, beat = 0 } = {}) {
     if (glide) { glide.t = Math.min(1, glide.t + dt / 1.1); const e = glide.t * glide.t * (3 - 2 * glide.t), d = glide.from.clone().lerp(glide.to, e); if (d.lengthSq() < 1e-4) d.copy(glide.to); put(d.toArray(), fitted); if (glide.t >= 1) glide = null; }
-    const a = grains.geometry.attributes, u = grains.material.uniforms; a.position.needsUpdate = a.room.needsUpdate = true; if (colorBy === 'speed') a.speed.needsUpdate = true;
-    grains.geometry.setDrawRange(0, count); u.uSize.value = grainSize(count); u.uBy.value = colorBy === 'pitch' ? 0 : colorBy === 'radius' ? 1 : 2; u.uPitch.value = pitch; u.uGlow.value = glow;
+    const a = grains.geometry.attributes, u = grains.material.uniforms; a.position.needsUpdate = a.room.needsUpdate = true; a.speed.needsUpdate = true;
+    grains.geometry.setDrawRange(0, count); u.uSize.value = grainSize(count); u.uBy.value = colorBy === 'pitch' ? 0 : colorBy === 'radius' ? 1 : 2; u.uPitch.value = pitch; u.uGlow.value = glow; u.uMany.value = many; u.uFocus.value = focus; u.uBeat.value = beat;
     for (const p of pulses) { const s = still ? 0.35 * p.sign : Math.sin(time * 5.2) * p.sign; p.g.children[0].position.z = -0.006 - 0.012 * s * ringing; p.ring.scale.setScalar(1 + 0.3 * (0.5 + 0.5 * s)); p.w.opacity = ringing * 0.75 * (0.5 + 0.5 * s); }
     controls.update(); renderer.render(scene, camera);
   }

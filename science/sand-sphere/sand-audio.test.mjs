@@ -4,6 +4,7 @@ import {
   nearestPattern,
   detectPitch,
   peakFrequency,
+  lowEnergy,
   rms,
   createMusicMapper,
   stepMusicMapper,
@@ -12,6 +13,7 @@ import {
   demoDuration,
   demoFreqAt,
   renderDemoSample,
+  renderDemoBuffer,
   DEMO_SCORE
 } from './sand-audio.mjs';
 import { modeFrequency } from './sand-core.mjs';
@@ -91,22 +93,38 @@ for (let start = 0; start + hop < beats.length; start += hop) {
   if (beatMapper.beat > 0.8 && beforeBeat < 0.4) beatHits++;
 }
 assert.ok(beatHits >= 2, `a beat train should register beats, got ${beatHits}`);
+assert.ok(lowEnergy(beats.subarray(0, 512), sampleRate) > lowEnergy(beats.subarray(2000, 2512), sampleRate), 'a kick should raise the low band');
 
-let previousGlow = beatMapper.glow;
-let fastest = 0;
-for (let i = 0; i < 30; i++) {
-  stepMusicMapper(beatMapper, { pitchHz: 196, energy: i % 2 ? 0.9 : 0.05, bass: i % 2 ? 0.8 : 0.02 }, 0.05);
-  fastest = Math.max(fastest, Math.abs(beatMapper.glow - previousGlow) / 0.05);
-  previousGlow = beatMapper.glow;
-}
-assert.ok(fastest <= 0.56, `glow must not flash, fastest change ${fastest} per second`);
+const flashMapper = createMusicMapper();
+stepMusicMapper(flashMapper, { pitchHz: 517, energy: 0.2, bass: 0.02 }, 0.05);
+const beforeFlash = flashMapper.glow;
+stepMusicMapper(flashMapper, { pitchHz: 517, energy: 0.25, bass: 0.4 }, 0.05);
+assert.ok(flashMapper.beat > 0.8, 'a kick should register as a beat');
+assert.ok(flashMapper.glow > beforeFlash + 0.15, 'a beat should brighten the sand');
+for (let i = 0; i < 8; i++) stepMusicMapper(flashMapper, { pitchHz: 517, energy: 0.2, bass: 0.03 }, 0.05);
+assert.ok(flashMapper.glow < 0.85, 'the beat flash should settle instead of staying bright');
 
-assert.ok(demoDuration() >= 20 && demoDuration() <= 34, `demo length ${demoDuration()}`);
-assert.equal(demoFreqAt(0.1), 0);
+assert.ok(demoDuration() >= 20 && demoDuration() <= 30, `demo length ${demoDuration()}`);
 assert.ok(Math.abs(demoFreqAt(1.2) - modeFrequency(1, 1)) < 1e-6);
+assert.ok(Math.abs(demoFreqAt(5.2) - modeFrequency(2, 1)) < 1e-6);
 assert.ok(DEMO_SCORE.some((note) => note.name === 'cube'));
-assert.ok(Math.abs(renderDemoSample(0.2)) < 0.4);
+assert.ok(DEMO_SCORE.some((note) => note.name === 'sixty'));
+assert.ok(Math.abs(renderDemoSample(0.2)) < 0.8);
 assert.ok(Number.isFinite(renderDemoSample(5)));
+const demo = renderDemoBuffer(sampleRate);
+let peak = 0, beatEnergy = 0, melodyEnergy = 0;
+for (let i = 0; i < demo.length; i++) peak = Math.max(peak, Math.abs(demo[i]));
+for (let i = 0; i < 2048; i++) { beatEnergy += demo[i] * demo[i]; melodyEnergy += demo[Math.floor(sampleRate * 1.1) + i] ** 2; }
+assert.ok(peak > 0.08 && peak < 0.95, `demo peak ${peak}`);
+assert.ok(beatEnergy > 0 && melodyEnergy > 0, 'the demo should have both a beat and a melody');
+assert.ok(Math.abs(demo[0] - demo[demo.length - 1]) < 0.12, 'the demo should loop without a jump');
+let kickBand = 0, phraseBand = 0;
+for (let i = 0; i < demo.length; i++) {
+  const t = i / sampleRate, sample = demo[i];
+  if ((t % 0.6) < 0.04) kickBand += sample * sample;
+  if (t > 1 && t < 1.4) phraseBand += sample * sample;
+}
+assert.ok(kickBand > 0.02 && phraseBand > 0.01, 'the demo groove and the held phrase should both be audible');
 
 console.log('sand-audio tests passed');
 console.log(`demo ${demoDuration().toFixed(1)} s, pitch ${heard.toFixed(1)} then ${heardHigh.toFixed(1)} Hz, beats ${beatHits}`);

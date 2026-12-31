@@ -1,7 +1,7 @@
 // Sand Sphere: the page. One state says what the speakers do; the sound, the sand and every label follow from it.
 import { mountEvidence } from '../lab-core/evidence.mjs';
 import { LAYOUTS, forceGrid, kRadius, soundSlice } from './cavity.mjs';
-import { fallSand, gatheringSpots, makeSand, shakeLoose, stepSand } from './grains.mjs';
+import { fallSand, gatheringSpots, makeSand, pulseSand, shakeLoose, stepSand } from './grains.mjs';
 import { EVIDENCE, PRESETS, clamp, modeTable, nearestNote, noteHz, noteName, outlineOf, presetById, presetFrequency, pushShare, shapeOf, shownPull, speakerDirection } from './sand-core.mjs';
 import { PALETTES } from './look.mjs';
 import { createStage } from './stage.mjs';
@@ -129,7 +129,7 @@ function paint() {
   const id = state.mode === 'music' ? state.palette : 'tan'; if (stage) stage.setPalette(id);
   for (const b of $('palettes').children) b.setAttribute('aria-pressed', String(b.dataset.palette === state.palette));
   for (const b of $('color-by').children) b.setAttribute('aria-pressed', String(b.dataset.colorby === state.colorBy));
-  $('palette-note').textContent = state.palette === 'tan' ? 'Sand keeps its natural color. Pick another palette to color it by the sound.' : `Color shows ${{ pitch: 'the pitch: low notes at one end, high notes at the other', radius: 'how far each grain is from the middle', speed: 'how fast each grain is moving' }[state.colorBy]}.`;
+  $('palette-note').textContent = state.palette === 'tan' ? 'Sand keeps its natural color. Pick another palette to color it by the sound.' : `Several colors show across the sand at once. ${{ pitch: 'Pitch', radius: 'Distance from the middle', speed: 'Grain speed' }[state.colorBy]} shifts which color sits where.`;
 }
 function setMode(mode) {
   if (mode === state.mode) return; endTour();
@@ -146,18 +146,19 @@ try {
   $('boot').hidden = true;
 } catch { $('boot').textContent = 'This browser cannot show the 3D view. The table and the text below still work.'; $('fallback').hidden = false; }
 
-let prev = performance.now(), frames = 0, watched = 0, fps = 0, hidden = document.hidden, seen = true;
+let prev = performance.now(), frames = 0, watched = 0, fps = 0, hidden = document.hidden, seen = true, lastBeat = 0;
 function tick(dt) {
   state.time += dt; const simDt = dt * state.speed, count = state.count; let glow = 1, pitch = clamp(Math.log2(state.freqHz / 500) / Math.log2(2000 / 500), 0, 1);
-  if (state.mode === 'music') { const m = music.update(dt); glow = 0.72 + m.glow * 0.75; }
+  let beat = 0;
+  if (state.mode === 'music') { const m = music.update(dt); glow = 0.92 + m.glow * 0.7; beat = m.beat; if (m.beat > 0.82 && lastBeat <= 0.82 && !still) pulseSand(sand, m.beat, { count }); lastBeat = m.beat; } else lastBeat = 0;
   if (state.tour) { state.tourFor += dt; if (state.tourFor > 9) { state.tourFor = 0; const i = TOUR.indexOf(shapeOf(state).id); showShape(TOUR[(i + 1) % TOUR.length]); } }
   if (state.gravity) { state.fallFor += simDt; fallSand(sand, simDt, state.fallFor, { count }); }
   else if (state.shake > 0) { state.shake -= dt; shakeLoose(sand, dt, { count }); }
-  else { stepSand(sand, grid, simDt, { count, pull: state.on ? shownPull(state.share) : 0, jitter: state.on ? 0.0022 : 0.0032 }); state.calmFor += simDt; }
+  else { const sixty = shapeOf(state).id === 'sixty'; stepSand(sand, grid, simDt, { count, pull: state.on ? shownPull(state.share) * (sixty ? 1.35 : 1) : 0, jitter: state.on ? (sixty ? 0.00055 : 0.0022) : 0.0032, tight: sixty ? 0.18 : 1 }); state.calmFor += simDt; }
   if (state.on && state.calmFor > 3 && state.time > state.countAt) { state.countAt = state.time + 1.5; const n = countClumps(); if (n === state.clumps) $('shape-count').textContent = n > 1 ? `Shape · ${n} clumps` : 'Shape'; state.clumps = n; }   // shown once two counts agree
-  if (stage) stage.draw(dt, state.time, { count, ringing: state.on ? 1 : 0, colorBy: state.colorBy, pitch, glow });
+  if (stage) stage.draw(dt, state.time, { count, ringing: state.on ? 1 : 0, colorBy: state.colorBy, pitch, glow: glow + beat * 0.85, many: state.mode === 'music' && state.palette !== 'tan' ? 1 : 0, focus: shapeOf(state).id === 'sixty' ? 1 : 0, beat: state.mode === 'music' ? beat : 0 });
 }
-function adapt() { if (fps < 34 && state.count > LEAST) { state.count = Math.max(LEAST, Math.round(state.count * (fps < 20 ? 0.68 : 0.85))); } else if (fps > 54 && state.count < MOST) state.count = Math.min(MOST, state.count + 600); }
+function adapt() { const floor = shapeOf(state).id === 'sixty' ? Math.max(LEAST, mobile ? 14000 : 24000) : LEAST; if (fps < 34 && state.count > floor) { state.count = Math.max(floor, Math.round(state.count * (fps < 20 ? 0.68 : 0.85))); } else if (fps > 54 && state.count < MOST) state.count = Math.min(MOST, state.count + 600); }
 function frame(now) {
   const dt = clamp((now - prev) / 1000, 0, 0.05), real = Math.max(0, (now - prev) / 1000); prev = now;
   if (awake) { tick(dt); frames++; watched += real; if (watched >= 0.6) { fps = frames / watched; frames = 0; watched = 0; adapt(); } }

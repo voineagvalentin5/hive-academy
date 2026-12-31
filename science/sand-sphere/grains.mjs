@@ -67,14 +67,14 @@ function pack(sand, count, dt) {
 }
 
 // pull = 0..1 share of the full push, jitter = tiny random motion that keeps the sand alive.
-export function stepSand(sand, grid, dt, { count = sand.count, pull = 1, jitter = 0.0022, mobility = 0.62, topSpeed = 1.5 } = {}) {
+export function stepSand(sand, grid, dt, { count = sand.count, pull = 1, jitter = 0.0022, mobility = 0.62, topSpeed = 1.5, tight = 1 } = {}) {
   if (!(dt >= 0) || !Number.isFinite(dt)) throw RangeError('Bad time step');
   const { pos, off, room, speed } = sand, { n, half, force } = grid, scale = (n - 1) / (2 * half), n3 = n * 3, nn3 = n * n * 3, m = mobility * pull;
   const cap = topSpeed * dt, shake = jitter * Math.sqrt(dt * 60); let seed = (sand.seed = (sand.seed * 1664525 + 1013904223) >>> 0);
   sand.sincePack += dt;
   if (sand.sincePack > 0.05) { pack(sand, count, sand.sincePack); sand.sincePack = 0; }
   for (let i = 0; i < count; i++) {
-    const p = i * 3, q = room[i]; let x = pos[p], y = pos[p + 1], z = pos[p + 2];
+    const p = i * 3, q = room[i] * tight; let x = pos[p], y = pos[p + 1], z = pos[p + 2];
     let a = x - off[p] * q, b = y - off[p + 1] * q, c = z - off[p + 2] * q; const r = Math.sqrt(a * a + b * b + c * c); if (r > 1) { a /= r; b /= r; c /= r; }
     const gx = (a + half) * scale, gy = (b + half) * scale, gz = (c + half) * scale, ix = gx | 0, iy = gy | 0, iz = gz | 0, fx = gx - ix, fy = gy - iy, fz = gz - iz;
     const o = (iz * n + iy) * n3 + ix * 3, ex = 1 - fx, ey = 1 - fy, ez = 1 - fz;
@@ -88,6 +88,17 @@ export function stepSand(sand, grid, dt, { count = sand.count, pull = 1, jitter 
     x += dx + s1 * shake; y += dy + s2 * shake; z += dz + s3 * shake;
     const R = Math.sqrt(x * x + y * y + z * z); if (R > WALL) { const k = WALL / R; x *= k; y *= k; z *= k; }
     pos[p] = x; pos[p + 1] = y; pos[p + 2] = z;
+  }
+}
+
+// A beat swells the sand outward, then the usual pull gathers it back into the pattern.
+export function pulseSand(sand, amount, { count = sand.count } = {}) {
+  if (!(amount > 0)) return;
+  const { pos, speed } = sand, grow = 1 + Math.min(0.13, amount * 0.13);
+  for (let i = 0; i < count; i++) {
+    const p = i * 3; let x = pos[p] * grow, y = pos[p + 1] * grow, z = pos[p + 2] * grow;
+    const R = Math.hypot(x, y, z); if (R > WALL) { const s = WALL / R; x *= s; y *= s; z *= s; }
+    pos[p] = x; pos[p + 1] = y; pos[p + 2] = z; speed[i] = Math.min(2.6, speed[i] + amount * 1.8);
   }
 }
 

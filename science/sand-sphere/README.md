@@ -26,7 +26,7 @@ One speaker can only make round patterns, because its sound is the same all the 
 
 ## Files
 
-`sand-core.mjs` holds the shapes, labels and evidence. `field-worker.mjs` works out the sound off the main thread; the page falls back to doing it itself. `look.mjs` draws grains and glass and takes `THREE` as an argument, so Surround Studio uses it too. `stage.mjs` is the 3D stage, `sand.mjs` the page, `music.mjs` and `sand-audio.mjs` the music mode.
+`sand-core.mjs` holds the shapes, labels and evidence. `field-worker.mjs` works out the sound off the main thread; the page falls back to doing it itself. `look.mjs` draws grains and glass and takes `THREE` as an argument, so Surround Studio uses it too. `stage.mjs` is the 3D stage, `sand.mjs` the page, `music.mjs` and `sand-audio.mjs` the music mode. The built-in demo is a 24-second tune generated in the page, with a melody, chords and a soft drum groove. In Color and music, the sand shows several palette colors at once, and a kick makes the grains jump and brighten.
 
 ## Sound and privacy
 
@@ -40,6 +40,6 @@ Nothing plays until a key, **Play tone** or a music button is pressed. The tone 
 
 ## Limits
 
-This is a calculation, not a measured glass sphere. Grains do not collide, still air does not start to flow, and drawn dots stand for many real grains. On Earth, holding the sand up would take about 175 dB, which is dangerous.
+This is a calculation, not a measured glass sphere. Grains do not collide, still air does not start to flow, and drawn dots stand for many real grains. On Earth, holding the sand up would take about 175 dB, which is dangerous. For the twelve pentagons, some sand also gathers on an inner shell; the picture hides that inner sand and draws the wall clumps larger, so the sixty clumps and twelve faces can be read.
 
 Source for the push: Settnes and Bruus, *Forces acting on a small particle in an acoustical field in a viscous fluid*, Phys. Rev. E 85, 016327 (2012), https://arxiv.org/abs/1110.6037.
