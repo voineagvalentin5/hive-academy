@@ -36,7 +36,7 @@ Nothing plays until a key, **Play tone** or a music button is pressed. The tone 
 
 - `node science/sand-sphere/sand-core.test.mjs`: Bessel zeros against published values, the wave equation, the textbook push in a flat standing wave, the grid against exact math at three sizes, and every shape grown from loose sand on two grids.
 - `node science/sand-sphere/sand-audio.test.mjs`: pitch detection, shape matching, beats, and a limit on how fast the glow may change.
-- `node science/sand-sphere/browser_check.cjs [layout|controls|sound|links]`: needs Playwright, a Chromium with WebGL, and the repository served on port 8000 (or `SAND_BASE`).
+- `node science/sand-sphere/browser_check.cjs [layout|controls|sound|links]`: needs Playwright, a Chromium with WebGL, and the repository served on port 8000 (or `SAND_BASE`). The sound part also checks that a demo kick pushes the sand out and lets it settle.
 
 ## Limits
 
