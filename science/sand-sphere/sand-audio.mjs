@@ -58,6 +58,15 @@ export function peakFrequency(freqDb, sampleRate, fftSize, { minHz = 70, maxHz =
   return (best + Math.max(-0.5, Math.min(0.5, shift))) * binHz;
 }
 
+// Time-domain low band, so a short kick still registers when the spectrum is smeared.
+export function lowEnergy(samples, sampleRate, cutoff = 180) {
+  if (!samples || !samples.length || !(sampleRate > 0)) return 0;
+  const dt = 1 / sampleRate, rc = 1 / (2 * Math.PI * cutoff), a = dt / (rc + dt);
+  let y = 0, sum = 0;
+  for (let i = 0; i < samples.length; i++) { y += a * (samples[i] - y); sum += y * y; }
+  return Math.sqrt(sum / samples.length);
+}
+
 export function bandEnergy(freqDb, sampleRate, fftSize, lowHz, highHz) {
   if (!freqDb || !freqDb.length || !(sampleRate > 0) || !(fftSize > 0)) return 0;
   const binHz = sampleRate / fftSize;
@@ -153,12 +162,12 @@ export function stepMusicMapper(mapper, sample, dt) {
   const bass = Math.max(0, Math.min(1, (sample.bass || 0) * gain * 5));
   const pitchHz = sample.pitchHz > 0 && energy > 0.04 ? sample.pitchHz : 0;
   mapper.energy = smoothToward(mapper.energy, energy, step, 0.18);
-  mapper.bass = smoothToward(mapper.bass, bass, step, 0.12);
+  mapper.bass = smoothToward(mapper.bass, bass, step, 0.045);
   mapper.pitchHz = pitchHz ? smoothToward(mapper.pitchHz || pitchHz, pitchHz, step, 0.16) : smoothToward(mapper.pitchHz, 0, step, 0.25);
   mapper.sinceBeat += step;
 
   mapper.bassFloor = smoothToward(mapper.bassFloor, mapper.bass, step, 0.6);
-  const onset = mapper.bass > mapper.bassFloor * 1.22 + 0.012 && mapper.sinceBeat > 0.28;
+  const onset = mapper.bass > mapper.bassFloor * 1.16 + 0.008 && mapper.sinceBeat > 0.28;
   if (onset) {
     mapper.beat = 1;
     mapper.sinceBeat = 0;
@@ -191,53 +200,99 @@ export function stepMusicMapper(mapper, sample, dt) {
     }
   }
 
-  const glowTarget = 0.32 + mapper.energy * 0.28 + mapper.beat * 0.08;
-  // Brightness may rise or fall by at most 0.55 per second, so a beat cannot flash.
-  const maxStep = 0.55 * step;
-  const delta = glowTarget - mapper.glow;
-  mapper.glow += Math.max(-maxStep, Math.min(maxStep, delta));
-  mapper.glow = Math.max(0.28, Math.min(0.72, mapper.glow));
+  // A beat may flash, then the glow settles. It does not strobe: the next beat waits at least 0.28 s.
+  if (mapper.beat > 0.85) mapper.glow = Math.min(1, mapper.glow + 0.16);
+  const glowTarget = 0.42 + mapper.energy * 0.28;
+  mapper.glow = smoothToward(mapper.glow, glowTarget, step, 0.16);
+  mapper.glow = Math.max(0.36, Math.min(1, mapper.glow));
   return mapper;
 }
 
-// Original demo, generated from this score. Pitches sit on the sphere's own
-// modes so each held note can gather a pattern. A soft pulse marks the beat.
-export const DEMO_BPM = 96;
-const note = (at, dur, id) => { const p = presetById(id); return { at, dur, freqHz: modeFrequency(p.l, p.n), name: id }; };
+// Original demo, generated in the page. A short tune with chords and a soft
+// drum groove. Each phrase holds one ringing pitch long enough for the sand
+// to gather, then the next phrase moves to another shape. 24 s, and it loops.
+export const DEMO_BPM = 100;
+export const DEMO_SECONDS = 24;
+const phrase = (at, dur, id) => { const p = presetById(id); return { at, dur, freqHz: modeFrequency(p.l, p.n), name: id }; };
 export const DEMO_SCORE = Object.freeze([
-  { at: 0, dur: 0.7, freqHz: 0, name: 'rest' },
-  note(0.7, 3.6, 'ball'),
-  note(4.3, 3.8, 'rings'),
-  note(8.1, 4.0, 'cube'),
-  note(12.1, 3.8, 'squares'),
-  note(15.9, 3.8, 'square'),
-  note(19.7, 4.0, 'hexagon'),
-  note(23.7, 4.4, 'sixty'),
-  note(28.1, 3.8, 'shell')
+  phrase(0, 4, 'ball'),
+  phrase(4, 4, 'rings'),
+  phrase(8, 4, 'cube'),
+  phrase(12, 4, 'squares'),
+  phrase(16, 4, 'sixty'),
+  phrase(20, 4, 'hexagon')
 ]);
 
 export function demoDuration() {
-  const last = DEMO_SCORE[DEMO_SCORE.length - 1];
-  return last.at + last.dur;
+  return DEMO_SECONDS;
 }
 
 export function demoFreqAt(time) {
-  for (const note of DEMO_SCORE) {
-    if (time >= note.at && time < note.at + note.dur) return note.freqHz;
+  const t = ((time % DEMO_SECONDS) + DEMO_SECONDS) % DEMO_SECONDS;
+  for (const item of DEMO_SCORE) {
+    if (t >= item.at && t < item.at + item.dur) return item.freqHz;
   }
   return 0;
 }
 
+function env(phase, attack, release) {
+  if (phase < 0 || phase > 1) return 0;
+  if (phase < attack) return phase / attack;
+  return Math.max(0, 1 - (phase - attack) / release);
+}
+
+function voice(freq, time, amp) {
+  if (!(freq > 0) || !(amp > 0)) return 0;
+  const w = 2 * Math.PI * freq * time;
+  const warm = Math.sin(w) + 0.28 * Math.sin(2 * w) + 0.1 * Math.sin(3 * w) + 0.04 * Math.sin(4 * w);
+  return warm * amp;
+}
+
+function noise(time) {
+  const x = Math.sin(time * 127.1 + 311.7) * 43758.5453;
+  return (x - Math.floor(x)) * 2 - 1;
+}
+
 export function renderDemoSample(time) {
-  const freq = demoFreqAt(time);
-  const beatHz = DEMO_BPM / 60;
-  const phase = (time * beatHz) % 1;
-  const pulse = Math.exp(-phase * 7) * 0.42;
-  const bass = Math.sin(2 * Math.PI * 98 * time) * pulse;
-  if (!(freq > 0)) return bass * 0.35;
-  const tone = Math.sin(2 * Math.PI * freq * time) * 0.18;
-  const fifth = Math.sin(2 * Math.PI * freq * 1.5 * time) * 0.04;
-  return tone + fifth + bass;
+  const t = ((time % DEMO_SECONDS) + DEMO_SECONDS) % DEMO_SECONDS;
+  const beat = 60 / DEMO_BPM;
+  const beatIndex = Math.floor(t / beat);
+  const phase = (t / beat) % 1;
+  const beatTime = phase * beat;
+  const eighth = (t / (beat / 2)) % 1;
+  const freq = demoFreqAt(t);
+  const step = Math.floor((t % 4) / 0.5);
+  // A short tune above the held phrase pitch. The phrase pitch stays the strongest peak, so the sand still follows the shape.
+  const motif = [1.5, 1.667, 1.875, 2, 1.875, 1.667, 1.498, 1.333];
+  const melodyHz = freq * motif[step % motif.length];
+  const notePhase = (t % 0.5) / 0.5;
+  const chordTurn = Math.floor((t % 4) / 2);
+  const third = chordTurn ? 1.26 : 1.189;
+  const fifth = 1.498;
+  // The ringing pitch stays the loudest sustained note, so the shape follows the phrase.
+  const drone = voice(freq, t, 0.11);
+  const melody = voice(melodyHz, t, 0.078 * env(notePhase, 0.06, 0.72));
+  const chord = voice(freq * third, t, 0.05) + voice(freq * fifth, t, 0.046) + voice(freq * 0.5, t, 0.034);
+  const bass = voice(Math.max(82, freq * 0.25), t, 0.03 * env(phase, 0.04, 0.7));
+  // Kick pitch is integrated from the start of each beat. Using absolute song time made later kicks sweep out of the low band.
+  const kickCycles = 46 * beatTime + (84 / 30) * (1 - Math.exp(-beatTime * 30));
+  const kick = Math.sin(2 * Math.PI * kickCycles) * Math.exp(-beatTime * 16) * (beatIndex % 2 === 0 ? 0.46 : 0.28);
+  const hat = noise(t) * Math.exp(-eighth * 26) * 0.022;
+  const snare = beatIndex % 2 === 1 ? (noise(t + 0.17) * 0.055 + Math.sin(2 * Math.PI * 186 * beatTime) * 0.028) * Math.exp(-beatTime * 22) : 0;
+  return drone + melody + chord + bass + kick + hat + snare;
+}
+
+export function renderDemoBuffer(sampleRate) {
+  const n = Math.max(1, Math.floor(DEMO_SECONDS * sampleRate));
+  const out = new Float32Array(n);
+  for (let i = 0; i < n; i++) out[i] = Math.max(-0.9, Math.min(0.9, renderDemoSample(i / sampleRate)));
+  const fade = Math.min(Math.floor(sampleRate * 0.12), Math.floor(n / 8));
+  for (let i = 0; i < fade; i++) {
+    const k = (i + 1) / fade;
+    out[n - fade + i] = out[n - fade + i] * (1 - k) + out[i] * k;
+  }
+  out[n - 1] = out[0];
+  return out;
 }
 
 export function synthTone(freqHz, sampleRate, seconds, amplitude = 0.2) {

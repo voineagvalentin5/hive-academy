@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { AIR, F1, F2, LAYOUTS, SAND, besselRow, forceGrid, frequencyHz, kRadius, makeEvaluator, potential, ringingRoot, soundField, soundSlice } from './cavity.mjs';
-import { fallSand, gatheringSpots, makeSand, shakeLoose, stepSand } from './grains.mjs';
+import { fallSand, gatheringSpots, makeSand, shakeLoose, shiftSandRadius, stepSand } from './grains.mjs';
 import { EVIDENCE, PRESETS, modeFrequency, modeTable, nearestNote, outlineOf, presetById, presetFrequency, pushShare, shapeOf, shownPull, speakerDirection } from './sand-core.mjs';
 import { validateManifest } from '../lab-core/evidence.mjs';
 
@@ -80,6 +80,7 @@ assert.equal(shapeOf({ on: true, layout: 'eight', freqHz: presetFrequency('cube'
 assert.equal(shapeOf({ on: true, layout: 'eight', freqHz: 659.26 }).name, 'Mixed pattern'); assert.equal(shapeOf({ on: false, layout: 'eight', freqHz: presetFrequency('cube') }).id, 'cloud');
 
 // ---- Sand: amount, walls, gravity, and a fresh start that does not remember the last pattern.
+{ const s = makeSand(800, 4); let before = 0; for (let i = 0; i < s.count; i++) before += Math.hypot(...s.pos.subarray(i * 3, i * 3 + 3)); before /= s.count; shiftSandRadius(s, 0.1); let after = 0; for (let i = 0; i < s.count; i++) after += Math.hypot(...s.pos.subarray(i * 3, i * 3 + 3)); after /= s.count; assert.ok(after > before + 0.08, `a kick should push the sand out, ${before} to ${after}`); shiftSandRadius(s, -0.1); let back = 0; for (let i = 0; i < s.count; i++) back += Math.hypot(...s.pos.subarray(i * 3, i * 3 + 3)); back /= s.count; close(back, before, 0.01, 'the sand should come back after the kick'); }
 { const s = settle({ freqHz: presetFrequency('ball'), layout: 'one' }, { seconds: 10 }), r = []; for (let i = 0; i < s.count; i++) r.push(Math.hypot(...s.pos.subarray(i * 3, i * 3 + 3))); r.sort((a, b) => a - b); close(r[Math.floor(s.count * 0.9)], Math.cbrt(0.0045) * Math.cbrt(0.9), 0.025, 'size of one ball');
   const t = makeSand(s.count, 9); for (let i = 0; i < 40; i++) { shakeLoose(s, 1 / 60); shakeLoose(t, 1 / 60); } let far = 0; for (let i = 0; i < s.count * 3; i++) far = Math.max(far, Math.abs(s.pos[i] - t.pos[i])); assert.ok(far < 0.02, `shaken sand still remembers: ${far}`);
   for (let i = 0; i < 240; i++) fallSand(s, 1 / 60, i / 60); let low = 0; for (let i = 0; i < s.count; i++) { const [x, y, z] = s.pos.subarray(i * 3, i * 3 + 3); assert.ok(Number.isFinite(x + y + z) && Math.hypot(x, y, z) < 1); low += y / s.count; } assert.ok(low < -0.93, `sand should lie at the bottom, mean height ${low}`); }

@@ -25,6 +25,18 @@ const parts = {
       await page.waitForSelector('#hive-depth button, #hive-depth summary', { timeout: 10000 });
       const top = await page.evaluate(() => { const box = (s) => { const e = document.querySelector(s), r = e.getBoundingClientRect(), c = getComputedStyle(e); return { h: r.height, need: e.scrollHeight, shown: c.display !== 'none' && r.height > 0, clip: c.overflowY }; }; return { menu: box('.subnav'), guide: box('#hive-depth'), wide: document.documentElement.scrollWidth - innerWidth }; });
       assert.ok(top.menu.shown, `${name}: the lesson menu is missing`); assert.ok(top.guide.shown && (top.guide.clip !== 'hidden' || top.guide.h >= top.guide.need - 2), `${name}: the learning guide is cut off (${top.guide.h} of ${top.guide.need})`); assert.ok(top.wide <= 1, `${name}: ${top.wide}px too wide`);
+      if (width <= 390) {
+        const phone = await page.evaluate(() => {
+          const box = (s) => document.querySelector(s).getBoundingClientRect();
+          const title = box('h1'), depth = box('#hive-depth'), scene = box('#scene'), piano = box('#piano'), key = box('.ss-key');
+          const overlap = !(title.bottom <= depth.top || title.top >= depth.bottom || title.right <= depth.left || title.left >= depth.right);
+          return { overlap, titleBelow: title.top >= depth.bottom - 1, sceneOn: scene.top >= 0 && scene.bottom <= innerHeight + 1, pianoOn: piano.top >= 0 && key.bottom <= innerHeight + 1, keyH: key.height };
+        });
+        assert.equal(phone.overlap, false, `${name}: the title crowds the learning-depth picker`);
+        assert.equal(phone.titleBelow, true, `${name}: the title should sit below the learning-depth picker`);
+        assert.equal(phone.sceneOn && phone.pianoOn, true, `${name}: the ball and piano must share the screen`);
+        assert.ok(phone.keyH >= 44, `${name}: piano keys need a comfortable tap height`);
+      }
       await page.evaluate(() => { const v = document.getElementById('view'), bar = document.querySelector('.bc'), h = getComputedStyle(bar).position === 'sticky' ? bar.offsetHeight + 8 : 4; scrollTo({ top: v.getBoundingClientRect().top + scrollY - h, behavior: 'instant' }); });
       await page.click('[data-preset="cube"]'); await calm(page); await page.waitForTimeout(500);
       const fit = await page.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(), v = r('#scene'), b = r('[data-preset="cube"]'); return { sphere: window.__sandStats().sphere.inside, view: v.top >= -1 && v.bottom <= innerHeight + 1, button: b.top >= 0 && b.bottom <= innerHeight + 1, clear: b.top >= v.bottom || b.left >= v.right, small: [...document.querySelectorAll('.ss-shell button, .ss-shell input')].filter((e) => e.offsetParent && e.getBoundingClientRect().height < (e.type === 'checkbox' ? 22 : 43.5) && !e.classList.contains('ss-key')).length }; });
@@ -62,7 +74,29 @@ const parts = {
     await page.click('#music-mic'); await page.waitForFunction(() => window.__sandStats().music.micLive); await page.click('#music-pause'); let s = await stats(page); assert.equal(s.music.micLive, false, 'Pause must turn the microphone off'); assert.match(await page.textContent('#listen-state'), /microphone is off/);
     await page.click('#music-play'); await page.waitForFunction(() => window.__sandStats().music.micLive); await hide(page, true); s = await stats(page); assert.equal(s.music.micLive, false, 'hiding the tab must turn the microphone off'); await hide(page, false); await page.waitForTimeout(300); assert.equal((await stats(page)).music.micLive, false, 'and it must not come back by itself');
     await page.click('#music-play'); await page.waitForFunction(() => window.__sandStats().music.micLive); await page.click('#mode-notes'); assert.equal((await stats(page)).music.micLive, false); await page.click('#mode-music'); console.log('sound: the microphone is only on while listening');
-    await page.click('#music-demo'); await page.waitForFunction(() => window.__sandStats().shape.id === 'ball', null, { timeout: 15000 }); await page.waitForFunction(() => window.__sandStats().shape.id === 'rings', null, { timeout: 15000 }); await page.click('#music-pause'); s = await stats(page); assert.equal(s.music.playing, false); await page.click('#music-play'); await page.waitForFunction(() => window.__sandStats().shape.id === 'cube', null, { timeout: 20000 });
+    await page.click('#music-demo'); await page.waitForFunction(() => window.__sandStats().shape.id === 'ball', null, { timeout: 15000 }); await page.waitForFunction(() => window.__sandStats().music.beat > 0.5, null, { timeout: 8000 }); await page.waitForFunction(() => window.__sandStats().shape.id === 'rings', null, { timeout: 15000 });
+    await page.waitForFunction(() => window.__sandStats().music.time > 5.4, null, { timeout: 8000 });
+    const burst = await page.evaluate(async () => {
+      const rows = [];
+      const start = performance.now();
+      while (performance.now() - start < 1600) {
+        const s = window.__sandStats();
+        rows.push({ t: s.music.time, r: s.meanRadius, kick: s.music.demoKick });
+        await new Promise((ok) => requestAnimationFrame(ok));
+      }
+      let rest = null, peak = 0, settled = 1, sawKick = false;
+      for (let i = 1; i < rows.length; i++) {
+        if (!sawKick && rows[i].kick > 0 && rows[i - 1].kick === 0) { sawKick = true; rest = rows[i - 1].r; }
+        if (sawKick) { peak = Math.max(peak, rows[i].r); settled = rows[i].r; }
+      }
+      return { rest, peak, settled, sawKick, reduce: matchMedia('(prefers-reduced-motion: reduce)').matches };
+    });
+    assert.equal(burst.reduce, false, 'the kick burst check needs reduced motion off');
+    assert.ok(burst.sawKick && burst.rest != null, 'the demo schedule must fire a kick');
+    assert.ok(burst.peak > burst.rest + 0.06, `a kick should push the sand out, ${burst.rest} to ${burst.peak}`);
+    assert.ok(burst.settled < burst.peak - 0.03, `the sand should settle after the kick, peak ${burst.peak} then ${burst.settled}`);
+    console.log(`sound: a kick pushes the sand from ${burst.rest.toFixed(3)} to ${burst.peak.toFixed(3)}`);
+    await page.click('#music-pause'); s = await stats(page); assert.equal(s.music.playing, false); await page.click('#music-play'); await page.waitForFunction(() => window.__sandStats().shape.id === 'cube', null, { timeout: 20000 });
     await page.click('[data-palette="dusk"]'); await page.click('[data-colorby="speed"]'); s = await stats(page); assert.equal(s.palette + s.colorBy, 'duskspeed'); await page.click('#music-stop'); s = await stats(page); assert.equal(s.shape.id, 'cloud'); assert.ok(await page.isDisabled('#music-play')); console.log('sound: the demo steps through the shapes');
     const rate = 22050, n = rate * 6, wav = Buffer.alloc(44 + n * 2); wav.write('RIFF', 0); wav.writeUInt32LE(36 + n * 2, 4); wav.write('WAVEfmt ', 8); wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22); wav.writeUInt32LE(rate, 24); wav.writeUInt32LE(rate * 2, 28); wav.writeUInt16LE(2, 32); wav.writeUInt16LE(16, 34); wav.write('data', 36); wav.writeUInt32LE(n * 2, 40); for (let i = 0; i < n; i++) wav.writeInt16LE(Math.round(9000 * Math.sin(2 * Math.PI * 700.6 * i / rate)), 44 + i * 2);
     await page.setInputFiles('#music-file', { name: 'tone.wav', mimeType: 'audio/wav', buffer: wav }); await page.waitForFunction(() => window.__sandStats().shape.id === 'squares' || window.__sandStats().shape.id === 'rings', null, { timeout: 15000 }); s = await stats(page); assert.equal(s.shape.id, 'rings', 'a 701 Hz tone is nearest the 829 Hz shapes'); await close(); console.log('sound ok');
