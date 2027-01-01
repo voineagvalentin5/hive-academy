@@ -8,6 +8,10 @@
 - **Open separate tracks**: up to 12 files that start together.
 - **Split a finished song**: Spleeter's four networks (Deezer, 2019, MIT) make vocals, drums, bass and the rest. 48 MB, loaded only when used; up to 8 minutes of music. The whole song plays as one ball meanwhile; the parts take over at the same spot.
 
+## Without internet
+
+After one visit the page, its song and your own tracks work offline. **Save for offline** adds the splitter and the Studio room (52 MB in all) and says when everything is there. `offline.mjs` saves and checks the files; `/ai/sw.js` hands them out. The big files sit in their own store, `hive-studio-keep-1`, so a new version of the site does not download them again. If one of them changes, give the store a new number in both files, and if a code file is added, list it in both.
+
 ## Files
 
 | File | Job |
@@ -35,7 +39,7 @@ Grip (middle finger) or trigger grabs a ball, near or by pointing. While holding
 
     node ai/surround-studio/studio.test.mjs
     python3 -m http.server 8000 &
-    node ai/surround-studio/browser_check.cjs          # or one part: layout, controls, sound, upload, split, vr
+    node ai/surround-studio/browser_check.cjs          # or one part: layout, controls, sound, upload, split, offline, vr
 
 The browser check needs Playwright with Chromium. `vr` also needs `STUDIO_IWER`, the path of `iwer.min.js`.
 

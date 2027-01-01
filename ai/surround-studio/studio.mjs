@@ -3,6 +3,7 @@ import { createEngine } from './engine.mjs';
 import { handSpeed, inReach, MOVES, pointOf, punchIn, sceneFor, SCENES, throwSpin, toAngles, toPoint } from './moves.mjs';
 import { COLORS, createStage } from './stage.mjs';
 import { setupXR } from './xr.mjs';
+import { isSaved, keepSongs, possible, saveAll, SIZE } from './offline.mjs';
 const $ = (id) => document.getElementById(id), engine = createEngine(), still = matchMedia('(prefers-reduced-motion: reduce)').matches, clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`, MOST = 12;
 const DEMO = { title: 'Six Lanterns', seconds: 48, parts: [['Drums', 'drums'], ['Bass', 'bass'], ['Keys', 'keys'], ['Plucks', 'plucks'], ['Lead', 'lead'], ['Choir', 'choir']] };
 const look = { title: '', song: 1, stems: [], room: 0.25, selected: 0, recording: false, flat: false, ready: false, saving: false, source: '' }; let stage = null, xr = null, past = [], takes = new Map(), dirty = true, busy = null;
@@ -45,7 +46,7 @@ async function split(file) {
     load('Getting the splitter ready', cancel, true); say('This is your song, still in one piece. You can play it now. The four parts take its place when they are ready.'); let t0 = 0, k0 = 0;
     const parts = await splitSong(song, { signal: stop.signal, gentle: matchMedia('(pointer: coarse)').matches || !!xr?.supported || navigator.deviceMemory < 8, onStep: (k, text) => { if (!t0 || k < k0) { t0 = performance.now(); k0 = k; } const took = (performance.now() - t0) / 1000, left = k - k0 > 0.1 ? Math.ceil(took / (k - k0) * (1 - k)) : 0; load(text + (left ? ` · about ${left < 90 ? left + ' s' : Math.round(left / 60) + ' min'} left` : ''), cancel, true); step(k); } });
     const t = engine.now(), on = engine.playing; finishTakes(); setSong(title, song.duration, parts, 'split'); engine.seek(t); if (on) await engine.play(look.stems); say('Your song is now in four parts. Grab one and move it. Press Solo to hear how clean it is; some sounds end up in the wrong part.');
-  } catch (e) { say(e.name === 'AbortError' ? 'Stopped. Your song stays in one piece, and you can still move it.' : `Your song could not be split, so it stays in one piece. ${e.message}`); } load(null);
+  } catch (e) { say(e.name === 'AbortError' ? 'Stopped. Your song stays in one piece, and you can still move it.' : `Your song could not be split, so it stays in one piece. ${navigator.onLine ? e.message : 'You are offline and the splitter is not saved on this device yet. Press “Save for offline” when you have internet.'}`); } load(null);
 }
 let done = 0; function load(message, cancel, aside) { busy = message; $('busy').hidden = !message; $('busy').classList.toggle('is-aside', !!aside); if (message) { text($('busy-text'), message); $('busy-stop').hidden = !cancel; $('busy-stop').onclick = cancel || null; } else step(0); for (const id of ['demo', 'open-tracks', 'open-split', 'save-ears', 'save-five']) $(id).disabled = !!message; $('demo').disabled = !!message || look.source === 'demo'; }
 const step = (k) => { done = k; $('busy-bar').value = k; };
@@ -126,4 +127,13 @@ async function begin() {
   try { if (!sand) throw Error('no sand'); stage = createStage(canvas, { sand, mobile: matchMedia('(pointer: coarse)').matches, still, onLost: () => { stage = null; document.body.classList.add('no-3d'); say('The 3D picture stopped. The sound and the sliders still work; reload to get the picture back.'); } }); stage.renderer.setAnimationLoop(frame); xr = setupXR(stage, app, { onChange: () => { $('enter').hidden = !xr?.supported; text($('enter'), xr?.presenting ? 'Leave VR' : 'Enter VR'); } }); } catch (e) { stage = null; document.body.classList.add('no-3d'); say('This browser cannot draw the 3D picture. The sound and the sliders still work.'); }
   const spare = (ms) => { if (!stage) frame(ms); requestAnimationFrame(spare); }; requestAnimationFrame(spare); await loadDemo();
 }
-window.__studio = { look, engine, app, get stage() { return stage; }, get xr() { return xr; }, toPoint, openTracks, split }; begin();
+// ---- without internet ----
+let saving = null; const offText = (t, button) => { text($('off-says'), t); $('off-save').hidden = !button; if (button) text($('off-save'), button); };
+const offAsk = (t = '') => offText(t || 'Song, splitter and Studio room, to use without internet.', `Save for offline · ${SIZE} MB`), offDone = () => offText('Saved on this device. The studio and the splitter work without internet.');
+$('off-save').onclick = async () => {
+  if (saving) return saving.abort(); saving = new AbortController(); offText('Saving 0%. Keep this page open.', 'Stop saving');
+  try { await saveAll((k) => offText(`Saving ${Math.floor(k * 100)}%. Keep this page open.`, 'Stop saving'), saving.signal); offDone(); }
+  catch (e) { offAsk(e.name === 'AbortError' ? 'Stopped. Press again to go on from here.' : e.name === 'QuotaExceededError' ? 'There is not enough free space on this device.' : `It did not finish. ${e instanceof TypeError ? 'Check your connection and press again.' : e.message + ' Press again to go on.'}`); } saving = null;
+};
+const offline = async () => { if (!possible) return; $('off').hidden = false; offAsk(); if (await isSaved()) return offDone(); if (navigator.onLine) await keepSongs(); };
+window.__studio = { look, engine, app, get stage() { return stage; }, get xr() { return xr; }, toPoint, openTracks, split }; begin().then(offline).catch(() => {});

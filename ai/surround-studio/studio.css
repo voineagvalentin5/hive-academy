@@ -51,6 +51,9 @@
 .st-btn--rec[aria-pressed=true]{background:#5b1f1c;border-color:#ef7d74;color:#fff}
 .st-btn--rec[aria-pressed=true]::before{border-radius:2px;background:#fff}
 .st-btn--vr{border-color:#7ee7ff;color:#c9f5ff;font-weight:650}
+.st-off{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 12px}
+.st-off[hidden]{display:none}
+.st-off p{flex:1 1 170px;margin:0;color:#b9c6d4;font-size:14px}
 .st-note{margin:9px 0;color:#b9c6d4;font-size:14px}
 .st-stems{list-style:none;margin:0;padding:0;display:grid;gap:4px}
 .st-stem{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px}

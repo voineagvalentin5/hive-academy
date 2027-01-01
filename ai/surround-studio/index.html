@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/montserrat-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
-<link rel="stylesheet" href="studio.css?v=split2">
+<link rel="stylesheet" href="studio.css?v=off1">
 <script type="importmap">
 { "imports": { "three": "/science/matter/optics/vendor/three-0.160.0/three.module.min.js" } }
 </script>
@@ -57,6 +57,7 @@
         <div class="st-row"><button type="button" class="st-btn" id="open-split">Split a finished song</button><button type="button" class="st-btn" id="open-tracks">Open separate tracks</button><button type="button" class="st-btn" id="demo">Our song</button></div>
         <p class="st-note">Splitting makes four parts: vocals, drums, bass and the rest. Your song plays meanwhile. It can take as long as the song or longer, and downloads 48 MB the first time. If you already have separate tracks, open up to 12 of them instead; they sound cleaner. For a ZIP, use <a href="./room/">the Studio room</a>. Your music stays on this device. Use music you made or have the right to use.</p>
         <input type="file" id="file-tracks" accept="audio/*,.wav,.mp3,.m4a,.aac,.mp4,.flac,.ogg,.opus" multiple hidden><input type="file" id="file-split" accept="audio/*,.wav,.mp3,.m4a,.aac,.mp4,.flac,.ogg,.opus" hidden>
+        <div class="st-off" id="off" hidden><button type="button" class="st-btn" id="off-save"></button><p id="off-says" role="status"></p></div>
         <ul class="st-stems" id="stems" aria-label="Parts of the song"></ul>
       </section>
       <section class="st-card st-one" id="stem-card" aria-labelledby="stem-title"><h2 id="stem-title">Part</h2>
@@ -101,6 +102,6 @@
   </div>
 </footer>
 <script src="/ai/offline.js" defer></script>
-<script type="module" src="studio.mjs?v=split2"></script>
+<script type="module" src="studio.mjs?v=off1"></script>
 </body>
 </html>
