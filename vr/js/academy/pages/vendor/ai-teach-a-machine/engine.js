@@ -172,6 +172,20 @@
     return ex;
   }
 
+  /* a drawing of a shape that machine knows. Drawn by chance alone, about one ring in seven looks no more like its examples than a zigzag
+     does: then no not-sure level is right and the round cannot be finished. So draw again until the match is clearly better than that of
+     every shape it has never seen (and keep the best drawing if none is). */
+  function knownSample(machine, kind, rng) {
+    var floor = 0.06 + Math.max.apply(null, Object.keys(UNKNOWN).map(function (k) { return classify(machine, UNKNOWN[k].make(), 0).score; }));
+    var best = null;
+    for (var i = 0; i < 40; i++) {
+      var cells = synth(kind, 'any', rng, 2), score = classify(machine, cells, 0).score;
+      if (!best || score > best.score) best = { cells: cells, score: score };
+      if (score >= floor) break;
+    }
+    return best.cells;
+  }
+
   /* ---- the rounds ---- */
   var EXPLAIN_LEGEND = 'Which sentence says why?';
   var ROUNDS = [
@@ -265,7 +279,7 @@
   return {
     N: N, TOLERANCE: TOLERANCE, KINDS: KINDS, NAMES: NAMES, SIZES: SIZES, UNKNOWN: UNKNOWN,
     blank: blank, count: count, fromRows: fromRows, toRows: toRows, center: center, blur: blur, prepare: prepare, alike: alike,
-    classify: classify, synth: synth, trial: trial, readyMachine: readyMachine,
+    classify: classify, synth: synth, trial: trial, readyMachine: readyMachine, knownSample: knownSample,
     ROUNDS: ROUNDS, EXPLAIN_LEGEND: EXPLAIN_LEGEND
   };
 });

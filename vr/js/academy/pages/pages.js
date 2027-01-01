@@ -3,20 +3,23 @@
 // Opening a page the old way meant the Quest Browser: a separate window, so the immersive session ended first. Here a page is a "view"
 // the stage draws, and a stack of views gives Back. A view is one of
 //   an adapter  a floating-panel version of one page's own interactive (a lab), built on that page's own logic (adapters.js), or
-//   the reader  the page's words, pictures and links (reader.js), for every other page of the lab's sites.
+//   the reader  the page's words, pictures and links (reader.js), for every other page of the lab's sites, with the lesson's learning
+//               guide above them (guides.js). A lab's own page can be read too: "Learning guide" beside its panel.
 // A link to anything outside the lab's sites asks before it takes you out of VR, and a link to the HUD itself goes to the Hub.
 //
 // modules.js owns the stage and calls in: createPages(...) gives draw/scroll/step/update for the 'page' module and open() for buttons.
 
 import { COLORS, FONT, roundRect } from '../ui.js';
+import { createGuideStore } from './guides.js';
 import { createReader } from './reader.js';
-import { ACADEMY, canOpenInVr, hasOwnScene, resolve } from './router.js';
+import { ACADEMY, adapterFor, canOpenInVr, resolve, sceneOf } from './router.js';
 
 const TOOLBAR = { h: 76, gap: 16, bottom: 36 };
 const MAX_STACK = 12;
 
 export function createPages({ stage, sounds, repaint, show, leave, handoff, walkFor = () => null, fetchImpl = (...a) => globalThis.fetch(...a) }) {
   const ui = stage.ui;
+  const guides = createGuideStore((u, o) => fetchImpl(u, o)); // read once, when the first lesson is opened
   const stack = []; // the views, oldest first; the last is on stage
   let returnTo = null; // the module that was on stage when the first page opened
   let dirty = false;
@@ -44,7 +47,8 @@ export function createPages({ stage, sounds, repaint, show, leave, handoff, walk
       fetch: (u, o) => fetchImpl(u, o),
       repaint() { dirty = true; },
       animate(on) { animating = Boolean(on); },
-      open: (href) => open(href),
+      open: (href, opts) => open(href, opts),
+      guides,
       back, close,
       sound: {
         select: () => sounds.select?.(), success: () => sounds.success?.(), wrong: () => sounds.wrong?.(), turn: () => sounds.turn?.(),
@@ -69,10 +73,10 @@ export function createPages({ stage, sounds, repaint, show, leave, handoff, walk
     entry.host.repaint();
   }
 
-  function makeEntry(r) {
-    const entry = { id: r.kind === 'adapter' ? r.adapter.id : `reader:${r.url.pathname}`, url: r.url, kind: r.kind, view: null, host: null, dead: false };
+  function makeEntry(r, lesson) {
+    const entry = { id: r.kind === 'adapter' ? r.adapter.id : `reader:${r.url.pathname}`, url: r.url, kind: r.kind, lesson, view: null, host: null, dead: false };
     entry.host = makeHost(entry);
-    if (r.kind === 'reader') entry.view = createReader({ url: r.url, host: entry.host });
+    if (r.kind === 'reader') entry.view = createReader({ url: r.url, host: entry.host, lesson });
     else loadAdapter(entry, r.adapter);
     return entry;
   }
@@ -82,15 +86,21 @@ export function createPages({ stage, sounds, repaint, show, leave, handoff, walk
     try { entry.view?.destroy?.(); } catch { /* a view that cannot clean up is gone anyway */ }
   }
 
-  /** Open a page of the lab's sites on the stage. `from` is the module to go back to when the last page is closed. */
-  function open(href, { from, name } = {}) {
-    const here = stack.at(-1)?.url?.href ?? ACADEMY;
-    const r = resolve(href, here);
+  /**
+   * Open a page of the lab's sites on the stage. `from` is the module to go back to when the last page is closed. `read` opens the page
+   * itself also when it is a lab with a panel, and `lesson` names the learning guide to show above it, when it is not the page's own.
+   */
+  function open(href, { from, name, read = false, lesson = null } = {}) {
+    const top = stack.at(-1);
+    const r = resolve(href, top?.url?.href ?? ACADEMY);
+    if (read && r.kind === 'adapter') r.kind = 'reader';
     if (r.kind === 'external') { asking = { href: String(href), name: name ?? String(href) }; show(); repaint(); return false; }
     if (r.kind === 'hub') { reset(); leave('hub'); return true; }
     if (!stack.length && from !== undefined) returnTo = from;
-    if (stack.at(-1)?.url.href === r.url.href) { show(); repaint(); return true; }
-    stack.push(makeEntry(r));
+    const same = (e) => e && e.url.href === r.url.href && e.kind === r.kind && e.lesson === lesson;
+    if (same(top)) { show(); repaint(); return true; }
+    if (r.kind === 'adapter' && same(stack.at(-2))) { back(); return true; } // from a lab's guide to the lab under it: it is as you left it
+    stack.push(makeEntry(r, lesson));
     while (stack.length > MAX_STACK) dispose(stack.shift());
     animating = false;
     show();
@@ -132,17 +142,23 @@ export function createPages({ stage, sounds, repaint, show, leave, handoff, walk
     handoff.here({ name: name ?? href, url: href });
   }
 
+  // Under every page: the way back, the site's front page, what this page has in here (a walk, its lab, its guide), and the way out to it.
   function drawToolbar(ctx, entry) {
     const x0 = stage.body.x;
+    const right = x0 + stage.body.w;
     ui.button('pg-back', x0, toolbarY, 290, TOOLBAR.h, stack.length > 1 ? '← Back' : '← Close', back, { size: 28 });
     ui.button('pg-home', x0 + 306, toolbarY, 400, TOOLBAR.h, 'The Academy site', () => open(ACADEMY), { size: 26 });
-    const scene = hasOwnScene(entry.url);
-    const label = scene ? 'Its VR scene: opens in the Quest Browser' : 'Open in the Quest Browser (leaves VR)';
-    // A lesson whose model can be walked through here: the walk is offered first, in this same session (scenes/).
+    const scene = sceneOf(entry.url);
+    const label = { vr: 'Its VR scene: opens in the Quest Browser', model: 'Its live model: opens in the Quest Browser' }[scene] ?? 'Open in the Quest Browser (leaves VR)';
+    // What there is of this page in the session comes first: a lesson's model to walk through (scenes/), a lab's panel, or a lab's guide.
+    const lab = adapterFor(entry.url);
     const walk = walkFor(entry.url);
-    const w = walk ? 560 : 620;
-    if (walk) ui.button('pg-walk', x0 + stage.body.w - w - 16 - 330, toolbarY, 330, TOOLBAR.h, walk.label, walk.run, { size: 26, active: true });
-    ui.button('pg-quest', x0 + stage.body.w - w, toolbarY, w, TOOLBAR.h, label, () => { asking = { href: entry.url.href, name: entry.view?.title ?? entry.url.hostname, own: true }; repaint(); }, { size: 24, active: scene });
+    const here = walk ? { id: 'pg-walk', ...walk, lit: true }
+      : lab && entry.kind === 'reader' ? { id: 'pg-lab', label: 'Open the lab', run: () => open(entry.url.href), lit: true }
+        : lab?.guide ? { id: 'pg-guide', label: 'Learning guide', run: () => open(entry.url.href, { read: true }), lit: false } : null;
+    const w = here ? 560 : 620;
+    if (here) ui.button(here.id, right - w - 16 - 330, toolbarY, 330, TOOLBAR.h, here.label, here.run, { size: 26, active: here.lit });
+    ui.button('pg-quest', right - w, toolbarY, w, TOOLBAR.h, label, () => { asking = { href: entry.url.href, name: entry.view?.title ?? entry.url.hostname, own: true }; repaint(); }, { size: 24, active: Boolean(scene) && !here });
   }
 
   function drawAsk(ctx) {

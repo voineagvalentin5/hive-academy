@@ -5,6 +5,7 @@
 import '../vendor/math-balance/engine.js';
 import { COLORS, FONT, roundRect } from '../../ui.js';
 import { createLabShell } from '../labshell.js';
+import { STORES } from '../progress.js';
 
 const E = globalThis.HiveBalance;
 const plural = (n, one, many) => (n === 1 ? one : many);
@@ -127,6 +128,7 @@ export default {
     const ROUNDS = E.ROUNDS;
     return createLabShell(host, {
       lab: 'balance',
+      store: STORES.math,
       title: 'Balance the scale',
       kicker: 'Math lab · Equations · Grade 7',
       rounds: ROUNDS,

@@ -26,7 +26,7 @@ One speaker can only make round patterns, because its sound is the same all the 
 
 ## Files
 
-`sand-core.mjs` holds the shapes, labels and evidence. `field-worker.mjs` works out the sound off the main thread; the page falls back to doing it itself. `look.mjs` draws grains and glass and takes `THREE` as an argument, so Surround Studio uses it too. `stage.mjs` is the 3D stage, `sand.mjs` the page, `music.mjs` and `sand-audio.mjs` the music mode.
+`sand-core.mjs` holds the shapes, labels and evidence. `field-worker.mjs` works out the sound off the main thread; the page falls back to doing it itself. `look.mjs` draws grains and glass and takes `THREE` as an argument, so Surround Studio uses it too. `stage.mjs` is the 3D stage, `sand.mjs` the page, `music.mjs` and `sand-audio.mjs` the music mode. The built-in demo is a 24-second tune generated in the page, with a melody, chords and a soft drum groove. In Color and music, the sand shows several palette colors at once. A demo kick follows the song clock and pushes the grains outward by about a tenth of the sphere, then they spring back. A file or the microphone still uses the heard beat. Reduced motion skips that jump.
 
 ## Sound and privacy
 
@@ -36,10 +36,10 @@ Nothing plays until a key, **Play tone** or a music button is pressed. The tone 
 
 - `node science/sand-sphere/sand-core.test.mjs`: Bessel zeros against published values, the wave equation, the textbook push in a flat standing wave, the grid against exact math at three sizes, and every shape grown from loose sand on two grids.
 - `node science/sand-sphere/sand-audio.test.mjs`: pitch detection, shape matching, beats, and a limit on how fast the glow may change.
-- `node science/sand-sphere/browser_check.cjs [layout|controls|sound|links]`: needs Playwright, a Chromium with WebGL, and the repository served on port 8000 (or `SAND_BASE`).
+- `node science/sand-sphere/browser_check.cjs [layout|controls|sound|links]`: needs Playwright, a Chromium with WebGL, and the repository served on port 8000 (or `SAND_BASE`). The sound part also checks that a demo kick pushes the sand out and lets it settle.
 
 ## Limits
 
-This is a calculation, not a measured glass sphere. Grains do not collide, still air does not start to flow, and drawn dots stand for many real grains. On Earth, holding the sand up would take about 175 dB, which is dangerous.
+This is a calculation, not a measured glass sphere. Grains do not collide, still air does not start to flow, and drawn dots stand for many real grains. On Earth, holding the sand up would take about 175 dB, which is dangerous. For the twelve pentagons, some sand also gathers on an inner shell; the picture hides that inner sand and draws the wall clumps larger, so the sixty clumps and twelve faces can be read.
 
 Source for the push: Settnes and Bruus, *Forces acting on a small particle in an acoustical field in a viscous fluid*, Phys. Rev. E 85, 016327 (2012), https://arxiv.org/abs/1110.6037.

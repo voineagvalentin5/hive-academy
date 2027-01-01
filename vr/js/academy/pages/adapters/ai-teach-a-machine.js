@@ -7,7 +7,7 @@
 import '../vendor/ai-teach-a-machine/engine.js';
 import { COLORS, FONT, roundRect } from '../../ui.js';
 import { createLabShell } from '../labshell.js';
-import { knownSample } from '../known-sample.js';
+import { STORES } from '../progress.js';
 import { freshSeed, makeRng } from '../rng.js';
 
 const E = globalThis.HiveTeach;
@@ -114,6 +114,7 @@ export default {
     const shown = new Map(); // the drawings shown in each round's guess step, made once per visit
     return createLabShell(host, {
       lab: 'teach-a-machine',
+      store: STORES.ai,
       title: 'Teach a machine',
       kicker: 'AI lab · Ages 10 and up',
       rounds: E.ROUNDS,
@@ -342,7 +343,7 @@ export default {
           ui.text(`${st.level}%${st.level === 0 ? ' (it always answers)' : ''}`, a.x + a.w, a.y + 102, { font: `600 24px ${FONT.sans}`, color: COLORS.bright, align: 'right' });
           ui.text('The machine says "not sure" when its best match is lower than this level.', a.x, a.y + 144, { font: `21px ${FONT.sans}`, color: COLORS.muted, maxWidth: a.w });
           ui.text('Shapes it knows', a.x, a.y + 190, { font: `600 22px ${FONT.serif}`, color: COLORS.gold });
-          E.KINDS.forEach((k, i) => w.button(`t-known-${k}`, a.x + i * 334, a.y + 202, 322, 56, `Test a ${k}`, () => addTest({ id: `known-${k}`, name: `${E.NAMES[k]} (sample)`, cells: knownSample(E, st.machine, k, rng), kind: 'known' }), { size: 22 }));
+          E.KINDS.forEach((k, i) => w.button(`t-known-${k}`, a.x + i * 334, a.y + 202, 322, 56, `Test a ${k}`, () => addTest({ id: `known-${k}`, name: `${E.NAMES[k]} (sample)`, cells: E.knownSample(st.machine, k, rng), kind: 'known' }), { size: 22 }));
           ui.text('Shapes it has never seen', a.x, a.y + 292, { font: `600 22px ${FONT.serif}`, color: COLORS.gold });
           Object.keys(E.UNKNOWN).forEach((k, i) => w.button(`t-odd-${k}`, a.x + i * 334, a.y + 304, 322, 56, `Test a ${E.UNKNOWN[k].name.toLowerCase()}`, () => addTest({ id: k, name: E.UNKNOWN[k].name, cells: E.UNKNOWN[k].make(), kind: 'odd' }), { size: 22 }));
           ui.text('Your tests, newest first', a.x, a.y + 398, { font: `600 22px ${FONT.serif}`, color: COLORS.gold });

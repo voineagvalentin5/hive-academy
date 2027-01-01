@@ -5,6 +5,7 @@
 import '../vendor/math-ratios/engine.js';
 import { COLORS, FONT, roundRect } from '../../ui.js';
 import { createLabShell } from '../labshell.js';
+import { STORES } from '../progress.js';
 
 const E = globalThis.HiveRatios;
 const QA = '#ffd36b'; // the first quantity, drawn as squares
@@ -139,6 +140,7 @@ export default {
     const ROUNDS = E.ROUNDS;
     return createLabShell(host, {
       lab: 'ratios',
+      store: STORES.math,
       title: 'Stretch the recipe',
       kicker: 'Math lab · Ratios · Grade 6',
       rounds: ROUNDS,

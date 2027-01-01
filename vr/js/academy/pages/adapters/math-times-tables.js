@@ -1,10 +1,11 @@
 // "Multiplication trainer" (math/times-tables on the Academy site) as a floating panel. The questions, scoring, mastery and speed round are the
 // page's own engine (vendor/math-times-tables/engine.js); this follows math/times-tables/app.js. It is a trainer, not a lab with rounds: pick
 // the tables, answer on the keypad (practice, challenge or a 60 second speed round), and look at the chart of every fact. Progress is kept on
-// this device only (as on the page) and nothing is sent anywhere. The panel has its own numbers and its own storage key.
+// this device only and nothing is sent anywhere: the panel and the page share one set of numbers (progress.js).
 
 import '../vendor/math-times-tables/engine.js';
 import { COLORS, FONT, roundRect } from '../../ui.js';
+import { TRAINER, createSharedState, takeEarlier } from '../progress.js';
 
 const E = globalThis.HiveTimes;
 const T = E.TABLES; // 12
@@ -14,6 +15,7 @@ const MODES = [['practice', 'Practice'], ['challenge', 'Challenge'], ['speed', '
 export default {
   async create(host) {
     const { ui, ctx } = host;
+    const kept = createSharedState({ key: TRAINER, earlier: takeEarlier(`academy.page.${host.id}.state`) });
     const state = load();
     let view = 'practice'; // 'practice' or 'chart'
     let phase = 'ask'; // ask, feedback, timeup or empty
@@ -28,7 +30,7 @@ export default {
     const speed = { running: false, startedAt: null, round: 0, advanceAt: 0, limit: E.SPEED_MS };
 
     function load() {
-      const s = host.storage.get('state', null) ?? {};
+      const s = kept.get() ?? {};
       let tables = E.clampTables(s.tables);
       if (!tables.length) tables = range(1, T);
       const facts = {};
@@ -40,7 +42,7 @@ export default {
         .map((r) => ({ a: r.a | 0, b: r.b | 0, given: r.given | 0, ok: !!r.ok, ms: Math.max(0, Number(r.ms) || 0) }));
       return { tables, mode: s.mode === 'challenge' || s.mode === 'speed' ? s.mode : 'practice', score: Math.max(0, s.score | 0), streak: Math.max(0, s.streak | 0), bestSpeed: Math.max(0, s.bestSpeed | 0), facts, recent };
     }
-    const save = () => host.storage.set('state', { tables: state.tables, mode: state.mode, score: state.score, streak: state.streak, bestSpeed: state.bestSpeed, facts: state.facts, recent: state.recent });
+    const save = () => kept.set({ tables: state.tables, mode: state.mode, score: state.score, streak: state.streak, bestSpeed: state.bestSpeed, facts: state.facts, recent: state.recent });
 
     // ---- the flow, as on the page ----------------------------------------------------------------------------------------------------
 

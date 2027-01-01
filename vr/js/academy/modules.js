@@ -324,13 +324,20 @@ export function createModules({ state, hud, stage, openApp, sense, sounds, site,
     ui.button('ar-prev', 56, 186, 70, 70, '◀', () => step(-1), { size: 26 });
     ui.text(subject.name, 391, 236, { font: `40px ${FONT.serif}`, color: COLORS.bright, align: 'center', maxWidth: 380 });
     ui.button('ar-next', 656, 186, 70, 70, '▶', () => step(1), { size: 26 });
-    // Up to five lessons fit at full height; History has seven, so its rows are shorter.
+    // Up to five lessons fit at full height, up to seven in shorter rows. History has nine: a row is one line, with its mark at the end.
     const compact = lessons.length > 5;
-    const pitch = compact ? 92 : 128;
+    const tight = lessons.length > 7;
+    const pitch = tight ? 72 : compact ? 92 : 128;
     lessons.forEach((l, i) => {
       const y = 284 + i * pitch;
       const progress = state.data.lessons[l.id];
-      ui.row(`ar-${l.id}`, 56, y, 670, compact ? 80 : 116, () => { v.lesson = l.id; state.readLesson(l.id); sounds.select(); repaint(); }, { selected: v.lesson === l.id });
+      ui.row(`ar-${l.id}`, 56, y, 670, tight ? 64 : compact ? 80 : 116, () => { v.lesson = l.id; state.readLesson(l.id); sounds.select(); repaint(); }, { selected: v.lesson === l.id });
+      if (tight) {
+        const mark = progress?.passed ? 'PASSED' : progress?.read ? 'READ' : null;
+        ui.text(l.title, 84, y + 42, { font: `28px ${FONT.sans}`, color: COLORS.white, maxWidth: mark ? 460 : 610 });
+        if (mark) ui.chip(mark, mark === 'READ' ? 626 : 594, y + 17, { color: mark === 'READ' ? COLORS.good : COLORS.bright, size: 18 });
+        return;
+      }
       ui.text(l.title, 84, y + (compact ? 34 : 48), { font: `${compact ? 28 : 30}px ${FONT.sans}`, color: COLORS.white, maxWidth: 610 });
       let cx = 84;
       if (progress?.read) cx += ui.chip('READ', cx, y + (compact ? 43 : 66), { color: COLORS.good, size: 18 }) + 10;
@@ -501,14 +508,15 @@ export function createModules({ state, hud, stage, openApp, sense, sounds, site,
     const x = 1030, w = W - 1094;
     ui.button('at-mine', x, 186, 330, 60, subject.name, () => { v.all = false; repaint(); }, { active: !v.all, size: 24 });
     ui.button('at-all', x + 346, 186, 300, 60, 'All places', () => { v.all = true; repaint(); }, { active: v.all, size: 24 });
-    const per = v.all ? 8 : 6;
+    const per = v.all ? 8 : 7;
+    const step = v.all ? 62 : 54;
     list.slice(0, per).forEach((id, i) => {
-      const y = 262 + i * 62;
-      ui.row(`at-${id}`, x - 8, y, w + 16, 56, () => { v.selected = id; atlas.spinTo(id); sounds.select(); repaint(); }, { selected: v.selected === id });
-      hex(ctx, x + 18, y + 28, 10, { fill: state.data.places[id] ? COLORS.gold : null, stroke: COLORS.gold });
-      ui.text(PLACES[id].name, x + 44, y + 38, { font: `27px ${FONT.sans}`, color: COLORS.white, maxWidth: w - 60 });
+      const y = 262 + i * step;
+      ui.row(`at-${id}`, x - 8, y, w + 16, step - 6, () => { v.selected = id; atlas.spinTo(id); sounds.select(); repaint(); }, { selected: v.selected === id });
+      hex(ctx, x + 18, y + step / 2 - 3, 10, { fill: state.data.places[id] ? COLORS.gold : null, stroke: COLORS.gold });
+      ui.text(PLACES[id].name, x + 44, y + step / 2 + 6, { font: `27px ${FONT.sans}`, color: COLORS.white, maxWidth: w - 60 });
     });
-    if (list.length > per) ui.text(`and ${list.length - per} more on the globe`, x, 262 + per * 62 + 30, { font: `22px ${FONT.sans}`, color: COLORS.muted });
+    if (list.length > per) ui.text(`and ${list.length - per} more on the globe`, x, 262 + per * step + 30, { font: `22px ${FONT.sans}`, color: COLORS.muted });
     const p = PLACES[v.selected];
     if (!p) return;
     const y0 = v.all ? 820 : 700;
@@ -1216,10 +1224,14 @@ export function createModules({ state, hud, stage, openApp, sense, sounds, site,
     show: () => { if (current !== 'page') open('page'); else repaint(); },
     leave: (to) => { if (to && to !== 'page' && MODULES[to]) open(to); else { close(); } },
     handoff,
-    // A lesson page whose model can be walked through: the reader offers the walk, in this session, beside the Quest Browser.
+    // A lesson page with a place of its own in here: the reader offers it, in this session, beside the Quest Browser. A model to walk
+    // through, or a desk to sit at.
     walkFor: (url) => {
-      const lesson = scenes && LESSONS.find((l) => l.walk && url.pathname === l.page);
-      return lesson ? { label: scenes.active && scenes.id === lesson.walk ? 'Back in the scene' : 'Walk there', run: () => walkTo(lesson) } : null;
+      const lesson = scenes && LESSONS.find((l) => (l.walk || l.desk) && url.pathname === l.page);
+      if (!lesson) return null;
+      const here = scenes.active && scenes.id === (lesson.walk ?? lesson.desk);
+      if (lesson.walk) return { label: here ? 'Back in the scene' : 'Walk there', run: () => walkTo(lesson) };
+      return { label: here ? 'Back at the desk' : 'Press a tablet', run: () => deskTo(lesson) };
     },
   });
 

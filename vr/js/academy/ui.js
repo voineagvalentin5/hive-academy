@@ -321,7 +321,12 @@ export function createStage({ width = 1.36, height = 0.8, ppm = 1320 }) {
   // The title, subtitle and close button of a section: they float on the
   // slab with the rest of the content.
   function frame(title, subtitle, onClose) {
-    ui.text(title.toUpperCase(), 64, 98, { font: `500 50px ${FONT.title}`, color: '#F8E9CC', spacing: 4, maxWidth: W - 300 });
+    // a long title is written smaller before it is cut
+    const said = title.toUpperCase();
+    ctx.save();
+    const size = [50, 44, 38, 33].find((s) => { ctx.font = `500 ${s}px ${FONT.title}`; return ctx.measureText(said).width + said.length * 4 <= W - 300; }) ?? 33;
+    ctx.restore();
+    ui.text(said, 64, 98, { font: `500 ${size}px ${FONT.title}`, color: '#F8E9CC', spacing: 4, maxWidth: W - 300 });
     if (subtitle) ui.text(subtitle, 66, 140, { font: `26px ${FONT.sans}`, color: COLORS.muted, maxWidth: W - 300 });
     ui.divider(48, 164, W - 96);
     if (onClose) ui.button('stage-close', W - 128, 44, 72, 72, '×', onClose, { size: 44 });

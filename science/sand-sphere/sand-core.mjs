@@ -22,7 +22,7 @@ export const PRESETS = Object.freeze([
   { id: 'shell', name: 'Hollow ball', layout: 'six', l: 0, n: 1, at: 0.586, view: [0.5, 0.34, 1], says: 'All the air breathes in and out together, so the sand gathers in a thin round shell.' },
   { id: 'cube', name: 'Cube', layout: 'eight', l: 3, n: 1, clumps: 12, at: 0.86, view: [0.5, 0.42, 1], says: 'The speakers sit at a cube’s corners. The sand gathers at the middle of each of its twelve edges.' },
   { id: 'squares', name: 'Six squares', layout: 'six', l: 4, n: 1, clumps: 24, at: 0.9, view: [0.42, 0.36, 1], says: 'A little square of four clumps in front of each of the six speakers.' },
-  { id: 'sixty', name: 'Twelve pentagons', layout: 'twelve', l: 6, n: 1, clumps: 60, at: 0.94, view: [0.1, 0.62, 1], says: 'Five clumps around each of the twelve speakers: sixty in all.' }
+  { id: 'sixty', name: 'Twelve pentagons', layout: 'twelve', l: 6, n: 1, clumps: 60, at: 0.94, view: [0, 0.5257, 0.8507], says: 'Five clumps around each of the twelve speakers: sixty in all. Look along one speaker and the twelve pentagon faces read as a dodecahedron.' }
 ]);
 export const presetById = (id) => PRESETS.find((p) => p.id === id) || PRESETS[0];
 export const presetFrequency = (id) => { const p = presetById(id); return p.layout ? modeFrequency(p.l, p.n) : 0; };

@@ -6,6 +6,7 @@
 import '../vendor/ai-noise-to-picture/engine.js';
 import { COLORS, FONT, roundRect } from '../../ui.js';
 import { createLabShell } from '../labshell.js';
+import { STORES } from '../progress.js';
 import { freshSeed, makeRng } from '../rng.js';
 
 const E = globalThis.HiveNoise;
@@ -85,6 +86,7 @@ export default {
     const shown = new Map(); // the pictures in each round's guess step, made once per visit
     return createLabShell(host, {
       lab: 'noise-to-picture',
+      store: STORES.ai,
       title: 'Picture from noise',
       kicker: 'AI lab · Ages 10 and up',
       rounds: E.ROUNDS,

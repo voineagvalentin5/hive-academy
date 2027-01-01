@@ -3,11 +3,13 @@
 // the same file the web page uses) and what is special to it: the picture and controls of "Try it". The guess and explain steps are the
 // same for every lab and are here.
 //
-//   createLabShell(host, { lab, title, rounds, render: [guess, try, explain], steps? })
+//   createLabShell(host, { lab, store, title, rounds, render: [guess, try, explain], steps? })
+//   lab and store are the names the web page keeps its finished rounds under (progress.js), so a round finished here is finished there.
 //   a step is { coach(area, w), stage?(area, w), wide?, tick?(dt) }: drawn each paint, with the widgets of widgets.js.
 //   the step functions get (round, api): api.scratch is kept for the round, api.next() goes on, api.finish() ends the round.
 
 import { COLORS, FONT } from '../ui.js';
+import { createProgress, takeEarlier } from './progress.js';
 import { createWidgets } from './widgets.js';
 
 const HEAD_H = 76;
@@ -17,8 +19,8 @@ export function createLabShell(host, cfg) {
   const { area, ui } = host;
   const STEPS = cfg.steps ?? ['Guess', 'Try it', 'Explain'];
   const rounds = cfg.rounds;
-  const doneKey = 'done';
-  let done = new Set((host.storage.get(doneKey, []) ?? []).filter((id) => rounds.some((r) => r.id === id)));
+  const progress = createProgress({ store: cfg.store, lab: cfg.lab, earlier: takeEarlier(`academy.page.${host.id}.done`) });
+  let done = new Set(progress.read().filter((id) => rounds.some((r) => r.id === id)));
   let idx = 0;
   let step = 0;
   let scratch = {};
@@ -35,8 +37,6 @@ export function createLabShell(host, cfg) {
     wide: { x: area.x, y: bodyY, w: area.w, h: bodyH },
   };
 
-  function save() { host.storage.set(doneKey, [...done]); }
-
   const api = {
     host, w, areas,
     get round() { return rounds[idx]; },
@@ -51,7 +51,7 @@ export function createLabShell(host, cfg) {
     sound: host.sound,
     next() { step = Math.min(step + 1, STEPS.length - 1); enter(); },
     toStep(s) { step = s; enter(); },
-    finish() { done.add(rounds[idx].id); save(); finished = true; host.sound.success?.(); host.repaint(); },
+    finish() { done.add(rounds[idx].id); progress.mark(rounds[idx].id); finished = true; host.sound.success?.(); host.repaint(); },
     nextRound() { go(idx + 1); },
     again() { go(0); },
     // the steps every lab shares (the adapters call these through api: the shell itself is not built yet when the first step is made)
@@ -115,11 +115,11 @@ export function createLabShell(host, cfg) {
     return {
       coach(c) {
         // the biggest type in which the story, the question, the choices and the button all fit the column
-        const size = w.fitSize([26, 24, 22, 20], c.h, (sz) => 56 + w.paraHeight(r.story, c.w, { size: sz, maxLines: 7 }) + 4
+        const size = w.fitSize([26, 24, 22, 20], c.h, (sz) => 56 + (r.story ? w.paraHeight(r.story, c.w, { size: sz, maxLines: 7 }) + 4 : 0)
           + w.paraHeight(r.question, c.w, { size: sz, maxLines: 4, weight: '600' }) + 10 + w.choiceHeight({ options, w: c.w, size: sz - 1, minH: 54, gap: 8 }) + 76 + 30);
         const lh = Math.round(size * 1.3);
         let y = w.heading('Guess first', c.x, c.y, c.w);
-        y = w.para(r.story, c.x, y, c.w, { size, color: COLORS.white, lh, maxLines: 7 }) + 4;
+        if (r.story) y = w.para(r.story, c.x, y, c.w, { size, color: COLORS.white, lh, maxLines: 7 }) + 4;
         y = w.para(r.question, c.x, y, c.w, { size, color: COLORS.bright, lh, maxLines: 4, weight: '600' }) + 10;
         y = w.choice({
           id: 'g', x: c.x, y, w: c.w, size: size - 1, minH: 54, gap: 8, options,
@@ -156,18 +156,22 @@ export function createLabShell(host, cfg) {
     if (why) w.button('t-why', c.x, Math.min(y, bottom - 68), c.w, 64, 'Why does it work? →', () => api.next(), { active: true, size: 26 });
   }
 
-  /** Step 3: pick the sentence that says why. r.explain is [[id, sentence, reason], ...] and r.right is the id. */
-  function explainStep(r, a, { legend, recap = '' } = {}) {
+  /** Step 3: pick the sentence that says why. r.explain is [[id, sentence, reason], ...] and r.right is the id. The sentences have the whole
+   *  panel, or, when the lab gives a picture (`stage(area, w)`), the column beside it. */
+  function explainStep(r, a, { legend, recap = '', stage = null } = {}) {
     let picked = null;
     let marks = {};
     let fb = null;
     return {
-      wide: true,
+      wide: !stage,
+      stage: stage ? (s) => stage(s, w, r) : undefined,
       coach(c) {
         const options = r.explain.map(([value, label]) => ({ value, label }));
+        const reason = stage ? 5 : 3; // lines a reason may take: more in the narrow column
         // the biggest type in which the sentences, the button and the answer's feedback all fit
-        const size = w.fitSize([28, 26, 24, 22], c.h, (sz) => 56 + (recap ? w.paraHeight(recap, c.w, { size: sz - 2, maxLines: 2 }) + 6 : 0) + 44
-          + w.choiceHeight({ options, w: c.w, size: sz, minH: 58, gap: 8 }) + 82 + 150);
+        const size = w.fitSize(stage ? [26, 24, 23, 22, 21] : [28, 26, 24, 22], c.h, (sz) => 56 + (recap ? w.paraHeight(recap, c.w, { size: sz - 2, maxLines: 2 }) + 6 : 0) + 44
+          + w.choiceHeight({ options, w: c.w, size: sz, minH: 58, gap: 8 }) + 82
+          + (stage ? 74 + Math.max(...r.explain.map((e) => w.paraHeight(`${e[2]} Pick again.`, c.w - 48, { size: Math.min(sz, 23), maxLines: reason }))) : 150));
         let y = w.heading('Say why', c.x, c.y, c.w);
         if (recap) y = w.para(recap, c.x, y - 6, c.w, { size: size - 2, color: COLORS.cream, maxLines: 2 }) + 6;
         ui.text(legend ?? '', c.x, y + 26, { font: `600 ${size - 2}px ${FONT.sans}`, color: COLORS.bright, maxWidth: c.w });
@@ -179,6 +183,7 @@ export function createLabShell(host, cfg) {
           onPick: (v) => { picked = v; marks = {}; fb = null; a.sound.select?.(); a.repaint(); },
         });
         const bh = 68;
+        const bw = Math.min(420, (c.w - 16) / 2); // two buttons side by side, also in the narrow column
         if (!a.finished) {
           w.button('e-check', c.x, y + 2, 420, bh, 'Check my answer', () => {
             const e = r.explain.find((x) => x[0] === picked);
@@ -196,11 +201,13 @@ export function createLabShell(host, cfg) {
           }, { active: picked != null, disabled: false, size: 28 });
         } else {
           const label = a.last ? 'Do the lab again' : 'Next round →';
-          w.button('e-next', c.x, y + 2, 420, bh, label, () => (a.last ? a.again() : a.nextRound()), { active: true, size: 28 });
-          if (a.last) w.button('e-back', c.x + 440, y + 2, 420, bh, 'Back to the pages', () => host.back(), { size: 28 });
-          ui.chip(a.allDone ? 'LAB FINISHED' : 'ROUND FINISHED', c.x + (a.last ? 880 : 440), y + 12, { color: COLORS.good, size: 22 });
+          w.button('e-next', c.x, y + 2, bw, bh, label, () => (a.last ? a.again() : a.nextRound()), { active: true, size: stage ? 26 : 28 });
+          if (a.last) w.button('e-back', c.x + bw + 16, y + 2, bw, bh, 'Back to the pages', () => host.back(), { size: stage ? 26 : 28 });
+          const said = a.allDone ? 'LAB FINISHED' : 'ROUND FINISHED';
+          if (stage) ui.chip(said, c.x + c.w - 236, c.y + 8, { color: COLORS.good, size: 20 });
+          else ui.chip(said, c.x + (a.last ? 880 : 440), y + 12, { color: COLORS.good, size: 22 });
         }
-        if (fb) w.feedback({ x: c.x, y: y + bh + 14, w: c.w, tone: fb.tone, title: fb.title, text: fb.text, size: Math.min(size, 26), maxLines: 3 });
+        if (fb) w.feedback({ x: c.x, y: y + bh + 14, w: c.w, tone: fb.tone, title: fb.title, text: fb.text, size: Math.min(size, stage ? 23 : 26), maxLines: reason });
       },
     };
   }
@@ -216,12 +223,12 @@ export function createLabShell(host, cfg) {
       else { s.coach?.(areas.coach, w); s.stage?.(areas.stage, w); }
     },
     step(d) { go(idx + d); host.repaint(); },
-    update(dt) { current?.tick?.(dt); },
+    update(dt) { w.tick(dt); current?.tick?.(dt); },
     destroy() { current?.destroy?.(); host.animate(false); },
     // for tests
     api, go,
     get done() { return [...done]; },
-    reset() { done = new Set(); save(); go(0); },
+    reset() { done = new Set(); progress.reset(); go(0); },
   };
   return view;
 }

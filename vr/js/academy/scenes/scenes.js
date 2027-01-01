@@ -22,6 +22,7 @@
 import * as THREE from 'three';
 import { WALKS, DESKS, SITE, loadWalkWorld } from './lessons.js';
 import { createDeskScene } from './desk-scene.js';
+import { DISTRICTS } from './districts.js';
 import { isLabHost } from '../pages/router.js';
 
 const DEG = Math.PI / 180;
@@ -135,6 +136,7 @@ export function createScenes({ renderer, scene, camera, look, hud, worlds, input
    */
   async function start(id, { page = null, kind = 'history', from = null } = {}) {
     if (DESKS[id]) return startDesk(id, { from });
+    if (DISTRICTS[id]) return startDistrict(id, { page, kind, from });
     const walk = WALKS[id];
     if (!walk || loading || leaving) return false;
     if (current?.id === id) return true;
@@ -168,6 +170,36 @@ export function createScenes({ renderer, scene, camera, look, hud, worlds, input
     return true;
   }
 
+  /** Walk into a district (Uruk, Daniel's Babylon): the lesson's page builds the place in code, so it is built here, while the view is dark. */
+  async function startDistrict(id, { page, kind, from }) {
+    const def = DISTRICTS[id];
+    if (loading || leaving) return false;
+    if (current?.id === id) return true;
+    if (getMode() === 'immersive-ar') { problem = 'A walk needs the whole view: choose VR, not passthrough.'; notify('problem'); return false; }
+    if (current) await stop({ silent: true });
+    const mine = ++ticket;
+    loading = id;
+    problem = null;
+    notify('loading');
+    try {
+      const [mods, { createDistrict }] = await Promise.all([def.load(), import('./district.js')]);
+      if (mine !== ticket) return false;
+      await fadeTo(1, FADE_OUT);
+      if (mine !== ticket) { fadeTo(0, FADE_IN); return false; }
+      const W = createDistrict({ def, mods, pos, renderer });
+      await mount({ id, walk: def, kind, page, from, world: W.world, config: W.config, info: null, W }, mine);
+    } catch (err) {
+      if (mine !== ticket) return false;
+      problem = `The walk could not start: ${err?.message ?? err}.`;
+      loading = null;
+      fadeTo(0, FADE_IN);
+      notify('problem');
+      return false;
+    }
+    loading = null;
+    return true;
+  }
+
   async function mount(s, mine) {
     await fadeTo(1, FADE_OUT);
     if (mine !== ticket) { s.W.dispose(); fadeTo(0, FADE_IN); return; } // cancelled while the screen went dark
@@ -179,9 +211,7 @@ export function createScenes({ renderer, scene, camera, look, hud, worlds, input
     camera.far = Math.max(camera.far, 3000);
     camera.updateProjectionMatrix();
     root.add(s.W.group);
-    root.fog = s.W.fog;
-    root.background = new THREE.Color(s.W.clear);
-    worlds.hold(s.W.clear);
+    surround(s.W);
     station = s.world.stations ? (s.world.defaultStation || Object.keys(s.world.stations)[0]) : null;
     sel = null; hoverSel = null; text = null;
     boost = 1;
@@ -195,6 +225,15 @@ export function createScenes({ renderer, scene, camera, look, hud, worlds, input
     s.W.paint(null, null);
     notify('started');
     await fadeTo(0, FADE_IN);
+  }
+
+  /** What is round the model, as it wants it: fog, the colour behind it and, for a place that has one, the light it reflects. */
+  function surround(W) {
+    root.fog = W.fog;
+    root.background = new THREE.Color(W.clear);
+    root.environment = W.environment ?? null;
+    root.environmentIntensity = W.environmentIntensity ?? 1;
+    worlds.hold(W.clear);
   }
 
   /** Sit down at a desk (the scribe's table): the same fade as a walk, then the desk set down in front of you. */
@@ -264,6 +303,8 @@ export function createScenes({ renderer, scene, camera, look, hud, worlds, input
     if (s.mode === 'desk') deskScene.unmount(); else s.W.dispose();
     root.fog = null;
     root.background = null;
+    root.environment = null;
+    root.environmentIntensity = 1;
     camera.far = saved.far;
     camera.updateProjectionMatrix();
     worlds.release();
@@ -296,6 +337,7 @@ export function createScenes({ renderer, scene, camera, look, hud, worlds, input
     if (current?.mode === 'desk') return;
     sel = s || null;
     text = describe(sel);
+    current?.W.opened?.(sel); // a district opens the story of the place
     current?.W.paint(sel, hoverSel);
     notify('selection');
   }
@@ -482,7 +524,7 @@ export function createScenes({ renderer, scene, camera, look, hud, worlds, input
     stepFade(dt, head.position);
     if (!current || leaving) return;
     if (current.mode === 'desk') { deskScene.update(dt); return; }
-    current.W.update(t, reduceMotion());
+    current.W.update(t, reduceMotion(), head.position);
     const r = region();
     if (r && r !== station) { station = r; if (sel) select(sel); }
     if (renderer.xr.isPresenting) driveXR(dt, head); else drivePreview(dt);
@@ -495,7 +537,11 @@ export function createScenes({ renderer, scene, camera, look, hud, worlds, input
     const auto = renderer.autoClear;
     scene.background = null; // a background would clear what the model drew
     renderer.autoClear = true;
+    const { toneMapping, toneMappingExposure } = renderer;
+    const tone = current.W?.tone; // a place drawn through a film curve on its page: the HUD's own colours are not
+    if (tone) { renderer.toneMapping = tone.mapping; renderer.toneMappingExposure = tone.exposure; }
     renderer.render(root, camera);
+    if (tone) Object.assign(renderer, { toneMapping, toneMappingExposure });
     renderer.autoClear = false;
     renderer.clearDepth();
     renderer.render(scene, camera);
@@ -506,9 +552,7 @@ export function createScenes({ renderer, scene, camera, look, hud, worlds, input
   function setLook(next) {
     if (!current || current.mode === 'desk') return;
     current.W.setLook(next);
-    root.fog = current.W.fog;
-    root.background = new THREE.Color(current.W.clear);
-    worlds.hold(current.W.clear);
+    surround(current.W);
     current.W.paint(sel, hoverSel);
     notify('look');
   }
@@ -521,6 +565,16 @@ export function createScenes({ renderer, scene, camera, look, hud, worlds, input
     if (renderer.xr.isPresenting) applyOffset(); else applyPreview();
     blink();
     notify('moved');
+  }
+
+  /** What the stage presses in a district: 'go' takes you to a place and opens it, the rest is the story's (district-story.js act). */
+  function storyAct(name, arg) {
+    const W = current?.W;
+    if (!W?.story) return;
+    if (name === 'go') { goto(`stop-${arg}`); select({ stop: arg }); return; }
+    W.story.act[name]?.(arg);
+    W.paint(sel, hoverSel); // a stop that is finished gets its tick
+    notify('story');
   }
 
   /** The places the panel offers: the lesson's own labels, a station's name, or (a lesson with just one place) the way back to its start. */
@@ -538,9 +592,11 @@ export function createScenes({ renderer, scene, camera, look, hud, worlds, input
     return {
       state: leaving ? 'leaving' : loading ? 'loading' : s ? 'on' : problem ? 'problem' : 'off',
       id: key ?? null,
-      name: (WALKS[key] ?? DESKS[key])?.name ?? '',
+      name: (WALKS[key] ?? DESKS[key] ?? DISTRICTS[key])?.name ?? '',
       mode: desk || (!s && DESKS[loading]) ? 'desk' : 'walk',
       desk: desk ? deskScene.status() : null,
+      built: Boolean(DISTRICTS[key]), // built here, not read from the site
+      district: s?.W?.story ? { ...s.W.story.status(), lights: s.W.lights } : null,
       problem,
       look: s?.W?.look ?? 'solid',
       spots: s && !desk ? spotsOf(s) : [],
@@ -571,6 +627,7 @@ export function createScenes({ renderer, scene, camera, look, hud, worlds, input
     get mode() { return current?.mode ?? 'walk'; },
     /** What the stage presses at a desk: tool, light, undo, smooth, check, answer, next, skip, goto. */
     deskAct(name, arg) { if (current?.mode === 'desk') deskScene.act[name]?.(arg); },
+    storyAct,
     get desk() { return deskScene.desk; },
     get deskSession() { return deskScene.session; },
     get loading() { return loading; },
