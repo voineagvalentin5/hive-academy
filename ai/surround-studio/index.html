@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/montserrat-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
-<link rel="stylesheet" href="studio.css">
+<link rel="stylesheet" href="studio.css?v=split2">
 <script type="importmap">
 { "imports": { "three": "/science/matter/optics/vendor/three-0.160.0/three.module.min.js" } }
 </script>
@@ -54,9 +54,9 @@
     </section>
     <div class="st-side">
       <section class="st-card" aria-labelledby="h-song"><h2 id="h-song">Your song</h2>
-        <div class="st-row"><button type="button" class="st-btn" id="open-tracks">Open separate tracks</button><button type="button" class="st-btn" id="demo">Our song</button></div>
-        <p class="st-note">Open up to 12 aligned audio files. For a ZIP, use <a href="./room/">the Studio room</a>. Your music stays on this device. Use music you made or have the right to use.</p>
-        <input type="file" id="file-tracks" accept="audio/*,.wav,.mp3,.m4a,.aac,.mp4,.flac,.ogg,.opus" multiple hidden>
+        <div class="st-row"><button type="button" class="st-btn" id="open-split">Split a finished song</button><button type="button" class="st-btn" id="open-tracks">Open separate tracks</button><button type="button" class="st-btn" id="demo">Our song</button></div>
+        <p class="st-note">Splitting makes four parts: vocals, drums, bass and the rest. Your song plays meanwhile. It can take as long as the song or longer, and downloads 48 MB the first time. If you already have separate tracks, open up to 12 of them instead; they sound cleaner. For a ZIP, use <a href="./room/">the Studio room</a>. Your music stays on this device. Use music you made or have the right to use.</p>
+        <input type="file" id="file-tracks" accept="audio/*,.wav,.mp3,.m4a,.aac,.mp4,.flac,.ogg,.opus" multiple hidden><input type="file" id="file-split" accept="audio/*,.wav,.mp3,.m4a,.aac,.mp4,.flac,.ogg,.opus" hidden>
         <ul class="st-stems" id="stems" aria-label="Parts of the song"></ul>
       </section>
       <section class="st-card st-one" id="stem-card" aria-labelledby="stem-title"><h2 id="stem-title">Part</h2>
@@ -85,9 +85,9 @@
       <p>The sand uses shapes from the <a href="/science/sand-sphere/">Sand Sphere</a>. Here it is a picture of loudness: when a part plays, its sand gathers.</p>
     </section>
     <section><h2>Good to know</h2>
-      <ul><li>The head model fits an average head, not yours. Left and right are easy. Up, down, front and back can be harder to tell. Turning your head in VR helps.</li><li>The 5.1 file has no height, because those speakers all stand at one level. It is not Dolby Atmos.</li><li>Your places and moves are remembered on this device. The music itself is not, so open the same files again to go on.</li></ul>
+      <ul><li>The head model fits an average head, not yours. Left and right are easy. Up, down, front and back can be harder to tell. Turning your head in VR helps.</li><li>Splitting is a good guess, not magic. Bits of one part leak into another.</li><li>The 5.1 file has no height, because those speakers all stand at one level. It is not Dolby Atmos.</li><li>Your places and moves are remembered on this device. The music itself is not, so open the same files again to go on.</li></ul>
       <h3>Sources</h3>
-      <ul><li><a href="https://www.cochlea.eu/en/sound/psychoacoustics/localisation/">How we locate sounds</a>, Journey into the World of Hearing</li><li><a href="https://www.w3.org/TR/webaudio-1.1/">Web Audio</a>, W3C: the head model and distance</li><li><a href="https://www.itu.int/rec/R-REC-BS.775/en">ITU-R BS.775</a>: where 5.1 speakers stand</li></ul>
+      <ul><li><a href="https://www.cochlea.eu/en/sound/psychoacoustics/localisation/">How we locate sounds</a>, Journey into the World of Hearing</li><li><a href="https://www.w3.org/TR/webaudio-1.1/">Web Audio</a>, W3C: the head model and distance</li><li><a href="https://www.itu.int/rec/R-REC-BS.775/en">ITU-R BS.775</a>: where 5.1 speakers stand</li><li><a href="https://doi.org/10.21105/joss.02154">Spleeter</a>, Deezer, 2020: the splitter (<a href="split/LICENSES.txt">licenses</a>)</li></ul>
     </section>
   </div>
 </main>
@@ -101,6 +101,6 @@
   </div>
 </footer>
 <script src="/ai/offline.js" defer></script>
-<script type="module" src="studio.mjs?v=open1"></script>
+<script type="module" src="studio.mjs?v=split2"></script>
 </body>
 </html>

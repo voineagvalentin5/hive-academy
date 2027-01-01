@@ -5,8 +5,8 @@
 ## Three ways in
 
 - **Our song**: "Six Lanterns", 48 seconds, six parts, written for this page by `tools/surround-studio/make_song.py` from arithmetic only (no samples).
-- **Open separate tracks**: up to eight files that start together.
-- **Split a finished song**: Spleeter's four networks (Deezer, 2019, MIT) make vocals, drums, bass and the rest. 48 MB, loaded only when used; up to 8 minutes of music.
+- **Open separate tracks**: up to 12 files that start together.
+- **Split a finished song**: Spleeter's four networks (Deezer, 2019, MIT) make vocals, drums, bass and the rest. 48 MB, loaded only when used; up to 8 minutes of music. The whole song plays as one ball meanwhile; the parts take over at the same spot.
 
 ## Files
 
@@ -28,14 +28,14 @@ Grip (middle finger) or trigger grabs a ball, near or by pointing. While holding
 
 - The head model is the browser's own (HRTF panning) and fits an average head. Front and back, and height, are hard to tell for some people.
 - 5.1 has no height. It is not Dolby Atmos.
-- Splitting leaks between parts. On our own song the parts came out at 8.5 dB (drums), 6.5 dB (bass) and 3.7 dB (the rest) signal to distortion, the same as the original model. Real singing has not been measured.
+- Splitting leaks between parts. On our own song the parts came out at 8.5 dB (drums), 6.5 dB (bass) and 3.7 dB (the rest) signal to distortion, the same as the original model. On the 30 most sung seconds of 15 real songs from the MUSDB18 test set, the median was 7.5 dB (voice), 6.5 (drums), 5.1 (bass) and 4.0 (the rest); the worst were 2.2, 3.7, −0.3 and 0.1. Doing nothing scores −2.9 to −7.0. Measured as plain signal to distortion in 1 s windows, not with the museval tool, so do not compare it directly with published tables.
 - VR has been tested in Meta's emulator (IWER, Quest 3), not on a headset.
 
 ## Checks
 
     node ai/surround-studio/studio.test.mjs
     python3 -m http.server 8000 &
-    node ai/surround-studio/browser_check.cjs          # or one part: layout, controls, sound, split, vr
+    node ai/surround-studio/browser_check.cjs          # or one part: layout, controls, sound, upload, split, vr
 
 The browser check needs Playwright with Chromium. `vr` also needs `STUDIO_IWER`, the path of `iwer.min.js`.
 

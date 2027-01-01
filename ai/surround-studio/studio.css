@@ -26,6 +26,11 @@
 .st-busy[hidden]{display:none}
 .st-busy p{margin:0;font-size:17px;font-variant-numeric:tabular-nums}
 .st-busy progress{width:min(340px,80%);height:10px;accent-color:#e0b15a}
+.st-busy.is-aside{inset:auto 12px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;padding:10px 14px;border:1px solid #33465a;border-radius:14px;background:rgba(9,14,21,.92);text-align:left}
+.st-busy.is-aside[hidden]{display:none}
+.st-busy.is-aside p{font-size:15px}
+.st-busy.is-aside progress{grid-row:2;width:100%}
+.st-busy.is-aside .st-btn{grid-area:1/2/3/3;align-self:center}
 .st-time{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:4px 16px 0;font-variant-numeric:tabular-nums;color:#c5d2e0}
 .st input[type=range]{width:100%;min-height:44px;margin:0;accent-color:#e0b15a;cursor:pointer}
 .st-bar{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 4px}
